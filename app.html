@@ -7001,9 +7001,81 @@ function filaBulkPublicarAgora(){
 }
 
 function filaBulkReagendar(){
-  const ids = lotesSelecionadosAlvoIds();
-  if (!ids.length) { showToast('Nada pra reagendar nessa seleção.','warn'); return; }
-  abrirModalReagendar(ids, null);
+  const itens = [];
+  filaLotes.filter(g => filaSelecionados.has(g.setId)).forEach(g => g.posts.forEach(p => {
+    const al = p.alvos.filter(a => a.status === 'agendado');
+    if (!al.length) return;
+    const q = al.map(a => a.scheduled_at_override).find(Boolean) || p.scheduled_at;
+    itens.push({ ids: al.map(a => a.id), titulo: p.itemTitulo || '(peça)', lote: g.titulo || '', quando: q ? new Date(q).getTime() : 0,
+                 redes: [...new Set(al.map(a => a.platform))].join(' · ') });
+  }));
+  if (!itens.length) { showToast('Nada agendado pra reagendar nessa seleção.','warn'); return; }
+  abrirGradeAgenda(itens);
+}
+
+// Grade de reagendamento: uma linha por peça, data e hora editáveis, e um
+// gerador de ritmo (dia sim/dia não, peças por dia, pular fim de semana).
+function abrirGradeAgenda(itens){
+  itens.sort((a,b) => a.quando - b.quando);
+  const loc = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString();
+  const base = loc(new Date(Date.now() + 86400000)).slice(0,10);
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99700;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)';
+  const linha = (it,i) => { const v = it.quando ? loc(new Date(it.quando)) : loc(new Date()); return `<div class="gA-l" data-i="${i}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="width:24px;font-size:11px;color:var(--text3);text-align:right">${i+1}</span>
+      <span style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escSafe(it.lote)}">${escSafe(it.titulo)} <span style="color:var(--text3);font-size:11px">${escSafe(it.redes)}</span></span>
+      <input type="date" class="field-input gA-d" value="${v.slice(0,10)}" style="width:140px">
+      <input type="time" class="field-input gA-h" value="${v.slice(11,16)}" style="width:100px">
+    </div>`; };
+  ov.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.4)">
+    <div style="padding:16px 20px 10px;display:flex;align-items:center;gap:10px">
+      <div style="font-size:15px;font-weight:700;flex:1">Reagendar ${itens.length} peça(s)</div>
+      <button id="gA-ok" class="btn btn-primary">Salvar datas</button>
+      <button id="gA-x" class="btn btn-secondary">Cancelar</button>
+    </div>
+    <div style="padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-bottom:1px solid var(--border)">
+      <label style="font-size:11px;color:var(--text3)">Começar em<br><input type="date" id="gA-ini" class="field-input" value="${base}" style="width:140px"></label>
+      <label style="font-size:11px;color:var(--text3)">Horário<br><input type="time" id="gA-hr" class="field-input" value="10:00" style="width:100px"></label>
+      <label style="font-size:11px;color:var(--text3)">A cada<br><select id="gA-int" class="field-input" style="width:120px"><option value="1">1 dia (todo dia)</option><option value="2">2 dias (dia sim, dia não)</option><option value="3">3 dias</option><option value="7">7 dias</option></select></label>
+      <label style="font-size:11px;color:var(--text3)">Peças por dia<br><input type="number" id="gA-pd" class="field-input" value="1" min="1" max="10" style="width:70px"></label>
+      <label style="font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:center;padding-bottom:9px"><input type="checkbox" id="gA-fds"> pular sáb/dom</label>
+      <button id="gA-ap" class="btn btn-secondary">Aplicar ritmo na grade</button>
+    </div>
+    <div id="gA-corpo" style="overflow:auto;padding:4px 20px 16px">${itens.map(linha).join('')}</div>
+  </div>`;
+  document.body.appendChild(ov);
+  const fecha = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') fecha(); };
+  document.addEventListener('keydown', esc);
+  ov.onclick = e => { if (e.target === ov) fecha(); };
+  ov.querySelector('#gA-x').onclick = fecha;
+  ov.querySelector('#gA-ap').onclick = () => {
+    const ini = ov.querySelector('#gA-ini').value, hr = ov.querySelector('#gA-hr').value;
+    const passo = +ov.querySelector('#gA-int').value, pd = Math.max(1, +ov.querySelector('#gA-pd').value || 1);
+    const fds = ov.querySelector('#gA-fds').checked;
+    if (!ini || !hr) { showToast('Escolha a data inicial e o horário.','warn'); return; }
+    let d = new Date(ini + 'T12:00:00'), n = 0;
+    const pula = () => { if (fds) while ([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); };
+    pula();
+    ov.querySelectorAll('.gA-l').forEach(l => {
+      if (n && n % pd === 0) { d.setDate(d.getDate() + passo); pula(); }
+      l.querySelector('.gA-d').value = loc(d).slice(0,10);
+      l.querySelector('.gA-h').value = hr;
+      n++;
+    });
+  };
+  ov.querySelector('#gA-ok').onclick = async () => {
+    const bt = ov.querySelector('#gA-ok'); bt.disabled = true; bt.textContent = 'Salvando…';
+    let erro = null;
+    for (const l of ov.querySelectorAll('.gA-l')) {
+      const it = itens[+l.dataset.i], d = l.querySelector('.gA-d').value, h = l.querySelector('.gA-h').value;
+      if (!d || !h) continue;
+      const { error } = await sb.from('scheduled_post_targets').update({ scheduled_at_override: new Date(d + 'T' + h).toISOString() }).in('id', it.ids);
+      if (error) { erro = error; break; }
+    }
+    if (erro) { showToast('Erro: ' + erro.message,'error'); bt.disabled = false; bt.textContent = 'Salvar datas'; return; }
+    fecha(); showToast(itens.length + ' peça(s) reagendada(s).','success'); renderFila();
+  };
 }
 
 async function filaBulkCancelar(){
