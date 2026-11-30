@@ -2712,7 +2712,7 @@ pdAbertura(false);
 // tela pro "verso" branco (a estrutura atual do SD, repaginada).
 // =====================================================================
 const $ = s => document.querySelector(s);
-window.SD_VERSAO = 'v670 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
+window.SD_VERSAO = 'v671 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
 
 // ---------- carinhas (traço fino, acesas na cor do humor) ----------
 const COR_CARA = { feliz:'var(--verde)', radiante:'var(--verde)', piscada:'var(--azul)',
@@ -6545,7 +6545,7 @@ function socAbreCliente(id){ SOC.cli = id || ''; abrirSocialTodas(); }
 const rdLinha = c => `<div class="ads-linha" style="cursor:pointer;gap:9px" onclick="abrirSocialConta('${esc(c.id)}')">${socAvatar(c, 30)}<div class="c"><div class="n">${esc(c.nome || '')}</div>
   <div class="d">${esc(socProd(c) || 'Empresa toda')}${c.erro ? ' · ' + esc(c.erro) : ''}</div></div><div class="v" style="display:flex;gap:10px;align-items:center">${netIco(c.plataforma, 17)}${c.erro ? '' : `<span>${nf(c.interacoes || 0)}<small>interações</small></span>`}</div></div>`;
 function socCard(c){
-  if (c.carregando) return `<div class="cp-card" style="opacity:.5;pointer-events:none"><div class="t">${socAvatar(c, 38)}<div class="n">${esc(c.nome || '')}</div>${netIco(c.plataforma, 16)}</div><div class="s">lendo na Meta…</div></div>`;
+  if (c.carregando) return `<div class="cp-card" style="opacity:.5;pointer-events:none"><div class="t">${socAvatar(c, 38)}<div class="n">${esc(c.nome || '')}</div>${netIco(c.plataforma, 16)}</div><div class="m"><div><small>Seguidores</small><b>—</b></div><div><small>Alcance</small><b>—</b></div><div><small>Interações</small><b>—</b></div></div><div class="s">lendo na Meta…</div></div>`;
   return `<button class="cp-card" onclick="abrirSocialConta('${esc(c.id)}')"><div class="t">${socAvatar(c, 38)}<div class="n">${esc(c.nome || '')}${socProd(c) ? `<span class="cp-chip" style="margin-left:6px">${esc(socProd(c))}</span>` : ''}</div>${netIco(c.plataforma, 20)}</div>
     ${c.erro ? `<div class="s" style="opacity:.8">${esc(c.erro)}</div>` : `<div class="m"><div><small>Seguidores</small><b>${c.seguidores != null ? nf(c.seguidores) : '—'}</b></div><div><small>Alcance</small><b>${c.alcance != null ? nf(c.alcance) : '—'}</b></div><div><small>Interações</small><b>${c.interacoes != null ? nf(c.interacoes) : '—'}</b></div></div>
     <div class="s">${nf(c.posts)} post${c.posts===1?'':'s'} no período · ${nf(c.curtidas)} curtidas · ${nf(c.comentarios)} comentários</div>`}</button>`;
@@ -6651,7 +6651,7 @@ const FILA_NOTA = {
 };
 function filaItens(tipo){
   const d = PUB.dados || {}, fim = new Date(); fim.setHours(23,59,59,999);
-  const alvo = a => ({ k:'alvo', cliente:a.cliente, plat:a.platform, lugar:a.placement, quando:a.quando, status:a.status, texto:a.scheduled_posts?.caption || '', arte:(a.scheduled_posts?.media_urls || [])[0] || null, erro:a.error_message, link:a.permalink || null, pid:a.platform_post_id || null });
+  const alvo = a => ({ k:'alvo', id:a.id, post:a.post_id, cliente:a.cliente, plat:a.platform, lugar:a.placement, quando:a.quando, status:a.status, texto:a.scheduled_posts?.caption || '', arte:(a.scheduled_posts?.media_urls || [])[0] || null, erro:a.error_message, link:a.permalink || null, pid:a.platform_post_id || null });
   const peca = (x, velho) => ({ k:'peca', cliente:'', plat:null, lugar:x.kind, quando:x.em, status:velho ? 'perdida' : 'sem data', texto:x.title || 'Sem título', arte:null });
   let L = [];
   if (tipo === 'fila') L = (d.todos || []).filter(a => a.status !== 'erro').sort((x, y) => x.quando - y.quando).map(alvo);
@@ -6674,13 +6674,54 @@ function filaCard(x){
       <div class="f"><span>${x.k === 'peca' && !x.quando ? 'sem data de publicação' : (x.status === 'publicado' ? 'saiu ' : x.status === 'perdida' ? 'era para ' : '') + dtc(x.quando)}</span><span class="cp-chip" style="color:${cor}">${esc(st)}</span></div>
       <div class="full">${x.texto ? `<div style="white-space:pre-wrap;margin:6px 0 0">${esc(x.texto)}</div>` : ''}${x.erro ? `<div style="color:var(--rosa);margin-top:6px">✗ ${esc(x.erro)}</div>` : ''}${x.status === 'publicado' ? (x.link ? `<div style="margin-top:8px"><a class="btn" style="min-height:30px" href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir o post na rede</a></div>` : `<div class="nota" style="margin-top:8px">A Meta confirmou a publicação${x.pid ? ' (código ' + esc(String(x.pid).slice(0, 24)) + ')' : ''}, mas não devolveu o endereço do post.${x.lugar === 'stories' ? ' Stories somem em 24 horas.' : ''}</div>`) : ''}</div></div></div>`;
 }
+// Reagendar em grade: uma linha por peça, com ritmo (dia sim/dia não, peças por dia, pular fim de semana)
+function gradeAgenda(tipo){
+  let L = filaItens(tipo || 'fila').filter(x => x.k === 'alvo' && x.status === 'agendado' && x.id); if (SOC.cliF) L = L.filter(x => x.cliente === SOC.cliF);
+  const por = {}; L.forEach(x => { const k = x.post || x.id; (por[k] = por[k] || { ids:[], cliente:x.cliente, texto:x.texto, arte:x.arte, quando:x.quando, redes:[] }).ids.push(x.id); if (!por[k].redes.includes(x.plat)) por[k].redes.push(x.plat); });
+  const it = Object.values(por).sort((a, b) => a.quando - b.quando); GRD.it = it;
+  const loc = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();
+  const amanha = loc(new Date(Date.now() + 864e5)).slice(0, 10);
+  abrirJanela(`<div class="caixa invertida cp" style="padding:16px 18px 18px">
+    <div class="cp-top">${voltaBtn('Fila', "abrirListaPub('" + (tipo || 'fila') + "')")}<span style="flex:1"></span><button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
+    <h3 style="margin:10px 0 0;font-size:22px;font-weight:400">Reagendar em grade</h3>
+    <div class="nota" style="margin:4px 0 10px">${it.length} peça${it.length === 1 ? '' : 's'}${SOC.cliF ? ' de ' + esc(SOC.cliF) : ''}. Defina o ritmo, aplique, ajuste o que precisar e salve.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:-1px;z-index:3;padding:2px 0 8px"><button class="btn cheio cp-b" onclick="gradeSalva()">Salvar datas</button><button class="btn cp-b" onclick="gradeRitmo()">Aplicar ritmo</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+      <label class="nota" style="margin:0">Começar em<br><input type="date" id="gd-ini" class="cp-sel1" value="${amanha}" style="margin:0"></label>
+      <label class="nota" style="margin:0">Horário<br><input type="time" id="gd-hr" class="cp-sel1" value="10:00" style="margin:0"></label>
+      <label class="nota" style="margin:0">A cada<br><select id="gd-int" class="cp-sel1" style="margin:0"><option value="1">todo dia</option><option value="2">dia sim, dia não</option><option value="3">a cada 3 dias</option><option value="7">a cada 7 dias</option></select></label>
+      <label class="nota" style="margin:0">Peças por dia<br><input type="number" id="gd-pd" class="cp-sel1" value="1" min="1" max="10" style="margin:0;width:70px"></label>
+      <label class="nota" style="margin:0 0 10px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="gd-fds"> pular sáb e dom</label></div>
+    <div id="gd-l">${it.map((x, i) => { const v = loc(new Date(x.quando || Date.now()));
+      return `<div class="ads-linha" style="cursor:default;gap:9px;flex-wrap:wrap" data-i="${i}"><span class="nota" style="margin:0;width:22px">${i + 1}</span>${x.cliente ? logoCliente(x.cliente, 26) : ''}
+        <div class="c" style="min-width:120px"><div class="n">${esc(String(x.texto || '(sem legenda)').slice(0, 60))}</div><div class="d">${x.redes.map(r => netIco(r, 13)).join(' ')} ${esc(x.cliente || '')}</div></div>
+        <input type="date" class="cp-sel1 gd-d" value="${v.slice(0, 10)}" style="margin:0"><input type="time" class="cp-sel1 gd-h" value="${v.slice(11, 16)}" style="margin:0"></div>`; }).join('') || '<div class="nota">Nenhuma peça agendada aqui.</div>'}</div>
+  </div>`, true);
+}
+const GRD = { it:[] };
+function gradeRitmo(){
+  const g = id => document.getElementById(id), ini = g('gd-ini').value, hr = g('gd-hr').value, passo = +g('gd-int').value, pd = Math.max(1, +g('gd-pd').value || 1), fds = g('gd-fds').checked;
+  if (!ini || !hr) return toast('Escolha a data inicial e o horário.');
+  const d = new Date(ini + 'T12:00:00'), pula = () => { if (fds) while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() + 1); }; pula();
+  document.querySelectorAll('#gd-l [data-i]').forEach((l, n) => { if (n && n % pd === 0){ d.setDate(d.getDate() + passo); pula(); }
+    l.querySelector('.gd-d').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); l.querySelector('.gd-h').value = hr; });
+}
+async function gradeSalva(){
+  let n = 0;
+  for (const l of document.querySelectorAll('#gd-l [data-i]')){
+    const x = GRD.it[+l.dataset.i], d = l.querySelector('.gd-d').value, h = l.querySelector('.gd-h').value; if (!x || !d || !h) continue;
+    const { error } = await sbR.from('scheduled_post_targets').update({ scheduled_at_override: new Date(d + 'T' + h).toISOString() }).in('id', x.ids);
+    if (error) return toast('Erro ao salvar: ' + error.message); n++;
+  }
+  toast(n + ' peça(s) reagendada(s).'); await carregarPub(true); abrirListaPub('fila');
+}
 function abrirListaPub(tipo){
   const d = PUB.dados; if (!d) return; tipo = tipo || 'fila'; SOC.aba = 'fila';
   if (tipo === 'erro' || tipo === 'fila'){ ['social','publicacao'].forEach(g => NOVIDADES[g]().forEach(x => (VISTOS[g] = VISTOS[g] || {})[x.k] = Date.now())); _salvarVistos(); pintarBolinhas(); }
   let L = filaItens(tipo); if (SOC.cliF) L = L.filter(x => !x.cliente || x.cliente === SOC.cliF);
   const clis = [...new Set(filaItens(tipo).map(x => x.cliente).filter(Boolean))].sort();
   abrirJanela(`<div class="caixa invertida cp" style="padding:20px 18px 18px">
-    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cp-b" onclick="conferirFila()">Conferir fila</button>
+    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cp-b" onclick="gradeAgenda('${tipo}')">Reagendar em grade</button><button class="btn cp-b" onclick="conferirFila()">Conferir fila</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>${socAbas('fila')}
     <div class="ads-per" style="margin:12px 0 6px">${FILA_SUBS.map(([k, n]) => `<button class="${tipo === k ? 'on' : ''}" onclick="abrirListaPub('${k}')">${n} · ${filaQt(k)}</button>`).join('')}</div>
     ${clis.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Cliente" onchange="SOC.cliF=this.value;abrirListaPub('${tipo}')"><option value="">Todos os clientes</option>${clis.map(c => `<option${SOC.cliF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
