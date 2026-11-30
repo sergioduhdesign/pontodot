@@ -677,8 +677,8 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
         </div>
         <div id="fila-contas" style="max-height:34vh;overflow-y:auto;flex-shrink:0;padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
         <div id="fila-filtros" style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap">
-          <select class="filter-sel" id="fila-filter-client" onchange="renderFila()"><option value="">Todos os clientes</option></select>
-          <select class="filter-sel" id="fila-filter-project" onchange="renderFila()"><option value="">Todos os projetos</option></select>
+          <select class="filter-sel" id="fila-filter-client" onchange="filaMudaCliente()"><option value="">Todos os clientes</option></select>
+          <select class="filter-sel" id="fila-filter-project" onchange="desenharFila()"><option value="">Todos os projetos</option></select>
           <select class="filter-sel" id="fila-filter-platform" onchange="desenharFila()">
             <option value="">Todas as redes</option>
             <option value="instagram">Instagram</option>
@@ -6612,18 +6612,33 @@ async function renderFilaCore(){
   filaLotes = Object.values(grupos).sort((a,b) =>
     Math.max(...b.posts.map(p=>+new Date(p.created_at))) - Math.max(...a.posts.map(p=>+new Date(p.created_at))));
 
-  // Popula o filtro de projeto com o que realmente aparece na lista
-  const selProjEl = document.getElementById('fila-filter-project');
-  if (selProjEl) {
-    const projetos = [...new Set(filaLotes.map(g => g.task?.project).filter(Boolean))].sort();
-    const atual = selProjEl.value;
-    selProjEl.innerHTML = '<option value="">Todos os projetos</option>' +
-      projetos.map(p => `<option value="${p}" ${p===atual?'selected':''}>${p}</option>`).join('');
-  }
-
+  filaRefazProjetos();
   desenharFila();
 }
 
+// Os filtros se seguem: cliente escolhido -> só os projetos e as redes DELE
+function filaRefazProjetos(){
+  const sel = document.getElementById('fila-filter-project'); if (!sel) return;
+  const cli = document.getElementById('fila-filter-client')?.value;
+  const projetos = [...new Set((filaLotes||[]).filter(g => !cli || g.clientId === cli).map(g => g.task?.project).filter(Boolean))].sort();
+  const atual = sel.value;
+  sel.innerHTML = '<option value="">Todos os projetos</option>' + projetos.map(p => `<option value="${escSafe(p)}" ${p===atual?'selected':''}>${escSafe(p)}</option>`).join('');
+  if (atual && !projetos.includes(atual)) sel.value = '';
+}
+function filaRefazRedes(){
+  const sel = document.getElementById('fila-filter-platform'); if (!sel) return;
+  const cli = document.getElementById('fila-filter-client')?.value;
+  const tem = new Set((window._filaAtivos || []).filter(x => x.social && (!cli || x.client_id === cli)).map(x => x.tipo));
+  const atual = sel.value, nomes = { instagram:'Instagram', facebook:'Facebook' };
+  const lista = Object.keys(nomes).filter(k => !(window._filaAtivos || []).length || tem.has(k));
+  sel.innerHTML = '<option value="">Todas as redes</option>' + lista.map(k => `<option value="${k}" ${k===atual?'selected':''}>${nomes[k]}</option>`).join('');
+  if (atual && !lista.includes(atual)) sel.value = '';
+}
+function filaMudaCliente(){
+  filaContasSel.clear(); _salvarContasSel();
+  const pj = document.getElementById('fila-filter-project'); if (pj) pj.value = '';
+  filaRefazProjetos(); filaRefazRedes(); desenharFila(); renderContasFila();
+}
 function desenharFila(){
   const body = document.getElementById('fila-body');
   const selCliente  = document.getElementById('fila-filter-client')?.value;
@@ -7089,7 +7104,9 @@ async function renderContasFila(){
         ok: !c.status || ['ativo','active','ok','conectada','connected'].includes(String(c.status).toLowerCase()), social:true })),
     ...(((ra && ra.data)||[]).map(c => ({ tipo:'anuncios', nome:c.nome||c.id, client_id:c.client_id, id:c.id, ok:(c.status_meta==null||Number(c.status_meta)===1), social:false }))),
   ];
-  const porCli = {}; ativos.forEach(x => (porCli[x.client_id||'_'] = porCli[x.client_id||'_'] || []).push(x));
+  window._filaAtivos = ativos; try { filaRefazRedes(); } catch(e){}
+  const cliSel = document.getElementById('fila-filter-client')?.value;
+  const porCli = {}; ativos.filter(x => !cliSel || x.client_id === cliSel).forEach(x => (porCli[x.client_id||'_'] = porCli[x.client_id||'_'] || []).push(x));
   const semCli = porCli['_'] || [], problemas = ativos.filter(x=>!x.ok).length;
   const nClientes = Object.keys(porCli).filter(k=>k!=='_').length;
   const rotulo = t => t==='instagram'?'Instagram':t==='facebook'?'Página do Facebook':'Conta de anúncios';

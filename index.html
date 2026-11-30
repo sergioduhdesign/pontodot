@@ -2712,7 +2712,7 @@ pdAbertura(false);
 // tela pro "verso" branco (a estrutura atual do SD, repaginada).
 // =====================================================================
 const $ = s => document.querySelector(s);
-window.SD_VERSAO = 'v667 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
+window.SD_VERSAO = 'v669 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
 
 // ---------- carinhas (traço fino, acesas na cor do humor) ----------
 const COR_CARA = { feliz:'var(--verde)', radiante:'var(--verde)', piscada:'var(--azul)',
@@ -5266,8 +5266,8 @@ async function carregarPub(forcar){
       atrasados: ok.filter(a => a.status==='agendado' && a.quando < agora - 15*60e3),
     };
     try {
-      const pb = await sbR.from('scheduled_post_targets').select('id,status,platform,placement,scheduled_at_override,scheduled_posts(scheduled_at,caption,client_id,media_urls)').eq('status','publicado').limit(150);
-      PUB.dados.publicados = (pb.data||[]).map(a => ({ ...a, quando: new Date(a.scheduled_at_override || a.scheduled_posts?.scheduled_at || 0).getTime(), cliente: nomeDe(a) })).sort((x,y)=>y.quando-x.quando).slice(0,80);
+      const pb = await sbR.from('scheduled_post_targets').select('id,status,platform,placement,permalink,published_at,platform_post_id,scheduled_at_override,scheduled_posts(scheduled_at,caption,client_id,media_urls)').eq('status','publicado').limit(150);
+      PUB.dados.publicados = (pb.data||[]).map(a => ({ ...a, quando: new Date(a.published_at || a.scheduled_at_override || a.scheduled_posts?.scheduled_at || 0).getTime(), cliente: nomeDe(a) })).sort((x,y)=>y.quando-x.quando).slice(0,80);
     } catch(e){ PUB.dados.publicados = []; }
     // aprovadas que ainda não entraram na fila — sem teto de 60: as velhas ficam separadas das que falta agendar
     try {
@@ -6545,6 +6545,7 @@ function socAbreCliente(id){ SOC.cli = id || ''; abrirSocialTodas(); }
 const rdLinha = c => `<div class="ads-linha" style="cursor:pointer;gap:9px" onclick="abrirSocialConta('${esc(c.id)}')">${socAvatar(c, 30)}<div class="c"><div class="n">${esc(c.nome || '')}</div>
   <div class="d">${esc(socProd(c) || 'Empresa toda')}${c.erro ? ' · ' + esc(c.erro) : ''}</div></div><div class="v" style="display:flex;gap:10px;align-items:center">${netIco(c.plataforma, 17)}${c.erro ? '' : `<span>${nf(c.interacoes || 0)}<small>interações</small></span>`}</div></div>`;
 function socCard(c){
+  if (c.carregando) return `<div class="cp-card" style="opacity:.5;pointer-events:none"><div class="t">${socAvatar(c, 38)}<div class="n">${esc(c.nome || '')}</div>${netIco(c.plataforma, 16)}</div><div class="s">lendo na Meta…</div></div>`;
   return `<button class="cp-card" onclick="abrirSocialConta('${esc(c.id)}')"><div class="t">${socAvatar(c, 38)}<div class="n">${esc(c.nome || '')}${socProd(c) ? `<span class="cp-chip" style="margin-left:6px">${esc(socProd(c))}</span>` : ''}</div>${netIco(c.plataforma, 20)}</div>
     ${c.erro ? `<div class="s" style="opacity:.8">${esc(c.erro)}</div>` : `<div class="m"><div><small>Seguidores</small><b>${c.seguidores != null ? nf(c.seguidores) : '—'}</b></div><div><small>Alcance</small><b>${c.alcance != null ? nf(c.alcance) : '—'}</b></div><div><small>Interações</small><b>${c.interacoes != null ? nf(c.interacoes) : '—'}</b></div></div>
     <div class="s">${nf(c.posts)} post${c.posts===1?'':'s'} no período · ${nf(c.curtidas)} curtidas · ${nf(c.comentarios)} comentários</div>`}</button>`;
@@ -6553,13 +6554,17 @@ function socRepinta(){ const T = document.getElementById('todasCorpo'); if (T &&
 function socPinta(){
   const T = document.getElementById('todasCorpo'); if (!T) return; const ls = socFiltro(), tot = CP.todas = somaSoc(ls), todas = (SOC.contas || []).filter(c => !SOC.cli || c.client_id === SOC.cli);
   const sel = document.getElementById('cpSel'), aberto = sel && sel.style.display === 'flex';
-  const por = {}; ls.forEach(c => { const k = socCli(c) || 'Sem cliente'; (por[k] = por[k] || []).push(c); });
+  // a lista nasce completa (contas ainda não lidas entram como "lendo…"): nada entra por cima nem muda de lugar enquanto a Meta responde
+  const comp = (SOC.contas || []).filter(c => !SOC.cli || c.client_id === SOC.cli).map(c => (SOC.dados || {})[c.id] ? Object.assign({}, SOC.dados[c.id], { product_id: c.product_id || null }) : { id:c.id, nome:c.account_name, plataforma:c.platform, avatar:c.account_avatar_url, client_id:c.client_id, product_id:c.product_id || null, carregando:true });
+  const por = {}; comp.forEach(c => { const k = socCli(c) || 'Sem cliente'; (por[k] = por[k] || []).push(c); });
+  const rolo = T.closest('.j-caixa'), topo = rolo ? rolo.scrollTop : 0;
   T.className = ''; T.dataset.soc = '1';
   T.innerHTML = `<div class="cp-kpis" id="cpKpisTodas">${metCards(tot)}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cp-b" onclick="cpAbreSel()">Escolher informações</button></div><div id="cpSel" class="cp-sel" ${aberto ? 'style="display:flex"' : ''}>${aberto ? metChips() : ''}</div>
     ${Object.keys(por).sort().map(k => { const cs = por[k], prods = [...new Set(cs.map(socProd))].sort();
       return `<div class="ads-sec">${esc(k)}</div>` + prods.map(pn => `${pn || prods.length > 1 ? `<div class="nota" style="margin:6px 0 4px">${esc(pn || 'Empresa toda')}</div>` : ''}${cs.filter(c => socProd(c) === pn).map(socCard).join('')}`).join(''); }).join('') || '<div class="nota">Nenhuma conta.</div>'}
     ${ls.length < todas.length ? `<div class="nota" style="margin-top:8px">Lendo ${todas.length - ls.length} conta${todas.length - ls.length===1?'':'s'} na Meta… (períodos longos demoram mais)</div>` : ''}`;
+  if (rolo) rolo.scrollTop = topo;
 }
 async function abrirSocialTodas(keep){
   setKit('soc'); SOC.aba = 'desemp';
@@ -6646,7 +6651,7 @@ const FILA_NOTA = {
 };
 function filaItens(tipo){
   const d = PUB.dados || {}, fim = new Date(); fim.setHours(23,59,59,999);
-  const alvo = a => ({ k:'alvo', cliente:a.cliente, plat:a.platform, lugar:a.placement, quando:a.quando, status:a.status, texto:a.scheduled_posts?.caption || '', arte:(a.scheduled_posts?.media_urls || [])[0] || null, erro:a.error_message });
+  const alvo = a => ({ k:'alvo', cliente:a.cliente, plat:a.platform, lugar:a.placement, quando:a.quando, status:a.status, texto:a.scheduled_posts?.caption || '', arte:(a.scheduled_posts?.media_urls || [])[0] || null, erro:a.error_message, link:a.permalink || null, pid:a.platform_post_id || null });
   const peca = (x, velho) => ({ k:'peca', cliente:'', plat:null, lugar:x.kind, quando:x.em, status:velho ? 'perdida' : 'sem data', texto:x.title || 'Sem título', arte:null });
   let L = [];
   if (tipo === 'fila') L = (d.todos || []).filter(a => a.status !== 'erro').sort((x, y) => x.quando - y.quando).map(alvo);
@@ -6667,7 +6672,7 @@ function filaCard(x){
     <div class="tx"><div class="t">${x.cliente ? logoCliente(x.cliente, 20) : ''}<b>${esc(x.cliente || 'Peça aprovada')}</b>${x.plat ? netIco(x.plat, 15) : ''}${x.lugar ? `<span class="cp-chip">${esc(x.lugar)}</span>` : ''}</div>
       <div class="d clamp">${esc(x.texto || '(sem legenda)')}</div>
       <div class="f"><span>${x.k === 'peca' && !x.quando ? 'sem data de publicação' : (x.status === 'publicado' ? 'saiu ' : x.status === 'perdida' ? 'era para ' : '') + dtc(x.quando)}</span><span class="cp-chip" style="color:${cor}">${esc(st)}</span></div>
-      <div class="full">${x.texto ? `<div style="white-space:pre-wrap;margin:6px 0 0">${esc(x.texto)}</div>` : ''}${x.erro ? `<div style="color:var(--rosa);margin-top:6px">✗ ${esc(x.erro)}</div>` : ''}</div></div></div>`;
+      <div class="full">${x.texto ? `<div style="white-space:pre-wrap;margin:6px 0 0">${esc(x.texto)}</div>` : ''}${x.erro ? `<div style="color:var(--rosa);margin-top:6px">✗ ${esc(x.erro)}</div>` : ''}${x.status === 'publicado' ? (x.link ? `<div style="margin-top:8px"><a class="btn" style="min-height:30px" href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir o post na rede</a></div>` : `<div class="nota" style="margin-top:8px">A Meta confirmou a publicação${x.pid ? ' (código ' + esc(String(x.pid).slice(0, 24)) + ')' : ''}, mas não devolveu o endereço do post.${x.lugar === 'stories' ? ' Stories somem em 24 horas.' : ''}</div>`) : ''}</div></div></div>`;
 }
 function abrirListaPub(tipo){
   const d = PUB.dados; if (!d) return; tipo = tipo || 'fila'; SOC.aba = 'fila';
