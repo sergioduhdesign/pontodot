@@ -7003,11 +7003,13 @@ function filaBulkPublicarAgora(){
 function filaBulkReagendar(){
   const itens = [];
   filaLotes.filter(g => filaSelecionados.has(g.setId)).forEach(g => g.posts.forEach(p => {
-    const al = p.alvos.filter(a => a.status === 'agendado');
-    if (!al.length) return;
-    const q = al.map(a => a.scheduled_at_override).find(Boolean) || p.scheduled_at;
-    itens.push({ ids: al.map(a => a.id), titulo: p.itemTitulo || '(peça)', lote: g.titulo || '', quando: q ? new Date(q).getTime() : 0,
-                 redes: [...new Set(al.map(a => a.platform))].join(' · ') });
+    [true, false].forEach(sto => {
+      const al = p.alvos.filter(a => a.status === 'agendado' && /stor/i.test(a.placement || '') === sto);
+      if (!al.length) return;
+      const q = al.map(a => a.scheduled_at_override).find(Boolean) || p.scheduled_at;
+      itens.push({ ids: al.map(a => a.id), titulo: p.itemTitulo || '(peça)', lote: g.setId, loteNome: g.titulo || '', sto,
+                   quando: q ? new Date(q).getTime() : 0, redes: [...new Set(al.map(a => a.platform))].join(' · ') });
+    });
   }));
   if (!itens.length) { showToast('Nada agendado pra reagendar nessa seleção.','warn'); return; }
   abrirGradeAgenda(itens);
@@ -7016,14 +7018,15 @@ function filaBulkReagendar(){
 // Grade de reagendamento: uma linha por peça, data e hora editáveis, e um
 // gerador de ritmo (dia sim/dia não, peças por dia, pular fim de semana).
 function abrirGradeAgenda(itens){
-  itens.sort((a,b) => a.quando - b.quando);
+  const nat = (a,b) => String(a).localeCompare(String(b),'pt-BR',{numeric:true});
+  itens.sort((a,b) => nat(a.lote,b.lote) || nat(a.titulo,b.titulo) || a.quando - b.quando);
   const loc = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString();
   const base = loc(new Date(Date.now() + 86400000)).slice(0,10);
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:99700;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)';
-  const linha = (it,i) => { const v = it.quando ? loc(new Date(it.quando)) : loc(new Date()); return `<div class="gA-l" data-i="${i}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+  const linha = (it,i) => { const v = it.quando ? loc(new Date(it.quando)) : loc(new Date()); return `<div class="gA-l" data-i="${i}" data-t="${it.sto ? 's' : 'p'}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
       <span style="width:24px;font-size:11px;color:var(--text3);text-align:right">${i+1}</span>
-      <span style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escSafe(it.lote)}">${escSafe(it.titulo)} <span style="color:var(--text3);font-size:11px">${escSafe(it.redes)}</span></span>
+      <span style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escSafe(it.lote)}">${escSafe(it.titulo)} <span style="color:var(--text3);font-size:11px">${it.sto ? 'story' : 'post'} · ${escSafe(it.redes)}</span></span>
       <input type="date" class="field-input gA-d" value="${v.slice(0,10)}" style="width:140px">
       <input type="time" class="field-input gA-h" value="${v.slice(11,16)}" style="width:100px">
     </div>`; };
@@ -7034,11 +7037,13 @@ function abrirGradeAgenda(itens){
       <button id="gA-x" class="btn btn-secondary">Cancelar</button>
     </div>
     <div style="padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-bottom:1px solid var(--border)">
+      <label style="font-size:11px;color:var(--text3)">Tipo<br><select id="gA-tipo" class="field-input" style="width:150px"><option value="">Tudo</option><option value="p">Postagens</option><option value="s">Stories</option></select></label>
       <label style="font-size:11px;color:var(--text3)">Começar em<br><input type="date" id="gA-ini" class="field-input" value="${base}" style="width:140px"></label>
       <label style="font-size:11px;color:var(--text3)">Horário<br><input type="time" id="gA-hr" class="field-input" value="10:00" style="width:100px"></label>
       <label style="font-size:11px;color:var(--text3)">A cada<br><select id="gA-int" class="field-input" style="width:120px"><option value="1">1 dia (todo dia)</option><option value="2">2 dias (dia sim, dia não)</option><option value="3">3 dias</option><option value="7">7 dias</option></select></label>
       <label style="font-size:11px;color:var(--text3)">Peças por dia<br><input type="number" id="gA-pd" class="field-input" value="1" min="1" max="10" style="width:70px"></label>
       <label style="font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:center;padding-bottom:9px"><input type="checkbox" id="gA-fds"> pular sáb/dom</label>
+      <label style="font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:center;padding-bottom:9px"><input type="checkbox" id="gA-conj" checked> stories no dia do post (1º story com 1º post de cada lote)</label>
       <button id="gA-ap" class="btn btn-secondary">Aplicar ritmo na grade</button>
     </div>
     <div id="gA-corpo" style="overflow:auto;padding:4px 20px 16px">${itens.map(linha).join('')}</div>
@@ -7049,20 +7054,26 @@ function abrirGradeAgenda(itens){
   document.addEventListener('keydown', esc);
   ov.onclick = e => { if (e.target === ov) fecha(); };
   ov.querySelector('#gA-x').onclick = fecha;
+  ov.querySelector('#gA-tipo').onchange = e => { const t = e.target.value; ov.querySelectorAll('.gA-l').forEach(l => { l.style.display = !t || l.dataset.t === t ? '' : 'none'; }); };
   ov.querySelector('#gA-ap').onclick = () => {
     const ini = ov.querySelector('#gA-ini').value, hr = ov.querySelector('#gA-hr').value;
     const passo = +ov.querySelector('#gA-int').value, pd = Math.max(1, +ov.querySelector('#gA-pd').value || 1);
     const fds = ov.querySelector('#gA-fds').checked;
     if (!ini || !hr) { showToast('Escolha a data inicial e o horário.','warn'); return; }
-    let d = new Date(ini + 'T12:00:00'), n = 0;
-    const pula = () => { if (fds) while ([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); };
-    pula();
-    ov.querySelectorAll('.gA-l').forEach(l => {
-      if (n && n % pd === 0) { d.setDate(d.getDate() + passo); pula(); }
-      l.querySelector('.gA-d').value = loc(d).slice(0,10);
-      l.querySelector('.gA-h').value = hr;
-      n++;
-    });
+    const d = new Date(ini + 'T12:00:00');
+    const pula = () => { if (fds) while ([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); }; pula();
+    const vis = [...ov.querySelectorAll('.gA-l')].filter(l => l.style.display !== 'none');
+    let un;
+    if (ov.querySelector('#gA-conj').checked && vis.some(l => l.dataset.t === 's') && vis.some(l => l.dataset.t === 'p')) {
+      un = []; const lotes = {};
+      vis.forEach(l => { const k = itens[+l.dataset.i].lote || ''; (lotes[k] = lotes[k] || { p:[], s:[] })[l.dataset.t].push(l); });
+      Object.keys(lotes).sort().forEach(k => { const { p, s } = lotes[k];
+        if (!p.length) { s.forEach(l => un.push([l])); return; }
+        p.forEach((l, i) => un.push([l].concat(i === p.length - 1 ? s.slice(i) : s.slice(i, i + 1)))); });
+      const box = ov.querySelector('#gA-corpo'); un.forEach(u => u.forEach(l => box.appendChild(l)));
+    } else un = vis.map(l => [l]);
+    un.forEach((u, n) => { if (n && n % pd === 0) { d.setDate(d.getDate() + passo); pula(); }
+      u.forEach(l => { l.querySelector('.gA-d').value = loc(d).slice(0,10); l.querySelector('.gA-h').value = hr; }); });
   };
   ov.querySelector('#gA-ok').onclick = async () => {
     const bt = ov.querySelector('#gA-ok'); bt.disabled = true; bt.textContent = 'Salvando…';
