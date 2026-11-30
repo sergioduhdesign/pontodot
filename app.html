@@ -7015,8 +7015,9 @@ function filaBulkReagendar(){
   abrirGradeAgenda(itens);
 }
 
-// Grade de reagendamento: uma linha por peça, data e hora editáveis, e um
-// gerador de ritmo (dia sim/dia não, peças por dia, pular fim de semana).
+// Grade de reagendamento: janela grande e redimensionável, tabela com cabeçalho fixo,
+// ritmo (dia sim/dia não, peças por dia, pular fim de semana, story junto do post)
+// e ida e volta por Excel.
 function abrirGradeAgenda(itens){
   const nat = (a,b) => String(a).localeCompare(String(b),'pt-BR',{numeric:true});
   itens.sort((a,b) => nat(a.lote,b.lote) || nat(a.titulo,b.titulo) || a.quando - b.quando);
@@ -7024,61 +7025,116 @@ function abrirGradeAgenda(itens){
   const base = loc(new Date(Date.now() + 86400000)).slice(0,10);
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;z-index:99700;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)';
-  const linha = (it,i) => { const v = it.quando ? loc(new Date(it.quando)) : loc(new Date()); return `<div class="gA-l" data-i="${i}" data-t="${it.sto ? 's' : 'p'}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span style="width:24px;font-size:11px;color:var(--text3);text-align:right">${i+1}</span>
-      <span style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escSafe(it.lote)}">${escSafe(it.titulo)} <span style="color:var(--text3);font-size:11px">${it.sto ? 'story' : 'post'} · ${escSafe(it.redes)}</span></span>
-      <input type="date" class="field-input gA-d" value="${v.slice(0,10)}" style="width:140px">
-      <input type="time" class="field-input gA-h" value="${v.slice(11,16)}" style="width:100px">
-    </div>`; };
-  ov.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.4)">
-    <div style="padding:16px 20px 10px;display:flex;align-items:center;gap:10px">
-      <div style="font-size:15px;font-weight:700;flex:1">Reagendar ${itens.length} peça(s)</div>
+  const lab = 'font-size:11px;color:var(--text3);display:flex;flex-direction:column;gap:3px';
+  const linha = (it,i) => { const v = it.quando ? loc(new Date(it.quando)) : loc(new Date());
+    return `<tr class="gA-l" data-i="${i}" data-t="${it.sto ? 's' : 'p'}">
+      <td class="gA-n">${i+1}</td>
+      <td class="gA-lote" title="${escSafe(it.loteNome)}">${escSafe(it.loteNome || '—')}</td>
+      <td class="gA-pec">${escSafe(it.titulo)}</td>
+      <td><span class="gA-tp ${it.sto ? 'st' : ''}">${it.sto ? 'story' : 'post'}</span></td>
+      <td class="gA-rd">${escSafe(it.redes)}</td>
+      <td><input type="date" class="field-input gA-d" value="${v.slice(0,10)}"></td>
+      <td><input type="time" class="field-input gA-h" value="${v.slice(11,16)}"></td></tr>`; };
+  ov.innerHTML = `<style>
+    .gA-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:min(1180px,96vw);height:min(86vh,820px);min-width:560px;min-height:380px;max-width:98vw;max-height:96vh;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+    .gA-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border)}
+    .gA-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+    .gA-bar .field-input{height:34px}
+    .gA-rolo{flex:1;min-height:0;overflow:auto;padding:0 20px 14px}
+    .gA-t{width:100%;border-collapse:collapse;font-size:12.5px}
+    .gA-t th{position:sticky;top:0;background:var(--surface);z-index:2;text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--border)}
+    .gA-t td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+    .gA-n{width:34px;color:var(--text3);text-align:right}.gA-lote{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)}
+    .gA-pec{min-width:160px;font-weight:600}.gA-rd{color:var(--text3);font-size:11.5px;white-space:nowrap}
+    .gA-tp{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface3);color:var(--text2)}.gA-tp.st{background:#7c3aed22;color:#7c3aed}
+    .gA-t .field-input{height:32px;padding:0 8px}
+    .gA-grip{font-size:10.5px;color:var(--text3);text-align:right;padding:4px 10px}
+    @media(max-width:700px){.gA-box{min-width:0;width:98vw;height:94vh}.gA-lote,.gA-rd{display:none}}
+  </style>
+  <div class="gA-box">
+    <div class="gA-cab">
+      <div style="font-size:16px;font-weight:700;flex:1;min-width:180px">Reagendar ${itens.length} peça${itens.length===1?'':'s'}</div>
       <button id="gA-ok" class="btn btn-primary">Salvar datas</button>
+      <button id="gA-xd" class="btn btn-secondary">Baixar grade em Excel</button>
+      <button id="gA-xu" class="btn btn-secondary">Subir reagendamento Excel</button>
+      <input type="file" id="gA-xf" accept=".xlsx,.xls" style="display:none">
       <button id="gA-x" class="btn btn-secondary">Cancelar</button>
     </div>
-    <div style="padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-bottom:1px solid var(--border)">
-      <label style="font-size:11px;color:var(--text3)">Tipo<br><select id="gA-tipo" class="field-input" style="width:150px"><option value="">Tudo</option><option value="p">Postagens</option><option value="s">Stories</option></select></label>
-      <label style="font-size:11px;color:var(--text3)">Começar em<br><input type="date" id="gA-ini" class="field-input" value="${base}" style="width:140px"></label>
-      <label style="font-size:11px;color:var(--text3)">Horário<br><input type="time" id="gA-hr" class="field-input" value="10:00" style="width:100px"></label>
-      <label style="font-size:11px;color:var(--text3)">A cada<br><select id="gA-int" class="field-input" style="width:120px"><option value="1">1 dia (todo dia)</option><option value="2">2 dias (dia sim, dia não)</option><option value="3">3 dias</option><option value="7">7 dias</option></select></label>
-      <label style="font-size:11px;color:var(--text3)">Peças por dia<br><input type="number" id="gA-pd" class="field-input" value="1" min="1" max="10" style="width:70px"></label>
-      <label style="font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:center;padding-bottom:9px"><input type="checkbox" id="gA-fds"> pular sáb/dom</label>
-      <label style="font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:center;padding-bottom:9px"><input type="checkbox" id="gA-conj" checked> stories no dia do post (1º story com 1º post de cada lote)</label>
-      <button id="gA-ap" class="btn btn-secondary">Aplicar ritmo na grade</button>
+    <div class="gA-bar">
+      <label style="${lab}">Tipo<select id="gA-tipo" class="field-input" style="width:130px"><option value="">Tudo</option><option value="p">Postagens</option><option value="s">Stories</option></select></label>
+      <label style="${lab}">Começar em<input type="date" id="gA-ini" class="field-input" value="${base}" style="width:140px"></label>
+      <label style="${lab}">Horário<input type="time" id="gA-hr" class="field-input" value="10:00" style="width:100px"></label>
+      <label style="${lab}">A cada<select id="gA-int" class="field-input" style="width:170px"><option value="1">todo dia</option><option value="2">dia sim, dia não</option><option value="3">a cada 3 dias</option><option value="7">a cada 7 dias</option></select></label>
+      <label style="${lab}">Peças por dia<input type="number" id="gA-pd" class="field-input" value="1" min="1" max="10" style="width:80px"></label>
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="gA-fds"> pular sáb e dom</label>
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="gA-conj" checked> story no dia do post</label>
+      <button id="gA-ap" class="btn btn-secondary" style="height:34px">Aplicar ritmo</button>
     </div>
-    <div id="gA-corpo" style="overflow:auto;padding:4px 20px 16px">${itens.map(linha).join('')}</div>
+    <div class="gA-rolo" id="gA-corpo"><table class="gA-t"><thead><tr><th></th><th>Lote</th><th>Peça</th><th>Tipo</th><th>Redes</th><th>Data</th><th>Hora</th></tr></thead><tbody id="gA-tb">${itens.map(linha).join('')}</tbody></table></div>
+    <div class="gA-grip">arraste o canto para redimensionar</div>
   </div>`;
   document.body.appendChild(ov);
   const fecha = () => { ov.remove(); document.removeEventListener('keydown', esc); };
   const esc = e => { if (e.key === 'Escape') fecha(); };
   document.addEventListener('keydown', esc);
   ov.onclick = e => { if (e.target === ov) fecha(); };
-  ov.querySelector('#gA-x').onclick = fecha;
-  ov.querySelector('#gA-tipo').onchange = e => { const t = e.target.value; ov.querySelectorAll('.gA-l').forEach(l => { l.style.display = !t || l.dataset.t === t ? '' : 'none'; }); };
-  ov.querySelector('#gA-ap').onclick = () => {
-    const ini = ov.querySelector('#gA-ini').value, hr = ov.querySelector('#gA-hr').value;
-    const passo = +ov.querySelector('#gA-int').value, pd = Math.max(1, +ov.querySelector('#gA-pd').value || 1);
-    const fds = ov.querySelector('#gA-fds').checked;
+  const q = s => ov.querySelector(s), linhas = () => [...ov.querySelectorAll('.gA-l')];
+  q('#gA-x').onclick = fecha;
+  q('#gA-tipo').onchange = e => { const t = e.target.value; linhas().forEach(l => { l.style.display = !t || l.dataset.t === t ? '' : 'none'; }); };
+  q('#gA-ap').onclick = () => {
+    const ini = q('#gA-ini').value, hr = q('#gA-hr').value, passo = +q('#gA-int').value, pd = Math.max(1, +q('#gA-pd').value || 1), fds = q('#gA-fds').checked;
     if (!ini || !hr) { showToast('Escolha a data inicial e o horário.','warn'); return; }
-    const d = new Date(ini + 'T12:00:00');
-    const pula = () => { if (fds) while ([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); }; pula();
-    const vis = [...ov.querySelectorAll('.gA-l')].filter(l => l.style.display !== 'none');
-    let un;
-    if (ov.querySelector('#gA-conj').checked && vis.some(l => l.dataset.t === 's') && vis.some(l => l.dataset.t === 'p')) {
+    const d = new Date(ini + 'T12:00:00'), pula = () => { if (fds) while ([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); }; pula();
+    const vis = linhas().filter(l => l.style.display !== 'none'); let un;
+    if (q('#gA-conj').checked && vis.some(l => l.dataset.t === 's') && vis.some(l => l.dataset.t === 'p')) {
       un = []; const lotes = {};
       vis.forEach(l => { const k = itens[+l.dataset.i].lote || ''; (lotes[k] = lotes[k] || { p:[], s:[] })[l.dataset.t].push(l); });
       Object.keys(lotes).sort().forEach(k => { const { p, s } = lotes[k];
         if (!p.length) { s.forEach(l => un.push([l])); return; }
         p.forEach((l, i) => un.push([l].concat(i === p.length - 1 ? s.slice(i) : s.slice(i, i + 1)))); });
-      const box = ov.querySelector('#gA-corpo'); un.forEach(u => u.forEach(l => box.appendChild(l)));
+      const tb = q('#gA-tb'); un.forEach(u => u.forEach(l => tb.appendChild(l)));
     } else un = vis.map(l => [l]);
     un.forEach((u, n) => { if (n && n % pd === 0) { d.setDate(d.getDate() + passo); pula(); }
       u.forEach(l => { l.querySelector('.gA-d').value = loc(d).slice(0,10); l.querySelector('.gA-h').value = hr; }); });
   };
-  ov.querySelector('#gA-ok').onclick = async () => {
-    const bt = ov.querySelector('#gA-ok'); bt.disabled = true; bt.textContent = 'Salvando…';
+  // EXCEL: baixa a grade como está na tela; sobe o arquivo editado e preenche a grade (você confere e salva)
+  const br = iso => iso ? iso.split('-').reverse().join('/') : '';
+  q('#gA-xd').onclick = () => {
+    if (typeof XLSX === 'undefined') { showToast('Biblioteca de Excel não carregou. Recarregue a página.','error'); return; }
+    const rows = [['Chave','Lote','Peça','Tipo','Redes','Data (dd/mm/aaaa)','Hora (hh:mm)']];
+    linhas().forEach(l => { const it = itens[+l.dataset.i];
+      rows.push([it.ids.join(','), it.loteNome || '', it.titulo, it.sto ? 'story' : 'post', it.redes, br(l.querySelector('.gA-d').value), l.querySelector('.gA-h').value]); });
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch:12},{wch:28},{wch:34},{wch:8},{wch:22},{wch:18},{wch:12}];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Reagendamento');
+    XLSX.writeFile(wb, 'reagendamento.xlsx');
+  };
+  q('#gA-xu').onclick = () => q('#gA-xf').click();
+  q('#gA-xf').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (typeof XLSX === 'undefined') { showToast('Biblioteca de Excel não carregou. Recarregue a página.','error'); return; }
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), { type:'array', cellDates:true });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' });
+      const porChave = {}; itens.forEach((it,i) => { porChave[it.ids.join(',')] = i; });
+      const pad = n => String(n).padStart(2,'0');
+      const data = v => { if (v instanceof Date) return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
+        if (typeof v === 'number') { const d = new Date(Math.round((v - 25569) * 864e5)); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+        v = String(v).trim(); let m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) return (m[3].length===2?'20'+m[3]:m[3])+'-'+pad(m[2])+'-'+pad(m[1]);
+        m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; };
+      const hora = v => { if (v instanceof Date) return pad(v.getHours())+':'+pad(v.getMinutes());
+        if (typeof v === 'number') { const t = Math.round((v % 1) * 1440); return pad(Math.floor(t/60))+':'+pad(t%60); }
+        const m = String(v).trim().match(/^(\d{1,2})[:h.](\d{2})/); return m ? pad(m[1])+':'+m[2] : ''; };
+      let ok = 0, sem = 0;
+      rows.slice(1).forEach(r => { const i = porChave[String(r[0]).trim()]; if (i == null) { if (String(r[0]).trim()) sem++; return; }
+        const l = ov.querySelector('.gA-l[data-i="'+i+'"]'), d = data(r[5]), h = hora(r[6]); if (!l || !d) return;
+        l.querySelector('.gA-d').value = d; if (h) l.querySelector('.gA-h').value = h; ok++; });
+      showToast(ok + ' linha(s) atualizada(s) pela planilha' + (sem ? ` · ${sem} sem correspondência (peça já mudou?)` : '') + '. Confira e clique em Salvar datas.', ok ? 'success' : 'warn');
+    } catch(err) { showToast('Não consegui ler a planilha: ' + err.message,'error'); }
+  };
+  q('#gA-ok').onclick = async () => {
+    const bt = q('#gA-ok'); bt.disabled = true; bt.textContent = 'Salvando…';
     let erro = null;
-    for (const l of ov.querySelectorAll('.gA-l')) {
+    for (const l of linhas()) {
       const it = itens[+l.dataset.i], d = l.querySelector('.gA-d').value, h = l.querySelector('.gA-h').value;
       if (!d || !h) continue;
       const { error } = await sb.from('scheduled_post_targets').update({ scheduled_at_override: new Date(d + 'T' + h).toISOString() }).in('id', it.ids);
