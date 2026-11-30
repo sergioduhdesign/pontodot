@@ -274,7 +274,7 @@ body.carregando .nl-skel{display:block}
       <small>JPG, PNG, WEBP, MP4, MOV ou PDF · vídeos de até 60 s (imagens e vídeos pesados são otimizados sozinhos)</small>
     </div>
     <div style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" id="btnGrandes" title="Vídeo acima de 60 s ou arquivo pesado">⬆ Arquivos grandes</button></div>
-    <input type="file" id="inSoltas" multiple accept="image/*,video/*,.pdf" class="hide">
+    <input type="file" id="inSoltas" multiple accept="image/*,video/*,.pdf,.xlsx" class="hide">
     <input type="file" id="inGrandes" multiple accept="video/*,image/*,.pdf" class="hide">
     <div class="nl-prog" id="progSoltas"><i id="progSoltasBar"></i></div>
   </div>
@@ -288,17 +288,16 @@ body.carregando .nl-skel{display:block}
       <a href="/SD_modelo_campanha_setup.xlsx" download style="color:inherit;font-weight:700">Excel de campanha</a> (público, verba, anúncios).
       Sem Excel, aceito .txt (legenda) ou o .docx da semana. Depois é só conferir.
     </p>
-    <p class="hint">Só texto, sem artes? <a id="lkCopy" href="#" style="color:inherit;font-weight:700">Subir só a copy (Excel de texto)</a>.</p>
-    <script>(function(){var a=document.getElementById('lkCopy');if(a)a.href='/subir-copy.html'+location.search;})();</script>
+    <p class="hint">Só o Excel de texto (copy)? Pode soltar aqui também: eu abro o envio de copy sozinho.</p>
     <input type="hidden" id="selPag" value="auto">
     <button class="btn btn-primary" id="btnLerDrive" style="display:none;width:100%;justify-content:center;height:44px">
       ⇣ Ler a entrega da IA no Drive</button>
     <div class="nl-drop" id="dropZip">
       <div class="ic">▤</div>
-      <b>Arraste o .zip aqui</b>
+      <b>Arraste o .zip aqui (ou o Excel de copy)</b>
       <small>ou clique para escolher · um zip com toda a estrutura de pastas</small>
     </div>
-    <input type="file" id="inZip" accept=".zip" class="hide">
+    <input type="file" id="inZip" accept=".zip,.xlsx" class="hide">
     <div id="zipStatus" class="hint" style="display:none;margin-top:10px"></div>
     <div id="zipLista" style="margin-top:14px"></div>
   </div>
@@ -524,10 +523,12 @@ function dropzone(zone, input, cb){
   });
 }
 
-dropzone(el('dropSoltas'), el('inSoltas'), f => receberSoltas(f));
+// Excel de texto (copy) solto em qualquer lugar do envio: abre o envio de copy, sem a pessoa escolher caminho
+function soCopy(f){ if (f && f.length && f.every(x => /\.xlsx$/i.test(x.name))){ location.href = '/subir-copy.html' + location.search; return true; } return false; }
+dropzone(el('dropSoltas'), el('inSoltas'), f => { if (!soCopy(f)) receberSoltas(f.filter(x => !/\.xlsx$/i.test(x.name))); });
 el('btnGrandes').onclick = () => el('inGrandes').click();
 el('inGrandes').onchange = () => { const f = [...el('inGrandes').files]; el('inGrandes').value = ''; if (f.length) receberSoltas(f, true); };
-dropzone(el('dropZip'), el('inZip'), f => { if (!f[0]) return; receberZip(f[0]); });
+dropzone(el('dropZip'), el('inZip'), f => { if (!f[0]) return; if (soCopy(f)) return; receberZip(f.find(x => /\.zip$/i.test(x.name)) || f[0]); });
 el('btnLerDrive').onclick = receberDrive;
 
 // ============================================================
