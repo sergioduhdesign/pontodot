@@ -1642,42 +1642,152 @@ async function abrirAgendamento(){
   } catch(e) {}
   const contaMarcada = id => !cfgAuto || !(cfgAuto.contas || []).length || cfgAuto.contas.includes(id);
 
+  const nat = (x, y) => String(x).localeCompare(String(y), 'pt-BR', { numeric:true });
+  pendentes.sort((x, y) => nat(x.title || x.headline || '', y.title || y.headline || '') || (AP.quando(x.publish_at) || 0) - (AP.quando(y.publish_at) || 0));
+  const fmtD = d => { const p = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(d);
+    const g = t => (p.find(x => x.type === t) || {}).value; return { d:`${g('year')}-${g('month')}-${g('day')}`, h:`${g('hour')}:${g('minute')}` }; };
+  const agora = Date.now(), amanha = fmtD(new Date(agora + 864e5)).d;
+  const nomeItem = it => it.title || it.headline || (it.caption || '').slice(0, 50) || '(peça)';
+  const linha = (it, i) => { const q = AP.quando(it.publish_at), f = q ? fmtD(q) : { d:'', h:'' }, sto = it.kind === 'stories';
+    return `<tr class="gA-l" data-i="${i}" data-t="${sto ? 's' : 'p'}">
+      <td><input type="checkbox" class="gA-c" checked></td><td class="gA-n">${i + 1}</td>
+      <td class="gA-pec" title="${esc(nomeItem(it))}">${esc(nomeItem(it))}</td>
+      <td><span class="gA-tp ${sto ? 'st' : ''}">${esc(it.kind)}</span></td>
+      <td><input type="date" class="field-input gA-d" value="${f.d}"></td><td><input type="time" class="field-input gA-h" value="${f.h}"></td>
+      <td class="gA-s"></td>
+      <td><button class="btn btn-secondary gA-del" style="color:#dc2626;padding:4px 10px">Excluir</button></td></tr>`; };
+  const lab = 'font-size:11px;color:var(--text3);display:flex;flex-direction:column;gap:3px';
   const ov = document.createElement('div');
-  ov.style.cssText = `position:fixed;inset:0;z-index:99600;display:flex;align-items:center;
-    justify-content:center;padding:24px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)`;
-  ov.innerHTML = `
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
-                max-width:400px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.4)">
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px">${pendentes.length ? `Agendar ${pendentes.length} peça(s)` : 'Tudo aprovado já está na fila'}</div>
-      <div style="font-size:12.5px;color:var(--text3);line-height:1.5;margin-bottom:16px">
-        Cada peça publica na data que veio da planilha. Escolha em quais contas.</div>
-      ${semArte ? `<div style="font-size:12px;color:var(--text3);margin:-8px 0 14px;padding:8px 10px;border-radius:8px;
-                    background:var(--surface2,rgba(127,127,127,.08))">⚠️ ${semArte} peça(s) sem arte ficaram de fora — só texto não publica.</div>` : ''}
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
-        ${contas.map(c => `
-          <label style="display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);
-                        border-radius:9px;cursor:pointer">
-            <input type="checkbox" class="ag-conta" value="${c.id}" data-platform="${c.platform}" ${contaMarcada(c.id) ? 'checked' : ''}
-              style="width:16px;height:16px">
-            <span style="font-size:13px">${c.platform === 'instagram' ? '📷' : '📘'} ${c.account_name}</span>
-          </label>`).join('')}
-      </div>
-      ${cfgAuto ? `<label style="display:flex;gap:9px;align-items:flex-start;padding:10px 11px;margin:-6px 0 16px;border-radius:9px;
-                    background:var(--surface2,rgba(127,127,127,.08));cursor:pointer;font-size:12.5px;line-height:1.45">
-        <input type="checkbox" id="agAuto" ${cfgAuto.agendar_sozinho ? 'checked' : ''} style="width:16px;height:16px;margin-top:1px;flex-shrink:0">
-        <span><b>Agendar sozinho daqui pra frente</b><br><span style="color:var(--text3)">Toda peça aprovada deste cliente, com data,
-        entra na fila nestas contas — sem abrir esta janela. Peça sem data ou com a data já passada espera você.</span></span>
-      </label>` : ''}
-      <div style="display:flex;gap:8px">
-        <button id="agCancel" class="btn btn-secondary" style="flex:1;justify-content:center">Cancelar</button>
-        <button id="agConfirm" class="btn btn-primary" style="flex:1;justify-content:center;background:#16a34a;border-color:#16a34a">Confirmar</button>
-      </div>
-    </div>`;
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,10,12,.55);backdrop-filter:blur(6px)';
+  ov.innerHTML = `<style>
+    .gA-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:min(1180px,96vw);height:min(88vh,860px);min-width:560px;min-height:380px;max-width:98vw;max-height:96vh;display:flex;flex-direction:column;overflow:hidden;resize:both;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+    .gA-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border)}
+    .gA-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+    .gA-bar .field-input{height:34px}
+    .gA-aviso{margin:10px 20px 0;padding:9px 12px;border-radius:9px;font-size:12.5px;line-height:1.5}
+    .gA-rolo{flex:1;min-height:0;overflow:auto;padding:0 20px 14px}
+    .gA-t{width:100%;border-collapse:collapse;font-size:12.5px}
+    .gA-t th{position:sticky;top:0;background:var(--surface);z-index:2;text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--border)}
+    .gA-t td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+    .gA-n{width:30px;color:var(--text3);text-align:right}.gA-pec{min-width:160px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .gA-tp{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface3);color:var(--text2)}.gA-tp.st{background:#7c3aed22;color:#7c3aed}
+    .gA-t .field-input{height:32px;padding:0 8px}.gA-s{font-size:11.5px;font-weight:600;white-space:nowrap}
+    .gA-contas{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--border);align-items:center}
+    .gA-contas label{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:12.5px}
+    .gA-grip{font-size:10.5px;color:var(--text3);text-align:right;padding:4px 10px}
+    @media(max-width:700px){.gA-box{min-width:0;width:98vw;height:94vh}}
+  </style>
+  <div class="gA-box">
+    <div class="gA-cab">
+      <div style="font-size:16px;font-weight:700;flex:1;min-width:200px">${pendentes.length ? `Agendar ${pendentes.length} peça(s) aprovada(s)` : 'Tudo aprovado já está na fila'}</div>
+      <button id="agConfirm" class="btn btn-primary" style="background:#16a34a;border-color:#16a34a">Confirmar agendamento</button>
+      <button id="gA-xd" class="btn btn-secondary">Baixar grade em Excel</button>
+      <button id="gA-xu" class="btn btn-secondary">Subir reagendamento Excel</button>
+      <input type="file" id="gA-xf" accept=".xlsx,.xls" style="display:none">
+      <button id="agCancel" class="btn btn-secondary">Cancelar</button>
+    </div>
+    <div class="gA-contas"><span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Publicar em</span>
+      ${contas.map(c => `<label><input type="checkbox" class="ag-conta" value="${c.id}" data-platform="${c.platform}" ${contaMarcada(c.id) ? 'checked' : ''}> ${esc(c.platform === 'instagram' ? 'Instagram' : 'Facebook')} · ${esc(c.account_name)}</label>`).join('')}
+      ${cfgAuto ? `<label style="margin-left:auto"><input type="checkbox" id="agAuto" ${cfgAuto.agendar_sozinho ? 'checked' : ''}> agendar sozinho daqui pra frente (peça sem data ou passada espera você)</label>` : ''}</div>
+    ${semArte ? `<div class="gA-aviso" style="background:var(--surface2)">${semArte} peça(s) sem arte ficaram de fora: só texto não publica.</div>` : ''}
+    ${pendentes.length ? `<div class="gA-aviso" id="gA-av"></div>
+    <div class="gA-bar">
+      <label style="${lab}">Tipo<select id="gA-tipo" class="field-input" style="width:130px"><option value="">Tudo</option><option value="p">Postagens</option><option value="s">Stories</option></select></label>
+      <label style="${lab}">Começar em<input type="date" id="gA-ini" class="field-input" value="${amanha}" style="width:140px"></label>
+      <label style="${lab}">Horário<input type="time" id="gA-hr" class="field-input" value="10:00" style="width:100px"></label>
+      <label style="${lab}">A cada<select id="gA-int" class="field-input" style="width:170px"><option value="1">todo dia</option><option value="2">dia sim, dia não</option><option value="3">a cada 3 dias</option><option value="7">a cada 7 dias</option></select></label>
+      <label style="${lab}">Peças por dia<input type="number" id="gA-pd" class="field-input" value="1" min="1" max="10" style="width:80px"></label>
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="gA-fds"> pular sáb e dom</label>
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="gA-conj" checked> story no dia do post</label>
+      <button id="gA-ap" class="btn btn-secondary" style="height:34px">Aplicar ritmo</button>
+    </div>
+    <div class="gA-rolo"><table class="gA-t"><thead><tr><th></th><th></th><th>Peça</th><th>Tipo</th><th>Data</th><th>Hora</th><th>Situação</th><th></th></tr></thead><tbody id="gA-tb">${pendentes.map(linha).join('')}</tbody></table></div>` : '<div class="gA-rolo"></div>'}
+    <div class="gA-grip">arraste o canto para redimensionar</div>
+  </div>`;
   document.body.appendChild(ov);
+  const fecha = () => { ov.remove(); document.removeEventListener('keydown', tecla); };
+  const tecla = e => { if (e.key === 'Escape') fecha(); };
+  document.addEventListener('keydown', tecla);
+  const q = sel => ov.querySelector(sel), linhas = () => [...ov.querySelectorAll('.gA-l')];
+  q('#agCancel').onclick = fecha;
+  ov.onclick = ev => { if (ev.target === ov) fecha(); };
+  if (!pendentes.length) { q('#agConfirm').onclick = () => confirmarAgendamento([], clienteId, ov); return; }
 
-  ov.querySelector('#agCancel').onclick = () => ov.remove();
-  ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
-  ov.querySelector('#agConfirm').onclick = () => confirmarAgendamento(pendentes, clienteId, ov);
+  const lido = l => ({ d:l.querySelector('.gA-d').value, h:l.querySelector('.gA-h').value });
+  const quando = l => { const v = lido(l); return v.d && v.h ? AP.quando(AP.dataBanco(v.d, v.h)) : null; };
+  const situa = () => { let sem = 0, pas = 0, ok = 0;
+    linhas().forEach(l => { const t = quando(l), c = l.querySelector('.gA-s'), on = l.querySelector('.gA-c').checked;
+      if (!t) { c.textContent = 'sem data'; c.style.color = '#dc2626'; if (on) sem++; }
+      else if (t.getTime() < Date.now()) { c.textContent = 'data já passou'; c.style.color = '#d97706'; if (on) pas++; }
+      else { c.textContent = 'ok'; c.style.color = '#16a34a'; if (on) ok++; } });
+    const av = q('#gA-av'), n = sem + pas;
+    av.style.background = n ? 'rgba(220,38,38,.10)' : 'rgba(22,163,74,.10)'; av.style.color = n ? '#b91c1c' : '#15803d';
+    av.textContent = n ? `Atenção: ${sem ? sem + ' sem data' : ''}${sem && pas ? ' e ' : ''}${pas ? pas + ' com data que já passou' : ''}. Ajuste abaixo ou use "Aplicar ritmo" antes de confirmar.`
+      : `Datas conferidas: ${ok} peça(s) com data futura, prontas para agendar.`; };
+  ov.addEventListener('input', situa); ov.addEventListener('change', e => { if (e.target.id === 'gA-tipo') { const t = e.target.value; linhas().forEach(l => { l.style.display = !t || l.dataset.t === t ? '' : 'none'; }); } situa(); });
+  situa();
+  q('#gA-tb').onclick = async e => { const b = e.target.closest('.gA-del'); if (!b) return;
+    const l = b.closest('.gA-l'), it = pendentes[+l.dataset.i];
+    if (!confirm(`Excluir "${nomeItem(it)}" do lote? A peça sai da aprovação e não volta.`)) return;
+    const { error } = await sb.from('approval_items').delete().eq('id', it.id);
+    if (error) { showToast('Não consegui excluir: ' + error.message, 'error'); return; }
+    it._fora = true; l.remove(); items = items.filter(x => x.id !== it.id); situa(); showToast('Peça excluída.', 'success'); };
+  q('#gA-ap').onclick = () => {
+    const ini = q('#gA-ini').value, hr = q('#gA-hr').value, passo = +q('#gA-int').value, pd = Math.max(1, +q('#gA-pd').value || 1), fds = q('#gA-fds').checked;
+    if (!ini || !hr) { showToast('Escolha a data inicial e o horário.', 'warn'); return; }
+    const d = new Date(ini + 'T12:00:00'), pula = () => { if (fds) while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() + 1); }; pula();
+    const iso = x => new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const vis = linhas().filter(l => l.style.display !== 'none' && l.querySelector('.gA-c').checked); let un;
+    const P = vis.filter(l => l.dataset.t === 'p'), S = vis.filter(l => l.dataset.t === 's');
+    if (q('#gA-conj').checked && P.length && S.length) { un = P.map((l, i) => [l].concat(i === P.length - 1 ? S.slice(i) : S.slice(i, i + 1)));
+      const tb = q('#gA-tb'); un.forEach(u => u.forEach(l => tb.appendChild(l))); }
+    else un = vis.map(l => [l]);
+    un.forEach((u, n) => { if (n && n % pd === 0) { d.setDate(d.getDate() + passo); pula(); }
+      u.forEach(l => { l.querySelector('.gA-d').value = iso(d); l.querySelector('.gA-h').value = hr; }); });
+    situa();
+  };
+  const br = iso => iso ? iso.split('-').reverse().join('/') : '';
+  q('#gA-xd').onclick = () => {
+    if (typeof XLSX === 'undefined') { showToast('Biblioteca de Excel não carregou. Recarregue a página.', 'error'); return; }
+    const rows = [['Chave', 'Peça', 'Tipo', 'Data (dd/mm/aaaa)', 'Hora (hh:mm)']];
+    linhas().forEach(l => { const it = pendentes[+l.dataset.i], v = lido(l); rows.push([it.id, nomeItem(it), it.kind, br(v.d), v.h]); });
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch:38 }, { wch:40 }, { wch:10 }, { wch:18 }, { wch:12 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Reagendamento'); XLSX.writeFile(wb, 'reagendamento.xlsx'); };
+  q('#gA-xu').onclick = () => q('#gA-xf').click();
+  q('#gA-xf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (typeof XLSX === 'undefined') { showToast('Biblioteca de Excel não carregou. Recarregue a página.', 'error'); return; }
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), { type:'array', cellDates:true });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' });
+      const porId = {}; pendentes.forEach((it, i) => { porId[it.id] = i; });
+      const pad = n => String(n).padStart(2, '0');
+      const data = v => { if (v instanceof Date) return v.getFullYear() + '-' + pad(v.getMonth() + 1) + '-' + pad(v.getDate());
+        if (typeof v === 'number') { const x = new Date(Math.round((v - 25569) * 864e5)); return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); }
+        v = String(v).trim(); let m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + pad(m[2]) + '-' + pad(m[1]);
+        m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; };
+      const hora = v => { if (v instanceof Date) return pad(v.getHours()) + ':' + pad(v.getMinutes());
+        if (typeof v === 'number') { const t = Math.round((v % 1) * 1440); return pad(Math.floor(t / 60)) + ':' + pad(t % 60); }
+        const m = String(v).trim().match(/^(\d{1,2})[:h.](\d{2})/); return m ? pad(m[1]) + ':' + m[2] : ''; };
+      let ok = 0, sem = 0;
+      rows.slice(1).forEach(r => { const i = porId[String(r[0]).trim()]; if (i == null) { if (String(r[0]).trim()) sem++; return; }
+        const l = ov.querySelector('.gA-l[data-i="' + i + '"]'), d = data(r[3]), h = hora(r[4]); if (!l || !d) return;
+        l.querySelector('.gA-d').value = d; if (h) l.querySelector('.gA-h').value = h; ok++; });
+      situa(); showToast(ok + ' linha(s) atualizada(s) pela planilha' + (sem ? ` · ${sem} sem correspondência` : '') + '. Confira e clique em Confirmar agendamento.', ok ? 'success' : 'warn');
+    } catch(err) { showToast('Não consegui ler a planilha: ' + err.message, 'error'); } };
+  q('#agConfirm').onclick = async () => {
+    const sel = linhas().filter(l => l.querySelector('.gA-c').checked), lista = [];
+    for (const l of sel) { const it = pendentes[+l.dataset.i], v = lido(l), t = quando(l);
+      if (!t) { showToast(`"${nomeItem(it)}" está sem data. Defina a data ou desmarque a peça.`, 'warn'); return; }
+      if (t.getTime() < Date.now()) { showToast(`"${nomeItem(it)}" tem data que já passou. Ajuste ou desmarque a peça.`, 'warn'); return; }
+      lista.push({ it, nova: AP.dataBanco(v.d, v.h) }); }
+    for (const { it, nova } of lista) {
+      const antes = AP.quando(it.publish_at);
+      if (!antes || Math.abs(antes - AP.quando(nova)) > 59000) {
+        const { error } = await sb.from('approval_items').update({ publish_at: nova }).eq('id', it.id);
+        if (error) { showToast('Não consegui gravar a data de "' + nomeItem(it) + '": ' + error.message, 'error'); return; }
+        it.publish_at = nova; } }
+    confirmarAgendamento(lista.map(x => x.it), clienteId, ov);
+  };
 }
 
 async function confirmarAgendamento(pendentes, clienteId, ov){
