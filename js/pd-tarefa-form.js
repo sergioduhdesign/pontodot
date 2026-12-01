@@ -107,6 +107,11 @@ function abrirNovaTarefa(maeId){
     </div></div>`;
   document.body.appendChild(ov);
   ntfMudouCliente();
+  try { if (window.PDCK){ const ob = document.getElementById('ntfObs'); PDCK.pergunta(ob);
+    const nm = document.getElementById('ntfNome');   // lista colada no nome: o campo de uma linha engoliria tudo; manda pro briefing e pergunta
+    if (nm) nm.addEventListener('paste', e => { const tx = (e.clipboardData || window.clipboardData).getData('text') || ''; const r = PDCK.detecta(tx);
+      if (!/\n/.test(tx.trim()) || !r.ok) return; e.preventDefault(); const cab = r.modo === 'marc' ? r.resto.split('\n')[0] : r.resto; if (cab && !nm.value.trim()) nm.value = cab.slice(0, 160);
+      ob.value = (ob.value ? ob.value + '\n' : '') + tx.replace(cab || '\u0000', '').trim(); ob.dataset.ckNao = ''; ob.dispatchEvent(new Event('input', { bubbles: true })); ob.focus(); }); } } catch(e){}
   setTimeout(() => { const n = document.getElementById('ntfNome'); if (n) n.focus(); }, 60);
   document.addEventListener('keydown', ntfEsc);
 }
@@ -134,6 +139,7 @@ async function ntfCriar(){
     if (error && /recurrence|service_task_id/i.test(error.message || '')){ delete nova.recurrence; delete nova.service_task_id; ({ data, error } = await sbR.from('tasks').insert(nova).select('id').single()); }
     if (error && /product_id/i.test(error.message || '')){ delete nova.product_id; ({ data, error } = await sbR.from('tasks').insert(nova).select('id').single()); }
     if (error) throw error;
+    try { if (window.PDCK) await PDCK.salvar(sbR, data.id, PDCK.itens(document.getElementById('ntfObs'))); } catch(e){}
     const filha = document.getElementById('ntfFilha').checked;
     fecharNovaTarefa(); toast('Tarefa ' + data.id + ' criada ✅');
     try { await carregarReal(); atualizarVersoApp(); } catch(e){}

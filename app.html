@@ -1844,6 +1844,8 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
 <script src="js/pd-card.js?v=2"></script>
 <script src="js/briefing-ia.js?v=2"></script>
 <script src="js/rascunho.js?v=5"></script>
+<script src="js/pd-checklist.js?v=680"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){try{var o=document.getElementById('t-obs');if(o&&window.PDCK)PDCK.pergunta(o);}catch(e){}});</script>
 <script>
 // Rede de segurança: se por qualquer motivo (cache do navegador, deploy
 // incompleto) o js/ui.js que carregou for uma versão antiga sem essa
@@ -9592,7 +9594,7 @@ function importarCodigoTema(){
   showToast('Tema aplicado!', 'success');
 }
 
-function openNewTaskModal(){
+function openNewTaskModal(){try{var _o=document.getElementById('t-obs');if(_o){_o._ck=[];_o.dataset.ckNao='';document.querySelectorAll('.pdck-bar').forEach(function(b){b.remove()});}}catch(e){}
   populateTaskModal(null);
   window._espSel = new Set(); try{ espAtualizarModal(); }catch(e){}
   // Se a tela já estava filtrada num cliente/produto, a tarefa nova
@@ -9791,6 +9793,7 @@ async function saveTask(criarProxima){
   let error,newTaskId=null;if(activeTaskId){({error}=await sb.from('tasks').update(td).eq('id',activeTaskId));}else{const{data:nid}=await sb.rpc('next_task_id');const extra={id:nid,created_by:profile.id};if(profile.role==='client')extra.client_created=true;newTaskId=nid;({error}=await sb.from('tasks').insert({...td,...extra}));}
   btn.textContent=criarProxima?'Salvar e criar próxima →':(activeTaskId?'Salvar':'Criar Tarefa');btn.disabled=false;
   if(error){showToast('Erro: '+error.message,'error');return;}
+  try{const oo=document.getElementById('t-obs');if(window.PDCK&&oo){const ck=PDCK.itens(oo);if(ck.length){await PDCK.anexar(sb,newTaskId||activeTaskId,ck);oo._ck=[];document.querySelectorAll('.pdck-bar').forEach(b=>b.remove());}}}catch(e){}
   showToast(activeTaskId?'Atualizada!':'Criada! ✅','success');coverBlob=null;await loadTasks();
   if (newTaskId) { try { await espConvocarSelecionados(newTaskId); } catch(e){} }
 

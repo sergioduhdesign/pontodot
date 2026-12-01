@@ -2706,14 +2706,15 @@ pdAbertura(false);
 <script src="/js/pd-ajuda.js?v=328"></script>
 <script src="/js/pd-comits.js?v=14"></script>
 <script src="/js/pd-modelos.js?v=1"></script>
-<script src="/js/pd-tarefa-form.js?v=3" defer></script>
+<script src="/js/pd-checklist.js?v=680" defer></script>
+<script src="/js/pd-tarefa-form.js?v=4" defer></script>
 <script>
 // =====================================================================
 // PROTÓTIPO — tudo simulado. Fundo e frases trocam devagar; o S vira a
 // tela pro "verso" branco (a estrutura atual do SD, repaginada).
 // =====================================================================
 const $ = s => document.querySelector(s);
-window.SD_VERSAO = 'v679 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
+window.SD_VERSAO = 'v680 · pontodot';   // botão direito → Sobre o SD mostra a versão que está no ar
 
 // ---------- carinhas (traço fino, acesas na cor do humor) ----------
 const COR_CARA = { feliz:'var(--verde)', radiante:'var(--verde)', piscada:'var(--azul)',
@@ -4023,6 +4024,10 @@ function ditar(){
 function enviar(micou, doVerso){
   const txt = $('#campo').value.trim(); if (!txt) { if(!doVerso) $('#campo').focus(); return; }
   if (window._maestroCorrigindo){ limparCampo($('#campo')); maestroEnviar(txt, window._maestroCorrigindo); return; }
+  if (window.PDCK && window.REAL && !doVerso && !window._pdckSeguir && atual === 'sd' && !(window.NT && NT.ativa)){   // lista colada: "é uma lista de tarefas?"
+    const rl = PDCK.detecta(txt);
+    if (rl.ok && rl.modo === 'marc'){ PDCK.perguntaChat(rl, () => criarChecklistChat(rl), () => { window._pdckSeguir = true; try { enviar(micou, doVerso); } finally { window._pdckSeguir = false; } }); return; }
+  }
   limparCampo($('#campo'));
   if (window.NT && NT.ativa && typeof ntResponder === 'function'){ ntResponder(txt); return; }   // criando tarefa pelo chat: a IA pergunta, a pessoa responde
   if (!chat && !doVerso) { chat = true; layoutChatDesk(true); }
@@ -11825,6 +11830,7 @@ async function abrirTarefaReal(id){
     <div class="tc-orelhas" id="tcOrelhas"></div>
     ${t.prompt_ia ? `<div class="tc-obs" style="max-height:200px;overflow-y:auto;white-space:pre-wrap;cursor:pointer" title="Abrir o briefing completo" onclick="verPromptTarefa('${t.id}')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${String(t.prompt_ia).replace(/</g,'&lt;')}</div>`
       : `<div class="tc-obs edit" style="${t.obs?'':'opacity:.5'}" title="Toca pra editar" onclick="editarInline(event,'${t.id}','obs','area')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${t.obs ? String(t.obs).replace(/</g,'&lt;').replace(/(https?:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>') : '+ escreva o briefing…'}</div>`}
+    <div id="tcCheck"></div>
     <div id="tcDrive"></div>
     <div id="tcFixes"></div>
     <div id="tcApr"></div>
@@ -11845,7 +11851,23 @@ async function abrirTarefaReal(id){
   carregarLike(id);
   carregarDriveBox(id);
   carregarAprovacao(id);
+  try { if (window.PDCK && window.REAL) PDCK.montar(sbR, id, '#tcCheck'); } catch(e){}
   return true;
+}
+// Lista colada no chat: pergunta se é checklist e, se for, cria UMA tarefa com os itens
+async function criarChecklistChat(r){
+  try {
+    limparCampo($('#campo'));
+    const linhas = String(r.resto || '').split('\n').filter(Boolean);
+    const titulo = (linhas[0] || ('Lista do dia ' + new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }))).slice(0, 160);
+    const { data: nid, error: eid } = await sbR.rpc('next_task_id'); if (eid || !nid) throw new Error(eid?.message || 'sem id novo');
+    const nova = { id: nid, action: titulo, status: 'BRIEFING', resp: (chaveDe(perfil) || 'SD').toUpperCase(), project: 'GERAL', week: 'ESTA SEMANA', created_by: perfil.id, obs: linhas.slice(1).join('\n') || null };
+    const { data, error } = await sbR.from('tasks').insert(nova).select('id').single(); if (error) throw error;
+    await PDCK.salvar(sbR, data.id, r.itens.map(PDCK.novo));
+    toast('Tarefa ' + data.id + ' criada com ' + r.itens.length + ' itens.');
+    try { await carregarReal(); atualizarVersoApp(); } catch(e){}
+    abrirTarefaReal(data.id);
+  } catch(e){ toast('Não consegui criar a lista: ' + (e.message || e)); }
 }
 // ------- curtir e compartilhar (as mesmas tabelas do SD de sempre) -------
 const coracaoSvg = on => `<svg width="16" height="16" viewBox="0 0 24 24" fill="${on?'var(--rosa)':'none'}" stroke="${on?'var(--rosa)':'currentColor'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">${ICO_MINI.coracao}</svg>`;
