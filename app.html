@@ -1192,6 +1192,7 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
         </button>
         <div id="t-freq-panel" style="display:none;margin-top:8px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)">
           <div class="field-label" style="margin-bottom:6px">Em qual(is) dia(s) da semana entregar?</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="freq-day-btn" onclick="freqAtalho('todos')">Todo dia</button><button type="button" class="freq-day-btn" onclick="freqAtalho('uteis')">Dias úteis</button></div>
           <div id="t-freq-days" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px">
             <button type="button" class="freq-day-btn" data-day="SEG" onclick="toggleFreqDay(this)">SEG</button>
             <button type="button" class="freq-day-btn" data-day="TER" onclick="toggleFreqDay(this)">TER</button>
@@ -1844,7 +1845,7 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
 <script src="js/pd-card.js?v=2"></script>
 <script src="js/briefing-ia.js?v=2"></script>
 <script src="js/rascunho.js?v=5"></script>
-<script src="js/pd-checklist.js?v=680"></script>
+<script src="js/pd-checklist.js?v=681"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{var o=document.getElementById('t-obs');if(o&&window.PDCK)PDCK.pergunta(o);}catch(e){}});</script>
 <script>
 // Rede de segurança: se por qualquer motivo (cache do navegador, deploy
@@ -9707,6 +9708,7 @@ function populateFreqPanel(recurrence){
     toggleFreqPanel(false);
   }
 }
+function freqAtalho(t){const L=t==='uteis'?['SEG','TER','QUA','QUI','SEX']:['SEG','TER','QUA','QUI','SEX','SAB','DOM'];document.querySelectorAll('#t-freq-days .freq-day-btn').forEach(b=>b.classList.toggle('active',L.includes(b.dataset.day)));}
 function getFreqFromForm(){
   const days=[...document.querySelectorAll('#t-freq-days .freq-day-btn.active')].map(b=>b.dataset.day);
   const panelOpen=document.getElementById('t-freq-panel').style.display!=='none';

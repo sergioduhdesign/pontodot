@@ -97,7 +97,14 @@
   async function salvar(cli, id, lista){
     if (!lista || !lista.length) return { ok: true };
     const { error } = await cli.from('tasks').update({ checklist: lista }).eq('id', id);
-    if (error){ toastM('A tarefa foi criada, mas o checklist não gravou' + (/checklist/i.test(error.message || '') ? ' (falta rodar o SQL v195 no Supabase).' : ': ' + error.message)); return { ok: false, erro: error }; }
+    if (error){
+      const semColuna = /checklist/i.test(error.message || '');
+      if (semColuna){   // coluna ainda não existe: devolve os itens ao briefing como texto, pra nada se perder
+        try { const { data } = await cli.from('tasks').select('obs').eq('id', id).maybeSingle();
+          await cli.from('tasks').update({ obs: ((data && data.obs ? data.obs + '\n' : '') + lista.map(i => '- ' + i.t).join('\n')).slice(0, 4000) }).eq('id', id); } catch(e){}
+      }
+      toastM('Checklist ainda não está ativo no banco' + (semColuna ? ': falta rodar o SQL v195 no Supabase. Os itens foram salvos como texto no briefing.' : ': ' + error.message)); return { ok: false, erro: error };
+    }
     return { ok: true };
   }
 
@@ -120,7 +127,7 @@
   async function montar(cli, id, alvo){
     const box = typeof alvo === 'string' ? document.querySelector(alvo) : alvo; if (!box) return;
     box._ck = { cli, id };
-    try { desenha(box, await ler(box)); } catch(e){ box.innerHTML = ''; return; }   // coluna ainda não existe: não mostra nada
+    try { desenha(box, await ler(box)); } catch(e){ box.innerHTML = /checklist/i.test((e && e.message) || '') ? '<div class="pdck-vazio">Checklist indisponível: falta rodar o SQL v195 no Supabase.</div>' : ''; return; }
     if (box._pdckLig) return; box._pdckLig = true;
     box.addEventListener('click', ev => {
       const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, it = b.closest('.pdck-i'), k = it ? +it.dataset.k : -1;
