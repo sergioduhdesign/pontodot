@@ -137,5 +137,22 @@ try {
         @chmod($abs, 0644);
         echo json_encode(['ok' => true, 'caminho' => $rel, 'bytes' => strlen($bin)], $J); exit;
     }
+    if ($acao === 'extrair') {   // extrai um .zip que está na pasta _pacotes/ da própria PD para uma pasta da conta (sem .php, sem sair da pasta)
+        $z = basename((string)($d['pacote'] ?? '')); $zp = __DIR__ . '/_pacotes/' . $z; if ($z === '' || !is_file($zp)) throw new Exception('Pacote não encontrado.');
+        $dest = pdArqCaminho($d['destino'] ?? ''); if ($dest === '' || pdArqFechada($relConta($dest), $fech)) throw new Exception('Destino não permitido.');
+        $zip = new ZipArchive(); if ($zip->open($zp) !== true) throw new Exception('Zip inválido.');
+        $n = 0; $pulou = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $nm = str_replace('\\', '/', $zip->getNameIndex($i)); if ($nm === '' || substr($nm, -1) === '/') continue;
+            try { $nm = pdArqCaminho($nm); } catch (Throwable $e) { $pulou[] = $nm; continue; }
+            if (preg_match('/\.(php\d?|phtml|phar|cgi|pl|sh)$/i', $nm)) { $pulou[] = $nm; continue; }
+            $abs = $raiz . '/' . $dest . '/' . $nm; $pasta = dirname($abs);
+            if (!is_dir($pasta) && !@mkdir($pasta, 0755, true) && !is_dir($pasta)) throw new Exception('Não consegui criar ' . dirname($nm));
+            if (@file_put_contents($abs, $zip->getFromIndex($i)) === false) throw new Exception('Não gravou ' . $nm);
+            @chmod($abs, 0644); $n++;
+        }
+        $zip->close();
+        echo json_encode(['ok' => true, 'arquivos' => $n, 'pulados' => $pulou], $J); exit;
+    }
     sd_fail('Ação desconhecida.', 400);
 } catch (Throwable $e) { sd_fail($e->getMessage(), 400); }
