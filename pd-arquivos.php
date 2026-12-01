@@ -7,6 +7,7 @@ require_once __DIR__ . '/sd-base.php';
 //   POST {acao:"gravar",   client_id, caminho, conteudo}   -> guarda o ANTES e grava
 //   POST {acao:"historico",client_id}                      -> últimas gravações
 //   POST {acao:"desfazer", client_id, id}                  -> volta o ANTES
+//   POST {acao:"enviar",   client_id, caminho, base64}     -> cria pastas e envia arquivo (inclui imagem/fonte)
 // Nunca sai da pasta do site; wp-config, .env e chaves ficam fechados.
 // =====================================================================
 require_once __DIR__ . '/sd-auth.php';
@@ -124,6 +125,17 @@ try {
         [$dir, $arq] = pdArqDivide($cam); pdCPGravar($c, $base . ($dir !== '' ? '/' . $dir : ''), $arq, (string)$h['antes']);
         sd_supabase('/rest/v1/pd_site_arquivos_hist?id=eq.' . urlencode($id), 'PATCH', ['desfeito' => true]);
         echo json_encode(['ok' => true], $J); exit;
+    }
+    if ($acao === 'enviar') {   // envia arquivo (texto ou binário, base64) para a conta, criando as pastas; recusa .php/.phtml e pastas fechadas
+        $rel = pdArqCaminho($d['caminho'] ?? ''); if ($rel === '' || pdArqFechada($relConta($rel), $fech)) throw new Exception('Este caminho não pode ser gravado aqui.');
+        $b = strtolower(basename($rel)); if (preg_match('/\.(php\d?|phtml|phar|cgi|pl|sh)$/i', $b) || in_array($b, ['wp-config.php', '.env', '.htpasswd', 'error_log'], true)) throw new Exception('Tipo de arquivo não permitido.');
+        $bin = base64_decode((string)($d['base64'] ?? ''), true); if ($bin === false || $bin === '') throw new Exception('Conteúdo inválido.');
+        if (strlen($bin) > 8 * 1048576) throw new Exception('Arquivo grande demais (limite 8 MB).');
+        $abs = $raiz . '/' . $rel; $pasta = dirname($abs);
+        if (!is_dir($pasta) && !@mkdir($pasta, 0755, true) && !is_dir($pasta)) throw new Exception('Não consegui criar a pasta.');
+        if (@file_put_contents($abs, $bin) === false) throw new Exception('Não consegui gravar o arquivo.');
+        @chmod($abs, 0644);
+        echo json_encode(['ok' => true, 'caminho' => $rel, 'bytes' => strlen($bin)], $J); exit;
     }
     sd_fail('Ação desconhecida.', 400);
 } catch (Throwable $e) { sd_fail($e->getMessage(), 400); }
