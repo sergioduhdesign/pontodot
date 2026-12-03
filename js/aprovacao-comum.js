@@ -1218,8 +1218,8 @@ AP._painelFalhas = function(itens){
 AP.otimizar = async function(f, extra){
   if (/^image\//.test(f.type) && !/gif$/i.test(f.type)) return AP.imagemLeve(f);
   if (!/\.(mp4|mov|m4v|webm)$/i.test(f.name)) return f;
-  const grande = !!(extra && extra.grande), d = await AP.duracaoVideo(f);
-  if (d && d > AP.VIDEO_MAX_SEG + 1 && !grande) throw new Error(f.name + ' tem ' + Math.round(d) + ' s — o upload comum aceita vídeos de até ' + AP.VIDEO_MAX_SEG + ' s. Use o botão "Arquivos grandes".');
+  // Um botão só, sem travar: vídeo acima de 60 s entra do mesmo jeito, como arquivo grande (sobe o original, sem regravar).
+  const d = await AP.duracaoVideo(f), grande = !!(extra && extra.grande) || !!(d && d > AP.VIDEO_MAX_SEG + 1);
   if (f.size > AP.VIDEO_LIMITE && !(grande && d && d > AP.VIDEO_MAX_SEG + 1)) return AP.videoLeve(f);
   return f;
 };
