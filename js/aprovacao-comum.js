@@ -1165,9 +1165,14 @@ AP.subirLote = async function(itens, opt){
   opt = opt || {}; const par = opt.paralelo || 6, onProg = opt.onProg || function(){};
   itens.forEach(i => { i.estado = i.estado || 'espera'; });
   const rodar = async (lista) => {
-    let prox = 0, parar = false;
-    const trab = async () => { while (!parar && prox < lista.length) { const it = lista[prox++]; it.estado = 'subindo'; it.erro = null;
-      try { it.res = await it.rodar(); it.estado = 'ok'; } catch (e) { it.estado = 'falhou'; it.erro = (e && e.message) || String(e); parar = true; }
+    // Um erro NÃO derruba o lote: cada arquivo tenta até 3 vezes sozinho (pausa curta entre elas) e a fila segue com os demais.
+    let prox = 0;
+    const pausa = ms => new Promise(r => setTimeout(r, ms));
+    const trab = async () => { while (prox < lista.length) { const it = lista[prox++]; it.estado = 'subindo'; it.erro = null;
+      for (let t = 1; t <= 3; t++) {
+        try { it.res = await it.rodar(); it.estado = 'ok'; it.erro = null; break; }
+        catch (e) { it.estado = 'falhou'; it.erro = (e && e.message) || String(e); if (t < 3) await pausa(1500 * t); }
+      }
       onProg(itens.filter(x => x.estado === 'ok').length, itens.length); } };
     await Promise.all(Array.from({ length: Math.min(par, lista.length) }, trab));
     lista.forEach(it => { if (it.estado === 'subindo' || it.estado === 'espera') it.estado = 'parado'; });   // não chegou a começar
