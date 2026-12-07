@@ -544,6 +544,19 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .quem img{filter:none!important;object-fit:contain}
 .hab img,.esc img,.mt-card img,.mt-slides img,#catum img,#catum video{filter:none!important;mix-blend-mode:normal!important}
 .qa p{font-size:clamp(16px,1.35vw,19px)!important;line-height:1.4;max-width:26ch}.qa h3{font-size:clamp(20px,1.8vw,24px)!important}
+
+.sd-ticket{background:transparent!important;box-shadow:none!important}
+.sd-ticket-face{background:#f6e8c7;box-shadow:0 9px 0 #070705}
+.sd-ticket-stub{box-shadow:0 9px 0 #070705}
+.sd-ticket:hover .sd-ticket-stub,.sd-ticket:focus-visible .sd-ticket-stub,.sd-ticket.on .sd-ticket-stub,.sd-ticket:active .sd-ticket-stub{background:#f25a47!important}
+.sd-ticket:hover .sd-ticket-cta,.sd-ticket:focus-visible .sd-ticket-cta,.sd-ticket.on .sd-ticket-cta{color:#fff}
+.badge.tkb{display:flex!important;align-items:center;gap:8px;padding:8px 22px 8px 20px!important;overflow:visible}
+.badge.tkb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:#e54a3a}
+.badge.tkb .tk-noel{width:clamp(34px,4.2vw,50px);height:auto;display:block}
+.badge.tkb .tk-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.badge.tkb .tk-50{width:clamp(78px,9vw,112px);height:auto;display:block}
+.badge.tkb b{display:none}
+@media(max-width:520px){.badge.tkb{padding:6px 16px 6px 14px!important;gap:5px}.badge.tkb .tk-noel{width:30px}.badge.tkb .tk-50{width:68px}.badge.tkb span.sd-etiqueta{font-size:8px;padding:.35em 1em .35em .6em}}
 </style>
 </head>
 <body>
@@ -557,7 +570,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  <div class="top">
   <div class="sig"><img src="sd-assinatura.png" alt="SD" width="19" height="32"><span>SÉRGIO DUH — SETUP DE MARCA + IA AGÊNTICA PROPRIETÁRIA</span></div>
  </div>
- <a class="tkb badge" data-camp href="#reserva" aria-label="50% de desconto, promo XMAS, até 25 de dezembro. Ver a oferta"><b>50%</b><span class="sd-etiqueta">PROMO XMAS</span><small>até 25/12</small></a>
+ <a class="tkb badge" data-camp href="#reserva" aria-label="50% de desconto, promo XMAS, até 25 de dezembro. Ver a oferta"><img class="tk-noel" src="duh-noel.webp" alt="" width="475" height="650"><span class="tk-t"><img class="tk-50" src="50-por-cento.png" alt="50%" width="685" height="280"><span class="sd-etiqueta">PROMO XMAS</span><small>até 25/12</small></span></a>
  <button class="back" id="back" type="button">Voltar</button>
  <div class="hbody">
   <h1 id="h-nat">Autoria dá trabalho. <em>Ainda bem.</em></h1>
