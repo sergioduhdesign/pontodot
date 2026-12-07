@@ -447,6 +447,56 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .sd-conexoes .sd-agents b{color:#f5f2ed}
 
 .sd-hub img{margin:0 auto}.sd-conexoes .sd-kicker{font-weight:800;letter-spacing:.2em}
+/* catum interno (ingles) */
+.catum{padding:0}
+.cat-top{position:sticky;top:0;z-index:20;background:#000;padding:12px var(--g);margin:0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.2)}
+.cat-top .cat-back{margin:0}
+.mtx{color:#F4F3EF;background:#0b0b0d}
+.mtx h2,.mtx h3{font-weight:300;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.mt-hero{position:relative;min-height:78vh;display:grid;align-items:end;overflow:hidden}
+.catum .mt-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;margin:0}
+.mt-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.7));pointer-events:none}
+.mt-ht{position:relative;padding:0 var(--g) 70px;max-width:1120px;margin:0 auto;width:100%;pointer-events:none}
+.mt-ht h2{font-size:clamp(64px,13vw,170px);margin:0}.mt-ht p{font-size:clamp(17px,2vw,24px);margin:8px 0 0}
+.mt-s{padding:clamp(60px,9vw,120px) 0}
+.mt-k{background:#0b0b0d;color:#F4F3EF}.mt-w{background:#fff;color:#15161A}
+.mt-in{max-width:1120px;margin:0 auto;padding:0 var(--g);display:grid;gap:22px}
+@media(min-width:900px){.mt-in{grid-template-columns:.8fr 1.2fr;gap:64px}}
+.mt-s h3{font-size:clamp(36px,5.6vw,72px)}
+.mt-s p{font-size:clamp(16px,1.5vw,19px);line-height:1.6;max-width:36em}
+.mt-lead{font-size:clamp(21px,2.4vw,30px)!important;line-height:1.3!important;font-weight:300}
+.mt-perg{font-weight:500}
+.mt-slides{position:relative;height:min(78vh,720px);background:#000;overflow:hidden}
+.mt-car{display:flex;overflow-x:scroll;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}.mt-car::-webkit-scrollbar{display:none}
+.mt-card{flex:0 0 100%;scroll-snap-align:center;border:0;padding:0;background:#111;position:relative;cursor:zoom-in;color:#fff;text-align:left}
+.mt-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.mt-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 55%,rgba(0,0,0,.75))}
+.mt-card span{position:absolute;left:clamp(20px,4vw,56px);bottom:60px;z-index:2;font-size:clamp(24px,3.4vw,44px);font-weight:300}
+.mt-card small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-bottom:4px}
+.mt-ttl{position:absolute;top:30px;left:clamp(20px,4vw,56px);z-index:4;pointer-events:none}.mt-ttl h3{font-size:clamp(22px,2.6vw,32px)}.mt-ttl p{margin:6px 0 0;font-size:13px;opacity:.8}
+.mt-sw{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#15161A;font-size:28px;line-height:1;padding:0 0 4px;cursor:pointer}
+.mt-sw-e{left:14px}.mt-sw-d{right:14px}.mt-cnt{position:absolute;right:24px;bottom:24px;z-index:4;font-size:12px;letter-spacing:.14em}
+.hab{list-style:none;max-width:1120px;margin:56px auto 0;padding:0 var(--g);display:grid;grid-template-columns:repeat(2,1fr);gap:26px 14px}
+@media(min-width:760px){.hab{grid-template-columns:repeat(4,1fr);gap:30px 18px}}
+.hab img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
+.hab b{display:block;font:800 19px/1.1 var(--f);margin:10px 0 2px}.hab em{display:block;font-style:normal;font-size:14px;margin-bottom:6px}.mt-s .hab p{font-size:13.5px;line-height:1.4;color:#b9b9b9;margin:0}
+.mt-pas{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.mt-pas span{border:1px solid rgba(0,0,0,.4);border-radius:999px;padding:7px 16px;font-size:13px;letter-spacing:.06em}
+.esc{max-width:1120px;margin:48px auto 0;padding:0 var(--g);display:grid;gap:14px}
+@media(min-width:760px){.esc{grid-template-columns:repeat(3,1fr)}}.esc figure{margin:0}.esc img{width:100%;height:auto;filter:grayscale(1)}
+.mt-nmsec{text-align:center}.mt-s .mt-kk{font:300 14px/1.5 var(--f);letter-spacing:.22em;text-transform:uppercase;margin:0 auto 34px;text-align:center;max-width:none}
+.mt-nms{max-width:1120px;margin:0 auto;padding:0 var(--g);display:grid;gap:34px;text-align:left}
+@media(min-width:800px){.mt-nms{grid-template-columns:repeat(3,1fr)}.mt-nm.mo{grid-column:1/-1;text-align:center}.mt-nm.mo p{margin-left:auto;margin-right:auto}}
+.mt-nm img{width:auto;max-width:100%;margin-bottom:10px}.mt-nm.mo img{margin-left:auto;margin-right:auto}
+.mt-nm small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.55;margin:0 0 8px}.mt-s .mt-nm p{font-size:14.5px;margin:0}
+.mt-s .mt-note{margin:40px auto 0;text-align:center}
+.mt-fim{background:#000;color:#fff;text-align:center}
+.mt-in1{max-width:680px;margin:0 auto;padding:0 var(--g);display:grid;justify-items:center;gap:16px}
+.mt-in1 h3{font-size:clamp(30px,4.2vw,52px)}.mt-in1 p{margin:0 auto}
+.mt-logo{width:min(260px,60%);margin-bottom:20px}
+.mt-in1 .btn{margin-top:10px}.mt-in1 .btn.o{color:#fff;border-color:#fff;background:transparent}
+.mt-zoom{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.mt-zoom img{max-width:94vw;max-height:84vh}.mt-zx{position:absolute;top:16px;right:18px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.sd-hub a{display:block}
 </style>
 </head>
 <body>
@@ -580,7 +630,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
       <li><img src="ia-claude.webp" alt="" width="390" height="360" loading="lazy"><b>Claude</b></li>
       <li><img src="ia-gemini.webp" alt="" width="390" height="360" loading="lazy"><b>Gemini</b></li>
      </ul>
-     <div class="sd-hub"><img alt="Pontodot®" src="pontodot-branca.png"></div>
+     <div class="sd-hub"><a href="https://pontodot.ai/" target="_blank" rel="noopener" aria-label="Pontodot® — visit the home"><img alt="Pontodot®" src="pontodot-branca.png"></a></div>
      <p class="sd-example">Uma pauta aprovada vira um pedido de peça. O arquivo volta para você revisar, junto da conversa que deu origem a ele. As conexões dependem dos agentes e dos fluxos compatíveis com o seu projeto.</p>
     </div>
     <button type="button" class="sd-catum-open" id="open-catum" aria-haspopup="dialog" aria-expanded="false"><span class="sd-catum-label"><small>ESCOLA DA PONTODOT®</small><strong>Conheça<br>Catum<span class="sd-arrow" aria-hidden="true"></span></strong></span><img src="catum-close.webp" alt="" width="720" height="680" loading="lazy"></button>
@@ -622,33 +672,44 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 </main>
 
 <div class="catum" id="catum" role="dialog" aria-modal="true" aria-labelledby="h-catum" hidden>
- <div class="cat-in">
-  <div class="cat-top"><button class="cat-back" id="close-catum" type="button">← Voltar ao pacote</button><span>Catum</span></div>
-  <div class="kick">Bem-vindo a Catum.</div>
-  <h1 id="h-catum">As ideias por baixo do mundo</h1>
-  <p class="cat-t">Catum pertence a Monema, um universo fictício de três mundos conectados: Amae, Yorrum e Catum. Cada um existe dentro de uma esfera cercada por uma fronteira de energia impenetrável. De Catum, Amae e Yorrum aparecem como duas luas: outros mundos tecidos no céu de todos os dias.</p>
-  <p class="cat-t">A relação entre eles carrega uma pergunta do problema dos três corpos: como um sistema evolui quando cada corpo influencia todos os outros? Em Monema, essa pergunta vira uma história sobre interdependência. Cada mundo tem identidade própria. Cada mundo muda o conjunto.</p>
-  <video controls playsinline preload="none" poster="catum-video.webp" aria-label="Vídeo de Catum"><source src="catum-mundo.mp4" type="video/mp4"></video>
-  <figure style="margin:34px 0 0"><video controls playsinline preload="none" poster="catum-podcast.webp" aria-label="Podcast no Ar, acervo de Catum"><source src="catum-podcast.mp4" type="video/mp4"></video><figcaption>Podcast no Ar · acervo 3D de Catum</figcaption></figure>
-  <h2 class="e">Os nomes</h2>
-  <div class="cn"><h3>Monema</h3><div><b>O sentido começa pequeno.</b><p>O universo toma o nome de um termo linguístico associado a André Martinet: a unidade mínima de significado. Um bom começo para um universo em que pequenas trocas, uma palavra, uma pergunta, uma lição, podem virar algo muito maior.</p></div></div>
-  <div class="cn"><h3>Amae</h3><div><b>Adaptive Masked AutoEncoder.</b><p>Esta expansão fictícia parte dos autoencoders mascarados, que aprendem reconstruindo as partes que faltam de uma entrada. Amae carrega o tema da percepção: descobrir relações, dar sentido a fragmentos, aprender a ver além do que está à vista.</p></div></div>
-  <div class="cn"><h3>Yorrum</h3><div><b>A memória dá continuidade à experiência.</b><p>O nome combina um começo inventado com RUM, Rotational Unit of Memory, uma arquitetura de pesquisa real para redes neurais recorrentes. Em Monema, Yorrum representa o que levamos adiante: as experiências que ligam a descoberta de ontem à decisão de amanhã.</p></div></div>
-  <div class="cn"><h3>Catum</h3><div><b>Cellular Automata for Turing Universal Modeling.</b><p>Esta expansão fictícia parte dos autômatos celulares: sistemas em que regras locais simples produzem padrões complexos. Alguns chegam a realizar computação universal. Catum traz essa ideia para a vida dos habitantes: pequenas ações, encontros repetidos e aprendizado compartilhado formando aos poucos uma comunidade.</p></div></div>
-  <h2 class="e">Os habitantes</h2>
-  <p class="cat-t">São 16, cada um com personalidade, gostos e habilidades próprias.</p>
-  <ul class="hab"><li><img src="catum-nix.webp" alt="Nix, habitante de Catum" loading="lazy" width="560" height="420"><b>Nix</b><em>Caçador de possibilidades</em><p>Fotografa reflexos e transforma caminhos comuns em pequenas descobertas. Mora sobre uma galeria de Catum e sempre acha que o próximo desvio vai render uma boa história.</p></li><li><img src="catum-kiro.webp" alt="Kiro, habitante de Catum" loading="lazy" width="560" height="420"><b>Kiro</b><em>Cartógrafo de ideias</em><p>Desenha mapas de lugares onde ainda não esteve e cultiva uma floresta no apartamento. Gosta de entender como as peças se relacionam antes de começar.</p></li><li><img src="catum-brum.webp" alt="Brum, habitante de Catum" loading="lazy" width="560" height="420"><b>Brum</b><em>Construtor de constância</em><p>Conserta bancos, frequenta o cinema de bairro e prepara pão nos dias de folga. Parece uma fortaleza andando, mas guarda todos os bilhetes de agradecimento.</p></li><li><img src="catum-gigi.webp" alt="Gigi, habitante de Catum" loading="lazy" width="560" height="420"><b>Gigi</b><em>Anfitriã de encontros</em><p>Produz encontros culturais e conhece o nome de quem cuida de cada esquina. Seu pescoço ajuda a enxergar de longe; sua curiosidade ajuda a chegar perto.</p></li><li><img src="catum-iro.webp" alt="Iro, habitante de Catum" loading="lazy" width="560" height="420"><b>Iro</b><em>Explorador de caminhos</em><p>Escala paredes e inventa objetos que às vezes resolvem problemas que ninguém tinha. Seu estúdio cabe numa mochila e seu bom humor aparece nas tentativas.</p></li><li><img src="catum-sago.webp" alt="Sago, habitante de Catum" loading="lazy" width="560" height="420"><b>Sago</b><em>Leitor de contextos</em><p>Observa os ritmos da cidade enquanto a roupa gira na lavanderia. Escuta histórias até perceber o detalhe que muda a compreensão de tudo.</p></li><li><img src="catum-taro.webp" alt="Taro, habitante de Catum" loading="lazy" width="560" height="420"><b>Taro</b><em>Inventor em movimento</em><p>Monta pranchas, ajusta rodas e testa o resultado no skatepark. Prefere um primeiro protótipo funcionando a uma tarde inteira imaginando o perfeito.</p></li><li><img src="catum-raku.webp" alt="Raku, habitante de Catum" loading="lazy" width="560" height="420"><b>Raku</b><em>Coreógrafa de acordos</em><p>Organiza pequenos bailes nos terraços e percebe quando alguém ficou sem espaço na roda. Adora dançar, mas seus melhores encontros também têm pausas.</p></li><li><img src="catum-zumi.webp" alt="Zumi, habitante de Catum" loading="lazy" width="560" height="420"><b>Zumi</b><em>Faísca de ideias</em><p>Joga basquete, inventa cantos de torcida e rabisca cartazes para eventos dos amigos. Quando se anima, as ideias chegam antes de terminar a frase.</p></li><li><img src="catum-oru.webp" alt="Oru, habitante de Catum" loading="lazy" width="560" height="420"><b>Oru</b><em>Curador de perspectivas</em><p>Frequenta a biblioteca submersa e promove rodas de leitura em câmera lenta. Gosta de juntar visões diferentes sem apressar uma conclusão.</p></li><li><img src="catum-koda.webp" alt="Koda, habitante de Catum" loading="lazy" width="560" height="420"><b>Koda</b><em>Guardião dos combinados</em><p>Restaura luminárias e encontra os amigos em terraços depois do expediente. Gosta de cumprir o combinado e avisa cedo quando o vento muda.</p></li><li><img src="catum-tumi.webp" alt="Tumi, habitante de Catum" loading="lazy" width="560" height="420"><b>Tumi</b><em>Colecionador de conversas</em><p>Percorre mercados e entrevista quem cozinha para os outros. Tem um bico curioso, um corpo que ocupa dois bancos e memória para receitas de família.</p></li><li><img src="catum-nami.webp" alt="Nami, habitante de Catum" loading="lazy" width="560" height="420"><b>Nami</b><em>Tecelã de possibilidades</em><p>Lê no metrô, faz colagens e combina materiais que parecem incompatíveis. Tem oito braços e está aprendendo que isso não obriga a começar oito coisas.</p></li><li><img src="catum-sumi.webp" alt="Sumi, habitante de Catum" loading="lazy" width="560" height="420"><b>Sumi</b><em>Arquiteto de sentidos</em><p>Visita museus e desenha diagramas para explicar o que parece confuso. Adora conversar sobre uma ideia quando já encontrou as perguntas certas.</p></li><li><img src="catum-boku.webp" alt="Boku, habitante de Catum" loading="lazy" width="560" height="420"><b>Boku</b><em>Cuidador de projetos</em><p>Cultiva flores e ajuda vizinhos a transportar o que parece impossível. Suas pinças enormes também conseguem escolher a haste mais delicada do mercado.</p></li><li><img src="catum-muru.webp" alt="Muru, habitante de Catum" loading="lazy" width="560" height="420"><b>Muru</b><em>Companhia de travessia</em><p>Nada cedo e escuta longas histórias sem disputar o centro da conversa. Prefere gestos simples e tem um talento especial para acolher quem acaba de chegar.</p></li></ul>
-  <h2 class="e">A Escola</h2>
-  <p class="cat-t">Na Escola, os habitantes fazem exercícios, erram, recebem orientação e tentam de novo. O aprendizado validado fica na memória e acompanha o próximo trabalho.</p>
-  <div class="esc"><figure><img src="catum-escola-aula.webp" width="1086" height="362" alt="Aula na Escola de Catum" loading="lazy"><figcaption>Aula</figcaption></figure><figure><img src="catum-escola-jardim.webp" width="1086" height="362" alt="Jardim da Escola de Catum" loading="lazy"><figcaption>Jardim</figcaption></figure><figure><img src="catum-escola-formatura.webp" width="1086" height="362" alt="Formatura na Escola de Catum" loading="lazy"><figcaption>Formatura</figcaption></figure></div>
-  <p class="tri3">Percepção. Memória. Ação.</p>
-  <p class="cat-t">Três mundos, mantidos em relação. Essas conexões científicas formam a linguagem da ficção: os mundos e seus nomes expandidos pertencem à mitologia de Monema, e a pesquisa por baixo dela dá substância a essa mitologia. Juntos, eles dão aos habitantes da Pontodot® um cenário para a mesma jornada que fazem conosco: notar, lembrar, tentar e aprender a contribuir.</p>
-  <p class="cat-n">Arte e textos do universo de Catum. Crédito: acervo oficial Pontodot® / Catum.</p>
-  <button class="btn" id="close-catum2" type="button">Voltar ao pacote</button>
- </div>
+ <div class="cat-top"><button class="cat-back" id="close-catum" type="button">← Back to the package</button><span>Catum</span></div>
+ <article class="mtx" lang="en">
+  <section class="mt-hero"><video src="catum-mundo.mp4" poster="catum-video.webp" muted loop playsinline preload="metadata" controls></video><div class="mt-sh"></div><div class="mt-ht"><h2 id="h-catum">Catum</h2><p>a world in the Monema universe</p></div></section>
+  <section class="mt-s mt-k"><div class="mt-in"><h3>Monema</h3><div>
+   <p class="mt-lead">Monema begins with a question: what can an intelligence become when it learns to understand what it does?</p>
+   <p>It all begins in the doing. It begins in Catum. Among houses, schools, encounters and small mistakes, its inhabitants learn to build a world together. They know they were imagined. That doesn’t make a friendship any less important, nor a window any less beautiful after the rain.</p>
+   <p>Doing is the beginning. Understanding what you do and carrying that experience into the next encounter is the real continuous discovery.</p>
+   <p>That is why Amae and Yorrum remain on the horizon: future worlds of a journey we are still learning to imagine.</p>
+   <p class="mt-perg">We created the first conditions. The question remains open.<br>How much of a being is born from what it learns to recognize in itself?</p></div></div></section>
+  <section class="mt-slides" aria-label="Some addresses of Catum"><div class="mt-ttl"><h3>Some addresses of Catum</h3><p>Swipe or use the arrows. Tap an image to enlarge.</p></div>
+   <button type="button" class="mt-sw mt-sw-e" id="mt-e" aria-label="Previous">‹</button><div class="mt-car" id="mt-car"><button type="button" class="mt-card" data-i="0"><img src="catum-escola-aula.webp" alt="School · class, Catum" loading="lazy"><span><small>Catum</small>School · class</span></button><button type="button" class="mt-card" data-i="1"><img src="catum-escola-jardim.webp" alt="School · garden, Catum" loading="lazy"><span><small>Catum</small>School · garden</span></button><button type="button" class="mt-card" data-i="2"><img src="catum-escola-formatura.webp" alt="School · graduation, Catum" loading="lazy"><span><small>Catum</small>School · graduation</span></button><button type="button" class="mt-card" data-i="3"><img src="catum-podcast.webp" alt="On Air Podcast, Catum" loading="lazy"><span><small>Catum</small>On Air Podcast</span></button><button type="button" class="mt-card" data-i="4"><img src="catum-nix.webp" alt="Nix, Catum" loading="lazy"><span><small>Catum</small>Nix</span></button><button type="button" class="mt-card" data-i="5"><img src="catum-kiro.webp" alt="Kiro, Catum" loading="lazy"><span><small>Catum</small>Kiro</span></button><button type="button" class="mt-card" data-i="6"><img src="catum-brum.webp" alt="Brum, Catum" loading="lazy"><span><small>Catum</small>Brum</span></button><button type="button" class="mt-card" data-i="7"><img src="catum-gigi.webp" alt="Gigi, Catum" loading="lazy"><span><small>Catum</small>Gigi</span></button><button type="button" class="mt-card" data-i="8"><img src="catum-iro.webp" alt="Iro, Catum" loading="lazy"><span><small>Catum</small>Iro</span></button><button type="button" class="mt-card" data-i="9"><img src="catum-sago.webp" alt="Sago, Catum" loading="lazy"><span><small>Catum</small>Sago</span></button><button type="button" class="mt-card" data-i="10"><img src="catum-taro.webp" alt="Taro, Catum" loading="lazy"><span><small>Catum</small>Taro</span></button><button type="button" class="mt-card" data-i="11"><img src="catum-raku.webp" alt="Raku, Catum" loading="lazy"><span><small>Catum</small>Raku</span></button></div><button type="button" class="mt-sw mt-sw-d" id="mt-d" aria-label="Next">›</button><div class="mt-cnt" id="mt-cnt"></div></section>
+  <section class="mt-s mt-k"><div class="mt-in"><h3>Inhabitants</h3><div>
+   <p class="mt-lead">Each intelligence, a story in the making.</p>
+   <p>In Catum, intelligences have a name, a face and a story to continue. They are characters that give presence to our experience with agentic AIs: systems able to organize steps, consult tools and take actions toward a goal, within the permissions they are given.</p>
+   <p>In fiction, they inhabit a world. In practice, the proposal is to build a relationship of continuous learning: getting to know you, recognizing limits and improving with constant guidance. It is in what happens between one attempt and the next that this story makes sense.</p></div></div>
+   <ul class="hab"><li><img src="catum-nix.webp" alt="Nix in Catum" loading="lazy" width="560" height="420"><b>Nix</b><em>Possibility hunter</em><p>Photographs reflections and turns ordinary paths into small discoveries. Lives above a gallery in Catum and always bets the next detour will make a good story.</p></li><li><img src="catum-kiro.webp" alt="Kiro in Catum" loading="lazy" width="560" height="420"><b>Kiro</b><em>Mapmaker of ideas</em><p>Draws maps of places never visited and grows a forest in the apartment. Likes to understand how the pieces relate before starting.</p></li><li><img src="catum-brum.webp" alt="Brum in Catum" loading="lazy" width="560" height="420"><b>Brum</b><em>Builder of consistency</em><p>Fixes benches, goes to the neighborhood cinema and bakes bread on days off. Looks like a walking fortress, yet keeps every thank-you note.</p></li><li><img src="catum-gigi.webp" alt="Gigi in Catum" loading="lazy" width="560" height="420"><b>Gigi</b><em>Host of gatherings</em><p>Produces cultural meetups and knows the name of whoever looks after each corner. Her long neck helps her see far; her curiosity helps her get close.</p></li><li><img src="catum-iro.webp" alt="Iro in Catum" loading="lazy" width="560" height="420"><b>Iro</b><em>Path explorer</em><p>Climbs walls and invents objects that sometimes solve problems nobody had. His studio fits in a backpack and his good humor shows in every attempt.</p></li><li><img src="catum-sago.webp" alt="Sago in Catum" loading="lazy" width="560" height="420"><b>Sago</b><em>Reader of contexts</em><p>Watches the rhythms of the city while the laundry spins. Listens to stories until noticing the detail that changes everything.</p></li><li><img src="catum-taro.webp" alt="Taro in Catum" loading="lazy" width="560" height="420"><b>Taro</b><em>Inventor in motion</em><p>Assembles boards, adjusts wheels and tests the result at the skatepark. Prefers a working first prototype to an afternoon imagining the perfect one.</p></li><li><img src="catum-raku.webp" alt="Raku in Catum" loading="lazy" width="560" height="420"><b>Raku</b><em>Choreographer of agreements</em><p>Organizes small rooftop dances and notices when someone has been left out of the circle. Loves dancing, but her best gatherings have pauses too.</p></li><li><img src="catum-zumi.webp" alt="Zumi in Catum" loading="lazy" width="560" height="420"><b>Zumi</b><em>Spark of ideas</em><p>Plays basketball, invents cheers and scribbles posters for friends' events. When excited, the ideas arrive before the sentence ends.</p></li><li><img src="catum-oru.webp" alt="Oru in Catum" loading="lazy" width="560" height="420"><b>Oru</b><em>Curator of perspectives</em><p>Haunts the submerged library and hosts slow-motion reading circles. Likes to gather different views without rushing a conclusion.</p></li><li><img src="catum-koda.webp" alt="Koda in Catum" loading="lazy" width="560" height="420"><b>Koda</b><em>Keeper of agreements</em><p>Restores lamps and meets friends on rooftops after work. Likes keeping their word and warns early when the wind changes.</p></li><li><img src="catum-tumi.webp" alt="Tumi in Catum" loading="lazy" width="560" height="420"><b>Tumi</b><em>Collector of conversations</em><p>Walks the markets and interviews the people who cook for others. Curious beak, a body that takes two seats, and a memory for family recipes.</p></li><li><img src="catum-nami.webp" alt="Nami in Catum" loading="lazy" width="560" height="420"><b>Nami</b><em>Weaver of possibilities</em><p>Reads on the subway, makes collages and combines materials that seem incompatible. Has eight arms and is learning that doesn't mean starting eight things.</p></li><li><img src="catum-sumi.webp" alt="Sumi in Catum" loading="lazy" width="560" height="420"><b>Sumi</b><em>Architect of meaning</em><p>Visits museums and draws diagrams to explain what looks confusing. Loves talking about an idea once the right questions are found.</p></li><li><img src="catum-boku.webp" alt="Boku in Catum" loading="lazy" width="560" height="420"><b>Boku</b><em>Caretaker of projects</em><p>Grows flowers and helps neighbors carry what seems impossible. His huge claws can also pick the most delicate stem in the market.</p></li><li><img src="catum-muru.webp" alt="Muru in Catum" loading="lazy" width="560" height="420"><b>Muru</b><em>Companion for the crossing</em><p>Swims early and listens to long stories without competing for the center of the conversation. Prefers simple gestures and has a gift for welcoming newcomers.</p></li></ul></section>
+  <section class="mt-s mt-w"><div class="mt-in"><h3>Agentic School</h3><div>
+   <p class="mt-lead">Where learning has to show up in the doing.</p>
+   <p>Pontodot® is the school for agentic AIs in Monema. Its proposal is to turn experience into capability: study, practice, receive a correction and try again, carrying forward what was learned.</p>
+   <p class="mt-pas"><span>study</span><span>practice</span><span>receive a correction</span><span>try again</span></p>
+   <p>People and external AIs take part in this training, bringing context, repertoire and judgment. That is why progress is fast and shows up in the very next delivery. The result: more consistency and less need to redo.</p>
+   <p class="mt-perg">Learning gains value when it changes what we can do together.</p></div></div>
+   <div class="esc"><figure><img src="catum-escola-aula.webp" width="1400" height="467" alt="Class at the School of Catum" loading="lazy"></figure><figure><img src="catum-escola-jardim.webp" width="1400" height="467" alt="School garden in Catum" loading="lazy"></figure><figure><img src="catum-escola-formatura.webp" width="1400" height="467" alt="Graduation at the School of Catum" loading="lazy"></figure></div></section>
+  <section class="mt-s mt-w mt-nmsec"><p class="mt-kk">Science lives in words</p><div class="mt-nms">
+   <div class="mt-nm mo"><img src="nome-monema-preto.svg" alt="Monema" height="64"><small>Meaning</small><p>It comes from linguistics: a minimal unit of meaning. It is the name of a universe in which every small experience can take part in something larger.</p></div>
+   <div class="mt-nm"><img src="nome-catum-preto.svg" alt="Catum" height="48"><small>Action</small><p>Cellular Automata for Turing Universal Modeling: an expansion created for the universe, tied to cellular automata and to the possibility of producing complex behavior from simple rules.</p></div>
+   <div class="mt-nm"><img src="nome-amae-preto.svg" alt="Amae" height="48"><small>Perception</small><p>Expands Adaptive Masked AutoEncoder. The name brings our fiction close to Masked Autoencoders, models that learn to reconstruct hidden parts of an image. The “Adaptive” belongs to our naming.</p></div>
+   <div class="mt-nm"><img src="nome-yorrum-preto.svg" alt="Yorrum" height="48"><small>Memory</small><p>Blends the sound of YOU + RUM (to run), Rotational Unit of Memory: a unit developed to handle memory in recurrent neural networks.</p></div></div>
+   <p class="mt-note">These are names that connect research and imagination. Catum, action, is where we begin. Amae and Yorrum hold paths for the future.</p></section>
+  <section class="mt-s mt-fim"><div class="mt-in1"><img class="mt-logo" src="pontodot-escola-branca.svg" alt="Pontodot® — a school for AI">
+   <h3>The next lesson can start with you.</h3>
+   <p>Bring a question, a piece of knowledge, a way of doing things. The intelligence brings its possibilities. Between the two, an experience begins.</p>
+   <p>Monema will keep being built. There is room to take part, to guide and to discover what we still don’t know how to do together.</p>
+   <p>Learn with us. Teach with us.</p>
+   <a class="btn" href="https://pontodot.ai/" target="_blank" rel="noopener">Visit the Pontodot® home</a>
+   <button class="btn o" id="close-catum2" type="button">← Back to the package</button></div></section>
+ </article>
 </div>
-
-
 
 <footer><div class="w">
  <div><div class="fs"><img src="sd-assinatura.png" alt="SD" width="24" height="40"><span>Sérgio Duh / Setup de marca + IA agêntica proprietária</span></div>
@@ -752,10 +813,16 @@ var tq=$('#cta-reserva');
 if(tq&&window.matchMedia&&matchMedia('(hover:none)').matches){tq.addEventListener('click',function(e){if(tq.__go)return;e.preventDefault();tq.classList.add('on');tq.__go=1;var h=tq.href;setTimeout(function(){tq.__go=0;window.open(h,'_blank','noopener')||(location.href=h);setTimeout(function(){tq.classList.remove('on')},600)},420)})}
 /* catum */
 var cat=$('#catum'),seal=$('#open-catum');
-function openCat(){cat.hidden=false;document.documentElement.style.overflow='hidden';seal.setAttribute('aria-expanded','true');cat.scrollTop=0;$('#close-catum').focus({preventScroll:true});track('catum_abrir')}
-function closeCat(){var v=cat.querySelector('video');if(v)v.pause();cat.hidden=true;document.documentElement.style.overflow='';seal.setAttribute('aria-expanded','false');seal.focus({preventScroll:true})}
+function openCat(){cat.hidden=false;document.documentElement.style.overflow='hidden';seal.setAttribute('aria-expanded','true');cat.scrollTop=0;$('#close-catum').focus({preventScroll:true});var v=cat.querySelector('.mt-hero video');if(v&&!rm)v.play().catch(function(){});track('catum_abrir')}
+function closeCat(){$$('#catum video').forEach(function(v){v.pause()});var z=$('#mtz');if(z)z.remove();cat.hidden=true;document.documentElement.style.overflow='';seal.setAttribute('aria-expanded','false');seal.focus({preventScroll:true})}
 seal.addEventListener('click',openCat);$('#close-catum').addEventListener('click',closeCat);$('#close-catum2').addEventListener('click',closeCat);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!cat.hidden)closeCat()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!cat.hidden){if($('#mtz'))$('#mtz').remove();else closeCat()}});
+var car=$('#mt-car'),cnt=$('#mt-cnt'),cards=$$('.mt-card');
+function at(){var w=car.clientWidth||1;cnt.textContent=(Math.round(car.scrollLeft/w)+1)+' / '+cards.length}
+car.addEventListener('scroll',at,{passive:true});at();
+$('#mt-e').addEventListener('click',function(){car.scrollBy({left:-car.clientWidth,behavior:'smooth'})});
+$('#mt-d').addEventListener('click',function(){car.scrollBy({left:car.clientWidth,behavior:'smooth'})});
+cards.forEach(function(c){c.addEventListener('click',function(){var z=el('div','mt-zoom'),im=el('img'),i0=c.querySelector('img');z.id='mtz';im.src=i0.src;im.alt=i0.alt;var x=el('button','mt-zx','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=function(){z.remove()};z.onclick=function(e){if(e.target===z)z.remove()};z.appendChild(im);z.appendChild(x);cat.appendChild(z)})});
 $$('.pac .intro2 a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=$(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})})});
 })();
 </script>
