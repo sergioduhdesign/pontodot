@@ -404,6 +404,16 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 @media(min-width:760px){.esc{grid-template-columns:repeat(3,1fr)}}
 .esc img{filter:grayscale(1)}
 .tri3{font:800 clamp(30px,5.4vw,60px)/1 var(--f);letter-spacing:-.04em;margin:30px 0 10px}
+
+.badge.tkb{position:absolute;right:0;top:clamp(64px,9vw,84px);z-index:4;display:block;height:auto;background:#F4EBD8;color:#14110d;padding:12px 20px 12px 26px;border-radius:12px 0 0 12px;text-decoration:none;transform:rotate(-2deg);transform-origin:100% 50%;box-shadow:-8px 14px 30px -12px rgba(0,0,0,.7);animation:tkin .9s .4s cubic-bezier(.2,.9,.25,1.05) backwards;transition:transform .35s}
+.badge.tkb::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:4px;background:radial-gradient(circle at 2px 50%,#14110d 0 1.6px,transparent 2px) 0 0/4px 10px repeat-y}
+.badge.tkb b{display:block;color:var(--m);font:900 clamp(40px,5vw,62px)/.85 var(--f);letter-spacing:-.06em;padding:0;text-shadow:none}
+.badge.tkb span{display:block;font:900 clamp(11px,1.2vw,14px)/1.1 var(--f);letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+.badge.tkb small{display:block;font:700 10px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:#7a6c4d;margin-top:5px}
+.badge.tkb:hover,.badge.tkb:focus-visible{transform:rotate(-2.6deg) translateX(-6px)}
+@keyframes tkin{from{transform:translateX(110%) rotate(-2deg)}}
+@media(max-width:520px){.badge.tkb{top:62px;padding:9px 12px 9px 18px}.badge.tkb::before{left:3px}.badge.tkb b{font-size:36px}.badge.tkb span{display:block!important;font-size:9.5px}.badge.tkb small{font-size:8.5px}}
+@media(prefers-reduced-motion:reduce){.badge.tkb{animation:none}}
 </style>
 </head>
 <body>
@@ -416,8 +426,8 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  </div>
  <div class="top">
   <div class="sig"><img src="sd-assinatura.png" alt="SD" width="19" height="32"><span>SÉRGIO DUH — SETUP DE MARCA + IA AGÊNTICA PROPRIETÁRIA</span></div>
-  <div class="badge" data-camp><b>50%</b><span>XMAS OFF<br>até 25/12</span></div>
  </div>
+ <a class="tkb badge" data-camp href="#reserva" aria-label="50% de desconto, promo XMAS, até 25 de dezembro. Ver a oferta"><b>50%</b><span>PROMO XMAS</span><small>até 25/12</small></a>
  <button class="back" id="back" type="button">Voltar</button>
  <div class="hbody">
   <h1 id="h-nat">Autoria dá trabalho. <em>Ainda bem.</em></h1>
@@ -541,7 +551,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <h2 class="big" id="h-of" style="text-transform:uppercase">Sem contratos eternos. Sem rodinhas na bicicleta. <em>Você no controle.</em></h2>
   <a class="tq" id="cta-reserva" href="#" data-wa="reserva" aria-label="Oferta de Natal, 50% off no setup de três meses até 25 de dezembro de 2026. Quero reservar pelo WhatsApp">
    <span class="tq-main">
-    <span class="tq-top" style="display:block">Oferta de Natal</span>
+    <span class="tq-top" style="display:block">PROMO XMAS</span>
     <span class="tq-50" style="display:block" data-camp>50%<small>OFF</small></span>
     <span class="tq-50" style="display:none" data-pos></span>
     <span class="tq-sub" style="display:block"><span data-camp>Setup de três meses · até 25/12/2026</span><span data-pos>Setup de três meses · consulte a próxima data</span></span>
