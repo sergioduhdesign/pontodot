@@ -1,0 +1,29 @@
+name: SD — publicar LP /autoria em sd.sergioduh.com (cPanel, sem FTP)
+# Envia hg-envio/sd-autoria para ~/sd.sergioduh.com/autoria pela API do cPanel.
+on:
+  workflow_dispatch:
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Enviar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -e
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          A="Authorization: cpanel $U:$T"
+          HOME_DIR=$(curl -sS --max-time 30 -H "$A" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          BASE="$HOME_DIR/sd.sergioduh.com/autoria"; SRC=hg-envio/sd-autoria
+          curl -sS --max-time 30 -H "$A" "https://$H/execute/Fileman/mkdir" --data-urlencode "path=$HOME_DIR/sd.sergioduh.com" --data-urlencode "name=autoria" --data "permissions=0755" | head -c 300; echo
+          n=0; falhas=0
+          while IFS= read -r f; do
+            R=$(curl -sS --max-time 180 -H "$A" "https://$H/execute/Fileman/upload_files" -F "dir=$BASE" -F "overwrite=1" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
+            ok=$(echo "$R" | python3 .github/scripts/up_ok.py); echo "$ok  $(basename "$f")"; n=$((n+1)); [ "$ok" = "ok" ] || { falhas=$((falhas+1)); echo "$R" | head -c 300; }
+          done < <(find "$SRC" -type f | sort)
+          echo "== enviados: $n | falhas: $falhas"
+          echo "HTTP $(curl -sk -o /dev/null -w '%{http_code}' --max-time 20 https://sd.sergioduh.com/autoria/)"
+          [ "$falhas" = "0" ]

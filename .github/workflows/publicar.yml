@@ -33,5 +33,6 @@ jobs:
             **/fonte/**
             sql/**
             hg-envio/strat/**
+            hg-envio/sd-autoria/**
             *.sql
             supabase-functions/**
