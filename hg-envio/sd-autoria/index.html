@@ -754,6 +754,7 @@ function track(n){try{if(window.gtag)gtag('event',n);if(window.plausible)plausib
 bind();window.addEventListener('sdmode',bind);
 /* filme / VSL */
 var hv=$('#hv'),hero=$('#topo'),vend=$('#vend'),stage=$('#vstage'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,started=false;
+if(window.matchMedia&&matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches){hv.setAttribute('poster','autoria-poster-wide.webp');hv.src='autoria-35s-wide.mp4';hv.load();}
 if(!rm){var pr=hv.play();if(pr&&pr.catch)pr.catch(function(){})}
 function go(){started=true;vend.classList.remove('on');hero.classList.add('playing');hv.muted=false;hv.loop=false;hv.controls=true;hv.currentTime=0;hv.play().catch(function(){});}
 function back(){started=false;hv.pause();hv.controls=false;hv.muted=true;hv.loop=true;vend.classList.remove('on');hero.classList.remove('playing');if(!rm)hv.play().catch(function(){})}
