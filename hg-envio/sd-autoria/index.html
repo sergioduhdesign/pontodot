@@ -54,36 +54,59 @@ strong{font-weight:700}
 .lk{display:inline-flex;align-items:center;min-height:44px;color:var(--t);font-weight:400;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--c);background:none;border:0;font-family:var(--f);font-size:inherit;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 
-/* 1 */
-.hero{position:relative;padding:18px 0 0;overflow:hidden}
-.hero::before{content:"";position:absolute;right:-20vw;top:-10vw;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(closest-side,rgba(223,15,111,.38),transparent);pointer-events:none}
-.sig{display:flex;align-items:center;gap:14px;margin-bottom:clamp(18px,3vw,36px);position:relative}
-.sig img{height:32px;width:auto}
+/* 1 — VSL */
+.hero{position:relative;height:100svh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#000;overflow:hidden}
+.sig{display:flex;align-items:center;gap:14px;padding:12px var(--g);position:relative;z-index:2;margin:0}
+.sig img{height:30px;width:auto}
 .sig span{font:800 12px/1.2 var(--f);letter-spacing:.22em}
-.hgrid{display:grid;gap:30px;grid-template-columns:1fr;position:relative;padding-bottom:56px}
-.hero p.lead{font-size:clamp(19px,2.2vw,24px);line-height:1.38;max-width:30em;margin:26px 0 24px;color:var(--t)}
-.tag{display:inline-block;background:var(--m);color:#fff;font:800 14px/1 var(--f);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;margin-bottom:26px;transform:rotate(-1.2deg)}
-.phone{position:relative;width:min(100%,calc(66svh*9/16),440px);aspect-ratio:9/16;background:#000;overflow:hidden;margin:0 auto;border-radius:6px;box-shadow:0 30px 80px -20px rgba(223,15,111,.55),0 0 0 1px rgba(233,222,216,.14)}
-.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pz{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:rgba(14,13,11,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:800 15px/1.15 var(--f);text-align:left;cursor:pointer}
-.pz i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--y);display:grid;place-items:center}
-.pz i::before{content:"";border-left:13px solid #000;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
-.pz small{display:block;font-weight:400;color:var(--tm);font-size:12px;margin-top:2px}
-.pwrap{display:flex;flex-direction:column;gap:14px;align-items:center;order:-1}
-.pwrap .btn{width:min(100%,360px)}
-.pwrap details{width:min(100%,360px);font-size:15px;color:var(--tm)}
-.pwrap summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--c)}
-.pwrap details p{margin-top:8px;line-height:1.5}
-.wafilm{display:none}
-.wafilm.on{display:inline-flex}
-@media(min-width:900px){.hgrid{grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding-bottom:72px}.pwrap{order:0}.phone{width:min(100%,calc(84svh*9/16),520px)}.hero{padding-top:22px}}
-.tick{background:var(--y);color:#000;overflow:hidden;white-space:nowrap;border-block:2px solid #000;position:relative}
-.tick div{display:inline-flex;gap:0;animation:tk 28s linear infinite;padding:14px 0;font:800 clamp(15px,2vw,20px)/1 var(--f);letter-spacing:.04em;text-transform:uppercase}
-.tick span{padding:0 28px}
-.tick span::after{content:"✦";margin-left:56px;color:var(--m)}
-@keyframes tk{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.tick div{animation:none}}
-html.pos .tick{display:none}
+.vstage{position:relative;min-height:0;background:#000}
+.vbg{position:absolute;inset:-40px;background:var(--p) center/cover no-repeat;filter:blur(30px) brightness(.45) saturate(1.3);transform:scale(1.1)}
+.vstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.vplay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:0;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.45));color:#fff;font:800 clamp(18px,3.4vw,26px)/1.1 var(--f);cursor:pointer;text-align:center;padding:0 24px}
+.vplay i{width:clamp(84px,16vw,120px);height:clamp(84px,16vw,120px);border-radius:50%;background:var(--y);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(242,182,0,.25),0 20px 50px rgba(0,0,0,.5);animation:pulse 2s ease-in-out infinite}
+.vplay i::before{content:"";border-left:clamp(26px,5vw,38px) solid #000;border-top:clamp(16px,3vw,23px) solid transparent;border-bottom:clamp(16px,3vw,23px) solid transparent;margin-left:8px}
+.vplay small{display:block;font-weight:400;font-size:.62em;color:var(--t);margin-top:6px;opacity:.85}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.vplay i{animation:none}}
+.vend{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(14,13,11,.84);padding:0 24px;text-align:center}
+.vend.on{display:flex}
+.vend p{font:800 clamp(26px,5vw,48px)/1 var(--f);letter-spacing:-.03em;margin:0 0 8px}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px var(--g) calc(10px + env(safe-area-inset-bottom));background:#0E0D0B;border-top:1px solid var(--ln);position:relative;z-index:2}
+.hbar .in{width:100%;max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.off{display:flex;align-items:center;gap:12px;line-height:.9}
+.off b{font-weight:900;font-size:clamp(50px,9vw,84px);letter-spacing:-.06em;color:var(--y)}
+.off span{font:800 clamp(12px,1.6vw,15px)/1.15 var(--f);letter-spacing:.1em;text-transform:uppercase}
+.hbar .btn{min-height:56px;padding:0 24px}
+@media(max-width:520px){.hbar .btn{padding:0 18px;font-size:16px}}
+.natal,.of{background:#0B3D2E;position:relative;overflow:hidden}
+.natal{padding:clamp(56px,9vw,110px) 0}
+.natal em,.of em{color:var(--y)!important}
+.natal .kick,.of .kick{color:#E6C27A}.natal .kick::before,.of .kick::before{background:#E6C27A}
+.natal .w,.of .w{position:relative;z-index:1}
+.natal p.lead{font-size:clamp(19px,2.2vw,24px);line-height:1.38;max-width:30em;margin:26px 0 20px}
+.natal details{font-size:15px;color:#cfd8d1;margin-top:14px;max-width:34em}
+.natal summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#E6C27A}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-14px;border-radius:50%;background:#fff;width:var(--s);height:var(--s);opacity:var(--o);left:var(--x);animation:fall var(--d) linear var(--l) infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),1300px,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+/* cupom */
+.cupom{--bg:#0B3D2E;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 270px;max-width:1000px;margin:40px 0 0;background:#F4EBD8;color:#14110d;border-radius:14px;box-shadow:0 34px 60px -22px rgba(0,0,0,.6);transform:rotate(-1deg)}
+.cupom::before,.cupom::after{content:"";position:absolute;left:calc(100% - 270px - 18px);width:36px;height:36px;border-radius:50%;background:var(--bg);z-index:2}
+.cupom::before{top:-18px}.cupom::after{bottom:-18px}
+.cp-main{margin:12px 0 12px 12px;padding:clamp(22px,4vw,44px);border:2px dashed #b4a584;border-right:0;border-radius:8px 0 0 8px;display:flex;flex-direction:column;position:relative}
+.cp-main>div{display:flex;flex-direction:column}
+.cp-top{font:800 12px/1 var(--f);letter-spacing:.24em;text-transform:uppercase;color:#7a6c4d}
+.cp-xm{font:900 clamp(30px,5.4vw,60px)/1 var(--f);letter-spacing:-.035em;color:#0B3D2E;margin:14px 0 0}
+.cp-50{font:900 clamp(96px,22vw,230px)/.78 var(--f);letter-spacing:-.07em;color:#C8102E;text-shadow:5px 5px 0 #E6C27A;margin:.06em 0 .08em -.03em}
+.cp-sub{font:800 clamp(20px,3vw,34px)/1.05 var(--f);letter-spacing:-.025em}
+.cp-val{font:700 13px/1.3 var(--f);letter-spacing:.14em;text-transform:uppercase;color:#7a6c4d;margin-top:18px}
+.cp-stub{margin:12px 12px 12px 0;padding:22px 20px;border:2px dashed #b4a584;border-left:3px dotted #8f8062;border-radius:0 8px 8px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.cp-vert{font:800 12px/1.3 var(--f);letter-spacing:.2em;text-transform:uppercase;color:#7a6c4d}
+.cp-bars{width:100%;height:44px;background:repeating-linear-gradient(90deg,#14110d 0 2px,transparent 2px 5px,#14110d 5px 9px,transparent 9px 11px,#14110d 11px 12px,transparent 12px 16px)}
+.cp-stub .btn{width:100%;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+.cp-stub small{font-size:13px;color:#7a6c4d}
+@media(max-width:760px){.cupom{grid-template-columns:1fr;transform:none}.cupom::before,.cupom::after{display:none}.cp-main{margin:12px 12px 0;border-right:2px dashed #b4a584;border-bottom:0;border-radius:8px 8px 0 0}.cp-stub{margin:0 12px 12px;border:2px dashed #b4a584;border-top:3px dotted #8f8062;border-radius:0 0 8px 8px}}
 
 /* 2 */
 .prob{background:var(--m);color:#fff;padding:clamp(64px,10vw,130px) 0}
@@ -140,7 +163,7 @@ html.pos .tick{display:none}
 @media(min-width:900px){.bl{grid-template-columns:1fr 1fr;gap:72px}.quem{grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}}
 
 /* 5 */
-.of{padding:clamp(64px,10vw,130px) 0;background:var(--k);text-align:left}
+.of{padding:clamp(64px,10vw,130px) 0;text-align:left}
 .of .big{font-size:clamp(46px,11vw,150px);font-weight:700;letter-spacing:-.04em;line-height:.95}
 .of .big em{font-style:normal;color:var(--m)}
 .pct{display:block;font-weight:700;font-size:clamp(120px,32vw,400px);line-height:.8;letter-spacing:-.06em;color:var(--y)}
@@ -149,8 +172,8 @@ html.pos .tick{display:none}
 .xm .eyebrow{color:var(--y);display:block;margin-bottom:10px}
 .xm .d{font:700 clamp(22px,3vw,30px)/1.2 var(--f);margin-bottom:10px}
 .xm p:last-child{margin:0}
-.micro{font-size:15px;color:var(--tm);margin-top:14px}
-.pagto{margin-top:20px;font-size:16px}
+.micro{display:none;font-size:15px;color:var(--tm);margin-top:14px}
+.pagto{margin-top:44px;font-size:16px}
 .nofone{display:block;margin-top:14px;font-size:15px;color:var(--tm)}
 .nofone button{color:var(--t)}
 html.pos [data-camp]{display:none!important}
@@ -186,31 +209,55 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <body>
 
 <header class="hero" id="topo">
+ <div class="sig"><img src="sd-assinatura.png" alt="SD" width="19" height="32"><span>SÉRGIO DUH / SETUP DE MARCA + IA</span></div>
+ <div class="vstage" id="vstage" style="--p:url(autoria-poster.webp)">
+  <div class="vbg"></div>
+  <video id="hv" src="autoria-35s-mobile.mp4" poster="autoria-poster.webp" muted loop playsinline preload="auto"></video>
+  <button class="vplay" id="play" aria-label="Assistir ao filme com som, 35 segundos"><i></i><span>Assistir com som · 35 s<small>Toque para começar</small></span></button>
+  <div class="vend" id="vend"><p><span data-camp>50% até 25 de dezembro.</span><span data-pos>Vamos conversar?</span></p>
+   <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar com 50% no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
+   <button class="lk" type="button" id="again">Rever o filme</button></div>
+ </div>
+ <div class="hbar"><div class="in">
+  <div class="off" data-camp><b>50%</b><span>XMAS OFF<br>até 25/12</span></div>
+  <div class="off" data-pos><span>Setup de três meses</span></div>
+  <a class="btn" id="cta-topo" href="#" data-wa="reserva"><span data-camp>Reservar no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
+ </div></div>
+</header>
+
+<section class="natal" aria-labelledby="h-nat">
+ <div class="snow" data-snow></div>
  <div class="w">
-  <div class="sig"><img src="sd-assinatura.png" alt="SD" width="19" height="32"><span>SÉRGIO DUH / SETUP DE MARCA + IA</span></div>
-  <div class="hgrid">
-   <div>
-    <div class="kick" data-camp>XMAS OFF · 50% até 25 de dezembro</div>
-    <h1>Autoria dá trabalho. <em>Ainda bem.</em></h1>
-    <p class="lead">Em três meses, eu trabalho com você para definir o que seu negócio tem a dizer, dar forma a isso na sua marca e ensinar a IA a trabalhar com a sua voz.</p>
-    <div class="row">
-     <a class="btn" id="cta-topo" href="#" data-wa="reserva"><span data-camp>Reservar com 50% no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
-     <a class="lk" href="#mes1">Ver o que eu recebo ↓</a>
+  <div class="kick" data-camp>XMAS OFF · 50% até 25 de dezembro</div>
+  <h1 id="h-nat">Autoria dá trabalho. <em>Ainda bem.</em></h1>
+  <p class="lead">Em três meses, eu trabalho com você para definir o que seu negócio tem a dizer, dar forma a isso na sua marca e ensinar a IA a trabalhar com a sua voz.</p>
+  <a class="lk" href="#mes1">Ver o que eu recebo ↓</a>
+  <details id="transc"><summary>Ver transcrição do filme</summary>
+   <p>Autoria dá trabalho. Ainda bem. Quero colocar tudo isso a seu serviço. Cada erro, cada acerto, tudo o que aprendi no caminho. Três meses. A gente repensa a história que o seu negócio conta, constrói uma marca capaz de sustentá-la e põe a IA para trabalhar na sua comunicação. Sem contratos eternos. Sem rodinha na bicicleta. Você no controle.</p></details>
+  <div class="cupom" id="cupom1">
+   <div class="cp-main">
+    <div data-camp>
+     <span class="cp-top">Cupom de Natal · Sérgio Duh</span>
+     <span class="cp-xm">XMAS OFF</span>
+     <span class="cp-50">50%</span>
+     <span class="cp-sub">de desconto no setup de três meses</span>
+     <span class="cp-val">Válido até 25 de dezembro de 2026</span>
+    </div>
+    <div data-pos>
+     <span class="cp-top">Sérgio Duh · Setup de marca + IA</span>
+     <span class="cp-sub" style="font-size:clamp(28px,5vw,52px);line-height:1">Três meses de trabalho com Sérgio Duh.</span>
+     <span class="cp-val">Consulte investimento, escopo e próxima data pelo WhatsApp.</span>
     </div>
    </div>
-   <div class="pwrap">
-    <div class="phone" id="phone">
-     <video id="hv" src="autoria-35s-mobile.mp4" poster="autoria-poster.webp" muted loop playsinline preload="auto"></video>
-     <button class="pz" id="play" aria-label="Assistir ao filme com som, 35 segundos"><i></i><span>Assistir ao filme · 35 s<small>Toque para ligar o som</small></span></button>
-    </div>
-    <a class="btn wafilm" id="wafilm" href="#" data-wa="reserva"><span data-camp>Reservar com 50% no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
-    <details id="transc"><summary>Ver transcrição</summary>
-     <p>Autoria dá trabalho. Ainda bem. Quero colocar tudo isso a seu serviço. Cada erro, cada acerto, tudo o que aprendi no caminho. Três meses. A gente repensa a história que o seu negócio conta, constrói uma marca capaz de sustentá-la e põe a IA para trabalhar na sua comunicação. Sem contratos eternos. Sem rodinha na bicicleta. Você no controle.</p></details>
+   <div class="cp-stub">
+    <span class="cp-vert">Setup de marca + IA</span>
+    <span class="cp-bars" aria-hidden="true"></span>
+    <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
+    <small data-camp>A reserva é confirmada na conversa.</small>
    </div>
   </div>
  </div>
- <div class="tick" data-camp aria-hidden="true"><div><span>XMAS OFF</span><span>50% de desconto no setup de três meses</span><span>Até 25 de dezembro</span><span>XMAS OFF</span><span>50% de desconto no setup de três meses</span><span>Até 25 de dezembro</span><span>XMAS OFF</span><span>50% de desconto no setup de três meses</span><span>Até 25 de dezembro</span><span>XMAS OFF</span><span>50% de desconto no setup de três meses</span><span>Até 25 de dezembro</span></div></div>
-</header>
+</section>
 
 <main>
 <section class="prob" aria-labelledby="h-prob">
@@ -311,23 +358,32 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <section class="of" id="reserva" aria-labelledby="h-of">
+ <div class="snow" data-snow></div>
  <div class="w">
   <div class="kick">A oferta</div>
   <h2 class="big" id="h-of">Sem contratos eternos. <em>Sem rodinha na bicicleta.</em></h2>
   <p class="n" style="margin-top:28px;font-size:19px">No fim dos três meses, você tem os arquivos, as referências e o método para continuar. Se quiser acompanhamento mensal depois, a gente combina à parte. A escolha é sua.</p>
 
-  <div data-camp>
-   <span class="pct">50%<small>de desconto no setup de três meses.</small></span>
-   <div class="xm">
-    <span class="eyebrow">XMAS OFF</span>
-    <p class="d">Peça sua reserva até 25 de dezembro de 2026.</p>
-    <p>Eu te passo o investimento com o desconto aplicado, o escopo e as datas pelo WhatsApp. Você decide com tudo na mão.</p>
+  <div class="cupom" id="cupom2">
+   <div class="cp-main">
+    <div data-camp>
+     <span class="cp-top">Cupom de Natal · Sérgio Duh</span>
+     <span class="cp-xm">XMAS OFF</span>
+     <span class="cp-50">50%</span>
+     <span class="cp-sub">de desconto no setup de três meses</span>
+     <span class="cp-val">Válido até 25 de dezembro de 2026</span>
+    </div>
+    <div data-pos>
+     <span class="cp-top">Sérgio Duh · Setup de marca + IA</span>
+     <span class="cp-sub" style="font-size:clamp(28px,5vw,52px);line-height:1">Três meses de trabalho com Sérgio Duh.</span>
+     <span class="cp-val">Consulte investimento, escopo e próxima data pelo WhatsApp.</span>
+    </div>
    </div>
-  </div>
-  <div data-pos>
-   <div class="xm" style="border-color:var(--c)">
-    <p class="d">Três meses de trabalho com Sérgio Duh.</p>
-    <p>Consulte investimento, escopo e próxima data pelo WhatsApp.</p>
+   <div class="cp-stub">
+    <span class="cp-vert">Setup de marca + IA</span>
+    <span class="cp-bars" aria-hidden="true"></span>
+    <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar no WhatsApp</span><span data-pos>Consultar próxima data</span></a>
+    <small data-camp>A reserva é confirmada na conversa.</small>
    </div>
   </div>
 
@@ -336,7 +392,6 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    <a class="btn" href="#" data-wa="reserva"><span data-camp>Quero reservar pelo WhatsApp</span><span data-pos>Consultar próxima data</span></a>
    <a class="btn o" href="#" data-wa="duvida">Tenho uma pergunta</a>
   </div>
-  <p class="micro" data-camp>A reserva é confirmada na conversa.</p>
   <span class="nofone">Se o WhatsApp não abrir: <button class="lk" type="button" id="copiar">Copiar número</button> <span id="fone">+55 11 96706-7100</span> ou <a href="mailto:contato@sergioduh.com">contato@sergioduh.com</a></span>
  </div>
 </section>
@@ -414,14 +469,16 @@ $('#copiar').addEventListener('click',function(){var n='+55 11 96706-7100',b=thi
  try{navigator.clipboard.writeText(n).then(ok,function(){sel()})}catch(e){sel()}
  function sel(){var r=document.createRange();r.selectNodeContents($('#fone'));var s=getSelection();s.removeAllRanges();s.addRange(r);ok()}
 });
-/* filme */
-var hv=$('#hv'),play=$('#play'),phone=$('#phone'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* filme / VSL */
+var hv=$('#hv'),play=$('#play'),vend=$('#vend'),stage=$('#vstage'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,started=false;
 if(!rm){var pr=hv.play();if(pr&&pr.catch)pr.catch(function(){})}
-play.addEventListener('click',function(){
- hv.muted=false;hv.loop=false;hv.controls=true;hv.currentTime=0;hv.play().catch(function(){});
- play.style.display='none';$('#wafilm').classList.add('on');track('filme_play');
-});
-if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!hv.controls&&!rm){e[0].isIntersecting?hv.play().catch(function(){}):hv.pause()}},{threshold:.2}).observe(phone)}
+function go(){started=true;vend.classList.remove('on');hv.muted=false;hv.loop=false;hv.controls=true;hv.currentTime=0;hv.play().catch(function(){});play.style.display='none'}
+play.addEventListener('click',function(){go();track('filme_play')});
+$('#again').addEventListener('click',go);
+hv.addEventListener('ended',function(){vend.classList.add('on');track('filme_fim')});
+if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!started&&!rm){e[0].isIntersecting?hv.play().catch(function(){}):hv.pause()}else if(started&&!e[0].isIntersecting){hv.pause()}},{threshold:.2}).observe(stage)}
+/* neve */
+$$('[data-snow]').forEach(function(el){var h='';for(var i=0;i<34;i++){var sz=2+Math.random()*4;h+='<i style="--s:'+sz.toFixed(1)+'px;--o:'+(.35+Math.random()*.5).toFixed(2)+';--x:'+(Math.random()*100).toFixed(1)+'%;--d:'+(9+Math.random()*10).toFixed(1)+'s;--l:-'+(Math.random()*18).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}el.innerHTML=h});
 /* 1.500 */
 var rv=$('#rv');
 if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){rv.classList.add('on');o.disconnect()}},{threshold:.4}).observe(rv)}else rv.classList.add('on');
