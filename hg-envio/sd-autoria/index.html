@@ -501,6 +501,48 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .sd-hub a{display:block}
 .tq-stub{min-width:0}.tq-cta{font-size:clamp(30px,3.7vw,54px);overflow-wrap:anywhere}
 @media(max-width:760px){.tq-cta{font-size:clamp(40px,12vw,68px)}}
+
+/* natal v10 */
+.sd-etiqueta{display:inline-flex;align-items:center;gap:.68em;vertical-align:middle;padding:.42em 1.2em .42em .75em;background:#bb2334;color:#fff7df;clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);font:800 12px/1.25 Arial,sans-serif;letter-spacing:.11em;white-space:nowrap}
+.sd-etiqueta:before{content:"";width:.7em;height:.7em;display:block;background:currentColor;clip-path:polygon(50% 0,61% 36%,97% 50%,61% 61%,50% 100%,39% 61%,3% 50%,39% 36%)}
+.sd-ticket{--papel:#f6e8c7;--tinta:#191815;color:var(--tinta);background:var(--papel);display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,24%);text-decoration:none;position:relative;isolation:isolate;transform:rotate(-1.1deg);margin:12px 2px 28px;box-shadow:0 9px 0 #070705;outline-offset:8px;font-family:"Helvetica Neue",Arial,sans-serif}
+.sd-ticket:focus-visible{outline:3px solid #d9ff77}
+.sd-ticket-face{padding:clamp(14px,2.5vw,35px);position:relative;min-width:0}
+.sd-ticket-top,.sd-ticket-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sd-ticket-top{border-bottom:2px solid var(--tinta);padding-bottom:10px}
+.sd-serial,.sd-ticket-stub small,.sd-ticket-bottom small{font:700 clamp(9px,1.05vw,13px)/1.2 ui-monospace,monospace;letter-spacing:.075em}
+.sd-ticket-body{display:grid;grid-template-columns:1.44fr .8fr;align-items:center;gap:0;padding:12px 0 6px}
+.sd-num{width:100%;height:auto;display:block}
+.sd-noel{display:block;width:100%;max-height:245px;object-fit:contain}
+.sd-ticket-bottom{border-top:1px solid var(--tinta);padding-top:10px;align-items:start}
+.sd-recado{font-size:clamp(17px,2.5vw,32px);line-height:.98;letter-spacing:-.045em;font-weight:800;max-width:14ch;text-wrap:balance}
+.sd-ticket-stub{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:clamp(12px,2.2vw,26px);border-left:2px dashed #716653;background:#e54a3a;position:relative;transform-origin:bottom left;transition:transform .22s ease,background .2s ease}
+.sd-ticket-stub:before,.sd-ticket-stub:after{content:"";background:#100f0e;width:18px;height:18px;border-radius:50%;position:absolute;left:-10px}.sd-ticket-stub:before{top:-9px}.sd-ticket-stub:after{bottom:-9px}
+.sd-ticket-cta{font-weight:950;letter-spacing:-.065em;font-size:clamp(22px,2.9vw,40px);line-height:.92}
+.sd-barras{display:block;height:24px;background:repeating-linear-gradient(to right,#191815 0 1px,transparent 1px 3px,#191815 3px 6px,transparent 6px 8px,#191815 8px 10px,transparent 10px 13px);max-width:85px}
+.sd-ticket:hover .sd-ticket-stub,.sd-ticket:focus-visible .sd-ticket-stub,.sd-ticket:active .sd-ticket-stub{transform:rotate(1.8deg);background:#b8ef81}
+.sd-ticket:hover .sd-ticket-cta,.sd-ticket:focus-visible .sd-ticket-cta{color:#0c521a}
+@media(max-width:580px){.sd-ticket{grid-template-columns:1fr}.sd-ticket-stub{border-left:0;border-top:2px dashed #716653;flex-direction:row;align-items:center;gap:10px}.sd-ticket-cta br{display:none}.sd-ticket-cta{font-size:clamp(19px,6vw,33px)}.sd-ticket-stub .sd-barras{width:30px;height:18px}.sd-ticket-stub:before,.sd-ticket-stub:after{top:-10px;bottom:auto}.sd-ticket-stub:after{left:auto;right:-10px}.sd-ticket .sd-etiqueta{font-size:10px}.sd-ticket-stub small{max-width:8ch}.sd-ticket-bottom small{max-width:13ch}.sd-noel{max-height:158px}}
+@media(prefers-reduced-motion:reduce){.sd-ticket-stub{transition:none}.sd-ticket:hover .sd-ticket-stub,.sd-ticket:focus-visible .sd-ticket-stub{transform:none}}
+.sd-ticket{margin:44px 2px 36px;max-width:1040px;color:var(--tinta);text-transform:none}
+.sd-ticket-stub:before,.sd-ticket-stub:after{background:var(--k)}
+.sd-ticket.on .sd-ticket-stub{transform:rotate(1.8deg);background:#b8ef81}.sd-ticket.on .sd-ticket-cta{color:#0c521a}
+.sd-ticket-cta{font-size:clamp(22px,2.9vw,40px);overflow-wrap:anywhere}
+.sd-ticket-stub{min-width:0}
+.sd-num{filter:none}
+.badge.tkb span.sd-etiqueta{display:inline-flex!important;margin-top:6px;font:800 clamp(9.5px,1vw,12px)/1.25 Arial,sans-serif;letter-spacing:.11em;color:#fff7df}
+.promo.sd-etiqueta,.sd-etiqueta{text-transform:none}
+.of-sub{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.of-sub .promo{color:#fff}
+.prob .sala-g{display:grid;gap:clamp(20px,4vw,56px);align-items:center}
+.prob .sala-g img{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;filter:grayscale(1)}
+@media(min-width:900px){.prob .sala-g{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr)}.prob .sala-g img{max-width:none;margin:0}}
+.prob .sala-g h2{margin-bottom:0}
+.qa h3 span{display:block;white-space:nowrap}
+.sd-por-inteiro{white-space:nowrap}
+.cv h2,#h-cv+*{text-wrap:balance}
+.quem img{filter:none!important;object-fit:contain}
+.hab img,.esc img,.mt-card img,.mt-slides img,#catum img,#catum video{filter:none!important;mix-blend-mode:normal!important}
 </style>
 </head>
 <body>
@@ -514,7 +556,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  <div class="top">
   <div class="sig"><img src="sd-assinatura.png" alt="SD" width="19" height="32"><span>SÉRGIO DUH — SETUP DE MARCA + IA AGÊNTICA PROPRIETÁRIA</span></div>
  </div>
- <a class="tkb badge" data-camp href="#reserva" aria-label="50% de desconto, promo XMAS, até 25 de dezembro. Ver a oferta"><b>50%</b><span>PROMO XMAS</span><small>até 25/12</small></a>
+ <a class="tkb badge" data-camp href="#reserva" aria-label="50% de desconto, promo XMAS, até 25 de dezembro. Ver a oferta"><b>50%</b><span class="sd-etiqueta">PROMO XMAS</span><small>até 25/12</small></a>
  <button class="back" id="back" type="button">Voltar</button>
  <div class="hbody">
   <h1 id="h-nat">Autoria dá trabalho. <em>Ainda bem.</em></h1>
@@ -536,15 +578,16 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <p class="sr">Transcrição do filme: Autoria dá trabalho. Ainda bem. Quero colocar tudo isso a seu serviço. Cada erro, cada acerto, tudo o que aprendi no caminho. Três meses. A gente repensa a história que o seu negócio conta, constrói uma marca capaz de sustentá-la e põe a IA para trabalhar na sua comunicação. Sem contratos eternos. Sem rodinha na bicicleta. Você no controle.</p>
   <div class="row">
    <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar pelo WhatsApp</span><span data-pos>Consultar próxima data</span></a>
-   <span class="promo" data-camp>PROMO XMAS · 50% OFF ATÉ 25/12</span>
+   <span class="sd-etiqueta" data-camp>PROMO XMAS</span><span class="promo" data-camp>50% OFF ATÉ 25/12</span>
   </div>
  </div>
 </section>
 
 <main>
-<section class="wh prob" aria-labelledby="h-prob">
+<section class="wh prob" id="sala" aria-labelledby="h-prob">
  <div class="w">
-  <h2 id="h-prob">Se você sair da sala, quem explica o que a sua empresa faz de tão especial?</h2>
+  <div class="sala-g"><h2 id="h-prob">Se você sair da sala, quem explica o que a sua empresa faz de tão especial?</h2><img src="sergio-duh-bracos-cruzados.webp" width="691" height="1536" alt="Sérgio Duh de braços cruzados, em retrato preto e branco." fetchpriority="high"></div>
+  <div style="height:clamp(24px,4vw,48px)"></div>
   <div class="n">
    <p>Na reunião, você conta por que escolheu aquele material, por que mudou o processo, por que o cliente de dez anos ainda volta. Aí alguém transforma a conversa numa proposta. No lugar da melhor parte, entra “soluções personalizadas”. Sua empresa perdeu a alma entre a reunião e o PDF.</p>
    <p>E a IA acelera esse desencontro. Em cinco minutos, você tem dez maneiras de dizer a coisa errada. E lá vai o dono revisar tudo de novo.</p>
@@ -552,7 +595,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <div class="qa">
    <div><h3>Por que eu preciso de narrativa?</h3><p>Porque boa parte do que faz alguém escolher você ainda está na sua cabeça. Vamos ouvir como você vende, o que se recusa a prometer e o que seus clientes contam depois. É aí que aparece sua assinatura. Até quando o algoritmo empurra todo mundo para o mesmo lugar.</p></div>
    <div><h3>Como o branding me ajuda?</h3><p>Sua história já tem voz. Agora ela ganha rosto, cheiro, memória. O cliente que conheceu você numa conversa abre uma proposta dias depois e reconhece sua marca antes de chegar à assinatura.</p></div>
-   <div><h3>Onde entra a tecnologia?</h3><p>Você recebe um ambiente agêntico pronto para usar. Sua IA conhece os textos e as peças que você aprovou, lembra por que você corrigiu uma frase e usa essa orientação no próximo pedido. As rotinas combinadas podem rodar enquanto você cuida do negócio.</p></div>
+   <div><h3><span>Onde entra</span><span>a tecnologia?</span></h3><p>Você recebe um ambiente agêntico pronto para usar. Sua IA conhece os textos e as peças que você aprovou, lembra por que você corrigiu uma frase e usa essa orientação no próximo pedido. As rotinas combinadas podem rodar enquanto você cuida do negócio.</p></div>
   </div>
   <p class="ordem">É assim que eu trabalho. A gente organiza, aplica e dá o play.</p>
  </div>
@@ -560,7 +603,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 
 <section class="quem" aria-labelledby="h-quem">
  <div class="w qg">
-  <figure><img src="sergio-duh-fastbuilt-branding.jpg" width="1536" height="1318" alt="Sérgio Duh no palco do Fastbuilt" loading="lazy"></figure>
+  <figure><img src="sergio-duh-fastbuilt-v2.jpg" width="1536" height="1502" alt="Sérgio Duh no palco do Fastbuilt" loading="lazy"></figure>
   <div>
    <div class="kick">O humano</div>
    <h2 id="h-quem">Sérgio Duh. Prazer.</h2>
@@ -650,16 +693,13 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  <div class="w">
   <div class="kick">Oferta de Natal</div>
   <h2 class="big" id="h-of" style="text-transform:uppercase">Sem contratos eternos. Sem rodinhas na bicicleta. <em>Você no controle.</em></h2>
-  <a class="tq" id="cta-reserva" href="#" data-wa="reserva" aria-label="Oferta de Natal, 50% off no setup de três meses até 25 de dezembro de 2026. Quero reservar pelo WhatsApp">
-   <span class="tq-main">
-    <span class="tq-top" style="display:block">PROMO XMAS</span>
-    <span class="tq-50" style="display:block" data-camp>50%<small>OFF</small></span>
-    <span class="tq-50" style="display:none" data-pos></span>
-    <span class="tq-sub" style="display:block"><span data-camp>Setup de três meses · até 25/12/2026</span><span data-pos>Setup de três meses · consulte a próxima data</span></span>
-    <span class="tq-legal" style="display:block">As IAs de trabalho da Pontodot® podem receber treinamento de IAs especializadas. As formações disponíveis acompanham as atualizações da plataforma. Fale com o atendimento para saber quais se aplicam ao seu projeto.</span>
-   </span>
-   <span class="tq-stub"><span class="tq-cta"><span data-camp>Quero reservar</span><span data-pos>Consultar data</span> <i>↗</i></span></span>
-  </a>
+  <a class="sd-ticket" id="cta-reserva" href="#" data-wa="reserva" data-camp aria-label="Quero reservar meu setup de marca e IA com 50% de desconto até 25 de dezembro de 2026, pelo WhatsApp">
+   <span class="sd-ticket-face"><span class="sd-ticket-top"><span class="sd-etiqueta">PROMO XMAS</span><span class="sd-serial">SD / DEZ 26</span></span>
+   <span class="sd-ticket-body"><img class="sd-num" src="50-por-cento.png" alt="50% de desconto" width="685" height="280"><img class="sd-noel" src="duh-noel.webp" alt="Sérgio Duh ilustrado com gorro de Papai Noel" width="475" height="650"></span>
+   <span class="sd-ticket-bottom"><strong class="sd-recado">O bom velhinho tá amigão.</strong><small>SETUP DE MARCA<br>+ IA AGÊNTICA</small></span></span>
+   <span class="sd-ticket-stub"><small>ATÉ<br>25.12.2026</small><b class="sd-ticket-cta">QUERO <br>RESERVAR</b><i class="sd-barras" aria-hidden="true"></i></span></a>
+  <p class="tq-legal" data-camp style="margin:0 0 8px;color:#bdb6a8;max-width:42em;font-size:13px;line-height:1.45">As IAs de trabalho da Pontodot® podem receber treinamento de IAs especializadas. Consulte as formações disponíveis na Pontodot®.</p>
+  <a class="btn" id="cta-pos" data-pos href="#" data-wa="direta" style="margin-top:36px">Consultar a próxima data</a>
   <p class="of-t" data-camp style="margin-top:44px">Faça sua reserva até 25 de dezembro de 2026. No WhatsApp, eu te envio o investimento já com o desconto aplicado. Depois do pagamento, você recebe as datas e o escopo do trabalho.</p>
   <p class="of-t" data-pos style="margin-top:44px">A promoção de Natal terminou. No WhatsApp, eu te envio o investimento e a próxima data disponível.</p>
   <p class="of-t">Pagamento via Pix, cartão de crédito ou boleto bancário. Consulte as opções de parcelamento em prazos mais longos.</p>
@@ -761,7 +801,8 @@ function back(){started=false;hv.pause();hv.controls=false;hv.muted=true;hv.loop
 $('#play').addEventListener('click',function(){go();track('filme_play')});
 $('#again').addEventListener('click',go);
 $('#back').addEventListener('click',back);
-hv.addEventListener('ended',function(){vend.classList.add('on');track('filme_fim')});
+function toSala(){var t=document.getElementById('sala');if(!t)return;var fsEl=document.fullscreenElement||document.webkitFullscreenElement;var go2=function(){setTimeout(function(){t.scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})},350)};if(fsEl&&document.exitFullscreen){document.exitFullscreen().then(go2).catch(go2)}else if(hv.webkitDisplayingFullscreen&&hv.webkitExitFullscreen){hv.webkitExitFullscreen();go2()}else go2()}
+hv.addEventListener('ended',function(){vend.classList.add('on');track('filme_fim');toSala()});
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!started&&!rm){e[0].isIntersecting?hv.play().catch(function(){}):hv.pause()}else if(started&&!e[0].isIntersecting){hv.pause()}},{threshold:.2}).observe(stage)}
 /* 1.500 */
 var rv=$('#rv');
@@ -791,7 +832,7 @@ function meRow(t,k){var r=el('div','wr me'),b=el('button','bb',t);b.type='button
 function opts(list,fn){var o=el('div','wo');list.forEach(function(x,i){var b=el('button','chip',x);b.type='button';b.addEventListener('click',function(){fn(i,x)});o.appendChild(b)});return o}
 function render(focus){
  box.textContent='';
- box.appendChild(sdRow('O que você sente que eu posso destravar primeiro pra você?'));
+ box.appendChild(sdRow('O que você sente que eu posso destravar primeiro pra\u00a0você?'));
  var last=null;
  if(sel.length===0){last=opts(['a','b','c'].map(function(k){return T[k].l}),function(i){sel=[['a','b','c'][i]];render(true)});box.appendChild(last)}
  else{
