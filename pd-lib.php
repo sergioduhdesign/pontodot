@@ -662,7 +662,8 @@ function pdZapRecado($a, $p) {
     $n = function ($t) { $t = mb_strtolower(trim((string)$t)); return preg_replace('/[^a-z0-9 ]+/', '', strtr($t, ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ú'=>'u','ç'=>'c'])); };
     $pr = sd_supabase('/rest/v1/profiles?active=eq.true&client_id=is.null&role=in.(admin,team)&zap=not.is.null&select=id,name,zap,zap_ativo&limit=60');
     $dest = null; $k = $n($alvo); $kp = explode(' ', $k)[0];
-    foreach ((array)($pr['body'] ?? []) as $x) { if (($x['id'] ?? '') === ($p['id'] ?? '')) continue; $xn = $n($x['name'] ?? ''); if ($xn === $k || explode(' ', $xn)[0] === $kp) { $dest = $x; break; } }
+    $ext = ($GLOBALS['PD_IA_CANAL'] ?? '') === 'mcp';   // IA externa (Dot, Muse...) age em nome da pessoa e PODE mandar zap pra própria pessoa
+    foreach ((array)($pr['body'] ?? []) as $x) { if (!$ext && ($x['id'] ?? '') === ($p['id'] ?? '')) continue; $xn = $n($x['name'] ?? ''); if ($xn === $k || explode(' ', $xn)[0] === $kp) { $dest = $x; break; } }
     if (!$dest) return "⚠️ Não achei o WhatsApp de " . $alvo . " na equipe.";
     $tel = pdZapNormaliza((string)$dest['zap']); $pn = explode(' ', trim((string)$dest['name']))[0];
     $ja = sd_supabase('/rest/v1/pd_avisos_log?direcao=eq.entrada&para=eq.' . $tel . '&criado_em=gte.' . rawurlencode(gmdate('c', time() - 23 * 3600)) . '&select=id&limit=1');
@@ -670,6 +671,8 @@ function pdZapRecado($a, $p) {
     // a cadeia fica sempre explícita, por regra do sistema (não depende da IA lembrar): humano → IA dele → IA dela → ela
     $de = explode(' ', $nome)[0]; $iaDe = pdNomeIA($p['id'] ?? ''); $iaPara = pdNomeIA($dest['id'] ?? '');
     $cadeia = '🔗 Recado do *' . $de . '*' . ($iaDe ? ', passado pela *' . $iaDe . '*' : '') . ($iaPara ? ' e entregue pela *' . $iaPara . '*' : '') . ':';
+    if ($ext) { $iaExt = trim((string)($GLOBALS['mcpChaveNome'] ?? 'sua IA')); $proprio = ($dest['id'] ?? '') === ($p['id'] ?? '');
+        $cadeia = '🔗 Recado da *' . $iaExt . '*' . ($proprio ? '' : ', em nome de *' . $de . '*') . ':'; }
     $texto = $cadeia . "\n\n" . $texto;
     [$code, $raw] = pdZapEnviar($tel, $texto, $dentro);
     pdAvisoLog('whatsapp', $tel, $dest['name'] ?? null, null, $texto, $code === 200 ? 'enviado' : 'erro', $code === 200 ? null : 'HTTP ' . $code, 'ia', 'recado:' . ($p['id'] ?? ''), null, $code === 200 ? pdWamid($raw) : null);
