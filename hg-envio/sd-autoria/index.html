@@ -750,8 +750,19 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .fx-tx{font-size:20px!important;text-shadow:none!important;margin-top:0;-webkit-text-stroke:.7px #25D366}
 .fx-ar{filter:none!important;width:54px;height:42px;margin:0 0 0 -34px}
 @media(min-width:900px){.fx-tx{font-size:25px!important}.fx-ar{width:64px;height:50px;margin-left:-46px}}
-.fxon .badge.tkb:not(.fx-tk){opacity:0;visibility:hidden;transition:opacity .25s}
 @media(prefers-reduced-motion:reduce){.fx{transform:none}}
+
+/* v22 tag fica no topo, sempre, maior; apos a rolagem ganha seta + texto */
+.fx{display:none!important}
+.badge.tkb:not(.fx-tk){position:fixed;z-index:45;scale:1.2;transform-origin:100% 50%}
+.tkh{position:fixed;right:18px;z-index:45;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transition:opacity .35s}
+.fxon .tkh{opacity:1}
+.tkh svg{display:block;width:40px;height:44px;margin-right:56px}
+.tkh .fa{stroke-dasharray:140;stroke-dashoffset:140}
+.fxon .tkh .fa{animation:fxd .8s .2s ease forwards}.fxon .tkh .fa+.fa{animation-delay:.8s}
+.tkh span{font:400 21px/1 "Marker",Impact,cursive;color:#25D366;transform:rotate(-5deg);-webkit-text-stroke:.7px #25D366;white-space:nowrap;margin-top:2px}
+@media(min-width:900px){.tkh span{font-size:26px}.tkh svg{width:50px;height:54px}.tkh{right:30px}}
+@media(prefers-reduced-motion:reduce){.tkh .fa{stroke-dashoffset:0;animation:none!important}}
 </style>
 </head>
 <body>
@@ -936,6 +947,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  </article>
 </div>
 
+<div class="tkh" id="tkh" aria-hidden="true"><svg viewBox="0 0 50 54"><path class="fa" d="M12 52C4 38 10 20 32 12" fill="none" stroke="#25D366" stroke-width="5" stroke-linecap="round"/><path class="fa" d="M18 8l15 4-5 14" fill="none" stroke="#25D366" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Compre aqui</span></div>
 <div class="fx" id="fx" aria-label="Reservar pelo WhatsApp">
  <a class="fx-tk badge tkb" data-camp href="#" data-wa="reserva" aria-label="Quero reservar meu setup com 50% de desconto até 25 de dezembro, pelo WhatsApp"><img class="tk-noel" src="duh-noel.webp" alt="" width="475" height="650"><span class="tk-t"><img class="tk-50" src="50-por-cento-apertado.png" alt="50%" width="685" height="280"><span class="sd-etiqueta">PROMO XMAS</span><small>até 25/12</small></span></a>
  <a class="btn fx-pos" data-pos href="#" data-wa="direta">Consultar a próxima data</a>
@@ -1089,8 +1101,8 @@ if(window.MutationObserver){new MutationObserver(function(){var on=hero.classLis
 (function(){var fx=$('#fx'),rs=$('#reserva'),vis=false,scrolled=false;
  function chk(){var ct=$('#catum'),pl=hero.classList.contains('playing'),op=!P.hidden&&matchMedia('(max-width:520px)').matches;
   var on=scrolled&&!vis&&!pl&&!op&&ct.hidden;fx.classList.toggle('on',on);document.documentElement.classList.toggle('fxon',on)}
- function pos0(){var w=fx.offsetWidth||180,l=fx.offsetLeft||12;fx.style.setProperty('--x0',(innerWidth-w-l-8)+'px');fx.style.setProperty('--y0',-(innerHeight-130)+'px')}
- pos0();addEventListener('resize',pos0);
+ function pos0(){var tk=document.querySelector('.badge.tkb:not(.fx-tk)'),h=$('#tkh');if(tk&&h){var r=tk.getBoundingClientRect();h.style.top=Math.round(Math.max(r.bottom,0)+4)+'px'}var w=fx.offsetWidth||180,l=fx.offsetLeft||12;fx.style.setProperty('--x0',(innerWidth-w-l-8)+'px');fx.style.setProperty('--y0',-(innerHeight-130)+'px')}
+ pos0();addEventListener('resize',pos0);setTimeout(pos0,1500);
  addEventListener('scroll',function(){if(!scrolled&&scrollY>60){scrolled=true}chk()},{passive:true});
  if('IntersectionObserver' in window&&rs)new IntersectionObserver(function(e){vis=e[0].isIntersecting;chk()},{threshold:.2}).observe(rs);
  if(window.MutationObserver){var m=new MutationObserver(chk);m.observe(hero,{attributes:true,attributeFilter:['class']});m.observe($('#catum'),{attributes:true,attributeFilter:['hidden']});m.observe(P,{attributes:true,attributeFilter:['hidden']})}
