@@ -626,6 +626,30 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .hero .vfade{position:absolute;inset:0;background:#000;opacity:0;z-index:7;pointer-events:none;transition:opacity .9s ease}
 .hero.fading .vfade{opacity:1}
 .hero.fading video::-webkit-media-controls{display:none!important}
+
+/* v15 botoes + zap */
+.btn{border-radius:0!important;min-height:58px;padding:0 22px 0 26px;gap:34px;justify-content:space-between;font:700 13px/1 var(--f)!important;letter-spacing:.16em;text-transform:uppercase;box-shadow:none!important;transition:background .2s,color .2s}
+.btn:hover{transform:none!important;box-shadow:none!important}
+.btn::after{content:"→";font:300 22px/1 var(--f);letter-spacing:0;transition:transform .2s}
+.btn:hover::after{transform:translateX(6px)}
+.hbody .row .btn{min-height:62px;padding:0 26px 0 28px}
+.back,.cat-back,.ex summary,.mt-pas span{border-radius:0!important}
+.wa.zap{max-width:560px;margin:34px 0 0;display:flex;flex-direction:column;background:#efeae2;border-radius:10px;overflow:hidden;box-shadow:0 24px 60px -24px #000;font-family:var(--f)}
+.zap-h{display:flex;align-items:center;gap:12px;background:#008069;color:#fff;padding:12px 16px}
+.zap-h img{width:40px;height:40px;border-radius:50%;object-fit:cover}.zap-h b{display:block;font:700 16px/1.2 var(--f)}.zap-h small{display:block;font-size:12.5px;opacity:.85}
+.zap-b{display:flex;flex-direction:column;gap:7px;padding:16px 14px;height:min(62vh,520px);overflow-y:auto;background-color:#efeae2;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:14px 14px;scroll-behavior:smooth}
+.zm{max-width:84%;padding:8px 10px 6px;border-radius:8px;color:#111b21;font:400 16px/1.38 var(--f);box-shadow:0 1px 1px rgba(11,20,26,.13)}
+.zm.in{align-self:flex-start;background:#fff;border-top-left-radius:0}.zm.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:0}
+.zm .zh{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}.zm.out .zh{color:#4f7a5b}
+.zty{display:flex;gap:4px;padding:12px 14px}.zty i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:zd 1s infinite}.zty i:nth-child(2){animation-delay:.15s}.zty i:nth-child(3){animation-delay:.3s}
+@keyframes zd{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.zo{display:flex;flex-direction:column;gap:6px;align-self:flex-start;width:min(300px,84%)}
+.zo button{background:#fff;border:0;border-radius:8px;padding:11px 12px;color:#00a884;font:600 15px/1.2 var(--f);cursor:pointer;text-align:center;box-shadow:0 1px 1px rgba(11,20,26,.13)}.zo button:hover{background:#f5f6f6}
+.zgo{align-self:flex-start;display:block;background:#25D366;color:#fff!important;font:700 15px/1.2 var(--f);text-decoration:none;padding:13px 18px;border-radius:8px;width:min(300px,84%);text-align:center}.zgo:hover{background:#1fb855}
+.zap-f{display:flex;gap:8px;align-items:center;background:#f0f2f5;padding:10px}
+.zap-f input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font:400 16px var(--f);background:#fff;color:#111b21;outline:0}
+.zap-f button{width:44px;height:44px;border:0;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+@media(max-width:520px){.wa.zap{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);width:100vw;max-width:none;border-radius:0}}
 </style>
 </head>
 <body>
@@ -876,43 +900,50 @@ if('IntersectionObserver' in window){
 }
 document.addEventListener('fullscreenchange',function(){fs=!!document.fullscreenElement;upd()});
 document.addEventListener('webkitfullscreenchange',function(){fs=!!document.webkitFullscreenElement;upd()});
-/* vamos comecar */
-var AV='avatar-instagram-sergioduh.jpg';
-var T={
- a:{l:'Quero explicar melhor o que eu vendo.',q:'Onde a história se perde hoje?',o:['Na primeira conversa com o cliente','Na proposta comercial','No meu site'],p:function(x,g){return 'Oi, Sérgio. Quero explicar melhor o que eu vendo. Hoje a história se perde '+lc(x)+', e o que eu quero é '+lc(g)+'. Podemos começar um briefing?'}},
- b:{l:'Quero que reconheçam a minha marca.',q:'Onde você mais sente falta disso?',o:['No Instagram','Na apresentação de vendas','Nos materiais da minha marca'],p:function(x,g){return 'Oi, Sérgio. Quero que reconheçam a minha marca. Sinto mais falta disso '+lc(x)+', e o que eu quero é '+lc(g)+'. Podemos começar um briefing?'}},
- c:{l:'Quero tirar tarefas repetidas da minha mesa.',q:'Por onde a gente começa?',o:['Pela produção de conteúdo','Pela revisão das peças','Pela passagem do briefing para a produção'],p:function(x,g){return 'Oi, Sérgio. Quero tirar tarefas repetidas da minha mesa. Gostaria de começar '+lc(x)+', e minha prioridade é '+lc(g)+'. Podemos começar um briefing?'}}};
-var GO=['Vender com mais clareza','Ganhar tempo na semana','Reduzir o retrabalho'];
-function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
-var sel=[],box=$('#wa'),txt='';
+/* conversa com a Gigi */
+var AV='catum-av-gigi.webp';
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
-function sdRow(t){var r=el('div','wr sd'),i=el('img');i.src=AV;i.alt='Sérgio Duh';i.width=42;i.height=42;r.appendChild(i);r.appendChild(el('div','bb',t));return r}
-function meRow(t,k){var r=el('div','wr me'),b=el('button','bb',t);b.type='button';b.setAttribute('aria-label','Mudar esta resposta: '+t);b.addEventListener('click',function(){sel=sel.slice(0,k);render(true)});r.appendChild(b);return r}
-function opts(list,fn){var o=el('div','wo');list.forEach(function(x,i){var b=el('button','chip',x);b.type='button';b.addEventListener('click',function(){fn(i,x)});o.appendChild(b)});return o}
-function render(focus){
- box.textContent='';
- box.appendChild(sdRow('O que você sente que eu posso destravar primeiro pra\u00a0você?'));
- var last=null;
- if(sel.length===0){last=opts(['a','b','c'].map(function(k){return T[k].l}),function(i){sel=[['a','b','c'][i]];render(true)});box.appendChild(last)}
- else{
-  var br=T[sel[0]];box.appendChild(meRow(br.l,0));box.appendChild(sdRow(br.q));
-  if(sel.length===1){last=opts(br.o,function(i,x){sel=[sel[0],x];render(true)});box.appendChild(last)}
-  else{
-   box.appendChild(meRow(sel[1],1));box.appendChild(sdRow('O que você quer ganhar com isso?'));
-   if(sel.length===2){last=opts(GO,function(i,x){sel=[sel[0],sel[1],x];txt=br.p(sel[1],x);render(true)});box.appendChild(last)}
-   else{
-    box.appendChild(meRow(sel[2],2));box.appendChild(sdRow('Fechado. Confere a mensagem e edite se quiser.'));
-    var f=el('div','wf'),ta=el('textarea');ta.value=txt;ta.setAttribute('aria-label','Mensagem para o Sérgio');ta.rows=5;function fit(){ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'}
-    var a=el('a','btn nb','Enviar pro Sérgio e começar um briefing sem compromisso');a.href=wa(txt);
-    ta.addEventListener('input',function(){txt=ta.value;a.href=wa(txt);fit()});
-    a.addEventListener('click',function(){track('wa_guiada')});
-    var m=el('button','lk','Mudar minha resposta');m.type='button';m.addEventListener('click',function(){sel=[];render(true)});
-    f.appendChild(ta);f.appendChild(a);f.appendChild(m);box.appendChild(f);last=ta;fit()}
-  }
- }
- if(focus&&last){try{var t=last.querySelector?last.querySelector('button'):null;(t||last).focus({preventScroll:true});}catch(e){}}
-}
-render(false);
+var box=$('#wa'),said=[];
+function norm(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+var Q={como:'Como funciona?',recebo:'O que eu recebo?',preco:'Quanto custa?',sergio:'Quero falar com o Sérgio'};
+function PROMO_ON(){return !pos()}
+var KB=[
+ {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello)\b/,r:function(){return ['Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. O Sérgio me deixou de plantão por aqui. Pode perguntar.',['como','recebo','preco']]}},
+ {k:/(quem (e|eh) (voce|vc)|voce e (uma )?(ia|robo|humana?)|vc e (uma )?(ia|robo)|e (humano|robo|ia)\b|girafa)/,r:function(){return ['Sou a Gigi, de Catum, a IA que cuida da recepção da Pontodot. Conheço bem este produto. Quem fecha com você é o Sérgio, de carne e osso.',['como','sergio']]}},
+ {k:/(pix|cartao|boleto|parcel|forma de pagamento|pagamento|pagar)/,r:function(){return ['Pix, cartão ou boleto, e dá para estender o parcelamento. O valor em si eu deixo com o Sérgio. Eu só abro a porta.',['preco','sergio'],1]}},
+ {k:/(preco|quanto|valor|custa|investimento|cupom|barat|caro|orcamento|tabela)/,r:function(){return [PROMO_ON()?'Preço é o único assunto que eu nunca ensaiei, de propósito. Número bom quem passa é o Sérgio, já com os 50% de Natal aplicados. Dá um zap para ele:':'Preço eu não solto por aqui. Quem passa o valor e a próxima data é o Sérgio. Dá um zap para ele:',['como'],1]}},
+ {k:/(promo|50|natal|xmas|ate quando|ate que dia|oferta|termina)/,r:function(){return [PROMO_ON()?'O Natal está com 50% de desconto até 25 de dezembro de 2026, 23h59, horário de Brasília. Sem cupom: o Sérgio aplica quando você chama no WhatsApp.':'A promoção de Natal já terminou. O Sérgio passa o valor e a próxima data no WhatsApp.',['preco','sergio'],1]}},
+ {k:/(contrato|fidelidade|cancel|multa|prender|preso)/,r:function(){return ['Sem contratos eternos. Sem rodinhas na bicicleta. Você fica no controle.',['como','sergio']]}},
+ {k:/(curso|mentoria|aula|treinamento|aprender)/,r:function(){return ['Não é curso nem mentoria. Durante três meses, o Sérgio constrói a operação com você, e você aprende fazendo.',['recebo','sergio']]}},
+ {k:/(quanto tempo|duracao|tres meses|3 meses|quando comeca|comeco|data|datas|agenda|vaga)/,r:function(){return ['São três meses. Depois do pagamento, você recebe as datas e o escopo do trabalho.',['preco','sergio']]}},
+ {k:/(catum|escola|habitante|16 ias|as ias|personagem|dot|muse)/,r:function(){return ['Catum é o mundo onde moram as 16 IAs da Pontodot, eu incluída. Na Escola elas estudam, erram, recebem correção e tentam de novo. O que é validado fica na memória e acompanha o seu próximo trabalho. Tem um botão Conheça Catum aí em cima, vale a visita.',['recebo','sergio']]}},
+ {k:/(claude|gemini|chatgpt|gpt|agente|conectar|integra|n8n|minha ia)/,r:function(){return ['Dá para conectar agentes compatíveis, como Claude e Gemini, à Pontodot. Você escolhe o que cada um recebe, o que devolve e quando precisa da sua aprovação. O que conecta depende do seu projeto, e o Sérgio confirma isso com você.',['recebo','sergio']]}},
+ {k:/(pontodot|plataforma|memoria|tecnologia|ambiente)/,r:function(){return ['Na Pontodot, pessoas e IAs trabalham no mesmo ambiente. Você acompanha o percurso e dá a palavra final. A IA guarda as correções que você aprova, então a próxima entrega já sai melhor.',['recebo','sergio']]}},
+ {k:/(narrativa|historia|posicionamento|copy|texto|voz)/,r:function(){return ['Na narrativa, entram posicionamento e história, voz e argumentos de venda, pautas e textos por canal e uma central de copy com IA própria, treinada no seu jeito de falar.',['recebo','sergio']]}},
+ {k:/(branding|marca|logo|identidade|visual|design)/,r:function(){return ['No branding, entram conceito, nome e assinatura conforme o escopo, logotipo, cores e tipografia, apresentações, propostas e campanhas, e manual com arquivos e editor de peças.',['recebo','sergio']]}},
+ {k:/(o que (eu )?recebo|o que (fica|entra|inclui|tem)|entreg|pacote|escopo|inclui)/,r:function(){return ['Você sai com três coisas: uma história estruturada para contar, uma marca para aplicar e uma IA que aprende com as suas decisões. Tudo com validação humana em todas as etapas.',['preco','sergio']]}},
+ {k:/(como funciona|o que (e|eh)|explica|do que se trata|funciona|setup|produto|servico)/,r:function(){return ['O Setup de Autoria + IA agêntica é um trabalho de três meses com o Sérgio: ele coloca sua história, sua marca e sua IA em operação, começando pelo marketing.',['recebo','preco']]}},
+ {k:/(sergio|duh|curriculo|experiencia|esalq|projetos)/,r:function(){return ['O Sérgio é brander e designer multidisciplinar, com quase 30 anos de estrada e mais de 1.500 projetos. Foi professor convidado na ESALQ/USP. E joga RPG nas horas vagas.',['como','sergio']]}},
+ {k:/(para quem|publico|empresario|agencia|prestador|serve para)/,r:function(){return ['Para empresários, designers, profissionais de marketing, agências e prestadores de serviços que querem a história, a marca e a IA trabalhando juntas.',['como','preco']]}},
+ {k:/(garantia|garante|resultado|promete)/,r:function(){return ['Prometer resultado eu deixo para quem vende milagre. O que eu sei dizer: você sai com história, marca e uma IA que lembra das suas decisões. O resto o Sérgio conversa com você.',['sergio']]}},
+ {k:/(falar com|chamar|whats|zap|contato|humano|atendente|pessoa|briefing)/,r:function(){return ['Combinado. Eu passo a bola para o Sérgio:',[],1]}},
+ {k:/(obrigad|valeu|brigad|tchau|ate mais)/,r:function(){return ['Imagina! Quando quiser, é só chamar. Se já der vontade, o Sérgio está a um zap de distância.',['sergio']]}}
+];
+function gigi(q){var n=norm(q);for(var i=0;i<KB.length;i++)if(KB[i].k.test(n))return KB[i].r();return ['Essa eu prefiro não chutar. O Sérgio responde rapidinho no WhatsApp:',['como','preco'],1]}
+function zapText(){var u=said.slice(-3).map(function(x){return '“'+x+'”'}).join(', ');return 'Oi, Duh! Vim pelo Instagram e conversei com a Gigi no site.'+(u?' Eu perguntei: '+u+'.':'')+(PROMO_ON()?' Quero o setup com o XMAS OFF de 50%. Pode me passar o valor, as datas e como pagar?':' Pode me passar o valor e a próxima data?')}
+box.className='wa zap';
+box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="Digite uma mensagem" aria-label="Mensagem para a Gigi" maxlength="160"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
+var zb=$('#zb'),zi=$('#zi'),busy=false;
+function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);zb.scrollTop=zb.scrollHeight;return d}
+function clearOpts(){$$('.zo,.zgo',zb).forEach(function(n){n.remove()})}
+function opts(keys,go){clearOpts();if(go){var a=el('a','zgo','Falar com o Sérgio no WhatsApp');a.href=wa(zapText());a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){track('wa_gigi')});zb.appendChild(a)}
+ if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
+function ask(t){if(busy||!t.trim())return;busy=true;clearOpts();said.push(t);msg(t,true);var ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+ var r=gigi(t);setTimeout(function(){ty.remove();msg(r[0],false);opts(r[1],r[2]);busy=false;track('gigi_msg')},(typeof rm!=='undefined'&&rm)?50:650+Math.min(r[0].length*8,900))}
+$('#zf').addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
+msg('Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. O Sérgio me deixou de plantão por aqui. O que você quer saber?',false);
+opts(['como','recebo','preco','sergio'],0);
 /* tiquete: primeiro toque no celular */
 var tq=$('#cta-reserva');
 if(tq&&window.matchMedia&&matchMedia('(hover:none)').matches){tq.addEventListener('click',function(e){if(tq.__go)return;e.preventDefault();tq.classList.add('on');tq.__go=1;var h=tq.href;setTimeout(function(){tq.__go=0;window.open(h,'_blank','noopener')||(location.href=h);setTimeout(function(){tq.classList.remove('on')},600)},420)})}
