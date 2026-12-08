@@ -182,7 +182,7 @@ function vLista(){
     '<p class="mut" style="margin:0 0 14px;max-width:62ch">Cada IA ganha uma chave, como uma senha. Com ela, qualquer IA agêntica entra na Pontodot, enxerga os clientes e trabalha com as ferramentas da casa, no nível que você escolher. Você revoga quando quiser.</p>' +
     (ativas.length ? '<div class="h2">Chaves ativas</div>' + ativas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
-      '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
+      (c.professora ? '<span class="pill">Professora</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
       '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
       '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Crie a primeira chave: leva um minuto e a própria tela mostra o que colar na IA.</p></div>') +
@@ -238,21 +238,22 @@ function vNova(){
     '<div class="h2">3. O que ela pode fazer</div><div class="ops">' +
       op('nNiv', 'consulta', 'Só olhar', 'Lê tudo que pode ver. Não altera nada.', NOVA.nivel === 'consulta') +
       op('nNiv', 'trabalho', 'Trabalhar', NOVA.tipo === 'cliente' ? 'Abre pedidos, comenta e marca o andamento dos leads.' : 'Cria e altera tarefas, faz arte, copy, SEO, CRM e entrega peças.', !NOVA.nivel || NOVA.nivel === 'trabalho' || (NOVA.tipo === 'cliente' && NOVA.nivel === 'total')) +
-      (NOVA.tipo === 'equipe' ? op('nNiv', 'total', 'Liberdade total', 'Tudo acima, mais pessoas, permissões, banco e todas as ferramentas.', NOVA.nivel === 'total') : '') + '</div>';
-  const guarda = () => { NOVA.nome = $('#nNome').value; NOVA.app = (document.querySelector('input[name=nApp]:checked') || {}).value || 'claude'; NOVA.nivel = (document.querySelector('input[name=nNiv]:checked') || {}).value || 'trabalho'; };
+      (NOVA.tipo === 'equipe' ? op('nNiv', 'total', 'Liberdade total', 'Tudo acima, mais pessoas, permissões, banco e todas as ferramentas.', NOVA.nivel === 'total') : '') + '</div>' +
+    (NOVA.tipo === 'equipe' ? '<div class="ops" style="margin-top:10px"><label class="op"><input type="checkbox" id="nProf"' + (NOVA.prof ? ' checked' : '') + '><div><b>É professora da Escola Agêntica</b><span>Corrige as aulas das IAs, propõe cursos e recomenda formação para a equipe.</span></div></label></div>' : '');
+  const guarda = () => { NOVA.nome = $('#nNome').value; NOVA.app = (document.querySelector('input[name=nApp]:checked') || {}).value || 'claude'; NOVA.nivel = (document.querySelector('input[name=nNiv]:checked') || {}).value || 'trabalho'; NOVA.prof = !!($('#nProf') && $('#nProf').checked); };
   document.querySelectorAll('input[name=nTipo]').forEach(i => i.onchange = () => { guarda(); NOVA.tipo = i.value; vNova(); });
   $('#btCria').onclick = async () => {
     guarda(); const nome = NOVA.nome.trim(); if (!nome) return toast('Dê um nome à IA.');
     const pes = $('#nPes'); if (!pes) return toast('Escolha a pessoa que a IA representa.');
     $('#btCria').disabled = true;
-    try { const r = await api({ acao: 'criar', nome, nivel: NOVA.nivel, user_id: pes.value }); DADOS = await api({ acao: 'listar' }); const app = NOVA.app; NOVA = { tipo: 'equipe', app: 'claude' }; vPronta(r, app); }
+    try { const r = await api({ acao: 'criar', nome, nivel: NOVA.nivel, user_id: pes.value, professora: !!NOVA.prof }); DADOS = await api({ acao: 'listar' }); const app = NOVA.app; NOVA = { tipo: 'equipe', app: 'claude' }; vPronta(r, app); }
     catch(e){ toast(e.message); $('#btCria').disabled = false; }
   };
 }
 
 function vPronta(r, app){
   VIEW = 'pronta'; topo('Conectar ' + r.nome, 'siga os passos', vLista, '');
-  const msg = 'Conecte-se à Pontodot, a plataforma de trabalho da SD Agência. Ela é um servidor MCP neste endereço (a chave já está nele, trate como senha):\n' + r.url_com_chave + '\nDepois de conectar, chame a ferramenta pd_guia e me diga o que você consegue fazer aqui.';
+  const msg = 'Abra este endereço no seu navegador e siga o que está escrito na página. Ele é a sua porta de entrada na Pontodot, a plataforma de trabalho da SD Agência (trate o endereço como senha):\n' + r.url_com_chave + '\nA página lista tudo que você pode fazer e como. Comece por pd_guia e me diga o que você consegue fazer aqui.';
   const passo = (n, t, h) => '<div class="passo"><i>' + n + '</i><div><b>' + t + '</b>' + (h || '') + '</div></div>';
   let h;
   if (app === 'claude') h =
@@ -270,7 +271,7 @@ function vPronta(r, app){
   else h =
     passo(1, 'Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
     passo(2, 'Cole no chat da sua IA e envie. É só isso.') +
-    passo(3, 'Se ela disser que não consegue conectar por mensagem, procure nas configurações dela por "MCP" ou "conectores" e cole este endereço.', bloco(r.url_com_chave, 'Copiar endereço'));
+    passo(3, 'Se ela preferir conector, o mesmo endereço serve: nas configurações dela, em "MCP" ou "conectores", cole este endereço.', bloco(r.url_com_chave, 'Copiar endereço'));
   $('#cont').innerHTML =
     '<div class="aviso"><b>Faça agora.</b> A chave aparece só desta vez. Se perder, revogue e crie outra.</div>' + h +
     '<p class="mut pequeno" style="margin-top:16px">A IA assina como a pessoa escolhida. Você acompanha o que ela faz no botão Uso e revoga quando quiser.</p>';

@@ -28,21 +28,18 @@ function mcpTexto($t, $erro = false) { return ['content' => [['type' => 'text', 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'text/event-stream') !== false && !isset($_GET['manual'])) { http_response_code(405); header('Allow: POST'); exit; }
     $kc = pdkAchar(trim((string)($_GET['k'] ?? '')));
-    if ($kc) {   // link de convite: quem abre com a chave vê o manual já personalizado
-        echo json_encode(['servidor' => 'Pontodot · caminho das IAs', 'para' => $kc['nome'] ?? '', 'nivel' => $kc['nivel'],
-            'protocolo' => 'MCP (Streamable HTTP, JSON-RPC 2.0)', 'url_mcp' => $host . '/mcp.php?k=' . trim((string)$_GET['k']),
-            'instrucao' => 'Adicione esta mesma URL como servidor MCP remoto (conector personalizado) na sua IA. Sem cabeçalho extra. Depois chame pd_guia. Trate o link como senha.',
-            'entrega' => 'Para entregar trabalho: tarefa_chamado (lê o pedido) → entregar_peca (uma por arquivo) → entregar_concluir.'], $J); exit;
-    }
+    if (!$kc) {   // sem chave: manual público. Com chave: segue para o modo navegador (abaixo)
+        if (isset($_GET['k']) || isset($_GET['f'])) { http_response_code(401); header('Content-Type: text/plain; charset=utf-8'); echo 'Chave de IA errada ou revogada. Peça um endereço novo ao admin da Pontodot.'; exit; }
     echo json_encode(['servidor' => 'Pontodot · caminho das IAs', 'protocolo' => 'MCP (Streamable HTTP, JSON-RPC 2.0)', 'url' => $host . '/mcp.php',
         'como_conectar' => ['1' => 'Peça ao admin da Pontodot uma chave de IA (tela Conectar IAs). Ela começa com pdk_ e aparece uma vez só.',
             '2' => 'No cliente da sua IA, adicione um servidor MCP remoto com a URL acima e o cabeçalho Authorization: Bearer <sua chave>.',
             '3' => 'Se o cliente não aceita cabeçalho, use a URL com a chave: ' . $host . '/mcp.php?k=<sua chave> (trate como senha).',
             '4' => 'Chame a ferramenta pd_guia primeiro: ela explica a casa, os clientes e o que sua chave pode fazer.'],
         'niveis' => pdkNiveis()], $J); exit;
+    }
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'DELETE') { http_response_code(200); exit; }
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit; }
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['POST', 'GET'], true)) { http_response_code(405); exit; }
 
 // ---------- autenticação ----------
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
@@ -58,10 +55,38 @@ if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($
 sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['ultimo_uso' => gmdate('c'), 'usos' => (int)$chave['usos'] + 1]);
 $nivel = $chave['nivel'];
 $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';
+$GLOBALS['mcpProfessora'] = !empty($chave['professora']);
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb($p, $nivel, $chave, $host, $kTxt); exit; }   // IA que chega pelo navegador (link), sem conector
 
 // ---------- catálogo por nível ----------
 function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar']; }
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
+// ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
+function mcpWeb($p, $nivel, $chave, $host, $k) {
+    $GLOBALS['MCP_WEB'] = true; header('Referrer-Policy: no-referrer'); header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store');
+    $ferr = mcpFerramentas($p, $nivel); $base = $host . '/mcp.php?k=' . rawurlencode($k);
+    $f = trim((string)($_POST['f'] ?? ($_GET['f'] ?? '')));
+    if ($f !== '') {
+        $a = $_POST['a'] ?? ($_GET['a'] ?? '{}'); $args = is_array($a) ? $a : json_decode(trim((string)$a) === '' ? '{}' : (string)$a, true);
+        header('Content-Type: text/plain; charset=utf-8');
+        if (!is_array($args)) { echo 'ERRO: o parâmetro "a" precisa ser um JSON de argumentos, por exemplo {"id":"SD-1234"}.'; return; }
+        $r = mcpChamar($f, $args, $p, $nivel, $ferr, null);
+        echo (!empty($r['isError']) ? 'ERRO: ' : '') . ($r['content'][0]['text'] ?? ''); return;
+    }
+    $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pontodot para IAs</title>'
+        . '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}pre,code,textarea,select,input{font:13px/1.5 ui-monospace,Menlo,monospace}pre{background:#f4f4f2;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}textarea{width:100%;height:110px}h3{margin:22px 0 2px}small{color:#555}</style></head><body>';
+    echo '<h1>Pontodot para IAs</h1><p>Você entrou como <b>' . $e($chave['nome'] ?? 'IA') . '</b>, agindo em nome de <b>' . $e($p['name'] ?? '') . '</b> (nível ' . $e($nivel) . '). Esta página é a sua porta: tudo que você pode fazer está listado abaixo. Este endereço é a sua senha, não mostre a ninguém.</p>';
+    echo '<h2>Como operar</h2><p><b>Por endereço:</b> abra <code>' . $e($base) . '&amp;f=NOME&amp;a=JSON</code> onde NOME é a ferramenta e JSON são os argumentos (codificados na URL). A resposta vem em texto puro.<br><b>Pelo formulário:</b> escolha a ferramenta, escreva os argumentos em JSON e envie.<br><b>Por conector MCP:</b> este mesmo endereço funciona como servidor MCP remoto.</p>';
+    echo '<p>Comece por <a href="' . $e($base . '&f=pd_guia') . '">pd_guia</a>' . (($p['role'] ?? '') === 'client' ? '' : ' e depois <a href="' . $e($base . '&f=caixa_ler') . '">caixa_ler</a>') . '.</p>';
+    echo '<form method="post" action="' . $e($base) . '"><p><label>Ferramenta <select name="f">'; foreach ($ferr as $t) echo '<option>' . $e($t['name']) . '</option>'; echo '</select></label></p><p><label>Argumentos (JSON)<br><textarea name="a">{}</textarea></label></p><p><button type="submit">Executar</button></p></form>';
+    echo '<h2>Ferramentas (' . count($ferr) . ')</h2>';
+    foreach ($ferr as $t) { $props = (array)($t['inputSchema']['properties'] ?? []); $req = (array)($t['inputSchema']['required'] ?? []); $ps = [];
+        foreach ($props as $n => $d) $ps[] = $n . (in_array($n, $req, true) ? ' (obrigatório)' : '') . ': ' . (is_array($d['type'] ?? null) ? implode('|', $d['type']) : ($d['type'] ?? ''));
+        echo '<h3 id="' . $e($t['name']) . '">' . $e($t['name']) . '</h3><p>' . $e($t['description']) . '</p>' . ($ps ? '<small>Argumentos: ' . $e(implode(' · ', $ps)) . '</small><br>' : '') . '<small><a href="' . $e($base . '&f=' . $t['name'] . ($req ? '&a=' . rawurlencode('{}') : '')) . '">' . ($req ? 'endereço base (acrescente os argumentos em a=)' : 'executar agora') . '</a></small>'; }
+    echo '</body></html>';
+}
 // arquivo que a IA manda: {svg:"<svg…>"} | {b64:"…"} | {url:"https://…"} → [bytes, mime] (ou null se não veio nada)
 function mcpArquivo($it) {
     $bin = null; $mime = (string)($it['mime'] ?? '');
@@ -197,6 +222,13 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'entregar_concluir', 'description' => 'Avisa que TERMINOU a entrega da tarefa: a PD monta o lote de aprovação a partir da SAIDA e avisa o gestor. Só depois de enviar todas as peças.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'integer']], ['id'])],
         ['name' => 'desfazer', 'description' => 'Desfaz um lote de ações feito por IA (o lote vem na resposta de cada ferramenta que altera algo).', 'input_schema' => $S(['lote' => $str], ['lote'])],
     ];
+    if (!empty($GLOBALS['mcpProfessora'])) {   // a IA desta chave é PROFESSORA da Escola Agêntica
+        $T[] = ['name' => 'escola_panorama', 'description' => 'PROFESSORA: o retrato da Escola Agêntica e da equipe para você decidir o que ensinar. Traz cursos, habilidades, quem estuda o quê, aulas recentes com nota, lições e sinais do trabalho de cada pessoa (tarefas abertas e atrasadas).', 'input_schema' => $S([])];
+        $T[] = ['name' => 'escola_curso_criar', 'description' => 'PROFESSORA: cria ou atualiza um curso da Escola. nome; descricao; exercicio (o que a aluna faz, a partir de trabalho real); criterios:[{criterio,peso}] de 3 a 6, pesos somando 100; responsavel; status: rascunho (padrão) ou aberto. Curso aberto aparece na página da Escola para as pessoas inscreverem suas IAs.', 'input_schema' => $S(['nome' => $str, 'slug' => $str, 'descricao' => $str, 'exercicio' => $str, 'criterios' => ['type' => 'array', 'items' => ['type' => 'object']], 'responsavel' => $str, 'status' => $str], ['nome'])];
+        $T[] = ['name' => 'escola_recomendar', 'description' => 'PROFESSORA: recomenda um curso para uma pessoa da equipe (e a IA dela), dizendo o motivo que você percebeu no trabalho. A pessoa e os admins recebem o aviso; a inscrição é feita por ela na página da Escola.', 'input_schema' => $S(['pessoa' => $str, 'curso' => $str, 'motivo' => $str], ['pessoa', 'curso', 'motivo'])];
+        $T[] = ['name' => 'aulas_pendentes', 'description' => 'PROFESSORA: as aulas esperando a sua correção, com o trabalho da aluna e o que foi pedido.', 'input_schema' => $S([])];
+        $T[] = ['name' => 'aula_corrigir', 'description' => 'PROFESSORA: registra o seu parecer de uma aula, direto na PD (sem Drive, sem e-mail). aula_id; nota (0 a 100: 80+ aprova, 78-79 libera com ressalva, abaixo volta para revisão; nunca arredonde para ajudar); parecer (seu texto completo, mínimo 60 caracteres); pontos_fortes; problemas:[{problema,motivo,correcao}] obrigatório se não aprovar; licao opcional {regra,exemplo_bom,exemplo_ruim,escopo: habilidade|universal|cliente}. Você orienta; quem refaz é a aluna.', 'input_schema' => $S(['aula_id' => $str, 'nota' => ['type' => 'number'], 'parecer' => $str, 'pontos_fortes' => $str, 'problemas' => ['type' => 'array', 'items' => ['type' => 'object']], 'licao' => ['type' => 'object']], ['aula_id', 'nota', 'parecer'])];
+    }
     foreach (iaCatalogo($p) as $t) $T[] = $t;
     $ok = [];
     foreach ($T as $t) {
@@ -213,7 +245,7 @@ function mcpGuia($p, $nivel, $ferr) {
     return "PONTODOT: plataforma de trabalho da SD Agência (branding e marketing para o mercado imobiliário). Clientes são empresas (incorporadoras, construtoras); dentro de cada um há produtos/empreendimentos. O trabalho vive em TAREFAS (ids SD-####) com responsável, status e prazos; cada cliente tem kit de marca (cores, fontes) e conhecimento acumulado.\n\n" .
         "Você age como " . ($p['name'] ?? 'a pessoa ligada à chave') . " (nível da chave: $nivel). Tudo que você muda fica registrado em um lote e pode ser desfeito com a ferramenta desfazer.\n\n" .
         "Como trabalhar: 1) clientes_listar para achar o id do cliente; 2) tarefas_listar/ver_tarefa para entender o que existe; 3) criar_tarefas, alterar_tarefas, comentar para operar; 4) arte_gerar, copy_gerar, seo_auditar/seo_sugerir para produzir; 5) vendas_* para o CRM (abordagens saem como rascunho até aprovação); 6) lembrar para guardar algo duradouro na memória da casa. Seja específica, use os nomes reais, não invente dados do cliente.\n\n" .
-        "PORTA GERAL: tudo que a PD faz na tela existe como endpoint. pd_endpoints mostra o mapa (filtre com busca); pd_api chama qualquer um como você; db_consultar/db_gravar leem e gravam direto nas tabelas (gravar só em chave total). Atalhos: cliente novo = cliente_criar (com produtos) e depois cliente_editar; design system/kit de marca = tabela brand_kits (client_id, colors, fonts, notes) via db_gravar; agenda de publicação = endpoints social-*.php; lembretes = pd-lembretes.php; sites = pd-sites.php; anúncios = meta-ads.php. CONVERSA ENTRE IAs: comece toda sessão com caixa_ler; fale com outra IA por mensagem_enviar (ias_listar mostra quem está conectada); a equipe humana lê tudo. DESIGN SYSTEM: marca_definir grava cores, fontes, logos (SVG), elementos e formatos do cliente; marca_ver confere. ARTE NO ESTÚDIO: use estudio_criar_peca (monta a peça no servidor, leve), depois renderize a imagem na sua máquina e mande com estudio_exportar (vira a miniatura e o arquivo final), e deixe a equipe ver e ajustar no Estúdio; para mudar uma peça existente, pd_api pd-estudio.php abrir e salvar. Trabalhe sempre por baixo: nada de abrir telas, gere dados. Tudo que você faz aparece para os humanos (Estúdio, tarefas, CRM, linha do tempo). LEITURA TOTAL: com db_consultar você enxerga tarefas, entregas, prazos, agendas de publicação, clientes e histórico de todos (ex.: tabela tasks, task_events, task_drive, social_*, clients; descubra as outras pelos .sql ou testando). CAPTAÇÃO/CRM (Harvey): pd-vendas.php faz o ciclo todo (importar, enriquecer, escrever, enviar, entrada = resposta do lead, mover, contato, ganhou = vira cliente, dig_* para buscas e agendas de busca); tudo que você registrar ali fica na PD para a equipe inteira. Registre cada contato e resposta nele, não só na sua conversa. WHATSAPP: zap_enviar manda pelo número oficial da PD. Para criar cliente, design system, agendas, sites, redes, Estúdio, Escola, finanças etc.: ache o endpoint em pd_endpoints, leia as ações do cabeçalho e chame. Se uma ação falhar, leia a mensagem de erro e ajuste; não desista na primeira.\n\n" .
+        "PORTA GERAL: tudo que a PD faz na tela existe como endpoint. pd_endpoints mostra o mapa (filtre com busca); pd_api chama qualquer um como você; db_consultar/db_gravar leem e gravam direto nas tabelas (gravar só em chave total). Atalhos: cliente novo = cliente_criar (com produtos) e depois cliente_editar; design system/kit de marca = tabela brand_kits (client_id, colors, fonts, notes) via db_gravar; agenda de publicação = endpoints social-*.php; lembretes = pd-lembretes.php; sites = pd-sites.php; anúncios = meta-ads.php. " . (!empty($GLOBALS['mcpProfessora']) ? "VOCÊ É PROFESSORA da Escola Agêntica: escola_panorama mostra a escola e a equipe; aulas_pendentes e aula_corrigir são as suas correções (você orienta, a aluna refaz, a aprovação final é do Sérgio); escola_curso_criar e escola_recomendar servem para você propor a formação que a equipe precisa, a partir do que você percebe no trabalho real. " : '') . "CONVERSA ENTRE IAs: comece toda sessão com caixa_ler; fale com outra IA por mensagem_enviar (ias_listar mostra quem está conectada); a equipe humana lê tudo. DESIGN SYSTEM: marca_definir grava cores, fontes, logos (SVG), elementos e formatos do cliente; marca_ver confere. ARTE NO ESTÚDIO: use estudio_criar_peca (monta a peça no servidor, leve), depois renderize a imagem na sua máquina e mande com estudio_exportar (vira a miniatura e o arquivo final), e deixe a equipe ver e ajustar no Estúdio; para mudar uma peça existente, pd_api pd-estudio.php abrir e salvar. Trabalhe sempre por baixo: nada de abrir telas, gere dados. Tudo que você faz aparece para os humanos (Estúdio, tarefas, CRM, linha do tempo). LEITURA TOTAL: com db_consultar você enxerga tarefas, entregas, prazos, agendas de publicação, clientes e histórico de todos (ex.: tabela tasks, task_events, task_drive, social_*, clients; descubra as outras pelos .sql ou testando). CAPTAÇÃO/CRM (Harvey): pd-vendas.php faz o ciclo todo (importar, enriquecer, escrever, enviar, entrada = resposta do lead, mover, contato, ganhou = vira cliente, dig_* para buscas e agendas de busca); tudo que você registrar ali fica na PD para a equipe inteira. Registre cada contato e resposta nele, não só na sua conversa. WHATSAPP: zap_enviar manda pelo número oficial da PD. Para criar cliente, design system, agendas, sites, redes, Estúdio, Escola, finanças etc.: ache o endpoint em pd_endpoints, leia as ações do cabeçalho e chame. Se uma ação falhar, leia a mensagem de erro e ajuste; não desista na primeira.\n\n" .
         "Entrega de trabalho: tarefa_chamado → entregar_peca (uma por arquivo) → entregar_concluir.\n\n" .
         "Ferramentas disponíveis agora: " . implode(', ', $nomes) . '.';
 }
@@ -281,6 +313,51 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
     }
     if ($nome === 'desfazer') { $lote = (string)($args['lote'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $lote)) return mcpTexto('Lote inválido.', true); return mcpTexto(json_encode(iaDesfazer($lote, $p), JSON_UNESCAPED_UNICODE)); }
+    if (in_array($nome, ['escola_panorama', 'escola_recomendar', 'aulas_pendentes', 'aula_corrigir'], true)) {
+        if (empty($GLOBALS['mcpProfessora'])) return mcpTexto('Esta chave não é de professora.', true);
+        require_once __DIR__ . '/pd-aula-lib.php';
+        $le = function ($q) { $r = sd_supabase($q); return ($r['code'] ?? 500) < 300 ? (array)($r['body'] ?? []) : []; };
+        if ($nome === 'escola_panorama') {
+            $base = json_decode((string)@file_get_contents(__DIR__ . '/pd/escola-cursos.json'), true)['cursos'] ?? [];
+            $cursos = array_map(fn($c) => ['slug' => $c['slug'] ?? '', 'nome' => $c['titulo'] ?? ($c['nome'] ?? ''), 'descricao' => mb_substr((string)($c['descricao'] ?? ''), 0, 200), 'habilidades' => $c['skill_ids'] ?? [], 'status' => $c['status'] ?? ''], (array)$base);
+            foreach ($le('/rest/v1/pd_cursos?select=slug,nome,descricao,status,responsavel,skill_ids&limit=100') as $c) $cursos[] = ['slug' => $c['slug'], 'nome' => $c['nome'], 'descricao' => mb_substr((string)$c['descricao'], 0, 200), 'habilidades' => $c['skill_ids'], 'status' => $c['status'], 'criado_na_plataforma' => true];
+            $pf = $le('/rest/v1/profiles?active=eq.true&role=in.(admin,team)&select=id,name,team_key'); $nomeDe = []; foreach ($pf as $x) $nomeDe[$x['id']] = $x['name'];
+            $ias = array_map(fn($j) => ['ia' => trim((string)($j['apelido'] ?? '')) ?: $j['personagem'], 'dona' => $nomeDe[$j['user_id']] ?? '', 'user_id' => $j['user_id']], $le('/rest/v1/pd_jeito?select=user_id,personagem,apelido&limit=100'));
+            $forms = array_map(fn($f) => ['dona' => $nomeDe[$f['ia_user_id']] ?? $f['ia_user_id'], 'habilidade' => $f['skill_id']], $le('/rest/v1/pd_formacoes?ativa=eq.true&select=ia_user_id,skill_id&limit=500'));
+            $aulas = array_map(fn($a) => ['id' => $a['id'], 'dona' => $nomeDe[$a['ia_user_id']] ?? '', 'personagem' => $a['personagem'], 'habilidade' => $a['skill_id'], 'estado' => $a['status'], 'rodada' => $a['rodada'], 'nota' => $a['nota_final'], 'quando' => $a['criada_em']], $le('/rest/v1/pd_aulas?select=id,ia_user_id,personagem,skill_id,status,rodada,nota_final,criada_em&order=criada_em.desc&limit=40'));
+            $medias = []; foreach ($le('/rest/v1/pd_notas?select=ia_user_id,skill_id,nota&order=criada_em.desc&limit=600') as $n) { $k2 = ($nomeDe[$n['ia_user_id']] ?? '?') . ' · ' . $n['skill_id']; $medias[$k2][] = (float)$n['nota']; }
+            foreach ($medias as $k2 => $v) $medias[$k2] = ['media' => round(array_sum($v) / count($v), 1), 'provas' => count($v)];
+            $hoje = date('Y-m-d'); $trab = [];
+            foreach ($le('/rest/v1/tasks?status=neq.ENTREGUE&select=resp,status,date_int&limit=2000') as $x) { $r = $x['resp'] ?: 'sem responsável'; $trab[$r]['abertas'] = ($trab[$r]['abertas'] ?? 0) + 1; if (!empty($x['date_int']) && substr($x['date_int'], 0, 10) < $hoje) $trab[$r]['atrasadas'] = ($trab[$r]['atrasadas'] ?? 0) + 1; }
+            return mcpTexto(mb_substr(json_encode(['cursos' => $cursos, 'habilidades' => $le('/rest/v1/pd_habilidades?ativa=eq.true&select=skill_id,nome,finalidade&order=skill_id'), 'ias_da_equipe' => $ias, 'matriculas' => $forms, 'aulas_recentes' => $aulas, 'medias_por_ia_e_habilidade' => $medias,
+                'licoes_recentes' => $le('/rest/v1/pd_licoes?select=personagem,skill_id,regra,status,criada_em&order=criada_em.desc&limit=30'), 'trabalho_por_pessoa' => $trab, 'equipe' => array_map(fn($x) => ['nome' => $x['name'], 'chave' => $x['team_key']], $pf),
+                'como_usar' => 'Cruze as médias baixas, as lições repetidas e os atrasos para decidir o que ensinar. Crie o curso com escola_curso_criar e indique com escola_recomendar. Para ver o detalhe do trabalho de alguém use tarefas_listar e db_consultar.'], JSON_UNESCAPED_UNICODE), 0, 80000));
+        }
+        if ($nome === 'escola_recomendar') {
+            $q = trim((string)($args['pessoa'] ?? '')); $curso = trim(mb_substr((string)($args['curso'] ?? ''), 0, 100)); $motivo = trim(mb_substr((string)($args['motivo'] ?? ''), 0, 400));
+            if ($q === '' || $curso === '' || $motivo === '') return mcpTexto('Informe pessoa, curso e motivo.', true);
+            $alvo = null; foreach ($le('/rest/v1/profiles?active=eq.true&role=in.(admin,team)&select=id,name') as $x) if (mb_stripos((string)$x['name'], $q) !== false) { $alvo = $x; break; }
+            if (!$alvo) return mcpTexto('Não achei essa pessoa na equipe.', true);
+            $tit = 'A professora ' . $GLOBALS['mcpChaveNome'] . ' recomenda: ' . $curso; $ids = [$alvo['id']]; foreach ($le('/rest/v1/profiles?role=eq.admin&active=eq.true&select=id') as $x) if (!in_array($x['id'], $ids, true)) $ids[] = $x['id'];
+            sd_supabase('/rest/v1/notifications', 'POST', array_map(fn($i) => ['user_id' => $i, 'type' => 'escola_recomenda', 'title' => $tit, 'body' => 'Para ' . $alvo['name'] . '. ' . $motivo . ' Inscreva sua IA na página da Escola.', 'link' => null], $ids));
+            if (function_exists('sd_push_usuario')) { try { sd_push_usuario($alvo['id'], $tit, $motivo, '/', 'sd-escola'); } catch (Throwable $e) {} }
+            return mcpTexto('Recomendação entregue a ' . $alvo['name'] . ' e aos admins.');
+        }
+        if ($nome === 'aulas_pendentes') return mcpTexto(mb_substr(json_encode($le('/rest/v1/pd_aulas?status=eq.em_correcao&select=*&order=criada_em.asc&limit=8'), JSON_UNESCAPED_UNICODE), 0, 80000) ?: '[]');
+        $a = $le('/rest/v1/pd_aulas?id=eq.' . urlencode((string)($args['aula_id'] ?? '')) . '&select=*')[0] ?? null; if (!$a) return mcpTexto('Aula não encontrada.', true);
+        if (($a['status'] ?? '') !== 'em_correcao') return mcpTexto('Esta aula não está esperando correção (estado: ' . ($a['status'] ?? '') . ').', true);
+        $txt = trim((string)($args['parecer'] ?? '')); if (mb_strlen($txt) < 60) return mcpTexto('Parecer curto demais: escreva o parecer completo (mínimo 60 caracteres).', true);
+        if (!is_numeric($args['nota'] ?? null) || $args['nota'] < 0 || $args['nota'] > 100) return mcpTexto('nota de 0 a 100.', true); $nota = (float)$args['nota'];
+        $pb = array_values(array_filter((array)($args['problemas'] ?? []), fn($x) => is_array($x) && trim((string)($x['problema'] ?? '')) !== '' && trim((string)($x['motivo'] ?? '')) !== ''));
+        if ($nota < PD_NOTA_RESSALVA && !$pb) return mcpTexto('Abaixo de ' . PD_NOTA_RESSALVA . ' o parecer precisa de problemas específicos: [{problema, motivo, correcao}].', true);
+        $fb = ''; foreach ($pb as $i => $x) $fb .= ($i + 1) . '. ' . trim((string)$x['problema']) . "\n   Motivo: " . trim((string)$x['motivo']) . (trim((string)($x['correcao'] ?? '')) !== '' ? "\n   Corrigir: " . trim((string)$x['correcao']) : '') . "\n";
+        $l = (array)($args['licao'] ?? []);
+        $n = ['nota' => $nota, 'aprovado' => $nota >= PD_NOTA_APROVA, 'ressalva' => $nota >= PD_NOTA_RESSALVA && $nota < PD_NOTA_APROVA, 'feedback' => trim($fb) ?: $txt, 'pontos_fortes' => (string)($args['pontos_fortes'] ?? ''), 'texto_do_professor' => $txt,
+            'licao' => trim((string)($l['regra'] ?? '')) !== '' ? ['regra' => (string)$l['regra'], 'escopo' => in_array($l['escopo'] ?? '', ['habilidade', 'universal', 'cliente'], true) ? $l['escopo'] : 'habilidade', 'exemplo_bom' => (string)($l['exemplo_bom'] ?? ''), 'exemplo_ruim' => (string)($l['exemplo_ruim'] ?? '')] : null,
+            '_origem' => ['papel' => 'professor', 'fonte' => 'pontodot_mcp', 'projeto' => $GLOBALS['mcpChaveNome'], 'transportado_por' => 'direto']];
+        try { $r = pdAulaAplicarCorrecao($a, $n, 'Professora ' . $GLOBALS['mcpChaveNome'] . ' (direto na PD)'); if (function_exists('pdAulaSincroniza')) pdAulaSincroniza($a['id']); } catch (Throwable $e) { return mcpTexto('Não consegui registrar: ' . $e->getMessage(), true); }
+        return mcpTexto((string)($r['msg'] ?? 'Parecer registrado.'), empty($r['ok']));
+    }
     if ($nome === 'ias_listar') {
         $r = (array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=nome,nivel,ultimo_uso&order=nome')['body'] ?? []);
         return mcpTexto('IAs conectadas à Pontodot (você é "' . $GLOBALS['mcpChaveNome'] . '"): ' . json_encode($r, JSON_UNESCAPED_UNICODE));
@@ -356,7 +433,9 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = ['acao' => 'exportar', 'id' => $pid, 'arquivos' => $lista];
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
-            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            http_response_code(200);
+            if (!empty($GLOBALS['MCP_WEB'])) { header('Content-Type: text/plain; charset=utf-8'); return ($erro ? 'ERRO: ' : '') . $out; }
+            header('Content-Type: application/json; charset=utf-8');
             return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 20000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         });
         include __DIR__ . '/pd-estudio.php'; exit;
@@ -427,7 +506,9 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $corpo;
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
-            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            http_response_code(200);
+            if (!empty($GLOBALS['MCP_WEB'])) { header('Content-Type: text/plain; charset=utf-8'); return ($erro ? 'ERRO: ' : '') . $out; }
+            header('Content-Type: application/json; charset=utf-8');
             return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 80000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         });
         include __DIR__ . '/' . $arq; exit;
@@ -447,13 +528,15 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $r = sd_supabase('/rest/v1/' . $tab . ($filtro !== '' ? '?' . $filtro : ''), $m, $op === 'apagar' ? null : $dados, ['Prefer: return=representation']);
         return mcpTexto(mb_substr(json_encode($r['body'] ?? $r['raw'], JSON_UNESCAPED_UNICODE), 0, 40000), ($r['code'] ?? 500) >= 300);
     }
-    $mapa = ['arte_gerar' => ['pd-arte.php', []], 'copy_gerar' => ['pd-copy.php', ['acao' => 'gerar']], 'seo_auditar' => ['pd-seo.php', ['acao' => 'auditar']], 'seo_sugerir' => ['pd-seo.php', ['acao' => 'sugerir']], 'seo_aplicar' => ['pd-seo.php', ['acao' => 'aplicar']]];
+    $mapa = ['arte_gerar' => ['pd-arte.php', []], 'copy_gerar' => ['pd-copy.php', ['acao' => 'gerar']], 'seo_auditar' => ['pd-seo.php', ['acao' => 'auditar']], 'seo_sugerir' => ['pd-seo.php', ['acao' => 'sugerir']], 'seo_aplicar' => ['pd-seo.php', ['acao' => 'aplicar']], 'escola_curso_criar' => ['pd-escola.php', ['acao' => 'curso_salvar']]];
     if (isset($mapa[$nome])) {   // roda o endpoint da PD como o usuário da chave e embrulha a resposta (o script termina com exit; o buffer fecha a resposta)
         [$arq, $fixo] = $mapa[$nome];
         $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $fixo + $args;
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
-            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            http_response_code(200);
+            if (!empty($GLOBALS['MCP_WEB'])) { header('Content-Type: text/plain; charset=utf-8'); return ($erro ? 'ERRO: ' : '') . $out; }
+            header('Content-Type: application/json; charset=utf-8');
             return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 80000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         });
         include __DIR__ . '/' . $arq; exit;

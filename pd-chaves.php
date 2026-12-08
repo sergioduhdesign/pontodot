@@ -9,7 +9,8 @@ if (($teste['code'] ?? 500) >= 300) sd_fail('Rode o SQL v196 (chaves de IA) no S
 $base = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'sd.sergioduh.com');
 $url = $base . '/mcp.php';
 if ($acao === 'listar') {
-    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo&order=criada_em.desc');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora&order=criada_em.desc');
+    if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo&order=criada_em.desc');   // antes do SQL v199
     echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis()], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'pessoas') {
@@ -25,9 +26,12 @@ if ($acao === 'criar') {
     if (!$p) sd_fail('A pessoa escolhida não existe ou está desativada.');
     if ($p['role'] === 'client') { if (empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.'); if ($nivel === 'total') $nivel = 'trabalho'; }   // chave de cliente nunca é total
     $k = pdkNova();
-    $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']], ['Prefer: return=representation']);
+    $d = ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
+    $prof = !empty($b['professora']) && $p['role'] !== 'client';
+    $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + ($prof ? ['professora' => true] : []), ['Prefer: return=representation']);
+    if ($prof && ($r['code'] ?? 500) >= 300) sd_fail('Para marcar a IA como professora, rode antes o SQL v199 no Supabase.');
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
-    echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel], JSON_UNESCAPED_UNICODE); exit;
+    echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel, 'professora' => $prof], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'revogar') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
