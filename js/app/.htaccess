@@ -1,0 +1,7 @@
+# Arquivos do app: o navegador sempre confere se mudou (responde 304 quando não mudou). Sem cache cego.
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+</IfModule>

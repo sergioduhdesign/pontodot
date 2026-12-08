@@ -6,6 +6,16 @@ Antes de escrever uma linha de tela (ferramenta, janela, "Sala", "Gerenciar", pa
 4. Antes de entregar: lista de verificação abaixo (cabeçalho com seta, caixa branca no desktop, escuro no celular, sem X, Escape fecha, z 40, botões no topo, sem emoji, `SD_VERSAO` subida).
 Quem refaz por não seguir isso gasta tempo e crédito do Sérgio: na dúvida, leia o modelo de novo.
 
+# Onde mora o código da home/app (desde a v769)
+O `index.html` ficou só com o HTML (cerca de 900 linhas). O resto saiu para arquivos por assunto:
+- `js/app/01-…` a `13-…`: FUNÇÕES, uma pasta de assunto por arquivo (home, verso e zap, campanhas, social, escola, estúdio, perfil, chat…). Função nova entra no arquivo do assunto dela.
+- `js/app/99-estado-e-inicio.js`: variáveis de topo, ligações de evento e a partida do app, na ordem original. É carregado POR ÚLTIMO. Código que RODA ao carregar a página (não é função) mora aqui, nunca nos arquivos de funções: lá, uma chamada solta pode rodar antes de a função existir.
+- `css/pd-app.css`: os estilos que estavam no cabeçalho.
+- `window.SD_VERSAO` continua no `index.html` (linha logo antes dos scripts do app): é ali que se sobe a versão.
+- Esses arquivos não usam `?v=`: o servidor manda o navegador conferir a cada visita (`js/app/.htaccess`, `css/.htaccess`).
+- Antes de entregar mudança em `js/app/`: `node --check` no arquivo mexido.
+- `app.html` (o verso) ainda é um arquivo só.
+
 # Regras fixas da PD (leia antes de criar/alterar qualquer tela)
 
 ## Ferramenta aberta na home / no app (iframe, `html.emb`)

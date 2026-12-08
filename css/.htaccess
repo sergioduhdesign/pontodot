@@ -1,0 +1,9 @@
+# Estilos do app: o navegador sempre confere se mudou (304 quando não mudou).
+<Files "pd-app.css">
+  <IfModule mod_expires.c>
+    ExpiresActive Off
+  </IfModule>
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</Files>
