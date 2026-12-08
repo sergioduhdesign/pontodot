@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pontodot": {
+      "type": "streamable-http",
+      "url": "https://pontodot.ai/mcp.php",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://pontodot.ai/oauth/authorize",
+            "tokenUrl": "https://pontodot.ai/oauth/token",
+            "registrationUrl": "https://pontodot.ai/oauth/register",
+            "client": { "mode": "dcr" },
+            "baseScopes": ["pontodot"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Autorizar IA · Pontodot</title>
+<link rel="icon" href="/assets/icon-pwa.svg" type="image/svg+xml">
+<style>
+:root{--bg:#F6F5F1;--card:#fff;--tx:#1A1B1E;--mut:rgba(26,27,30,.6);--lin:rgba(26,27,30,.14);--acc:#1A1B1E;--acc-tx:#fff;--in:rgba(26,27,30,.04);--verm:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0C0B;--card:rgba(255,255,255,.05);--tx:rgba(255,255,255,.92);--mut:rgba(255,255,255,.58);--lin:rgba(255,255,255,.16);--acc:#fff;--acc-tx:#0B0C0B;--in:rgba(255,255,255,.06);--verm:#ff8a7a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.cx{width:100%;max-width:440px;background:var(--card);border:1px solid var(--lin);border-radius:18px;padding:26px}
+.marca{font-weight:700;letter-spacing:-.01em;font-size:15px;margin-bottom:18px}
+h1{margin:0 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+p{margin:0 0 14px;color:var(--mut);font-size:14px}
+label.c{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:12px 0 5px}
+input[type=email],input[type=password]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--lin);background:var(--in);color:inherit;font:inherit;outline:none}
+input:focus{border-color:var(--mut)}
+.op{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:11px 13px;cursor:pointer;margin-bottom:8px}
+.op:has(input:checked){border-color:var(--tx)}
+.op input{margin:3px 0 0}.op b{display:block;font-size:14px;font-weight:600}.op span{display:block;font-size:12.5px;color:var(--mut);line-height:1.4}
+.bts{display:flex;gap:10px;margin-top:18px}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:11px 20px;font-weight:600;border:1px solid var(--lin);background:transparent;color:var(--tx)}
+button.p{background:var(--acc);color:var(--acc-tx);border-color:var(--acc);flex:1}
+button:disabled{opacity:.5;cursor:default}
+.err{color:var(--verm);font-size:13px;margin-top:10px;min-height:18px}
+.quem{font-size:12.5px;color:var(--mut);margin-top:14px}
+.quem a{color:inherit}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<div class="cx">
+  <div class="marca">Pontodot</div>
+  <div id="vCarrega"><h1>Um instante</h1><p>Conferindo o pedido de acesso.</p></div>
+
+  <div id="vErro" class="hid"><h1>Não deu para continuar</h1><p id="erroTxt"></p></div>
+
+  <form id="vLogin" class="hid" autocomplete="on">
+    <h1>Entre na Pontodot</h1>
+    <p><b id="appL"></b> quer se conectar. Entre com a sua conta para autorizar.</p>
+    <label class="c" for="em">E-mail</label><input type="email" id="em" autocomplete="username" required>
+    <label class="c" for="se">Senha</label><input type="password" id="se" autocomplete="current-password" required>
+    <div class="bts"><button class="p" type="submit" id="btEntra">Entrar</button></div>
+    <div class="err" id="errL"></div>
+  </form>
+
+  <div id="vPede" class="hid">
+    <h1><span id="appP"></span> quer operar a Pontodot como você</h1>
+    <p>Tudo que a IA fizer fica assinado no seu nome. Você revoga quando quiser em Conectar IAs, ou pedindo ao admin.</p>
+    <div id="niveis"></div>
+    <div class="bts"><button type="button" id="btNega">Negar</button><button class="p" type="button" id="btPermite">Permitir</button></div>
+    <div class="err" id="errP"></div>
+    <div class="quem">Você entrou como <b id="euNome"></b>. <a href="#" id="btSai">Trocar de conta</a></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase.js?v=oa1"></script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const P = {}; ['response_type','client_id','redirect_uri','state','code_challenge','code_challenge_method','scope','resource'].forEach(k => P[k] = Q.get(k) || '');
+const mostra = id => ['vCarrega','vErro','vLogin','vPede'].forEach(v => $('#' + v).classList.toggle('hid', v !== id));
+const erro = m => { $('#erroTxt').textContent = m; mostra('vErro'); };
+let APP = 'Aplicativo';
+
+async function consentir(permitir){
+  const { data: { session } } = await sb.auth.getSession();
+  const nivel = (document.querySelector('input[name=nv]:checked') || {}).value || 'trabalho';
+  const r = await fetch('/oauth.php?acao=consentir', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token }, body: JSON.stringify(Object.assign({}, P, { permitir, nivel })) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error || !j.ir) throw new Error(j.error || 'Não consegui concluir.');
+  location.replace(j.ir);
+}
+async function pede(session){
+  const me = await sb.from('profiles').select('name,role').eq('id', session.user.id).single();
+  const papel = (me.data && me.data.role) || '';
+  $('#euNome').textContent = (me.data && me.data.name) || session.user.email || '';
+  $('#appP').textContent = APP;
+  const op = (v, t, d, m) => '<label class="op"><input type="radio" name="nv" value="' + v + '"' + (m ? ' checked' : '') + '><div><b>' + t + '</b><span>' + d + '</span></div></label>';
+  $('#niveis').innerHTML = op('consulta', 'Só olhar', 'Lê o que você pode ver. Não altera nada.', false) +
+    op('trabalho', 'Trabalhar', papel === 'client' ? 'Abre pedidos, comenta e marca o andamento dos leads da sua empresa.' : 'Cria e altera tarefas, produz e entrega no seu nome.', true) +
+    (papel === 'admin' ? op('total', 'Liberdade total', 'Tudo acima, mais pessoas, permissões e todas as ferramentas.', false) : '');
+  mostra('vPede');
+}
+async function boot(){
+  if (!P.client_id || !P.redirect_uri) return erro('Este endereço abre a partir de um aplicativo de IA (ChatGPT, Claude). Volte ao aplicativo e conecte a Pontodot por lá.');
+  let c; try { const r = await fetch('/oauth.php?acao=cliente&client_id=' + encodeURIComponent(P.client_id) + '&redirect_uri=' + encodeURIComponent(P.redirect_uri)); c = await r.json(); if (!r.ok || c.error) throw new Error(c.error_description || 'pedido inválido'); }
+  catch(e){ return erro('O pedido de acesso não é válido (' + e.message + '). Tente conectar de novo pelo aplicativo.'); }
+  APP = c.nome || 'Aplicativo'; $('#appL').textContent = APP;
+  if (typeof sb === 'undefined' || !sb) return erro('Não consegui carregar o acesso. Atualize a página.');
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) return pede(session);
+  mostra('vLogin');
+}
+$('#vLogin').addEventListener('submit', async e => {
+  e.preventDefault(); $('#errL').textContent = ''; $('#btEntra').disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#se').value });
+  $('#btEntra').disabled = false;
+  if (error || !data.session) { $('#errL').textContent = 'E-mail ou senha não conferem.'; return; }
+  pede(data.session);
+});
+$('#btPermite').onclick = async () => { $('#btPermite').disabled = true; try { await consentir(true); } catch(e){ $('#errP').textContent = e.message; $('#btPermite').disabled = false; } };
+$('#btNega').onclick = async () => { try { await consentir(false); } catch(e){ $('#errP').textContent = e.message; } };
+$('#btSai').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); mostra('vLogin'); };
+boot().catch(e => erro(e.message || String(e)));
+})();
+</script>
+</body>
+</html>

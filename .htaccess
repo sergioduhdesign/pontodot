@@ -23,6 +23,14 @@ ErrorDocument 503 /500.html
   RewriteEngine On
   RewriteCond %{HTTP:Authorization} ^(.*)
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+  # Login das IAs (OAuth): endereços padrão que os conectores procuram
+  RewriteRule ^\.well-known/oauth-authorization-server(/.*)?$ oauth.php?acao=meta_as [L]
+  RewriteRule ^\.well-known/openid-configuration(/.*)?$ oauth.php?acao=meta_as [L]
+  RewriteRule ^\.well-known/oauth-protected-resource(/.*)?$ oauth.php?acao=meta_recurso [L]
+  RewriteRule ^\.well-known/openai-apps-challenge$ oauth.php?acao=desafio [L]
+  RewriteRule ^oauth/authorize$ oauth.html [L,QSA]
+  RewriteRule ^oauth/token$ oauth.php?acao=token [L]
+  RewriteRule ^oauth/register$ oauth.php?acao=registrar [L]
 </IfModule>
 
 

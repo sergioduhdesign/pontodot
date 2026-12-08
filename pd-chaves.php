@@ -52,6 +52,11 @@ if ($acao === 'mensagem') {   // a pessoa deixa um recado na caixa de uma IA (ou
     if ($r['code'] >= 300) sd_fail('Rode o SQL v198 no Supabase para usar os recados.');
     echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE); exit;
 }
+if ($acao === 'desafio_ler' || $acao === 'desafio_salvar') {   // código de verificação de domínio da OpenAI (publicação do plugin)
+    if ($acao === 'desafio_salvar') { $v = trim(mb_substr((string)($b['valor'] ?? ''), 0, 300)); $r = sd_supabase('/rest/v1/app_settings?id=eq.1', 'PATCH', ['openai_desafio' => $v !== '' ? $v : null]); if ($r['code'] >= 300) sd_fail('Rode o SQL v200 no Supabase antes.'); }
+    $r = sd_supabase('/rest/v1/app_settings?id=eq.1&select=openai_desafio');
+    echo json_encode(['ok' => true, 'valor' => (string)($r['body'][0]['openai_desafio'] ?? ''), 'pronto' => ($r['code'] ?? 500) < 300], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'log') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
     $r = sd_supabase('/rest/v1/pd_chaves_ia_log?chave_id=eq.' . $id . '&select=ferramenta,resumo,criada_em&order=criada_em.desc&limit=25');

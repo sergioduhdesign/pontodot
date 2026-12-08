@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pontodot",
+  "version": "1.0.0",
+  "description": "Work inside your Pontodot workspace: tasks, approvals, campaigns, leads, brand kits and creative production.",
+  "author": { "name": "Pontodot", "email": "pd@pontodot.ai", "url": "https://pontodot.ai" },
+  "homepage": "https://pontodot.ai",
+  "keywords": ["marketing", "branding", "tasks", "crm", "agency"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Pontodot",
+        "shortDescription": "Run your marketing work in Pontodot",
+        "longDescription": "Pontodot is a work platform for marketing and branding teams and their clients. With this plugin, ChatGPT works inside your Pontodot workspace on your behalf: it reads and creates tasks, follows approvals, campaigns and leads, builds brand kits, produces creative pieces and keeps the team informed. It only reaches what your own Pontodot account can reach, and every action is recorded under your name. Requires an existing Pontodot account.",
+        "developerName": "Pontodot",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://pontodot.ai",
+        "privacyPolicyURL": "https://pontodot.ai/privacidade.html",
+        "termsOfServiceURL": "https://pontodot.ai/termos.html",
+        "defaultPrompt": [
+          "Use Pontodot to show me what is waiting for approval.",
+          "Use Pontodot to list my open tasks and what is late.",
+          "Use Pontodot to create a task for the team."
+        ],
+        "brandColor": "#0B0C0B",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

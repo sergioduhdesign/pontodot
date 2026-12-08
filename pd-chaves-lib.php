@@ -25,3 +25,12 @@ function pdkLimite($id, $max = 90) {
     foreach ((array)@glob(sys_get_temp_dir() . '/pdk_' . md5($id) . '_*') as $old) if ($old !== $f && @filemtime($old) < time() - 180) @unlink($old);
     return $n <= $max;
 }
+
+/** Token de acesso do login OAuth ("pdo_..."): devolve a linha do acesso (pd_chaves_ia) dona do token, ou null. */
+function pdoAchar($tok) {
+    $tok = trim((string)$tok);
+    if (!preg_match('/^pdo_[A-Za-z0-9]{20,80}$/', $tok)) return null;
+    $t = sd_supabase('/rest/v1/pd_oauth_tokens?hash=eq.' . pdkHash($tok) . '&tipo=eq.acesso&select=chave_id,expira_em&limit=1')['body'][0] ?? null;
+    if (!$t || strtotime($t['expira_em']) < time()) return null;
+    return sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $t['chave_id'] . '&ativo=is.true&select=*&limit=1')['body'][0] ?? null;
+}

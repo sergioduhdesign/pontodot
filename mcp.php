@@ -45,10 +45,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['POST', 'GET'], true)) { http_r
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
 if (!$auth && function_exists('apache_request_headers')) { $h = array_change_key_case(apache_request_headers(), CASE_LOWER); $auth = $h['authorization'] ?? ($h['x-api-key'] ?? ''); }
 $kTxt = preg_match('/^Bearer\s+(.+)$/i', trim($auth), $m) ? $m[1] : (trim($auth) ?: ($_SERVER['HTTP_X_API_KEY'] ?? ($_GET['k'] ?? '')));
-$chave = pdkAchar($kTxt);
+$chave = strpos(trim((string)$kTxt), 'pdo_') === 0 ? pdoAchar($kTxt) : pdkAchar($kTxt);
 $raw = json_decode(file_get_contents('php://input'), true);
 $primeiroId = is_array($raw) && isset($raw['id']) ? $raw['id'] : null;
-if (!$chave) { http_response_code(401); header('WWW-Authenticate: Bearer realm="pontodot"'); mcpErr($primeiroId, -32001, 'Chave de IA ausente, errada ou revogada. Peça uma nova ao admin da Pontodot.'); exit; }
+if (!$chave) { http_response_code(401); header('WWW-Authenticate: Bearer realm="pontodot", resource_metadata="' . $host . '/.well-known/oauth-protected-resource"'); mcpErr($primeiroId, -32001, 'Chave de IA ausente, errada ou revogada. Peça uma nova ao admin da Pontodot.'); exit; }
 if (!pdkLimite($chave['id'])) { http_response_code(429); mcpErr($primeiroId, -32002, 'Muitas chamadas por minuto. Espere um pouco.'); exit; }
 $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($chave['user_id']) . '&select=id,name,email,role,team_key,client_id,active')['body'][0] ?? null;
 if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($primeiroId, -32003, 'A pessoa ligada a esta chave está desativada.'); exit; }
@@ -60,6 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb
 
 // ---------- catálogo por nível ----------
 function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar']; }
+function mcpSoLe($n) { return in_array($n, ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
 // ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
 function mcpWeb($p, $nivel, $chave, $host, $k) {
@@ -141,7 +142,7 @@ function mcpFerramentasCliente($p, $nivel) {
         $T[] = ['name' => 'lead_atualizar', 'description' => 'Muda o estado de um lead do cliente: novo | em contato | convertido | descartado.', 'input_schema' => $S(['id' => $str, 'status' => $str], ['id', 'status'])];
         foreach (iaCatalogoCliente($p) as $t) $T[] = $t;
     } else foreach (iaCatalogoCliente($p) as $t) if ($t['name'] === 'ver_tarefa') $T[] = $t;
-    $ok = []; foreach ($T as $t) $ok[$t['name']] = ['name' => $t['name'], 'description' => $t['description'], 'inputSchema' => $t['input_schema']];
+    $ok = []; foreach ($T as $t) $ok[$t['name']] = ['name' => $t['name'], 'description' => $t['description'], 'inputSchema' => $t['input_schema']] + (mcpSoLe($t['name']) ? ['annotations' => ['readOnlyHint' => true]] : []);
     return array_values($ok);
 }
 function mcpChamarCliente($nome, $args, $p, $nivel, $ferr) {
@@ -235,7 +236,7 @@ function mcpFerramentas($p, $nivel) {
         $n = $t['name'];
         if ($nivel === 'consulta' && !in_array($n, mcpLeitura(), true)) continue;
         if ($nivel !== 'total' && in_array($n, mcpSoTotal(), true)) continue;
-        $ok[$n] = ['name' => $n, 'description' => $t['description'], 'inputSchema' => $t['input_schema']];
+        $ok[$n] = ['name' => $n, 'description' => $t['description'], 'inputSchema' => $t['input_schema']] + (mcpSoLe($n) ? ['annotations' => ['readOnlyHint' => true]] : []);
     }
     return array_values($ok);
 }
