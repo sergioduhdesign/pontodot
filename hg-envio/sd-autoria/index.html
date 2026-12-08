@@ -699,6 +699,30 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  .gz .zap-b{flex:1;height:auto}
 }
 .gz .zap-b>*{flex:none}.zmd img{min-height:120px}
+
+/* v18 terceiro roll + cta fixo */
+@font-face{font-family:"Marker";src:url(marker.woff2) format("woff2");font-display:swap}
+.prob h2.tri{font-size:clamp(46px,11.5vw,168px)!important;line-height:.86!important;font-weight:900;letter-spacing:-.05em;max-width:none!important;margin:0 0 .5em!important;text-wrap:balance;text-transform:none}
+.prob h2.tri span{display:block}
+.prob h2.tri em{display:block;font-style:normal;margin-top:.22em;padding-top:.16em;border-top:.09em solid #0E0D0B;font-size:.62em;letter-spacing:-.045em;line-height:.95}
+@media(min-width:900px){.prob h2.tri{display:grid;grid-template-columns:1fr;max-width:11em}}
+.salah-c{padding-bottom:clamp(120px,16vw,170px)}
+.fx{position:fixed;left:12px;bottom:12px;z-index:55;display:flex;flex-direction:column;align-items:center;width:178px;pointer-events:none;transform:translateY(140%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .3s}
+.fx.on{transform:none;opacity:1}.fx>*{pointer-events:auto}
+.fx .fx-tk.badge.tkb{position:relative;right:auto;top:auto;width:100%;border-radius:12px;transform:rotate(-2deg);animation:none;display:block;box-shadow:0 14px 34px -8px rgba(0,0,0,.65)}
+.fx .fx-tk.badge.tkb:hover{transform:rotate(-1deg) translateY(-3px)}
+.fx .fx-pos{font-size:12px!important;min-height:50px;padding:0 16px;gap:14px}
+.fx-ar{display:block;margin:2px 0 0 -40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55));transform:scaleY(-1) rotate(-8deg)}
+.fx-ar .fa{stroke-dasharray:140;stroke-dashoffset:140}
+.fx.on .fx-ar .fa{animation:fxd .9s .45s ease forwards}.fx.on .fx-ar .fa+.fa{animation-delay:1s}
+@keyframes fxd{to{stroke-dashoffset:0}}
+.fx-tx{font:400 27px/1 "Marker",Impact,"Comic Sans MS",cursive;color:#25D366;transform:rotate(-5deg);margin:-2px 0 0;white-space:nowrap;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 14px rgba(0,0,0,.5)}
+.fx.off{display:none}
+@media(min-width:900px){.fx{left:24px;bottom:22px;width:220px}.fx-tx{font-size:32px}.fx-ar{margin-left:-60px}}
+@media(prefers-reduced-motion:reduce){.fx{transition:none}.fx-ar .fa{stroke-dashoffset:0;animation:none!important}}
+@media(max-width:520px){.badge.tkb b{font-size:40px}}
+.fx .badge.tkb span.sd-etiqueta{font-size:9px!important;letter-spacing:.05em!important;padding-left:6px;padding-right:12px}
+@media(min-width:900px){.fx{width:200px}}
 </style>
 </head>
 <body>
@@ -733,13 +757,14 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <p class="sr">Transcrição do filme: Autoria dá trabalho. Ainda bem. Quero colocar tudo isso a seu serviço. Cada erro, cada acerto, tudo o que aprendi no caminho. Três meses. A gente repensa a história que o seu negócio conta, constrói uma marca capaz de sustentá-la e põe a IA para trabalhar na sua comunicação. Sem contratos eternos. Sem rodinha na bicicleta. Você no controle.</p>
   <h2 id="h-prob">Se você sair da sala, quem explica o que a sua empresa faz de tão especial?</h2>
   <p>Na reunião, sua história convence. Na proposta, vira “soluções personalizadas”. E a IA repete a frase.</p>
-  <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar pelo WhatsApp</span><span data-pos>Consultar próxima data</span></a>
+
  </div>
 </section>
 
 <main>
-<section class="wh prob" aria-label="Narrativa, branding e tecnologia">
+<section class="wh prob" aria-labelledby="h-tri">
  <div class="w">
+  <h2 class="tri" id="h-tri"><span>Narrativa.</span> <span>Branding.</span> <span>Tecnologia.</span> <em>A solução das soluções.</em></h2>
   <div class="qa">
    <div><h3>Narrativa</h3><p>Você descobre o que dizer quando alguém pergunta por que escolher você.</p></div>
    <div><h3>Branding</h3><p>Sua marca ganha um rosto que o cliente reconhece antes da assinatura.</p></div>
@@ -881,6 +906,12 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  </article>
 </div>
 
+<div class="fx" id="fx" aria-label="Reservar pelo WhatsApp">
+ <a class="fx-tk badge tkb" data-camp href="#" data-wa="reserva" aria-label="Quero reservar meu setup com 50% de desconto até 25 de dezembro, pelo WhatsApp"><img class="tk-noel" src="duh-noel.webp" alt="" width="475" height="650"><span class="tk-t"><img class="tk-50" src="50-por-cento-apertado.png" alt="50%" width="685" height="280"><span class="sd-etiqueta">PROMO XMAS</span><small>até 25/12</small></span></a>
+ <a class="btn fx-pos" data-pos href="#" data-wa="direta">Consultar a próxima data</a>
+ <svg class="fx-ar" viewBox="0 0 90 70" width="86" height="66" aria-hidden="true"><path class="fa" d="M18 66C6 50 8 30 30 20c14-6 26 0 30 12" fill="none" stroke="#25D366" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="fa" d="M44 36l17-6 6-19" fill="none" stroke="#25D366" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 -6) rotate(20 56 28)"/></svg>
+ <span class="fx-tx">Compre aqui</span>
+</div>
 <footer><div class="w">
  <div><div class="fs"><img src="sd-assinatura.png" alt="SD" width="24" height="40"><span>Sérgio Duh</span></div>
  </div>
@@ -1023,6 +1054,15 @@ var rs=$('#reserva');if(rs&&'IntersectionObserver' in window){var ro=new Interse
 var sai=false;document.addEventListener('mouseout',function(e){if(sai||!first||e.relatedTarget||e.clientY>8)return;if(FL.classList.contains('off'))return;sai=true;abre();setTimeout(function(){var q='Antes de ir: posso te mostrar o filme de 35 segundos ou te passar direto para o Sérgio?';msg(q,false);hist.push({de:'ia',t:q});opts(['ver','sergio'],0)},3000)});
 if(window.MutationObserver){new MutationObserver(function(){var on=hero.classList.contains('playing');FL.classList.toggle('off',on);if(on){TB.hidden=true;if(!P.hidden)minimiza()}}).observe(hero,{attributes:true,attributeFilter:['class']});
  var ctm=$('#catum');new MutationObserver(function(){FL.classList.toggle('off',!ctm.hidden)}).observe(ctm,{attributes:true,attributeFilter:['hidden']})}
+
+/* cta fixo (depois da primeira rolagem) */
+(function(){var fx=$('#fx'),rs=$('#reserva'),vis=false,scrolled=false;
+ function chk(){var ct=$('#catum'),pl=hero.classList.contains('playing'),op=!P.hidden&&matchMedia('(max-width:520px)').matches;
+  fx.classList.toggle('on',scrolled&&!vis&&!pl&&!op&&ct.hidden)}
+ addEventListener('scroll',function(){if(!scrolled&&scrollY>60){scrolled=true}chk()},{passive:true});
+ if('IntersectionObserver' in window&&rs)new IntersectionObserver(function(e){vis=e[0].isIntersecting;chk()},{threshold:.2}).observe(rs);
+ if(window.MutationObserver){var m=new MutationObserver(chk);m.observe(hero,{attributes:true,attributeFilter:['class']});m.observe($('#catum'),{attributes:true,attributeFilter:['hidden']});m.observe(P,{attributes:true,attributeFilter:['hidden']})}
+ bind();addEventListener('sdmode',bind);chk()})();
 /* tiquete: primeiro toque no celular */
 var tq=$('#cta-reserva');
 if(tq&&window.matchMedia&&matchMedia('(hover:none)').matches){tq.addEventListener('click',function(e){if(tq.__go)return;e.preventDefault();tq.classList.add('on');tq.__go=1;var h=tq.href;setTimeout(function(){tq.__go=0;window.open(h,'_blank','noopener')||(location.href=h);setTimeout(function(){tq.classList.remove('on')},600)},420)})}
