@@ -109,12 +109,13 @@ html{scrollbar-width:thin}
 .passo>i{flex:0 0 28px;height:28px;border-radius:50%;border:1px solid var(--lin);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
 .passo>div{flex:1;min-width:0}.passo b{display:block;font-weight:500;font-size:14.5px;line-height:1.45;margin:3px 0 8px}.passo .cop{margin-bottom:0}
 .vazio{font-size:13px;color:var(--mut)}
-.ias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ias{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ia{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:1px solid var(--lin);border-radius:16px;padding:16px 12px 14px;cursor:pointer;background:var(--card)}
 .ia:has(input:checked){border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx)}
 .ia input{position:absolute;opacity:0;pointer-events:none}.ia img{width:112px;height:104px;object-fit:contain;margin-bottom:6px}
 .ia b{font-size:16px}.ia span{font-size:12.5px;color:var(--mut);line-height:1.35}
-@media(max-width:600px){.ias{gap:8px}.ia{padding:12px 6px}.ia img{width:76px;height:70px}.ia span{display:none}}
+:root:not([data-theme=light]) .ia img[src$='.svg']{filter:invert(1)}
+@media(max-width:600px){.ias{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.ia{padding:12px 6px}.ia img{width:76px;height:70px}.ia span{display:none}}
 </style>
 </head>
 <body>
@@ -238,7 +239,7 @@ async function vConversas(){
   carrega();
 }
 
-const IAS = { dot: ['Dot', 'A sua IA no ChatGPT.'], muse: ['Muse', 'Cole uma mensagem no chat dela e pronto.'], claude: ['Claude', 'O aplicativo Claude, no computador ou no navegador.'] };
+const IAS = { dot: ['Dot', 'A sua IA no ChatGPT.'], muse: ['Muse', 'Cole uma mensagem no chat dela e pronto.'], claude: ['Claude', 'O aplicativo Claude, no computador ou no navegador.'], outra: ['Outra agêntica', 'Qualquer IA que abra um site ou aceite um conector.'] };
 let NOVA = { tipo: 'equipe', app: 'muse' };
 function vNova(){
   VIEW = 'nova'; topo('Nova IA', 'escolha e conecte', vLista, '<button class="bt mini" id="btCria">Conectar</button>');
@@ -247,7 +248,7 @@ function vNova(){
   const gente = PESSOAS.filter(p => p.tipo === NOVA.tipo);
   let n = 0; const tit = (s, topo0) => '<div class="h2"' + (topo0 ? ' style="margin-top:0"' : '') + '>' + (++n) + '. ' + s + '</div>';
   $('#cont').innerHTML =
-    tit('Qual é a IA', true) + '<div class="ias">' + Object.keys(IAS).map(k => '<label class="ia"><input type="radio" name="nApp" value="' + k + '"' + (NOVA.app === k ? ' checked' : '') + '><img src="assets/ias/' + k + '.webp" alt=""><b>' + IAS[k][0] + '</b><span>' + IAS[k][1] + '</span></label>').join('') + '</div>' +
+    tit('Qual é a IA', true) + '<div class="ias">' + Object.keys(IAS).map(k => '<label class="ia"><input type="radio" name="nApp" value="' + k + '"' + (NOVA.app === k ? ' checked' : '') + '><img src="' + (k === 'outra' ? 'assets/logo-pontodot-bolinha.svg' : 'assets/ias/' + k + '.webp') + '" alt=""' + (k === 'outra' ? ' style="padding:26px"' : '') + '><b>' + IAS[k][0] + '</b><span>' + IAS[k][1] + '</span></label>').join('') + '</div>' +
     (adm ? tit('De quem é esta IA') + '<div class="ops">' +
       op('nTipo', 'equipe', 'Da equipe', 'Trabalha dentro da agência, com os clientes e as ferramentas da casa.', NOVA.tipo === 'equipe') +
       op('nTipo', 'cliente', 'De um cliente', 'Vê e mexe só no que é daquele cliente.', NOVA.tipo === 'cliente') + '</div>' +
@@ -258,10 +259,10 @@ function vNova(){
       op('nNiv', 'trabalho', 'Trabalhar', cli ? 'Abre pedidos, comenta e marca o andamento dos leads.' : 'Cria e altera tarefas, faz arte, copy, SEO, CRM e entrega peças.', !NOVA.nivel || NOVA.nivel === 'trabalho' || ((cli || !adm) && NOVA.nivel === 'total')) +
       (adm && !cli ? op('nNiv', 'total', 'Liberdade total', 'Tudo acima, mais pessoas, permissões, banco e todas as ferramentas.', NOVA.nivel === 'total') : '') + '</div>' +
     (adm && !cli ? '<div class="ops" style="margin-top:10px"><label class="op"><input type="checkbox" id="nProf"' + (NOVA.prof ? ' checked' : '') + '><div><b>É professora da Escola Agêntica</b><span>Corrige as aulas das IAs, propõe cursos e recomenda formação para a equipe.</span></div></label></div>' : '') +
-    '<div class="f" style="margin-top:16px"><label>Como ela aparece na Pontodot</label><input id="nNome" maxlength="60" value="' + esc(NOVA.nome != null ? NOVA.nome : IAS[NOVA.app][0]) + '"></div>';
+    '<div class="f" style="margin-top:16px"><label>Como ela aparece na Pontodot</label><input id="nNome" maxlength="60" value="' + esc(NOVA.nome != null ? NOVA.nome : (NOVA.app === 'outra' ? '' : IAS[NOVA.app][0])) + '"></div>';
   const guarda = () => { NOVA.nome = $('#nNome').value; NOVA.app = (document.querySelector('input[name=nApp]:checked') || {}).value || 'muse'; NOVA.nivel = (document.querySelector('input[name=nNiv]:checked') || {}).value || 'trabalho'; NOVA.prof = !!($('#nProf') && $('#nProf').checked); };
   document.querySelectorAll('input[name=nTipo]').forEach(i => i.onchange = () => { guarda(); NOVA.tipo = i.value; vNova(); });
-  document.querySelectorAll('input[name=nApp]').forEach(i => i.onchange = () => { const ant = IAS[NOVA.app][0], atual = $('#nNome').value.trim(); NOVA.app = i.value; if (!atual || atual === ant) $('#nNome').value = IAS[i.value][0]; });
+  document.querySelectorAll('input[name=nApp]').forEach(i => i.onchange = () => { const ant = IAS[NOVA.app][0], atual = $('#nNome').value.trim(); NOVA.app = i.value; if (!atual || atual === ant) $('#nNome').value = i.value === 'outra' ? '' : IAS[i.value][0]; });
   $('#btCria').onclick = async () => {
     guarda(); const nome = NOVA.nome.trim(); if (!nome) return toast('Dê um nome à IA.');
     const pes = $('#nPes'); if (adm && !pes) return toast('Escolha a pessoa que a IA representa.');
@@ -272,7 +273,7 @@ function vNova(){
 }
 
 function vPronta(r, app){
-  VIEW = 'pronta'; topo('Conectar ' + r.nome, 'siga os passos', vLista, '<img src="assets/ias/' + (IAS[app] ? app : 'muse') + '.webp" alt="" style="height:40px">');
+  VIEW = 'pronta'; topo('Conectar ' + r.nome, 'siga os passos', vLista, (app === 'outra' ? '' : '<img src="assets/ias/' + (IAS[app] ? app : 'muse') + '.webp" alt="" style="height:40px">'));
   const msg = 'Abra este endereço no seu navegador e siga o que está escrito na página. Ele é a sua porta de entrada na Pontodot, a plataforma de trabalho da SD Agência (trate o endereço como senha):\n' + r.url_com_chave + '\nA página lista tudo que você pode fazer e como. Comece por pd_guia e me diga o que você consegue fazer aqui.';
   const passo = (n, t, h) => '<div class="passo"><i>' + n + '</i><div><b>' + t + '</b>' + (h || '') + '</div></div>';
   let h;
@@ -292,8 +293,8 @@ function vPronta(r, app){
     '<div class="aviso" style="margin-top:12px">Quando a IA for criar ou alterar algo, o ChatGPT pede a sua confirmação. Em algumas contas pessoais ele pode liberar só leitura.</div>';
   else h =
     passo(1, 'Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
-    passo(2, 'Cole no chat da Muse e envie. É só isso.') +
-    passo(3, 'Se a Muse pedir um endereço de conector, é este.', bloco(r.url_com_chave, 'Copiar endereço'));
+    passo(2, 'Cole no chat ' + (app === 'outra' ? 'da sua IA' : 'da Muse') + ' e envie. É só isso.') +
+    passo(3, 'Se ela pedir um endereço de conector (MCP), é este.', bloco(r.url_com_chave, 'Copiar endereço'));
   $('#cont').innerHTML =
     '<div class="aviso"><b>Faça agora.</b> A chave aparece só desta vez. Se perder, revogue e crie outra.</div>' + h +
     '<p class="mut pequeno" style="margin-top:16px">A IA assina como a pessoa escolhida. Você acompanha o que ela faz no botão Uso e revoga quando quiser.</p>';
