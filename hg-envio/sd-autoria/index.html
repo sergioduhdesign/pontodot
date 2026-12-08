@@ -606,6 +606,19 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .mt-nmsec .mt-nm.mo p{max-width:46ch}
 .mt-nmsec .mt-note{font-size:13px;opacity:.7}
 .cast-b img{margin-bottom:8px}.mt-nmsec .mt-note{padding:0 var(--g);max-width:40em}
+
+/* v13 */
+.salah{position:relative;min-height:100svh;display:flex;align-items:flex-end;background:#0b0b0d;color:#fff;overflow:hidden}
+.salah-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:grayscale(1) brightness(.7) contrast(1.05)}
+.salah::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.1) 0%,rgba(11,11,13,.15) 38%,rgba(11,11,13,.94) 100%)}
+.salah-c{position:relative;z-index:2;width:100%;padding-top:80px;padding-bottom:clamp(36px,6vw,80px)}
+.salah h2{color:#fff;font-size:clamp(28px,4.6vw,60px);line-height:1.04;max-width:16em;margin:0 0 16px}
+.salah p:not(.sr){color:#e4e0d8;font-size:clamp(16px,1.5vw,19px);line-height:1.5;max-width:30em;margin:0 0 26px}
+@media(min-width:900px){.salah-bg{left:auto;right:0;width:56%}.salah::after{background:linear-gradient(90deg,#0b0b0d 38%,rgba(11,11,13,0) 72%),linear-gradient(180deg,rgba(11,11,13,0) 55%,rgba(11,11,13,.7) 100%)}.salah h2{max-width:12em}}
+.wh.prob{padding-top:clamp(48px,7vw,96px)}
+@media(max-width:900px){
+.quem figure{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}.quem figure img{width:100vw;max-width:none}
+.grp .sd-conexoes{margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;width:100vw;max-width:none!important;border-radius:0}}
 </style>
 </head>
 <body>
@@ -632,24 +645,20 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <button class="lk" type="button" id="again">Rever o filme</button></div>
 </header>
 
-<section class="intro">
- <div class="w">
-  
+
+<section class="salah" id="sala" aria-labelledby="h-prob">
+ <img class="salah-bg" src="sergio-duh-bracos-cruzados.webp" width="691" height="1536" alt="Sérgio Duh de braços cruzados, em retrato preto e branco." fetchpriority="high">
+ <div class="w salah-c">
   <p class="sr">Transcrição do filme: Autoria dá trabalho. Ainda bem. Quero colocar tudo isso a seu serviço. Cada erro, cada acerto, tudo o que aprendi no caminho. Três meses. A gente repensa a história que o seu negócio conta, constrói uma marca capaz de sustentá-la e põe a IA para trabalhar na sua comunicação. Sem contratos eternos. Sem rodinha na bicicleta. Você no controle.</p>
-  <div class="row">
-   <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar pelo WhatsApp</span><span data-pos>Consultar próxima data</span></a>
-  </div>
+  <h2 id="h-prob">Se você sair da sala, quem explica o que a sua empresa faz de tão especial?</h2>
+  <p>Na reunião, sua história convence. Na proposta, vira “soluções personalizadas”. E a IA repete a frase.</p>
+  <a class="btn" href="#" data-wa="reserva"><span data-camp>Reservar pelo WhatsApp</span><span data-pos>Consultar próxima data</span></a>
  </div>
 </section>
 
 <main>
-<section class="wh prob" id="sala" aria-labelledby="h-prob">
+<section class="wh prob" aria-label="Narrativa, branding e tecnologia">
  <div class="w">
-  <div class="sala-g"><h2 id="h-prob">Se você sair da sala, quem explica o que a sua empresa faz de tão especial?</h2><img src="sergio-duh-bracos-cruzados.webp" width="691" height="1536" alt="Sérgio Duh de braços cruzados, em retrato preto e branco." fetchpriority="high"></div>
-  <div style="height:clamp(24px,4vw,48px)"></div>
-  <div class="n">
-   <p>Na reunião, sua história convence. Na proposta, vira “soluções personalizadas”. E a IA repete a frase.</p>
-  </div>
   <div class="qa">
    <div><h3>Narrativa</h3><p>Você descobre o que dizer quando alguém pergunta por que escolher você.</p></div>
    <div><h3>Branding</h3><p>Sua marca ganha um rosto que o cliente reconhece antes da assinatura.</p></div>
