@@ -263,11 +263,13 @@ function vPronta(r, app){
     passo(4, 'Em método de entrada, escolha Chave de API, cole a chave abaixo e deixe o envio como Authorization: Bearer.', bloco(r.chave, 'Copiar chave')) +
     passo(5, 'Clique em Adicionar. Numa conversa, ligue o conector Pontodot no botão de mais e peça: "chame pd_guia".');
   else if (app === 'chatgpt') h =
-    passo(1, 'No ChatGPT, abra Plugins.') +
-    passo(2, 'Clique no botão de mais e em Adicionar servidor MCP personalizado.') +
-    passo(3, 'Dê o nome Pontodot e, em Conexão, cole este endereço (a chave já está nele).', bloco(r.url_com_chave, 'Copiar endereço')) +
-    passo(4, 'Confirme o aviso de risco e crie o plugin. Numa conversa nova, digite @ e escolha Pontodot.') +
-    '<div class="aviso" style="margin-top:12px">No ChatGPT, contas pessoais só deixam a IA ler. Para ela criar e alterar coisas, a conta precisa ser de empresa (Business ou Enterprise).</div>';
+    passo(1, 'No ChatGPT, abra Configurações, entre em Integrações e depois em Plugins.') +
+    passo(2, 'Clique em Explorar catálogo, depois em Adicionar e escolha Adicionar servidor MCP personalizado.') +
+    passo(3, 'Em Nome, escreva Pontodot. Em Conexão, cole este endereço (a chave já está nele).', bloco(r.url_com_chave, 'Copiar endereço')) +
+    passo(4, 'Em Autenticação, troque de OAuth para Sem autenticação. Não mexa nas configurações avançadas do OAuth.') +
+    passo(5, 'Marque "Entendo e quero continuar" e crie o plugin. O aviso aparece porque o plugin ainda não passou pela revisão da OpenAI.') +
+    passo(6, 'Numa conversa nova, digite @, escolha Pontodot e peça: "chame pd_guia".') +
+    '<div class="aviso" style="margin-top:12px">Quando a IA for criar ou alterar algo, o ChatGPT pede a sua confirmação. Em algumas contas pessoais ele pode liberar só leitura.</div>';
   else h =
     passo(1, 'Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
     passo(2, 'Cole no chat da sua IA e envie. É só isso.') +
