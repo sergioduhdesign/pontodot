@@ -743,6 +743,15 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .agsay p{margin:0;font-size:clamp(15px,1.5vw,17px);line-height:1.4}
 @keyframes agin{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.agsay{animation:none}}
+
+/* v21 tag voa do topo para a base; texto e seta menores, sem contorno */
+.fx{transform:translate(var(--x0,0),var(--y0,-80vh)) rotate(4deg);transition:transform .85s cubic-bezier(.3,.9,.25,1),opacity .35s}
+.fx.on{transform:none}
+.fx-tx{font-size:20px!important;text-shadow:none!important;margin-top:0;-webkit-text-stroke:.7px #25D366}
+.fx-ar{filter:none!important;width:54px;height:42px;margin:0 0 0 -34px}
+@media(min-width:900px){.fx-tx{font-size:25px!important}.fx-ar{width:64px;height:50px;margin-left:-46px}}
+.fxon .badge.tkb:not(.fx-tk){opacity:0;visibility:hidden;transition:opacity .25s}
+@media(prefers-reduced-motion:reduce){.fx{transform:none}}
 </style>
 </head>
 <body>
@@ -1079,7 +1088,9 @@ if(window.MutationObserver){new MutationObserver(function(){var on=hero.classLis
 /* cta fixo (depois da primeira rolagem) */
 (function(){var fx=$('#fx'),rs=$('#reserva'),vis=false,scrolled=false;
  function chk(){var ct=$('#catum'),pl=hero.classList.contains('playing'),op=!P.hidden&&matchMedia('(max-width:520px)').matches;
-  fx.classList.toggle('on',scrolled&&!vis&&!pl&&!op&&ct.hidden)}
+  var on=scrolled&&!vis&&!pl&&!op&&ct.hidden;fx.classList.toggle('on',on);document.documentElement.classList.toggle('fxon',on)}
+ function pos0(){var w=fx.offsetWidth||180,l=fx.offsetLeft||12;fx.style.setProperty('--x0',(innerWidth-w-l-8)+'px');fx.style.setProperty('--y0',-(innerHeight-130)+'px')}
+ pos0();addEventListener('resize',pos0);
  addEventListener('scroll',function(){if(!scrolled&&scrollY>60){scrolled=true}chk()},{passive:true});
  if('IntersectionObserver' in window&&rs)new IntersectionObserver(function(e){vis=e[0].isIntersecting;chk()},{threshold:.2}).observe(rs);
  if(window.MutationObserver){var m=new MutationObserver(chk);m.observe(hero,{attributes:true,attributeFilter:['class']});m.observe($('#catum'),{attributes:true,attributeFilter:['hidden']});m.observe(P,{attributes:true,attributeFilter:['hidden']})}
