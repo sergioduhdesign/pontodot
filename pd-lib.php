@@ -1527,7 +1527,7 @@ function pdIaZapResponder($p, $tel, $texto, $tipo = 'text', $midia = null) {
     }
     if ($code !== 200) $falha('Anthropic respondeu HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160));
     if ($resp === '' && $code === 200) $falha('Anthropic respondeu 200 mas sem texto: ' . mb_substr((string)$raw, 0, 160));
-    if ($resp === '') { $enviar('Não consegui pensar nisso agora. Tenta de novo em instantes?'); return; }
+    if ($resp === '') { $enviar('Dei uma travada aqui e não consegui te responder agora. Me chama de novo daqui a pouquinho? Prometo que retorno.'); return; }
     $enviar(mb_substr($resp, 0, 3500));
 }
 
