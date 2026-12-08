@@ -234,6 +234,7 @@ function mcpFerramentas($p, $nivel) {
     $ok = [];
     foreach ($T as $t) {
         $n = $t['name'];
+        if (in_array($n, ['db_consultar', 'db_gravar'], true) && ($p['role'] ?? '') !== 'admin') continue;   // banco direto ignora as regras por pessoa: só IA de admin
         if ($nivel === 'consulta' && !in_array($n, mcpLeitura(), true)) continue;
         if ($nivel !== 'total' && in_array($n, mcpSoTotal(), true)) continue;
         $ok[$n] = ['name' => $n, 'description' => $t['description'], 'inputSchema' => $t['input_schema']] + (mcpSoLe($n) ? ['annotations' => ['readOnlyHint' => true]] : []);
@@ -515,7 +516,8 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         include __DIR__ . '/' . $arq; exit;
     }
     if ($nome === 'db_consultar' || $nome === 'db_gravar') {   // banco da PD (Supabase), sem travas: só nível total
-        $tab = (string)($args['tabela'] ?? ''); if (!preg_match('/^[a-z][a-z0-9_]{1,60}$/', $tab) || strpos($tab, 'pd_chaves_ia') === 0) return mcpTexto('Tabela inválida ou protegida.', true);
+        if (($p['role'] ?? '') !== 'admin') return mcpTexto('Acesso direto ao banco é só para IA de admin.', true);
+        $tab = (string)($args['tabela'] ?? ''); if (!preg_match('/^[a-z][a-z0-9_]{1,60}$/', $tab) || preg_match('/^(pd_chaves_ia|pd_oauth_|pd_cofre|pd_vendas_caixas|auth)|token|senha|secret|segredo|credenc/', $tab)) return mcpTexto('Tabela inválida ou protegida (chaves, tokens e senhas não saem por aqui).', true);
         $filtro = ltrim((string)($args['filtro'] ?? ''), '?&');
         if ($nome === 'db_consultar') {
             $q = '/rest/v1/' . $tab . '?select=' . rawurlencode((string)($args['colunas'] ?? '*')) . ($filtro !== '' ? '&' . $filtro : '') . '&limit=' . max(1, min(200, (int)($args['limite'] ?? 50)));
