@@ -176,7 +176,7 @@ footer a{text-decoration:none}
   <nav aria-label="Seções">
     <a href="#plataforma">Plataforma</a><a href="#comparativo">Comparativo</a><a href="#oferta">Beta</a><a href="#vila">Vila</a>
   </nav>
-  <a class="btn w1" href="#inscricao">Quero entrar</a>
+  <a class="btn w1" href="https://wa.me/5511976163494?text=Oi%2C%20Gigi!%20Quero%20saber%20do%20beta%20da%20Pontodot." target="_blank" rel="noopener">Falar com a Gigi</a>
 </header>
 
 <section class="hero dk" id="topo">
@@ -187,7 +187,7 @@ footer a{text-decoration:none}
         <h1>Os 16 de Catum estão chamando quem cria para dentro.</h1>
         <p class="lead">São 100 lugares para creators, estúdios e agências que querem trabalhar com IA de verdade: 16 Fundadores e 84 Residentes de Catum.</p>
         <p class="lead">Crie, organize, aprove, publique, encontre clientes e faça suas IAs trabalharem junto com a sua equipe.</p>
-        <div class="cta"><a class="btn w1" href="#inscricao">Quero conversar com a Gigi</a><a class="btn gh" href="#oferta">Conhecer a experiência beta</a></div>
+        <div class="cta"><a class="btn w1" href="https://wa.me/5511976163494?text=Oi%2C%20Gigi!%20Quero%20saber%20do%20beta%20da%20Pontodot." target="_blank" rel="noopener">Quero conversar com a Gigi</a><a class="btn gh" href="#oferta">Conhecer a experiência beta</a></div>
       </div>
       <div class="im"><img id="capa" src="/pd-capa.php?w=1200" alt="Cena de Catum, o mundo onde vivem os 16 personagens da Pontodot" width="1200" height="800"></div>
     </div>
@@ -319,7 +319,8 @@ footer a{text-decoration:none}
       <div>
         <p class="eye">Inscrição</p>
         <h2 style="margin-top:16px">Seu trabalho tem lugar em Catum.</h2>
-        <p class="lead">Conte quem você é e o que quer colocar para funcionar. A Gigi, IA de atendimento da Pontodot, continua a conversa com você.</p>
+        <p class="lead">Chame a Gigi no WhatsApp oficial da Pontodot: ela explica a experiência, tira suas dúvidas e registra seu interesse. Se preferir, deixe seus dados aqui.</p>
+        <div class="cta"><a class="btn w1" href="https://wa.me/5511976163494?text=Oi%2C%20Gigi!%20Quero%20saber%20do%20beta%20da%20Pontodot." target="_blank" rel="noopener">Quero conversar com a Gigi</a></div>
       </div>
       <div id="fx">
         <form id="fb" novalidate>
@@ -335,7 +336,7 @@ footer a{text-decoration:none}
           <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="ck f"><input type="checkbox" name="aceite"><span>Concordo em ser contatado pela Pontodot sobre o beta e com o tratamento dos meus dados conforme a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="/termos.html" target="_blank" rel="noopener">Termos</a>.</span></label>
           <p class="err f" role="alert"></p>
-          <button class="btn w1 f" type="submit">Quero conversar com a Gigi</button>
+          <button class="btn gh f" type="submit">Enviar meus dados</button>
         </form>
       </div>
     </div>
@@ -426,9 +427,9 @@ $('#fb').addEventListener('submit',async ev=>{
     const r=await fetch(SB_URL+'/rest/v1/pd_lista_espera',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
     try{localStorage.setItem('pd_beta_t',String(Date.now()))}catch(e){}
     if(r.ok||r.status===409){
-      $('#fx').innerHTML=`<div class="okb"><h3>${r.status===409?'Você já está na lista.':'Recebemos sua inscrição.'}</h3><p>A Pontodot vai falar com você pelo WhatsApp <b>${esc(zap)}</b> e pelo e-mail <b>${esc(email)}</b> para continuar a conversa sobre o beta.</p></div>`}
+      $('#fx').innerHTML=`<div class="okb"><h3>${r.status===409?'Você já está na lista.':'Recebemos sua inscrição.'}</h3><p>A Pontodot vai falar com você pelo WhatsApp <b>${esc(zap)}</b> e pelo e-mail <b>${esc(email)}</b> para continuar a conversa sobre o beta.</p><div class="cta"><a class="btn w1" href="https://wa.me/5511976163494?text=Oi%2C%20Gigi!%20Quero%20saber%20do%20beta%20da%20Pontodot." target="_blank" rel="noopener">Falar com a Gigi agora</a></div></div>`}
     else throw 0;
-  }catch(e){btn.disabled=false;btn.textContent='Quero conversar com a Gigi';err.textContent='Não deu para enviar agora. Tente de novo em instantes.'}
+  }catch(e){btn.disabled=false;btn.textContent='Enviar meus dados';err.textContent='Não deu para enviar agora. Tente de novo em instantes.'}
 });
 </script>
 </body>
