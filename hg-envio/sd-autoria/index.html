@@ -650,6 +650,30 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 .zap-f input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font:400 16px var(--f);background:#fff;color:#111b21;outline:0}
 .zap-f button{width:44px;height:44px;border:0;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 @media(max-width:520px){.wa.zap{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);width:100vw;max-width:none;border-radius:0}}
+
+/* v16 Gigi flutuante */
+.gz{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.gz>*{pointer-events:auto}.gz.off{display:none}
+.gz-b{position:relative;width:64px;height:64px;border:0;border-radius:50%;padding:0;background:#25D366;cursor:pointer;box-shadow:0 10px 28px -6px rgba(0,0,0,.6);transition:transform .2s}
+.gz-b:hover{transform:scale(1.06)}.gz-b img{width:58px;height:58px;border-radius:50%;object-fit:cover;margin:3px;display:block}
+.gz-dot{position:absolute;right:1px;top:1px;width:15px;height:15px;border-radius:50%;background:#25D366;border:2px solid #000;display:none}
+.gz-b.nt .gz-dot{display:block;animation:gzp 1.6s infinite}
+@keyframes gzp{0%{box-shadow:0 0 0 0 rgba(37,211,102,.7)}100%{box-shadow:0 0 0 12px rgba(37,211,102,0)}}
+.gz-t{display:block;max-width:250px;text-align:left;border:0;background:#fff;color:#111b21;border-radius:10px 10px 2px 10px;padding:10px 13px 11px;font:400 15px/1.35 var(--f);cursor:pointer;box-shadow:0 10px 28px -8px rgba(0,0,0,.6);animation:gzi .35s ease both}
+.gz-t[hidden]{display:none}.gz-t b{display:block;font:700 13px/1.2 var(--f);color:#00a884;margin-bottom:3px}
+@keyframes gzi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gz-p{width:min(380px,calc(100vw - 36px))}.gz-p[hidden]{display:none}
+.gz .wa.zap{margin:0;width:100%;max-width:none;box-shadow:0 24px 60px -12px rgba(0,0,0,.75)}
+.gz .zap-b{height:min(52vh,460px)}
+.zap-x{margin-left:auto;background:none;border:0;padding:6px;cursor:pointer;display:flex}
+@media(max-width:520px){
+ .gz{right:12px;bottom:12px}
+ .gz.open{inset:0;right:0;bottom:0;gap:0;justify-content:flex-end;background:rgba(0,0,0,.45)}
+ .gz.open .gz-b{display:none}
+ .gz-p{width:100%;height:100%}
+ .gz .wa.zap{height:100%;border-radius:0;margin:0;width:100%}
+ .gz .zap-b{flex:1;height:auto}
+}
 </style>
 </head>
 <body>
@@ -791,13 +815,6 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <p class="of-t" data-pos style="margin-top:44px">A promoção terminou. No WhatsApp, eu envio o valor e a próxima data.</p>
  </div>
 </section>
-
-<section class="cv" id="conversa" aria-labelledby="h-cv">
- <div class="w">
-  <h2 id="h-cv">Vamos começar?</h2>
-  <div class="wa" id="wa" aria-live="polite"></div>
- </div>
-</section>
 </main>
 
 <div class="catum" id="catum" role="dialog" aria-modal="true" aria-labelledby="h-catum" hidden>
@@ -891,19 +908,19 @@ if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!st
 var rv=$('#rv');
 if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){rv.classList.add('on');o.disconnect()}},{threshold:.4}).observe(rv)}else rv.classList.add('on');
 /* barra fixa mobile */
-var bar={classList:{toggle:function(){}}},top=$('#play'),conv=$('#conversa'),vis={res:false,conv:false},fs=false;
+var bar={classList:{toggle:function(){}}},top=$('#play'),vis={res:false,conv:false},fs=false;
 function upd(){var past=top.getBoundingClientRect().bottom<0;bar.classList.toggle('on',past&&!vis.res&&!vis.conv&&!fs)}
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
 if('IntersectionObserver' in window){
  var io=function(el,k){new IntersectionObserver(function(e){vis[k]=e[0].isIntersecting;upd()}).observe(el)};
- io($('#cta-reserva'),'res');io(conv,'conv');
+ io($('#cta-reserva'),'res');
 }
 document.addEventListener('fullscreenchange',function(){fs=!!document.fullscreenElement;upd()});
 document.addEventListener('webkitfullscreenchange',function(){fs=!!document.webkitFullscreenElement;upd()});
 /* conversa com a Gigi */
 var AV='catum-av-gigi.webp';
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
-var box=$('#wa'),said=[];
+var box=el('div','wa zap'),said=[],hist=[];
 function norm(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 var Q={como:'Como funciona?',recebo:'O que eu recebo?',preco:'Quanto custa?',sergio:'Quero falar com o Sérgio'};
@@ -932,18 +949,36 @@ var KB=[
 ];
 function gigi(q){var n=norm(q);for(var i=0;i<KB.length;i++)if(KB[i].k.test(n))return KB[i].r();return ['Essa eu prefiro não chutar. O Sérgio responde rapidinho no WhatsApp:',['como','preco'],1]}
 function zapText(){var u=said.slice(-3).map(function(x){return '“'+x+'”'}).join(', ');return 'Oi, Duh! Vim pelo Instagram e conversei com a Gigi no site.'+(u?' Eu perguntei: '+u+'.':'')+(PROMO_ON()?' Quero o setup com o XMAS OFF de 50%. Pode me passar o valor, as datas e como pagar?':' Pode me passar o valor e a próxima data?')}
-box.className='wa zap';
-box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="Digite uma mensagem" aria-label="Mensagem para a Gigi" maxlength="160"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
-var zb=$('#zb'),zi=$('#zi'),busy=false;
+box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div><button type="button" class="zap-x" id="zx" aria-label="Fechar conversa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="Digite uma mensagem" aria-label="Mensagem para a Gigi" maxlength="160"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
+var zb=$('#zb',box),zi=$('#zi',box),busy=false;
 function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);zb.scrollTop=zb.scrollHeight;return d}
 function clearOpts(){$$('.zo,.zgo',zb).forEach(function(n){n.remove()})}
 function opts(keys,go){clearOpts();if(go){var a=el('a','zgo','Falar com o Sérgio no WhatsApp');a.href=wa(zapText());a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){track('wa_gigi')});zb.appendChild(a)}
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
-function ask(t){if(busy||!t.trim())return;busy=true;clearOpts();said.push(t);msg(t,true);var ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
- var r=gigi(t);setTimeout(function(){ty.remove();msg(r[0],false);opts(r[1],r[2]);busy=false;track('gigi_msg')},(typeof rm!=='undefined'&&rm)?50:650+Math.min(r[0].length*8,900))}
-$('#zf').addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
-msg('Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. O Sérgio me deixou de plantão por aqui. O que você quer saber?',false);
-opts(['como','recebo','preco','sergio'],0);
+function fala(r,fallback){ty.remove();msg(r[0],false);hist.push({de:'ia',t:r[0]});opts(r[1],r[2]);busy=false;track('gigi_msg')}
+var ty;
+function ask(t){if(busy||!t.trim())return;busy=true;clearOpts();said.push(t);msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+ var h=hist.slice(-8),local=gigi(t),ok=false;hist.push({de:'eu',t:t});
+ var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},26000);
+ fetch('gigi.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensagem:t,historico:h}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){clearTimeout(to);if(!j||!j.reply)throw 0;fala([j.reply,j.zap?['como']:['como','recebo','sergio'],j.zap?1:0])})
+ .catch(function(){clearTimeout(to);setTimeout(function(){fala(local)},500)})}
+$('#zf',box).addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
+var FL=el('div','gz'),P=el('div','gz-p');P.hidden=true;P.appendChild(box);FL.appendChild(P);
+var TB=el('button','gz-t');TB.type='button';TB.hidden=true;TB.innerHTML='<b>Gigi</b><span>Oi! Quer saber como funciona? Eu te conto.</span>';FL.appendChild(TB);
+var FB=el('button','gz-b');FB.type='button';FB.setAttribute('aria-label','Conversar com a Gigi');FB.innerHTML='<img src="'+AV+'" alt="" width="64" height="64"><i class="gz-dot"></i>';FL.appendChild(FB);
+document.body.appendChild(FL);
+var first=true;
+function abre(){P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAttribute('aria-expanded','true');FB.classList.remove('nt');
+ if(first){first=false;msg('Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. O Sérgio me deixou de plantão por aqui. O que você quer saber?',false);opts(['como','recebo','preco','sergio'],0)}
+ track('gigi_abre');setTimeout(function(){zb.scrollTop=zb.scrollHeight},30)}
+function fecha(){P.hidden=true;FL.classList.remove('open');FB.setAttribute('aria-expanded','false')}
+FB.addEventListener('click',function(){P.hidden?abre():fecha()});TB.addEventListener('click',abre);$('#zx').addEventListener('click',fecha);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!P.hidden)fecha()});
+setTimeout(function(){if(first&&P.hidden&&!hero.classList.contains('playing')){TB.hidden=false;FB.classList.add('nt');setTimeout(function(){TB.hidden=true},14000)}},4500);
+if(window.MutationObserver){new MutationObserver(function(){var on=hero.classList.contains('playing');FL.classList.toggle('off',on);if(on)TB.hidden=true}).observe(hero,{attributes:true,attributeFilter:['class']});
+ var ctm=$('#catum');new MutationObserver(function(){FL.classList.toggle('off',!ctm.hidden)}).observe(ctm,{attributes:true,attributeFilter:['hidden']})}
 /* tiquete: primeiro toque no celular */
 var tq=$('#cta-reserva');
 if(tq&&window.matchMedia&&matchMedia('(hover:none)').matches){tq.addEventListener('click',function(e){if(tq.__go)return;e.preventDefault();tq.classList.add('on');tq.__go=1;var h=tq.href;setTimeout(function(){tq.__go=0;window.open(h,'_blank','noopener')||(location.href=h);setTimeout(function(){tq.classList.remove('on')},600)},420)})}
