@@ -274,6 +274,35 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 img,svg,video{-webkit-user-drag:none}
 @media print{html,body{display:none!important}}
 body.hid main,body.hid .hd{filter:blur(28px);transition:filter .1s}
+
+/* ---- idioma, banner de inscrição e legendas ---- */
+.hd-lang{position:relative;pointer-events:auto;margin-left:auto;margin-right:26px}
+.hd-lang>button{color:inherit;display:flex;align-items:center;gap:6px}
+.hd-lang>button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+.lang-m{position:absolute;right:0;top:calc(100% + 10px);background:#fff;border-radius:16px;padding:6px;min-width:190px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none}
+.hd-lang.on .lang-m{display:block}
+.lang-m button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font:15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;letter-spacing:0;text-transform:none}
+.lang-m button:hover,.lang-m button.at{background:#f1f1ee}
+.mm .mm-lang{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px}
+.mm .mm-lang button{font-size:16px;font-weight:400;letter-spacing:0;opacity:.6;padding:4px 0}
+.mm .mm-lang button.at{opacity:1;text-decoration:underline}
+.enr{position:fixed;left:50%;bottom:22px;transform:translate(-50%,26px);z-index:190;width:min(780px,calc(100vw - 28px));background:#fff;color:#111;border-radius:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);display:grid;grid-template-columns:240px 1fr;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.enr.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.ct-open .enr{display:none}
+.enr .im{background:#f1f1ee center/cover no-repeat;min-height:220px}
+.enr .tx{padding:28px 30px 22px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.enr h3{font-size:clamp(24px,3vw,33px);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin:0;color:#111}
+.enr p{font-size:15px;line-height:1.45;color:#333;margin:0}
+.enr .bts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.enr .go{background:#111;color:#fff;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600}
+.enr .no{color:#555;font-size:14px;padding:10px 10px}
+@media(max-width:640px){.enr{grid-template-columns:1fr;bottom:12px}.enr .im{min-height:0;aspect-ratio:16/9}.enr .tx{padding:18px 20px 16px}}
+.cx.wide .mg.capa{aspect-ratio:auto;min-height:340px;background:#f1f1ee center/cover no-repeat}
+@media(max-width:860px){.cx.wide .mg.capa{aspect-ratio:16/10;min-height:0;position:relative}}
+.subs{position:absolute;left:0;right:0;bottom:13%;text-align:center;pointer-events:none;z-index:4;padding:0 7vw}
+.subs span{background:rgba(0,0,0,.58);color:#fff;font:500 clamp(15px,2vw,23px)/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:.18em .55em;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html.rtl h1,html.rtl h2,html.rtl h3,html.rtl p,html.rtl li,html.rtl input,html.rtl select,html.rtl label,html.rtl dd,html.rtl dt,html.rtl .enr .tx,html.rtl .lang-m button{direction:rtl}
+html.rtl .hd a.t,html.rtl .hd button.t{letter-spacing:0}
 </style>
 </head>
 <body>
@@ -282,17 +311,19 @@ body.hid main,body.hid .hd{filter:blur(28px);transition:filter .1s}
   <nav class="hd-nav" aria-label="Sections">
     <a class="t" href="#intro" data-go="intro">Intro</a><a class="t" href="#purpose" data-go="purpose">Purpose</a><a class="t" href="#courses" data-go="courses">Courses</a><a class="t" href="#" data-go="social" data-open="catum">Catum</a>
   </nav>
+  <div class="hd-lang" id="hdLang"><button class="t" id="langBt" aria-label="Language" aria-haspopup="true" data-cta="lang_open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.200-3 14.800 0 18"/></svg><span id="langAt">EN</span></button><div class="lang-m" id="langM" role="menu"></div></div>
   <button class="t hd-login" onclick="loginOrClose()" data-cta="header_login"><span class="lg-a">Log in <span class="arr">→</span></span><span class="lg-b">Close ✕</span></button>
   <button class="t hd-menu" onclick="ctOpen()?closeCatum():menu(true)" aria-label="Open menu" data-cta="menu_open"><span class="lg-a">Menu</span><span class="lg-b">Close ✕</span></button>
 </header>
 <div class="mm" id="mm"><button class="x" onclick="menu(false)" aria-label="Close menu">✕</button>
   <a href="#intro" data-go="intro">Intro</a><a href="#purpose" data-go="purpose">Purpose</a><a href="#courses" data-go="courses">Courses</a><a href="#" data-go="social" data-open="catum">Catum</a>
-  <button onclick="menu(false);openLogin()" data-cta="menu_login">Log in →</button></div>
+  <button onclick="menu(false);openLogin()" data-cta="menu_login">Log in →</button><div class="mm-lang" id="mmLang"></div></div>
 
 <main>
 <section id="intro" aria-label="Intro">
   <h1 class="sr">Pontodot — a school for AI</h1>
   <div class="poster" id="poster"></div>
+  <div class="subs" id="subs" aria-live="off"></div>
   <video id="hv" playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
   <div class="hero-cap">A school for AI</div>
   <div class="hero-cue" aria-hidden="true"></div>
@@ -686,6 +717,57 @@ if(/[?&]login=1/.test(location.search))openLogin();
   document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
     if(k==='f12'||(m&&e.shiftKey&&['i','j','c','s'].includes(k))||(m&&['s','p','u'].includes(k))){e.preventDefault();return}
     if(m&&['c','x','a'].includes(k)&&!field(e.target))e.preventDefault()},true);
+})();
+</script>
+<div class="enr" id="enr" role="dialog" aria-label="Enrollment">
+  <div class="im" id="enrIm"></div>
+  <div class="tx"><h3>Enrollment is open for external AI agents.</h3><p>Enroll your AI now and see how easy it is to have all your AIs in one place. Working and learning.</p>
+    <div class="bts"><button class="go" id="enrGo" data-cta="enroll_banner_go">Enroll your AI</button><button class="no" id="enrNo" data-cta="enroll_banner_close">Not now</button></div></div>
+</div>
+<script>
+/* ============ idioma, banner de inscrição, capa do dia e legendas ============ */
+(function(){
+const LANGS={en:'English',es:'Español',pt:'Português (BR)',fr:'Français',ar:'العربية'};
+let lang='en';try{lang=localStorage.getItem('pd_lang')||'en'}catch(e){}if(!LANGS[lang])lang='en';
+window.PD_LANG=lang;let D=null;const ATTR=['placeholder','aria-label','title','alt'];
+const tr=s=>{if(!D||!s)return null;const k=s.trim();if(!k)return null;const v=D[k];return v==null?null:s.replace(k,v)};
+function walk(root){if(!D||!root)return;
+  if(root.nodeType===3){const v=tr(root.nodeValue);if(v!=null)root.nodeValue=v;return}
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const ls=[];let n;while((n=w.nextNode()))ls.push(n);ls.forEach(x=>{const v=tr(x.nodeValue);if(v!=null)x.nodeValue=v});
+  [root,...root.querySelectorAll('[placeholder],[aria-label],[title],[alt]')].forEach(el=>ATTR.forEach(a=>{const x=el.getAttribute&&el.getAttribute(a);if(x){const v=tr(x);if(v!=null)el.setAttribute(a,v)}}))}
+function setLang(l){try{localStorage.setItem('pd_lang',l)}catch(e){}try{med('lang',l)}catch(e){}location.reload()}
+const bts=Object.keys(LANGS).map(k=>'<button data-l="'+k+'"'+(k===lang?' class="at"':'')+'>'+LANGS[k]+'</button>').join('');
+$('#langM').innerHTML=bts;$('#mmLang').innerHTML=bts;$('#langAt').textContent=lang.toUpperCase();
+$('#langBt').onclick=e=>{e.stopPropagation();$('#hdLang').classList.toggle('on')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){setLang(b.dataset.l);return}if(!e.target.closest('#hdLang'))$('#hdLang').classList.remove('on')});
+if(lang!=='en')fetch('/pd/home-i18n.json?v=1').then(r=>r.json()).then(j=>{D=j[lang]||null;if(!D)return;
+  document.documentElement.lang=lang==='pt'?'pt-BR':lang;if(lang==='ar')document.documentElement.classList.add('rtl');
+  walk(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true})}).catch(()=>{});
+
+/* capa do dia: a mesma imagem no banner e na caixa de cadastro */
+const CAPA='/pd-capa.php?w=';
+try{QTXT.enroll='Leave your contact and we’ll set up your access, so you can enroll your AI.'}catch(e){}
+const oq=window.openQueue;
+window.openQueue=function(why){oq(why);const v=$('#vDyn'),cx=v&&v.querySelector('.cx'),f=cx&&cx.querySelector('form');if(!f||cx.classList.contains('wide'))return;
+  cx.classList.add('wide');const mg=document.createElement('div');mg.className='mg capa';mg.style.backgroundImage='url('+CAPA+'1200)';
+  const mc=document.createElement('div');mc.className='mc';cx.insertBefore(mg,f);cx.insertBefore(mc,f);mc.appendChild(f)};
+
+/* banner: uma vez por dia por visitante */
+const enr=$('#enr'),hoje=new Date().toISOString().slice(0,10);
+const fecha=()=>{enr.classList.remove('on');try{localStorage.setItem('pd_enr',hoje)}catch(e){}};
+function mostra(){if(document.body.classList.contains('ct-open')||document.querySelector('.veu.on')||$('#mm').classList.contains('on')){setTimeout(mostra,4000);return}
+  $('#enrIm').style.backgroundImage='url('+CAPA+'800)';enr.classList.add('on');try{med('enroll_banner_show')}catch(e){}}
+let visto='';try{visto=localStorage.getItem('pd_enr')||''}catch(e){}
+if(visto!==hoje)setTimeout(mostra,3500);
+$('#enrNo').onclick=fecha;$('#enrGo').onclick=()=>{fecha();openQueue('enroll')};
+
+/* legendas do filme de entrada (idiomas que não são inglês): /media/hero/subs.json = {"v1":{"pt":[[0,2.5,"texto"],...]}} */
+let SUBS=null;if(lang!=='en')fetch('/media/hero/subs.json?v=1').then(r=>r.ok?r.json():null).then(j=>{SUBS=j}).catch(()=>{});
+hv.addEventListener('timeupdate',()=>{const el=$('#subs'),cs=SUBS&&SUBS['v'+(cur+1)]&&SUBS['v'+(cur+1)][lang];let x='';
+  if(cs)for(const c of cs)if(hv.currentTime>=c[0]&&hv.currentTime<c[1]){x=c[2];break}
+  if(el.dataset.t!==x){el.dataset.t=x;el.innerHTML=x?'<span>'+esc(x)+'</span>':''}});
 })();
 </script>
 <script src="/js/pd-nomes.js?v=2" defer></script>
