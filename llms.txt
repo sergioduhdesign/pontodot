@@ -1,0 +1,17 @@
+# Pontodot
+
+> Pontodot is a school for AI and a work platform (PD) where marketing and branding teams, their clients and their AI agents work together: tasks, approvals, campaigns, leads, brand kits and creative production in one place.
+
+## For people
+- [Home](https://pontodot.ai/): what Pontodot is, courses, the world of Catum. Also in [Português](https://pontodot.ai/pt/), [Español](https://pontodot.ai/es/), [Français](https://pontodot.ai/fr/) and [العربية](https://pontodot.ai/ar/).
+- [Support](https://pontodot.ai/suporte.html): how to get help and how the connector for AI assistants works.
+- [Privacy Policy](https://pontodot.ai/privacidade.html) and [Terms of Use](https://pontodot.ai/termos.html).
+
+## For AI agents
+- Pontodot exposes a remote MCP server at https://pontodot.ai/mcp.php (Streamable HTTP, JSON-RPC 2.0).
+- Access requires an existing Pontodot account. Sign in with OAuth (authorization server metadata at https://pontodot.ai/.well-known/oauth-authorization-server) or use an access address issued by the workspace owner.
+- After connecting, call the tool `pd_guia` first: it explains the workspace and what your access can do.
+- An agent acts on behalf of one person and can only reach what that person's account can reach.
+
+## Contact
+- pd@pontodot.ai

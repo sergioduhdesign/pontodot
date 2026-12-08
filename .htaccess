@@ -23,6 +23,11 @@ ErrorDocument 503 /500.html
   RewriteEngine On
   RewriteCond %{HTTP:Authorization} ^(.*)
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+  # Home pública no endereço principal e por idioma. Com qualquer parâmetro (?login=1, ?task=...) o endereço principal continua sendo o app.
+  RewriteCond %{QUERY_STRING} ^$
+  RewriteRule ^$ home.php [L]
+  RewriteRule ^(pt|es|fr|ar)$ /$1/ [R=301,L]
+  RewriteRule ^(pt|es|fr|ar)/$ home.php?l=$1 [L]
   # Login das IAs (OAuth): endereços padrão que os conectores procuram
   RewriteRule ^\.well-known/oauth-authorization-server(/.*)?$ oauth.php?acao=meta_as [L]
   RewriteRule ^\.well-known/openid-configuration(/.*)?$ oauth.php?acao=meta_as [L]
@@ -66,8 +71,10 @@ Options -Indexes
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Bloqueia acesso a câmera, microfone e localização
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # HSTS desligado (max-age=0 apaga o que o navegador já tinha guardado)
-  Header always set Strict-Transport-Security "max-age=0"
+  # HSTS ligado com prazo curto (1 dia) e só neste domínio; aumentar depois de uma semana sem problema
+  Header always set Strict-Transport-Security "max-age=86400"
+  # Política de conteúdo: só as travas que não dependem de como os scripts são carregados
+  Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 </IfModule>
 
 

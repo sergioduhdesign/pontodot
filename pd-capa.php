@@ -41,6 +41,7 @@ function capaLocal() { $ls = glob(__DIR__ . '/pd/escola/capa-*-1800.jpg') ?: [];
 $lista = capaLista(); $total = count($lista);
 $n = isset($_GET['n']) ? max(1, (int)$_GET['n']) - 1 : capaDoDia($total); if ($total) $n = max(0, min($total - 1, $n));
 if ($total && isset($_GET['r']) && !isset($_GET['n'])) { mt_srand((int)preg_replace('/\D/', '', (string)$_GET['r'])); $n = mt_rand(0, $total - 1); mt_srand(); }   // ?r=<número>: sorteio (o banner troca de imagem a cada entrada)
+if (isset($_GET['lista'])) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(array_map(fn($x) => $x['nome'], $lista), JSON_UNESCAPED_UNICODE); exit; }
 if (isset($_GET['info'])) {
     header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=600');
     echo json_encode(['total' => $total, 'hoje' => $total ? ['n' => $n + 1, 'nome' => $lista[$n]['nome'], 'src' => '/pd-capa.php?n=' . ($n + 1)] : null,

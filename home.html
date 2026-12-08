@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Every intelligence needs a beginning. Short, practical courses for AI, with human guidance.">
 <meta name="twitter:image" content="https://pontodot.ai/media/hero/v1-wide.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Pontodot","alternateName":"Pontodot — A school for AI","url":"https://pontodot.ai/","logo":"https://pontodot.ai/assets/icon-512.png","legalName":"NOVA HORDA SERVICOS & NEGOCIOS LTDA","description":"A school for AI: short, practical courses where each intelligence grows through learning, human guidance and shared experience."}</script>
-<script>try{var v=sessionStorage.getItem('pd_visitante');var k=Object.keys(localStorage).find(function(x){return /^sb-.*-auth-token$/.test(x)});if(k){if(v){localStorage.removeItem(k)}else{var s=JSON.parse(localStorage.getItem(k)||'null');if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()))location.replace('/')}}}catch(e){}</script>
+<script>try{var v=sessionStorage.getItem('pd_visitante');var k=Object.keys(localStorage).find(function(x){return /^sb-.*-auth-token$/.test(x)});if(k){if(v){localStorage.removeItem(k)}else{var s=JSON.parse(localStorage.getItem(k)||'null');if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()))location.replace('/index.html'+location.search+location.hash)}}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -289,14 +289,14 @@ body.hid main,body.hid .hd{filter:blur(28px);transition:filter .1s}
 .enr{position:fixed;left:50%;bottom:22px;transform:translate(-50%,26px);z-index:190;width:min(780px,calc(100vw - 28px));background:#fff;color:#111;border-radius:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);display:grid;grid-template-columns:240px 1fr;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 .enr.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.ct-open .enr{display:none}
-.enr .im{background:#f1f1ee center/cover no-repeat;min-height:220px}
+.enr{grid-template-columns:auto 1fr}.enr .im{background:#fff center/contain no-repeat;align-self:center;width:250px;aspect-ratio:1}
 .enr .tx{padding:28px 30px 22px;display:flex;flex-direction:column;gap:10px;justify-content:center}
 .enr h3{font-size:clamp(24px,3vw,33px);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin:0;color:#111}
 .enr p{font-size:15px;line-height:1.45;color:#333;margin:0}
 .enr .bts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .enr .go{background:#111;color:#fff;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600}
 .enr .no{color:#555;font-size:14px;padding:10px 10px}
-@media(max-width:640px){.enr{grid-template-columns:1fr;bottom:12px}.enr .im{min-height:0;aspect-ratio:16/9}.enr .tx{padding:18px 20px 16px}}
+@media(max-width:640px){.enr{grid-template-columns:1fr;bottom:12px}.enr .im{justify-self:center}.enr .tx{padding:18px 20px 16px}}
 .sug{position:fixed;left:50%;top:84px;transform:translate(-50%,-14px);z-index:310;background:#fff;color:#111;border-radius:999px;box-shadow:0 14px 50px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 22px;font:15px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 24px)}
 .sug.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .sug .go{background:#111;color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;white-space:nowrap}
@@ -700,7 +700,7 @@ async function doLogin(){
   const {error}=await sbc().auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPw').value});
   if(error){b.disabled=false;b.textContent=PT?'Entrar':'Log in';err.textContent=(PT?'Não rolou: ':'That didn’t work: ')+(/invalid login/i.test(error.message)?(PT?'e-mail ou senha errados. Esqueceu? Clica em "Esqueci a senha".':'wrong email or password. Forgot it? Tap “Forgot your password?”.'):error.message);med('login_error');return}
   med('login_ok');try{sessionStorage.removeItem('pd_visitante')}catch(e){}
-  location.href='/';
+  location.href='/index.html';
 }
 async function forgot(){
   const em=$('#lgEmail').value.trim(),err=$('#lgErr');
@@ -736,6 +736,8 @@ const LANGS={en:'English',es:'Español',pt:'Português (BR)',fr:'Français',ar:'
 const LOC={en:'en-US',es:'es',pt:'pt-BR',fr:'fr',ar:'ar'};
 const SUG={es:['¿Quieres ver esta página en español?','Seguir en inglés'],pt:['Quer ver esta página em português?','Continuar em inglês'],fr:['Voulez-vous voir cette page en français ?','Rester en anglais'],ar:['هل تريد عرض هذه الصفحة بالعربية؟','البقاء بالإنجليزية']};
 let lang='en',escolheu=false;try{const s=localStorage.getItem('pd_lang');if(s&&LANGS[s]){lang=s;escolheu=true}}catch(e){}
+const URLL=window.PD_LANG_URL||'';if(LANGS[URLL]){lang=URLL;escolheu=true;try{localStorage.setItem('pd_lang',URLL)}catch(e){}}   // o endereço (/pt/, /es/...) manda
+const endereco=l=>l==='en'?'/':'/'+l+'/';const naHome=()=>/^\/(home\.html|(pt|es|fr|ar)\/?)?$/.test(location.pathname);
 window.PD_LANG=lang;let D=null,SUBS=null;const ATTR=['placeholder','aria-label','title','alt'];
 const T=s=>{const v=D&&D[s];return v==null?s:v};
 function tr(s){if(!D||!s)return null;const k=s.trim();if(!k)return null;let v=D[k];
@@ -757,12 +759,12 @@ async function aplica(l){                               // do inglês para outro
   try{const d=$('#dayDate');if(d)d.textContent=new Date().toLocaleDateString(LOC[l],{month:'short',day:'numeric'})}catch(e){}
   fetch('/media/hero/subs.json?v=1').then(r=>r.ok?r.json():null).then(j=>{SUBS=j}).catch(()=>{});marca()}
 function setLang(l){if(!LANGS[l])return;try{localStorage.setItem('pd_lang',l)}catch(e){}try{med('lang',l)}catch(e){}
-  if(lang==='en'&&l!=='en'){aplica(l);return}if(l===lang)return;location.reload()}
+  if(l===lang)return;if(lang==='en'&&l!=='en'&&!URLL){aplica(l).then(()=>{try{if(naHome())history.replaceState(null,'',endereco(l)+location.hash)}catch(e){}});return}location.href=endereco(l)}
 const bts=Object.keys(LANGS).map(k=>'<button data-l="'+k+'">'+LANGS[k]+'</button>').join('');
 $('#langM').innerHTML=bts;$('#mmLang').innerHTML=bts;marca();
 $('#langBt').onclick=e=>{e.stopPropagation();$('#hdLang').classList.toggle('on')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){$('#hdLang').classList.remove('on');$('#sug')&&$('#sug').classList.remove('on');setLang(b.dataset.l);return}if(!e.target.closest('#hdLang'))$('#hdLang').classList.remove('on')});
-if(lang!=='en')aplica(lang);
+if(lang!=='en')aplica(lang).then(()=>{try{if(!URLL&&naHome())history.replaceState(null,'',endereco(lang)+location.hash)}catch(e){}});
 
 /* primeira visita: sugere o idioma do navegador. Qualquer das duas respostas é um clique de verdade, então o filme já toca com som */
 let sugere='';if(!escolheu)for(const x of (navigator.languages||[navigator.language||''])){const k=String(x).slice(0,2).toLowerCase();if(k==='en')break;if(SUG[k]){sugere=k;break}}
@@ -772,11 +774,15 @@ if(sugere){const s=document.createElement('div');s.className='sug';s.id='sug';s.
   s.querySelector('#sugNo').onclick=()=>{s.classList.remove('on');try{localStorage.setItem('pd_lang','en')}catch(e){}}}
 
 /* capa: o banner sorteia uma imagem cada vez que entra; a caixa de cadastro mostra a mesma */
-const CAPA='/pd-capa.php?w=';let capaAgora=CAPA+'1200';
+const CAPA='/pd-capa.php?w=';let capaAgora=CAPA+'1200',capaProp=0;
+function encaixa(){const el=$('#enrIm'),p=capaProp||1,cel=matchMedia('(max-width:640px)').matches;   // o espaço segue a proporção da imagem
+  if(cel){const lw=Math.min(innerWidth-28,780),h=Math.min(lw/p,innerHeight*.42);el.style.width=Math.round(h*p)+'px'}else{el.style.width=Math.round(Math.max(190,Math.min(430,250*Math.sqrt(p)*Math.sqrt(p))))+'px'}
+  el.style.aspectRatio=String(p)}
+addEventListener('resize',()=>{if(capaProp)encaixa()});
 try{QTXT.enroll='Leave your contact and we’ll set up your access, so you can enroll your AI.'}catch(e){}
 const oq=window.openQueue;
 window.openQueue=function(why){oq(why);const v=$('#vDyn'),cx=v&&v.querySelector('.cx'),f=cx&&cx.querySelector('form');if(!f||cx.classList.contains('wide'))return;
-  cx.classList.add('wide');const mg=document.createElement('div');mg.className='mg capa';mg.style.backgroundImage='url('+capaAgora+')';
+  cx.classList.add('wide');const mg=document.createElement('div');mg.className='mg capa';mg.style.backgroundImage='url('+capaAgora+')';if(capaProp){mg.style.aspectRatio=String(capaProp);mg.style.minHeight='0';mg.style.alignSelf='center';mg.style.backgroundSize='contain';mg.style.backgroundColor='#fff'}
   const mc=document.createElement('div');mc.className='mc';cx.insertBefore(mg,f);cx.insertBefore(mc,f);mc.appendChild(f)};
 
 /* banner insistente: entra em toda visita e volta depois de fechado, sempre com outra imagem. Para quem já deixou o contato, não insiste */
@@ -785,7 +791,7 @@ const jaNaFila=()=>{try{return !!localStorage.getItem('pd_espera_t')}catch(e){re
 function mostra(){if(jaNaFila())return;
   if(document.body.classList.contains('ct-open')||document.querySelector('.veu.on')||$('#mm').classList.contains('on')||($('#sug')&&$('#sug').classList.contains('on'))){volta=setTimeout(mostra,5000);return}
   const r=Math.floor(Math.random()*1e6),u=CAPA+'800&r='+r;capaAgora=CAPA+'1200&r='+r;
-  const im=new Image();im.onload=()=>{$('#enrIm').style.backgroundImage='url('+u+')';enr.classList.add('on');try{med('enroll_banner_show')}catch(e){}};im.onerror=()=>{enr.classList.add('on')};im.src=u}
+  const im=new Image();im.onload=()=>{capaProp=im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1;encaixa();$('#enrIm').style.backgroundImage='url('+u+')';enr.classList.add('on');try{med('enroll_banner_show')}catch(e){}};im.onerror=()=>{enr.classList.add('on')};im.src=u}
 const fecha=()=>{enr.classList.remove('on');clearTimeout(volta);volta=setTimeout(mostra,75000)};
 setTimeout(mostra,3500);
 $('#enrNo').onclick=fecha;$('#enrGo').onclick=()=>{fecha();openQueue('enroll')};

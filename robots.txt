@@ -1,7 +1,16 @@
 User-agent: *
-Allow: /home.html
+Allow: /$
+Allow: /pt/
+Allow: /es/
+Allow: /fr/
+Allow: /ar/
+Allow: /suporte.html
 Allow: /privacidade.html
 Allow: /termos.html
+Allow: /llms.txt
 Disallow: /app.html
+Disallow: /index.html
 Disallow: /adm
+Disallow: /mcp.php
+Disallow: /oauth
 Sitemap: https://pontodot.ai/sitemap.xml
