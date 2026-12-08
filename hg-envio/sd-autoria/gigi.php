@@ -23,7 +23,7 @@ foreach (array_slice((array)($b['historico'] ?? []), -8) as $h) {
 }
 if ($msgs && $msgs[0]['role'] !== 'user') array_shift($msgs);
 if ($msgs && $msgs[count($msgs) - 1]['role'] === 'user') $msgs[count($msgs) - 1]['content'] .= "\n" . $msg; else $msgs[] = ['role' => 'user', 'content' => $msg];
-$MIDIAS = ['gigi', 'gigi2', 'escola', 'jardim', 'catum', 'filme', 'abrir'];
+$MIDIAS = ['gigi', 'gigi2', 'gigi3', 'gigi4', 'escola', 'jardim', 'catum', 'filme', 'abrir'];
 $ja = array_values(array_intersect((array)($b['ja'] ?? []), $MIDIAS));
 $promo = $now < gmmktime(3, 0, 0, 12, 26, 2026);
 $sys = <<<S
@@ -46,8 +46,10 @@ $sys .= <<<S
 
 
 MÍDIAS QUE VOCÊ PODE MANDAR (ponha a marca no fim da resposta; no máximo 2 por resposta; use quando ajudar a mostrar ou a prender o interesse; não repita as que já foram enviadas)
-- [[FOTO:gigi]] foto sua atravessando a cidade em Catum.
-- [[FOTO:gigi2]] foto sua bebê, no colo da família em casa.
+- [[FOTO:gigi]] foto sua no atendimento, ao telefone, com o WhatsApp aberto.
+- [[FOTO:gigi2]] foto sua recebendo uma visitante e servindo um café.
+- [[FOTO:gigi3]] foto sua apertando a mão de uma cliente depois de fechar um bom encontro.
+- [[FOTO:gigi4]] foto sua na recepção, na porta da casa, dando as boas-vindas.
 - [[FOTO:escola]] a Escola Agêntica de Catum, uma aula.
 - [[FOTO:jardim]] o jardim da Escola Agêntica.
 - [[VIDEO:catum]] vídeo curto do mundo de Catum.

@@ -698,7 +698,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
  .gz .wa.zap{height:100%;border-radius:22px;width:100%;margin:0}
  .gz .zap-b{flex:1;height:auto}
 }
-.gz .zap-b>*{flex:none}.zmd img{min-height:120px}
+.gz .zap-b>*{flex:none}.zmd img{min-height:90px}
 
 /* v18 terceiro roll + cta fixo */
 @font-face{font-family:"Marker";src:url(marker.woff2) format("woff2");font-display:swap}
@@ -787,7 +787,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 
 <section class="por" aria-labelledby="h-por">
  <div class="w">
-  <div class="reveal" id="rv"><span class="num led" aria-hidden="true" id="n1500">1.500</span></div>
+  <div class="reveal" id="rv"><span class="num led" aria-hidden="true" id="n1500">+1.500</span></div>
   <h2 id="h-por"><span class="sr">Mais de 1.500 </span>projetos realizados.</h2>
   <ul class="mural" aria-label="Marcas e projetos">
    <li><img src="logo-mtv-brasil.png" alt="MTV Brasil" style="--w:58px;--h:40px" loading="lazy"></li>
@@ -802,7 +802,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
    <li><img src="logo-bolo-da-madre.png" alt="Bolo da Madre" style="--w:44px;--h:38px" loading="lazy"></li>
    <li><img src="logo-coopercica.png" alt="Coopercica" style="--w:84px;--h:20px" loading="lazy"></li>
    <li><img src="logo-enactus.png" alt="Enactus" style="--w:64px;--h:26px" loading="lazy"></li>
-   <li><img src="logo-datastore.svg" alt="Datastore" style="--w:46px;--h:58px" loading="lazy"></li>
+   <li><img src="logo-datastore.svg" alt="Datastore" style="--w:96px;--h:28px" loading="lazy"></li>
    <li><img src="logo-faro.svg" alt="FARO Imobiliário" style="--w:92px;--h:34px" loading="lazy"></li>
    <li><img src="logo-romero-britto.svg" alt="Romero Britto" style="--w:96px;--h:36px" loading="lazy"></li>
    <li><img src="logo-marcus-araujo.svg" alt="Marcus Araujo" style="--w:84px;--h:34px" loading="lazy"></li>
@@ -821,7 +821,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
   <p class="intro2">Uma história para contar, uma marca para aplicar e uma IA que aprende com você.</p>
 
   <div class="grp" id="narrativa">
-   <h3><span>Narrativa</span>Vamos escrever seu livro vivo.</h3>
+   <h3><span>Narrativa</span>Vamos escrever “seu livro” vivo.</h3>
    <ul class="ent2"><li>Posicionamento e história</li><li>Voz e argumentos de venda</li><li>Pautas e textos por canal</li><li>Central de copy com IA própria</li></ul>
   </div>
 
@@ -1011,7 +1011,7 @@ function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span'
 function clearOpts(){$$('.zo,.zgo:not(.ghost)',zb).forEach(function(n){n.remove()})}
 function opts(keys,go){clearOpts();if(go){var a=el('a','zgo','Falar com o Sérgio no WhatsApp');a.href=wa(zapText());a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){track('wa_gigi')});zb.appendChild(a)}
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
-var MID={gigi:{t:'img',s:'catum-gigi.webp',c:'Eu, atravessando Catum'},gigi2:{t:'img',s:'catum-gigi-nasc.webp',c:'Eu, bebê, em casa'},escola:{t:'img',s:'catum-escola-aula.webp',c:'Escola Agêntica de Catum'},jardim:{t:'img',s:'catum-escola-jardim.webp',c:'O jardim da Escola'},catum:{t:'vid',s:'catum-mundo.mp4',p:'catum-video.webp',c:'Catum por dentro'},filme:{t:'vid',s:'autoria-35s-mobile.mp4',p:'autoria-poster.webp',c:'Autoria dá trabalho. Ainda bem.'},abrir:{t:'btn'}},sent=[];
+var MID={gigi:{t:'img',s:'gigi-atende.webp',c:'Eu, no atendimento'},gigi2:{t:'img',s:'gigi-cafe.webp',c:'Recebendo com um café'},gigi3:{t:'img',s:'gigi-aperto.webp',c:'Fechando um bom encontro'},gigi4:{t:'img',s:'gigi-porta.webp',c:'Na recepção da casa'},escola:{t:'img',s:'catum-escola-aula.webp',c:'Escola Agêntica de Catum'},jardim:{t:'img',s:'catum-escola-jardim.webp',c:'O jardim da Escola'},catum:{t:'vid',s:'catum-mundo.mp4',p:'catum-video.webp',c:'Catum por dentro'},filme:{t:'vid',s:'autoria-35s-mobile.mp4',p:'autoria-poster.webp',c:'Autoria dá trabalho. Ainda bem.'},abrir:{t:'btn'}},sent=[];
 function mid(k){var m=MID[k];if(!m)return;var d=el('div','zm in zmd'),n;
  if(m.t==='btn'){var b=el('button','zgo ghost','Abrir Catum nesta página');b.type='button';b.addEventListener('click',function(){minimiza();openCat()});zb.appendChild(b);zb.scrollTop=zb.scrollHeight;return}
  if(m.t==='img'){n=el('img');n.src=m.s;n.alt=m.c;n.loading='lazy';n.addEventListener('load',function(){zb.scrollTop=zb.scrollHeight})}
@@ -1041,7 +1041,7 @@ function abre(){P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAtt
  if(first){first=false;busy=true;msg('Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. O Sérgio me deixou de plantão por aqui.',false);
   var ty0=el('div','zm in zty');ty0.innerHTML='<i></i><i></i><i></i>';
   setTimeout(function(){zb.appendChild(ty0);zb.scrollTop=zb.scrollHeight},500);
-  setTimeout(function(){ty0.remove();mid('gigi');msg('Essa sou eu, atravessando a cidade. Catum é onde eu moro, e a Pontodot é onde eu trabalho. Me conta: qual é o seu negócio?',false);opts(['como','recebo','ver','preco'],0);busy=false;idle()},rm?100:1700)}
+  setTimeout(function(){ty0.remove();mid('gigi');msg('Essa sou eu, no atendimento. Catum é onde eu moro, e a Pontodot é onde eu trabalho. Me conta: qual é o seu negócio?',false);opts(['como','recebo','ver','preco'],0);busy=false;idle()},rm?100:1700)}
  else idle();
  track('gigi_abre');setTimeout(function(){zb.scrollTop=zb.scrollHeight},30)}
 function minimiza(){P.hidden=true;FL.classList.remove('open');FB.setAttribute('aria-expanded','false');clearTimeout(idleT)}
