@@ -18,12 +18,12 @@ const PD_CAPA_CACHE  = __DIR__ . '/.cache-capas';
 if (!is_dir(PD_CAPA_CACHE)) { @mkdir(PD_CAPA_CACHE, 0755, true); @file_put_contents(PD_CAPA_CACHE . '/.htaccess', "Deny from all\n"); }
 
 function capaLista() {   // [{id,nome}] em ordem de nome; lista guardada por 1 hora
-    $f = PD_CAPA_CACHE . '/lista.json';
+    $f = PD_CAPA_CACHE . '/lista-v2.json';
     if (is_file($f) && time() - filemtime($f) < 3600) { $l = json_decode((string)file_get_contents($f), true); if (is_array($l)) return $l; }
     $l = null;
     try { if (function_exists('ponte') && defined('SD_PONTE_URL') && defined('SD_PONTE_KEY') && SD_PONTE_KEY) {
         $arq = ponte('listar', ['folderId' => PD_CAPA_PASTA])['arquivos'] ?? []; $l = [];
-        foreach ((array)$arq as $x) { $n = (string)($x['name'] ?? ''); if (preg_match('/\.(png|jpe?g|webp)$/i', $n) && !empty($x['id'])) $l[] = ['id' => (string)$x['id'], 'nome' => $n]; }
+        foreach ((array)$arq as $x) { $n = (string)($x['name'] ?? ''); if (preg_match('/^(capa-)?\d{2,3}-.+\.(png|jpe?g|webp)$/i', $n) && !empty($x['id']))   /* só as capas numeradas (01-..., capa-01-...); as fichas de personagem da pasta ficam de fora */ $l[] = ['id' => (string)$x['id'], 'nome' => $n]; }
         usort($l, fn($a, $b) => strnatcasecmp($a['nome'], $b['nome']));
     } } catch (Throwable $e) { $l = null; }
     if ($l === null || !$l) { $velha = is_file($f) ? json_decode((string)file_get_contents($f), true) : null; if (is_array($velha) && $velha) { @touch($f, time() - 3000); return $velha; } return []; }   // Drive fora do ar: segue com a última lista boa e tenta de novo em 10 min
