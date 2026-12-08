@@ -723,6 +723,26 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 @media(max-width:520px){.badge.tkb b{font-size:40px}}
 .fx .badge.tkb span.sd-etiqueta{font-size:9px!important;letter-spacing:.05em!important;padding-left:6px;padding-right:12px}
 @media(min-width:900px){.fx{width:200px}}
+
+/* v20 agentes: fundo branco + balao de vidro */
+.grp .sd-conexoes{background:#fff;color:#14120f;border:1px solid #e4dfd6}
+.sd-conexoes h3,.sd-conexoes .sd-kicker{color:#14120f}
+.sd-conexoes .sd-deck,.sd-conexoes .sd-example{color:#4a463f}
+.sd-conexoes .sd-agents b{color:#14120f}
+.sd-agents li:after,.sd-hub:before{border-color:#bdb7ab}.sd-hub{border-color:#bdb7ab}
+.sd-hub img{filter:brightness(0)}
+.sd-system{position:relative}
+.agb{background:none;border:0;padding:0 0 4px;cursor:pointer;font:inherit;color:inherit;width:100%;transition:transform .2s}
+.agb:hover,.agb[aria-expanded=true]{transform:translateY(-3px)}
+.agb:focus-visible{outline:2px solid #14120f;outline-offset:3px}
+.agb[aria-expanded=true] b{text-decoration:underline;text-underline-offset:4px}
+.agsay{position:relative;margin:2px 0 18px;padding:18px 22px;border-radius:20px;background:rgba(20,18,15,.07);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(20,18,15,.14);box-shadow:0 14px 34px -14px rgba(20,18,15,.35),inset 0 1px 0 rgba(255,255,255,.7);color:#14120f;animation:agin .22s ease}
+.agsay[hidden]{display:none}
+.agsay:before{content:"";position:absolute;top:-8px;left:var(--x,50%);width:16px;height:16px;margin-left:-8px;transform:rotate(45deg);background:rgba(20,18,15,.07);border-left:1px solid rgba(20,18,15,.14);border-top:1px solid rgba(20,18,15,.14);border-radius:4px 0 0 0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.agsay b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px;color:#6b665c}
+.agsay p{margin:0;font-size:clamp(15px,1.5vw,17px);line-height:1.4}
+@keyframes agin{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.agsay{animation:none}}
 </style>
 </head>
 <body>
@@ -837,11 +857,12 @@ p,li,.sub,.cat-t{text-wrap:pretty}
     <p class="sd-deck">Sua IA também tem lugar aqui. A Pontodot® conecta agentes compatíveis; você aprova o que cada um entrega.</p></header>
     <div class="sd-system" role="group" aria-label="Exemplos de agentes e ferramentas externos">
      <ul class="sd-agents">
-      <li><img src="ia-dot.webp" alt="" width="390" height="360" loading="lazy"><b>Dot</b></li>
-      <li><img src="ia-muse.webp" alt="" width="390" height="360" loading="lazy"><b>Muse</b></li>
-      <li><img src="ia-claude.webp" alt="" width="390" height="360" loading="lazy"><b>Claude</b></li>
-      <li><img src="ia-gemini.webp" alt="" width="390" height="360" loading="lazy"><b>Gemini</b></li>
+      <li><button type="button" class="agb" data-say="Sou a Dot e moro na Pontodot. Uso as ferramentas da casa: design, copy, SEO e campanhas, sempre com a base da sua marca na memória." aria-expanded="false"><img src="ia-dot.webp" alt="" width="390" height="360" loading="lazy"><b>Dot</b></button></li>
+      <li><button type="button" class="agb" data-say="Sou a Muse. Faço as artes direto no editor de peças da Pontodot, com sua paleta, tipografia e manual já carregados. Você só aprova." aria-expanded="false"><img src="ia-muse.webp" alt="" width="390" height="360" loading="lazy"><b>Muse</b></button></li>
+      <li><button type="button" class="agb" data-say="Eu entro pela conexão: leio a base da sua marca, escrevo texto e estratégia e devolvo para a sua aprovação. Nada sai sem o seu ok." aria-expanded="false"><img src="ia-claude.webp" alt="" width="390" height="360" loading="lazy"><b>Claude</b></button></li>
+      <li><button type="button" class="agb" data-say="Eu conecto pela Pontodot para pesquisar, analisar material e organizar. Você define o que eu recebo e o que eu devolvo." aria-expanded="false"><img src="ia-gemini.webp" alt="" width="390" height="360" loading="lazy"><b>Gemini</b></button></li>
      </ul>
+     <div class="agsay" id="agsay" role="status" aria-live="polite" hidden><b></b><p></p></div>
      <div class="sd-hub"><a href="https://pontodot.ai/" target="_blank" rel="noopener" aria-label="Pontodot® — visit the home"><img alt="Pontodot®" src="pontodot-branca.png"></a></div>
     </div>
     <button type="button" class="sd-catum-open" id="open-catum" aria-haspopup="dialog" aria-expanded="false"><span class="sd-catum-label"><small>ESCOLA DA PONTODOT®</small><strong>Conheça<br>Catum<span class="sd-arrow" aria-hidden="true"></span></strong></span><img src="catum-close.webp" alt="" width="720" height="680" loading="lazy"></button>
@@ -1076,6 +1097,20 @@ var CAST=[{"id": "nix", "name": "Nix", "arch": "Creator", "title": "Possibility 
 (function(){var p=$('#cast-p'),bs=$$('.cast-b');function show(i,sc){var x=CAST[i];bs.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')});p.style.setProperty('--c',x.bg);p.innerHTML='<img src="catum-'+x.id+'.webp" alt="'+x.name+' in Catum" width="560" height="420"><div><small>'+x.arch+' \u00b7 '+x.title+'</small><h4>'+x.name+'</h4><p>'+x.bio+'</p><p class="cp">'+x.promise+'</p><p class="cq">\u201c'+x.post+'\u201d</p></div>';if(sc&&matchMedia('(max-width:760px)').matches)p.scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest'})}
 bs.forEach(function(b,i){b.addEventListener('click',function(){show(i,true)})});show(0,false)})();
 $$('.pac .intro2 a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=$(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})})});
+})();
+</script>
+<script>
+/* agentes: balao */
+(function(){var s=document.getElementById('agsay');if(!s)return;var bs=[].slice.call(document.querySelectorAll('.agb'));
+function fecha(){s.hidden=true;bs.forEach(function(b){b.setAttribute('aria-expanded','false')})}
+bs.forEach(function(b){b.addEventListener('click',function(){
+ if(b.getAttribute('aria-expanded')==='true'){fecha();return}
+ bs.forEach(function(o){o.setAttribute('aria-expanded',o===b?'true':'false')});
+ s.querySelector('b').textContent=b.querySelector('b').textContent;s.querySelector('p').textContent=b.dataset.say;
+ var r=b.getBoundingClientRect(),q=s.parentNode.getBoundingClientRect();s.style.setProperty('--x',(r.left+r.width/2-q.left)+'px');
+ s.hidden=false;try{track&&track('agente_'+b.querySelector('b').textContent)}catch(e){}
+})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fecha()});
 })();
 </script>
 </body>
