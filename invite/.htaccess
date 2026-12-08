@@ -1,0 +1,13 @@
+# Pontodot — convite (/invite): a página é servida por index.php, que entrega o idioma pedido.
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(en|es|fr|ar)$ /invite/$1/ [R=301,L]
+  RewriteRule ^(en|es|fr|ar)/$ index.php?l=$1 [L]
+  RewriteRule ^index\.html$ /invite/ [R=301,L]
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpg|webp|png|svg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

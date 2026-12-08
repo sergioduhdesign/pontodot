@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // Pontodot — A GIGI DO BETA no WhatsApp oficial.
-// Atende quem chega pela página /beta (número que NÃO é da equipe, nem de cliente, nem lead de vendas):
+// Atende quem chega pela página /invite (número que NÃO é da equipe, nem de cliente, nem lead de vendas):
 // explica a experiência beta, faz a triagem e registra o interesse na lista de espera (origem "beta").
 // Só entra quando a mensagem fala do beta ou quando a conversa do beta já começou com aquele número.
 // Depende de pd-lib.php (pdZapEnviar, pdAvisoLog, pdWamid, pdFichaCatum, pdBlindagem) e sd-auth.php (sd_supabase).
@@ -24,18 +24,23 @@ function pdBetaConhecimento() {
         . 'O QUE É DE VERDADE E O QUE É HISTÓRIA: a plataforma e o desconto são reais. Catum é um mundo virtual da Pontodot: casas, salas, Bolsa e ações da Pontodot em Catum existem só dentro desse mundo, não são imóvel, endereço físico, investimento nem participação societária. A Vila e o Edifício Creators estão em obra em Catum (há imagens da obra na página). '
         . 'O TERMO DE COMPROMISSO (o "acordo" no fim da página): a pessoa assina declarando a intenção de participar da construção da primeira escola agêntica para o trabalho de criadores em Catum. No beta ela se compromete a: usar a Pontodot em pelo menos um trabalho de verdade por mês; testar o que for combinado para cada ciclo; contar em poucas linhas o que funcionou, o que travou e o que faltou; conversar com a equipe de humanos e IAs quando for chamada. Depois de assinar, a equipe de humanos e IAs chama a pessoa. O beta dura até seis meses e nada é cobrado sem aceite. '
         . 'PREÇO (provisório, em dólar, antes do desconto de lançamento): a partir de US$ 78 por mês no plano anual para até 5 usuários, 2 IAs externas e as 16 IAs da casa ativas, o que dá US$ 15,60 por usuário; no mensal, US$ 108. Plano Completo: US$ 149 por mês no anual, US$ 189 no mensal. Plano Agência/Rede: a definir. O percentual do desconto de lançamento e as regras finais saem no lançamento, em janeiro. A Pontodot cobra pela operação, com usuários incluídos, e não por cada usuário separado. '
-        . 'A Pontodot está em beta e em evolução; quem entra agora ajuda a construir. Página: https://pontodot.ai/beta';
+        . 'A Pontodot está em beta e em evolução; quem entra agora ajuda a construir. Página: https://pontodot.ai/invite';
 }
 
 /** Depois de assinar o termo na página, a Gigi chama a pessoa no WhatsApp oficial (mensagem que ABRE conversa: vai pelo modelo aprovado). */
-function pdBetaChamar($tel, $nome) {
+function pdBetaChamar($tel, $nome, $lg = 'pt') {
     $tel = preg_replace('/\D/', '', (string)$tel); if (strlen($tel) === 10 || strlen($tel) === 11) $tel = '55' . $tel;
     if (function_exists('pdZapNormaliza')) $tel = pdZapNormaliza($tel);
     if (strlen($tel) < 12) return false;
-    $pri = trim((string)(preg_split('/\s+/', trim((string)$nome))[0] ?? ''));
-    $msg = 'Oi' . ($pri !== '' ? ', ' . $pri : '') . '! Aqui é a Gigi, de Catum. Recebi o seu termo de compromisso da Vila dos Criadores. Posso te contar os próximos passos do beta da Pontodot por aqui?';
+    $pri = trim((string)(preg_split('/\s+/', trim((string)$nome))[0] ?? '')); $v = $pri !== '' ? ', ' . $pri : '';
+    $M = ['pt' => "Oi$v! Aqui é a Gigi, de Catum. Recebi o seu termo de compromisso da Vila dos Criadores. Posso te contar os próximos passos do beta da Pontodot por aqui?",
+        'en' => "Hi$v! This is Gigi, from Catum. I got your commitment for the Creators Village. May I walk you through the next steps of the Pontodot beta here?",
+        'es' => "¡Hola$v! Soy Gigi, de Catum. Recibí tu compromiso de la Villa de los Creadores. ¿Te cuento por aquí los próximos pasos de la beta de Pontodot?",
+        'fr' => "Bonjour$v ! Ici Gigi, de Catum. J’ai bien reçu votre engagement pour le Village des Créateurs. Puis-je vous expliquer ici les prochaines étapes de la bêta de Pontodot ?",
+        'ar' => "مرحبًا$v! أنا جيجي من كاتوم. وصلني تعهّدك الخاص بقرية المبدعين. هل أشرح لك هنا الخطوات التالية في النسخة التجريبية من بونتودوت؟"];
+    $msg = $M[$lg] ?? $M['pt'];
     [$code, $raw] = pdZapEnviar($tel, $msg, false);
-    pdAvisoLog('whatsapp', $tel, 'Beta ' . mb_substr((string)$nome, 0, 60), null, $msg, $code === 200 ? 'enviado' : 'erro', $code === 200 ? null : 'HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160), 'ia', PD_BETA_REF, null, $code === 200 ? pdWamid($raw) : null);
+    pdAvisoLog('whatsapp', $tel, 'Beta ' . mb_substr((string)$nome, 0, 60), 'chamada', $msg, $code === 200 ? 'enviado' : 'erro', $code === 200 ? null : 'HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160), 'ia', PD_BETA_REF, null, $code === 200 ? pdWamid($raw) : null);
     return $code === 200;
 }
 

@@ -147,7 +147,7 @@ foreach ((array)($j['entry'] ?? []) as $e) foreach ((array)($e['changes'] ?? [])
                 if (($rv['intencao'] ?? '') === 'opt_out') { pdZapDigitando($id); pdZapEnviar($para, 'Combinado, não escrevo mais. Obrigada pelo retorno!', true); }
                 continue; }
         } catch (Throwable $e) { error_log('wa-webhook vendas: ' . $e->getMessage()); } }
-        // gente de fora interessada no BETA (veio da página /beta): a Gigi explica, faz a triagem e registra o interesse
+        // gente de fora interessada no BETA (veio da página /invite): a Gigi explica, faz a triagem e registra o interesse
         if (!$membro && !$cid && trim((string)$txt) !== '') { try { require_once __DIR__ . '/pd-beta-lib.php';
             if (pdBetaEhConversa($para, (string)$txt)) { @set_time_limit(120); pdZapDigitando($id); pdIaZapBeta($para, (string)$txt, $t === 'text' || $t === 'button' || $t === 'interactive' ? 'text' : $t); continue; }
         } catch (Throwable $e) { error_log('wa-webhook beta: ' . $e->getMessage()); } }

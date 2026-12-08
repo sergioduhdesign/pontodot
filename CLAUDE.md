@@ -30,4 +30,4 @@ O `index.html` ficou só com o HTML (cerca de 900 linhas). O resto saiu para arq
 - Sem emoji/ícone colorido (cadeado, 3D, desenhinho) nos rótulos e botões: texto limpo no estilo do site.
 
 ## Texto (padrão de design, vale para todo site e tela)
-- Nunca deixar uma palavra sozinha na última linha de um título, parágrafo ou item: as duas últimas palavras descem juntas e as linhas ficam equilibradas. Em página nova: `text-wrap:balance` nos títulos, `text-wrap:pretty` nos textos e, como garantia nos navegadores que não seguem isso, a função `semViuva()` (modelo em `beta/index.html`), que une as duas últimas palavras com espaço que não quebra. Conferir no desktop e no celular antes de entregar.
+- Nunca deixar uma palavra sozinha na última linha de um título, parágrafo ou item: as duas últimas palavras descem juntas e as linhas ficam equilibradas. Em página nova: `text-wrap:balance` nos títulos, `text-wrap:pretty` nos textos e, como garantia nos navegadores que não seguem isso, a função `semViuva()` (modelo em `invite/index.html`), que une as duas últimas palavras com espaço que não quebra. Conferir no desktop e no celular antes de entregar.

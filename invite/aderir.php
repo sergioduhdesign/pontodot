@@ -1,5 +1,5 @@
 <?php
-// Pontodot Beta — adesão ao termo de compromisso da Vila dos Criadores (página /beta).
+// Pontodot Beta — adesão ao termo de compromisso da Vila dos Criadores (página /invite).
 // POST { nome, email, whatsapp, marca, perfil, aceite:true, site:"" }  ->  { ok, ja?, gigi? }
 // Registra na lista de espera (origem "beta") e, quando é adesão nova, a Gigi chama a pessoa no WhatsApp oficial.
 require_once __DIR__ . '/../sd-auth.php';
@@ -23,9 +23,10 @@ if (strlen($zap) < 10 || strlen($zap) > 15) $sai(['erro' => 'Informe seu WhatsAp
 if (empty($b['aceite'])) $sai(['erro' => 'Marque a caixa de consentimento para aderir.'], 422);
 $perfil = strtolower(trim((string)($b['perfil'] ?? ''))); if (!in_array($perfil, ['creator', 'estudio', 'agencia', 'outro'], true)) $perfil = 'outro';
 $marca = trim(mb_substr((string)($b['marca'] ?? ''), 0, 120));
+$lg = (string)($b['lang'] ?? 'pt'); if (!in_array($lg, ['pt', 'en', 'es', 'fr', 'ar'], true)) $lg = 'pt';
 $linha = ['nome' => $nome, 'email' => $email, 'whatsapp' => '+' . $zap, 'perfil' => $perfil,
     'motivo' => mb_substr('beta | termo de compromisso assinado' . ($marca !== '' ? ' | marca: ' . $marca : ''), 0, 1500), 'consentimento' => true,
-    'consentimento_texto' => 'Assinou o termo de compromisso da Vila dos Criadores e concordou em ser contatado pela Pontodot, conforme a Política de Privacidade e os Termos.', 'origem' => 'beta · termo'];
+    'consentimento_texto' => 'Assinou o termo de compromisso da Vila dos Criadores e concordou em ser contatado pela Pontodot, conforme a Política de Privacidade e os Termos.', 'origem' => 'beta · termo · ' . $lg];
 $r = sd_supabase('/rest/v1/pd_lista_espera', 'POST', $linha);
 $code = (int)($r['code'] ?? 500);
 if ($code === 409) $sai(['ok' => true, 'ja' => true]);   // já estava na lista: não chama de novo
@@ -34,7 +35,7 @@ try { pdBetaAvisaAdmins('Beta: ' . mb_substr($nome, 0, 60) . ' assinou o termo',
 // a Gigi chama: no máximo 60 chamadas por dia (mensagem que abre conversa tem custo)
 $gigi = false;
 try {
-    $g = sd_supabase('/rest/v1/pd_avisos_log?origem=eq.ia&ref=eq.' . PD_BETA_REF . '&corpo=like.' . rawurlencode('Oi*termo de compromisso*') . '&criado_em=gte.' . rawurlencode(gmdate('c', time() - 86400)) . '&select=id&limit=61');
-    if (($g['code'] ?? 500) >= 300 || count((array)$g['body']) < 60) $gigi = pdBetaChamar($zap, $nome);
+    $g = sd_supabase('/rest/v1/pd_avisos_log?origem=eq.ia&ref=eq.' . PD_BETA_REF . '&assunto=eq.chamada&criado_em=gte.' . rawurlencode(gmdate('c', time() - 86400)) . '&select=id&limit=61');
+    if (($g['code'] ?? 500) >= 300 || count((array)$g['body']) < 60) $gigi = pdBetaChamar($zap, $nome, $lg);
 } catch (Throwable $e) { error_log('beta aderir: ' . $e->getMessage()); }
 $sai(['ok' => true, 'gigi' => $gigi]);
