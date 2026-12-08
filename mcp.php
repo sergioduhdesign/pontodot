@@ -139,7 +139,8 @@ function mcpFerramentasCliente($p, $nivel) {
         ['name' => 'meus_dados', 'description' => 'Lê os dados do cliente por assunto: ' . implode(' | ', array_keys(mcpAssuntosCliente())) . '. Opcionais: limite (até 200), filtro extra no formato PostgREST (ex.: status=eq.novo), desde (data AAAA-MM-DD, para leads).', 'input_schema' => $S(['assunto' => $str, 'limite' => ['type' => 'integer'], 'filtro' => $str, 'desde' => $str], ['assunto'])],
     ];
     if ($nivel !== 'consulta') {
-        $T[] = ['name' => 'lead_atualizar', 'description' => 'Muda o estado de um lead do cliente: novo | em contato | convertido | descartado.', 'input_schema' => $S(['id' => $str, 'status' => $str], ['id', 'status'])];
+        $T[] = ['name' => 'lead_criar', 'description' => 'Registra no CRM do cliente um contato que a IA captou ou atendeu (fora dos anúncios). Informe nome e pelo menos email ou telefone. Opcionais: origem (de onde veio: site, WhatsApp, indicação...), nota (resumo da conversa), status (novo | em contato | convertido | descartado). Se já existir lead com o mesmo email ou telefone, avisa em vez de duplicar.', 'input_schema' => $S(['nome' => $str, 'email' => $str, 'telefone' => $str, 'origem' => $str, 'nota' => $str, 'status' => $str], ['nome'])];
+        $T[] = ['name' => 'lead_atualizar', 'description' => 'Atualiza um lead do cliente: status (novo | em contato | convertido | descartado) e/ou nota (acrescenta um registro com data ao histórico do lead).', 'input_schema' => $S(['id' => $str, 'status' => $str, 'nota' => $str], ['id'])];
         foreach (iaCatalogoCliente($p) as $t) $T[] = $t;
     } else foreach (iaCatalogoCliente($p) as $t) if ($t['name'] === 'ver_tarefa') $T[] = $t;
     $ok = []; foreach ($T as $t) $ok[$t['name']] = ['name' => $t['name'], 'description' => $t['description'], 'inputSchema' => $t['input_schema']] + (mcpSoLe($t['name']) ? ['annotations' => ['readOnlyHint' => true]] : []);
@@ -152,7 +153,7 @@ function mcpChamarCliente($nome, $args, $p, $nivel, $ferr) {
     $cli =sd_supabase('/rest/v1/clients?id=eq.' . $cid . '&select=name')['body'][0]['name'] ?? 'cliente';
     if ($nome === 'pd_guia') return mcpTexto("PONTODOT, ambiente do cliente $cli. Você é a IA de " . ($p['name'] ?? 'uma pessoa do cliente') . " e enxerga SOMENTE o que é deste cliente (nível da chave: $nivel).\n\n" .
         "meu_painel dá a visão geral. meus_dados lê por assunto: tarefas (o que a agência está fazendo e prazos), aprovacoes (materiais esperando o cliente; cada um tem link para ver e aprovar), leads (contatos que chegaram pelas campanhas), campanhas e contas_anuncio, pecas (artes do Estúdio), produtos, marca (kit de marca), crm (funil comercial do cliente)." .
-        ($nivel !== 'consulta' ? "\n\nPara agir: pedir_trabalho abre um pedido para a agência (entra na fila, por ordem de chegada e por frente de trabalho); comentar fala dentro de uma tarefa; lead_atualizar marca o andamento de um lead. Aprovar material é decisão de pessoa: entregue o link da aprovação para ela." : '') .
+        ($nivel !== 'consulta' ? "\n\nPara agir: pedir_trabalho abre um pedido para a agência (entra na fila, por ordem de chegada e por frente de trabalho); comentar fala dentro de uma tarefa; lead_criar registra no CRM um contato que você captou ou atendeu (nome + email ou telefone, origem e nota); lead_atualizar muda o estado e acrescenta notas ao histórico do lead. Aprovar material é decisão de pessoa: entregue o link da aprovação para ela." : '') .
         "\n\nFerramentas: " . implode(', ', array_map(fn($f) => $f['name'], $ferr)) . '.');
     $A = mcpAssuntosCliente();
     $le = function ($assunto, $lim, $extra = '') use ($A, $cid) {
@@ -178,10 +179,33 @@ function mcpChamarCliente($nome, $args, $p, $nivel, $ferr) {
         $l = $le($as, max(1, min(200, (int)($args['limite'] ?? 50))), $extra); if ($as === 'aprovacoes') $l = $comLink($l);
         return mcpTexto(mb_substr(json_encode($l, JSON_UNESCAPED_UNICODE), 0, 80000));
     }
+    $sts = ['novo', 'em contato', 'convertido', 'descartado']; $quem = (string)($GLOBALS['mcpChaveNome'] ?? 'IA');
+    if ($nome === 'lead_criar') {
+        $nm = trim(mb_substr((string)($args['nome'] ?? ''), 0, 120)); $em = strtolower(trim(mb_substr((string)($args['email'] ?? ''), 0, 160))); $tel = preg_replace('/[^\d+]/', '', mb_substr((string)($args['telefone'] ?? ''), 0, 30));
+        if ($nm === '' || ($em === '' && $tel === '')) return mcpTexto('Informe nome e pelo menos email ou telefone.', true);
+        if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) return mcpTexto('Email inválido.', true);
+        $st = (string)($args['status'] ?? 'novo'); if (!in_array($st, $sts, true)) return mcpTexto('status: ' . implode(' | ', $sts), true);
+        foreach ([['email', $em], ['telefone', $tel]] as [$col, $v]) if ($v !== '') {   // não duplica
+            $j = sd_supabase('/rest/v1/meta_leads?client_id=eq.' . $cid . '&' . $col . '=eq.' . rawurlencode($v) . '&select=id,nome,status&limit=1')['body'][0] ?? null;
+            if ($j) return mcpTexto('Já existe lead com esse ' . $col . ': ' . json_encode($j, JSON_UNESCAPED_UNICODE) . '. Use lead_atualizar com esse id.');
+        }
+        $org = trim(mb_substr((string)($args['origem'] ?? ''), 0, 80)); $nota = trim(mb_substr((string)($args['nota'] ?? ''), 0, 2000));
+        $d = ['id' => 'ia-' . bin2hex(random_bytes(9)), 'client_id' => $cid, 'nome' => $nm, 'email' => $em ?: null, 'telefone' => $tel ?: null, 'status' => $st,
+            'campanha_nome' => $org !== '' ? $org : 'Captado por IA', 'ad_nome' => $quem,
+            'campos' => ['origem' => $org, 'registrado_por' => $quem] + ($nota !== '' ? ['notas' => [['quando' => date('c'), 'por' => $quem, 'texto' => $nota]]] : [])];
+        $r = sd_supabase('/rest/v1/meta_leads', 'POST', $d, ['Prefer: return=representation']);
+        return ($r['code'] ?? 500) >= 300 ? mcpTexto('Não consegui registrar o lead.', true) : mcpTexto('Lead registrado: ' . $nm . ' (id ' . $d['id'] . ', ' . $st . ').');
+    }
     if ($nome === 'lead_atualizar') {
-        $st = (string)($args['status'] ?? ''); if (!in_array($st, ['novo', 'em contato', 'convertido', 'descartado'], true)) return mcpTexto('status: novo | em contato | convertido | descartado', true);
-        $r = sd_supabase('/rest/v1/meta_leads?id=eq.' . urlencode((string)($args['id'] ?? '')) . '&client_id=eq.' . $cid, 'PATCH', ['status' => $st], ['Prefer: return=representation']);
-        return empty($r['body'][0]) ? mcpTexto('Lead não encontrado neste cliente.', true) : mcpTexto('Lead marcado como ' . $st . '.');
+        $st = (string)($args['status'] ?? ''); $nota = trim(mb_substr((string)($args['nota'] ?? ''), 0, 2000));
+        if ($st === '' && $nota === '') return mcpTexto('Informe status e/ou nota.', true);
+        if ($st !== '' && !in_array($st, $sts, true)) return mcpTexto('status: ' . implode(' | ', $sts), true);
+        $q = '/rest/v1/meta_leads?id=eq.' . rawurlencode((string)($args['id'] ?? '')) . '&client_id=eq.' . $cid;
+        $at = sd_supabase($q . '&select=id,campos')['body'][0] ?? null; if (!$at) return mcpTexto('Lead não encontrado neste cliente.', true);
+        $d = []; if ($st !== '') $d['status'] = $st;
+        if ($nota !== '') { $c = is_array($at['campos'] ?? null) ? $at['campos'] : []; $ns = is_array($c['notas'] ?? null) ? $c['notas'] : []; $ns[] = ['quando' => date('c'), 'por' => $quem, 'texto' => $nota]; $c['notas'] = array_slice($ns, -40); $d['campos'] = $c; }
+        $r = sd_supabase($q, 'PATCH', $d, ['Prefer: return=representation']);
+        return empty($r['body'][0]) ? mcpTexto('Não consegui atualizar o lead.', true) : mcpTexto('Lead atualizado' . ($st !== '' ? ' (' . $st . ')' : '') . ($nota !== '' ? ', nota registrada' : '') . '.');
     }
     // ferramentas da casa para o cliente (pedir_trabalho, ver_tarefa, comentar...): qualquer tarefa citada tem de ser deste cliente
     foreach (['id', 'tarefa', 'task_id'] as $k) if (!empty($args[$k]) && preg_match('/^SD-\d+$/i', (string)$args[$k])) {
