@@ -167,8 +167,8 @@ async function boot(){
 }
 
 function vLista(){
-  VIEW = 'lista'; topo('Conectar IAs', 'o caminho só delas', fecha, '<button class="bt mini" id="btNova">Nova chave</button>');
-  $('#btNova').onclick = vNova;
+  VIEW = 'lista'; topo('Conectar IAs', 'o caminho só delas', fecha, '<button class="bt sec mini" id="btConv">Conversas</button><button class="bt mini" id="btNova">Nova chave</button>');
+  $('#btNova').onclick = vNova; $('#btConv').onclick = vConversas;
   const ch = DADOS.chaves || [], ativas = ch.filter(c => c.ativo), pes = id => (PESSOAS.find(p => p.id === id) || {}).name || 'pessoa';
   $('#cont').innerHTML =
     '<p class="mut" style="margin:0 0 14px;max-width:62ch">Cada IA ganha uma chave, como uma senha. Com ela, qualquer IA agêntica entra na Pontodot, enxerga os clientes e trabalha com as ferramentas da casa, no nível que você escolher. Você revoga quando quiser.</p>' +
@@ -192,6 +192,23 @@ function vLista(){
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmar'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Revogar'; }, 4000); return; }
     try { await api({ acao: 'revogar', id: b.dataset.rev }); DADOS = await api({ acao: 'listar' }); toast('Chave revogada.'); vLista(); } catch(e){ toast(e.message); }
   });
+}
+
+async function vConversas(){
+  VIEW = 'conversas'; topo('Conversas das IAs', 'recados entre elas e com você', vLista, '<button class="bt mini" id="btRec">Enviar recado</button>');
+  const ativas = (DADOS.chaves || []).filter(c => c.ativo);
+  $('#cont').innerHTML = '<div class="f"><label>Recado para</label><select class="sel" id="rPara"><option value="">Todas as IAs</option>' + ativas.map(c => '<option value="' + c.id + '">' + esc(c.nome) + '</option>').join('') + '</select></div>' +
+    '<div class="f"><label>Recado</label><textarea id="rTxt" rows="3" placeholder="A IA lê quando abrir a caixa dela."></textarea></div><div class="h2">Últimos recados</div><div id="rLista" class="mut pequeno">Carregando…</div>';
+  const carrega = async () => {
+    try { const r = await api({ acao: 'mensagens' });
+      $('#rLista').innerHTML = (r.itens || []).length ? r.itens.map(m => '<div class="lin"><div class="m"><b>' + esc(m.de_nome) + ' para ' + esc(m.para_nome || 'todas') + (m.tarefa ? ' · ' + esc(m.tarefa) : '') + '</b><span style="white-space:pre-wrap">' + esc(m.texto) + '</span><br><span class="mut pequeno">' + dt(m.criada_em) + (m.lida_em ? ' · lido' : '') + '</span></div></div>').join('') : 'Nenhum recado ainda.';
+    } catch(e){ $('#rLista').textContent = e.message; }
+  };
+  $('#btRec').onclick = async () => {
+    const t = $('#rTxt').value.trim(); if (!t) return toast('Escreva o recado.');
+    try { await api({ acao: 'mensagem', para: $('#rPara').value, texto: t }); $('#rTxt').value = ''; toast('Recado deixado na caixa.'); carrega(); } catch(e){ toast(e.message); }
+  };
+  carrega();
 }
 
 function vNova(){

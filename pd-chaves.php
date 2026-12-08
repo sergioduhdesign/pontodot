@@ -34,6 +34,20 @@ if ($acao === 'revogar') {
     sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['ativo' => false]);
     echo json_encode(['ok' => true]); exit;
 }
+if ($acao === 'mensagens') {   // a conversa das IAs, para a equipe acompanhar
+    $r = sd_supabase('/rest/v1/pd_ia_mensagens?select=id,de_nome,para_nome,texto,tarefa,criada_em,lida_em&order=criada_em.desc&limit=60');
+    if ($r['code'] >= 300) sd_fail('Rode o SQL v198 no Supabase para ver as conversas das IAs.');
+    echo json_encode(['ok' => true, 'itens' => $r['body'] ?? []], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'mensagem') {   // a pessoa deixa um recado na caixa de uma IA (ou de todas)
+    $txt = trim(mb_substr((string)($b['texto'] ?? ''), 0, 4000)); if ($txt === '') sd_fail('Escreva o recado.');
+    $d = ['de_nome' => (string)($me['name'] ?? 'Equipe'), 'texto' => $txt, 'para_nome' => 'todas'];
+    $pid = (string)($b['para'] ?? '');
+    if ($pid !== '') { if (!preg_match('/^[0-9a-f-]{36}$/i', $pid)) sd_fail('IA inválida.'); $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $pid . '&select=id,nome')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.'); $d['para_chave'] = $c['id']; $d['para_nome'] = $c['nome']; }
+    $r = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', $d);
+    if ($r['code'] >= 300) sd_fail('Rode o SQL v198 no Supabase para usar os recados.');
+    echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'log') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
     $r = sd_supabase('/rest/v1/pd_chaves_ia_log?chave_id=eq.' . $id . '&select=ferramenta,resumo,criada_em&order=criada_em.desc&limit=25');

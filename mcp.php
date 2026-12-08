@@ -60,8 +60,34 @@ $nivel = $chave['nivel'];
 $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';
 
 // ---------- catálogo por nível ----------
-function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints']; }
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar']; }
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
+// arquivo que a IA manda: {svg:"<svg…>"} | {b64:"…"} | {url:"https://…"} → [bytes, mime] (ou null se não veio nada)
+function mcpArquivo($it) {
+    $bin = null; $mime = (string)($it['mime'] ?? '');
+    if (!empty($it['svg'])) { $bin = (string)$it['svg']; if (stripos($bin, '<svg') === false) throw new Exception('svg inválido'); if (preg_match('/<script|on\w+\s*=|javascript:/i', $bin)) throw new Exception('svg com script não entra'); $mime = 'image/svg+xml'; }
+    elseif (!empty($it['b64'])) { $s = (string)$it['b64']; if (strpos($s, ',') !== false && strpos($s, 'data:') === 0) $s = substr($s, strpos($s, ',') + 1); $bin = base64_decode($s, true); if ($bin === false || $bin === '') throw new Exception('b64 inválido'); }
+    elseif (!empty($it['url'])) { $u = (string)$it['url']; $h = parse_url($u, PHP_URL_HOST);
+        if (!preg_match('~^https://~i', $u) || !$h) throw new Exception('a url precisa ser https');
+        $ip = gethostbyname($h); if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) throw new Exception('endereço não permitido');
+        $ch = curl_init($u); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 60, CURLOPT_MAXFILESIZE => 25 * 1024 * 1024]);
+        $bin = curl_exec($ch); $cod = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        if ($cod >= 300 || $bin === false || $bin === '') throw new Exception('não consegui baixar (HTTP ' . $cod . ')'); }
+    if ($bin === null) return null;
+    if (strlen($bin) > 25 * 1024 * 1024) throw new Exception('arquivo grande demais (limite 25 MB)');
+    if ($mime !== 'image/svg+xml') { $det = class_exists('finfo') ? (string)(new finfo(FILEINFO_MIME_TYPE))->buffer($bin) : ''; if ($det && $det !== 'application/octet-stream' && $det !== 'text/plain') $mime = $det; if (stripos(substr($bin, 0, 600), '<svg') !== false) $mime = 'image/svg+xml'; }
+    if ($mime === 'image/svg+xml' && preg_match('/<script|on\w+\s*=|javascript:/i', $bin)) throw new Exception('svg com script não entra');
+    return [$bin, $mime ?: 'application/octet-stream'];
+}
+function mcpSobe($bucket, $path, $bytes, $mime) {   // Storage do Supabase (bucket público) → URL pública
+    $enc = implode('/', array_map('rawurlencode', explode('/', $path)));
+    $ch = curl_init(SD_SUPABASE_URL . '/storage/v1/object/' . $bucket . '/' . $enc);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POSTFIELDS => $bytes,
+        CURLOPT_HTTPHEADER => ['apikey: ' . SD_SECRET_KEY, 'Authorization: Bearer ' . SD_SECRET_KEY, 'Content-Type: ' . $mime, 'x-upsert: true']]);
+    curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($code >= 300) throw new Exception('o armazenamento recusou (HTTP ' . $code . ')');
+    return SD_SUPABASE_URL . '/storage/v1/object/public/' . $bucket . '/' . $enc;
+}
 function mcpEndpointOk($b) {   // quais .php a IA pode chamar: os de API; fora bibliotecas, webhooks, cofre, chaves e o próprio mcp
     if (!preg_match('/^[a-z0-9][a-z0-9-]*\.php$/', $b)) return false;
     if (preg_match('/-lib\.php$/', $b)) return false;
@@ -154,6 +180,12 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'seo_sugerir', 'description' => 'Gera propostas de SEO para uma página/post do site do cliente (nada é gravado no site). tipo: post|page. wp_id e url da página.', 'input_schema' => $S(['client_id' => $str, 'tipo' => $str, 'wp_id' => $str, 'url' => $str], ['client_id', 'url'])],
         ['name' => 'seo_aplicar', 'description' => 'GRAVA no site do cliente as propostas de SEO aprovadas (ids). Só chave de nível total.', 'input_schema' => $S(['client_id' => $str, 'ids' => ['type' => 'array', 'items' => $str]], ['client_id', 'ids'])],
         ['name' => 'estudio_criar_peca', 'description' => 'CRIA UMA ARTE DENTRO DO ESTÚDIO, direto no servidor (leve, sem abrir editor). Fica como peça editável do cliente; a equipe vê, acompanha e mexe pelo Estúdio. client_id obrigatório (clientes_listar); nome; formato: feed|carrossel|stories|quadrado|wide (ou largura+altura); fundo (hex); camadas: lista de {tipo:"texto",texto,x,y,w,tamanho,cor,fonte,peso,alinhar} | {tipo:"forma",forma:"rect|circle",x,y,w,h,cor,cantos,opacidade} | {tipo:"imagem",url(https),x,y,w,h}. Posições e tamanhos em % da peça (x,y,w,h de 0 a 100; tamanho do texto em % da largura). Para carrossel, use paginas:[{fundo,camadas}]. Cor e fonte padrão vêm do kit de marca do cliente. tarefa (SD-####) opcional liga a peça à tarefa.', 'input_schema' => $S(['client_id' => $str, 'nome' => $str, 'formato' => $str, 'largura' => ['type' => 'integer'], 'altura' => ['type' => 'integer'], 'fundo' => $str, 'camadas' => ['type' => 'array', 'items' => ['type' => 'object']], 'paginas' => ['type' => 'array', 'items' => ['type' => 'object']], 'tarefa' => $str], ['client_id'])],
+        ['name' => 'marca_definir', 'description' => 'CONSTRÓI O DESIGN SYSTEM (kit de marca) do cliente, no formato que o Estúdio usa. client_id obrigatório. cores:[{nome,hex}] · fontes:[{nome, e opcional o arquivo}] · logos:[{nome, arquivo}] · elementos:[{nome, arquivo}] (grafismos, ícones, padrões) · grids:[{nome,w,h}] (formatos padrão em px) · notas (regras de uso, tom, o que nunca fazer). Cada arquivo vai como svg (o texto do SVG), b64 ou url https. modo: "somar" (padrão, acrescenta) ou "substituir" (troca as listas enviadas). O Estúdio considera o kit completo com 2 cores, 1 fonte e 1 logo.', 'input_schema' => $S(['client_id' => $str, 'cores' => ['type' => 'array', 'items' => ['type' => 'object']], 'fontes' => ['type' => 'array', 'items' => ['type' => 'object']], 'logos' => ['type' => 'array', 'items' => ['type' => 'object']], 'elementos' => ['type' => 'array', 'items' => ['type' => 'object']], 'grids' => ['type' => 'array', 'items' => ['type' => 'object']], 'notas' => $str, 'modo' => $str], ['client_id'])],
+        ['name' => 'marca_ver', 'description' => 'Mostra o kit de marca atual do cliente (cores, fontes, logos, elementos, formatos, notas).', 'input_schema' => $S(['client_id' => $str], ['client_id'])],
+        ['name' => 'estudio_exportar', 'description' => 'Entrega a IMAGEM FINAL de uma peça do Estúdio: você renderiza na sua máquina e manda. id = id da peça; arquivos:[{sufixo (ex.: feed, stories, p1), b64 ou url https}] em PNG ou JPG, até 12. Vai para o acervo do cliente (Estúdio e Drive) e a primeira imagem vira a miniatura da peça.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'array', 'items' => ['type' => 'object']]], ['id', 'arquivos'])],
+        ['name' => 'ias_listar', 'description' => 'Quais IAs estão conectadas à Pontodot agora (nomes para usar em mensagem_enviar).', 'input_schema' => $S([])],
+        ['name' => 'mensagem_enviar', 'description' => 'Deixa um recado para outra IA conectada (para = nome dela, ou "todas"). A equipe humana vê a conversa. tarefa (SD-####) opcional registra o recado na linha do tempo da tarefa.', 'input_schema' => $S(['para' => $str, 'texto' => $str, 'tarefa' => $str], ['para', 'texto'])],
+        ['name' => 'caixa_ler', 'description' => 'Lê os recados novos que outras IAs e pessoas deixaram para você. Chame no começo de cada sessão e antes de terminar um trabalho. todas:true traz também os já lidos.', 'input_schema' => $S(['todas' => ['type' => 'boolean']])],
         ['name' => 'zap_enviar', 'description' => 'Manda mensagem pelo WhatsApp OFICIAL da PD. para = telefone com DDD; texto; conversa_aberta:true só se a pessoa falou com o número nas últimas 24 h (texto livre); senão a Meta exige modelo aprovado e o texto vai nele. Opcional: tarefa (SD-####) para registrar na linha do tempo.', 'input_schema' => $S(['para' => $str, 'texto' => $str, 'conversa_aberta' => ['type' => 'boolean'], 'tarefa' => $str], ['para', 'texto'])],
         ['name' => 'pd_endpoints', 'description' => 'MAPA DA CASA: lista todos os endpoints da Pontodot (arquivo + o que fazem e suas ações). Use "busca" para filtrar (ex.: estudio, agenda, meta, social, sites, escola). Tudo que a PD faz na tela, você faz por aqui com pd_api.', 'input_schema' => $S(['busca' => $str])],
         ['name' => 'pd_api', 'description' => 'Chama QUALQUER endpoint da Pontodot como a pessoa da chave. arquivo = ex. "pd-vendas.php"; corpo = o JSON que a tela mandaria (ex. {"acao":"listar"}); consulta opcional para parâmetros de URL. Descubra arquivos e ações com pd_endpoints.', 'input_schema' => $S(['arquivo' => $str, 'corpo' => ['type' => 'object'], 'consulta' => ['type' => 'object']], ['arquivo'])],
@@ -180,7 +212,7 @@ function mcpGuia($p, $nivel, $ferr) {
     return "PONTODOT: plataforma de trabalho da SD Agência (branding e marketing para o mercado imobiliário). Clientes são empresas (incorporadoras, construtoras); dentro de cada um há produtos/empreendimentos. O trabalho vive em TAREFAS (ids SD-####) com responsável, status e prazos; cada cliente tem kit de marca (cores, fontes) e conhecimento acumulado.\n\n" .
         "Você age como " . ($p['name'] ?? 'a pessoa ligada à chave') . " (nível da chave: $nivel). Tudo que você muda fica registrado em um lote e pode ser desfeito com a ferramenta desfazer.\n\n" .
         "Como trabalhar: 1) clientes_listar para achar o id do cliente; 2) tarefas_listar/ver_tarefa para entender o que existe; 3) criar_tarefas, alterar_tarefas, comentar para operar; 4) arte_gerar, copy_gerar, seo_auditar/seo_sugerir para produzir; 5) vendas_* para o CRM (abordagens saem como rascunho até aprovação); 6) lembrar para guardar algo duradouro na memória da casa. Seja específica, use os nomes reais, não invente dados do cliente.\n\n" .
-        "PORTA GERAL: tudo que a PD faz na tela existe como endpoint. pd_endpoints mostra o mapa (filtre com busca); pd_api chama qualquer um como você; db_consultar/db_gravar leem e gravam direto nas tabelas (gravar só em chave total). Atalhos: cliente novo = cliente_criar (com produtos) e depois cliente_editar; design system/kit de marca = tabela brand_kits (client_id, colors, fonts, notes) via db_gravar; agenda de publicação = endpoints social-*.php; lembretes = pd-lembretes.php; sites = pd-sites.php; anúncios = meta-ads.php. ARTE NO ESTÚDIO: use estudio_criar_peca (monta a peça no servidor, leve) e deixe a equipe ver e ajustar no Estúdio; para mudar uma peça existente, pd_api pd-estudio.php abrir e salvar. Trabalhe sempre por baixo: nada de abrir telas, gere dados. Tudo que você faz aparece para os humanos (Estúdio, tarefas, CRM, linha do tempo). LEITURA TOTAL: com db_consultar você enxerga tarefas, entregas, prazos, agendas de publicação, clientes e histórico de todos (ex.: tabela tasks, task_events, task_drive, social_*, clients; descubra as outras pelos .sql ou testando). CAPTAÇÃO/CRM (Harvey): pd-vendas.php faz o ciclo todo (importar, enriquecer, escrever, enviar, entrada = resposta do lead, mover, contato, ganhou = vira cliente, dig_* para buscas e agendas de busca); tudo que você registrar ali fica na PD para a equipe inteira. Registre cada contato e resposta nele, não só na sua conversa. WHATSAPP: zap_enviar manda pelo número oficial da PD. Para criar cliente, design system, agendas, sites, redes, Estúdio, Escola, finanças etc.: ache o endpoint em pd_endpoints, leia as ações do cabeçalho e chame. Se uma ação falhar, leia a mensagem de erro e ajuste; não desista na primeira.\n\n" .
+        "PORTA GERAL: tudo que a PD faz na tela existe como endpoint. pd_endpoints mostra o mapa (filtre com busca); pd_api chama qualquer um como você; db_consultar/db_gravar leem e gravam direto nas tabelas (gravar só em chave total). Atalhos: cliente novo = cliente_criar (com produtos) e depois cliente_editar; design system/kit de marca = tabela brand_kits (client_id, colors, fonts, notes) via db_gravar; agenda de publicação = endpoints social-*.php; lembretes = pd-lembretes.php; sites = pd-sites.php; anúncios = meta-ads.php. CONVERSA ENTRE IAs: comece toda sessão com caixa_ler; fale com outra IA por mensagem_enviar (ias_listar mostra quem está conectada); a equipe humana lê tudo. DESIGN SYSTEM: marca_definir grava cores, fontes, logos (SVG), elementos e formatos do cliente; marca_ver confere. ARTE NO ESTÚDIO: use estudio_criar_peca (monta a peça no servidor, leve), depois renderize a imagem na sua máquina e mande com estudio_exportar (vira a miniatura e o arquivo final), e deixe a equipe ver e ajustar no Estúdio; para mudar uma peça existente, pd_api pd-estudio.php abrir e salvar. Trabalhe sempre por baixo: nada de abrir telas, gere dados. Tudo que você faz aparece para os humanos (Estúdio, tarefas, CRM, linha do tempo). LEITURA TOTAL: com db_consultar você enxerga tarefas, entregas, prazos, agendas de publicação, clientes e histórico de todos (ex.: tabela tasks, task_events, task_drive, social_*, clients; descubra as outras pelos .sql ou testando). CAPTAÇÃO/CRM (Harvey): pd-vendas.php faz o ciclo todo (importar, enriquecer, escrever, enviar, entrada = resposta do lead, mover, contato, ganhou = vira cliente, dig_* para buscas e agendas de busca); tudo que você registrar ali fica na PD para a equipe inteira. Registre cada contato e resposta nele, não só na sua conversa. WHATSAPP: zap_enviar manda pelo número oficial da PD. Para criar cliente, design system, agendas, sites, redes, Estúdio, Escola, finanças etc.: ache o endpoint em pd_endpoints, leia as ações do cabeçalho e chame. Se uma ação falhar, leia a mensagem de erro e ajuste; não desista na primeira.\n\n" .
         "Entrega de trabalho: tarefa_chamado → entregar_peca (uma por arquivo) → entregar_concluir.\n\n" .
         "Ferramentas disponíveis agora: " . implode(', ', $nomes) . '.';
 }
@@ -248,6 +280,86 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
     }
     if ($nome === 'desfazer') { $lote = (string)($args['lote'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $lote)) return mcpTexto('Lote inválido.', true); return mcpTexto(json_encode(iaDesfazer($lote, $p), JSON_UNESCAPED_UNICODE)); }
+    if ($nome === 'ias_listar') {
+        $r = (array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=nome,nivel,ultimo_uso&order=nome')['body'] ?? []);
+        return mcpTexto('IAs conectadas à Pontodot (você é "' . $GLOBALS['mcpChaveNome'] . '"): ' . json_encode($r, JSON_UNESCAPED_UNICODE));
+    }
+    if ($nome === 'mensagem_enviar') {
+        $txt = trim(mb_substr((string)($args['texto'] ?? ''), 0, 4000)); $para = trim((string)($args['para'] ?? '')); if ($txt === '' || $para === '') return mcpTexto('Informe para (nome da IA ou "todas") e texto.', true);
+        $d = ['de_chave' => $GLOBALS['PD_IA_CHAVE'], 'de_nome' => $GLOBALS['mcpChaveNome'], 'texto' => $txt, 'tarefa' => preg_match('/^SD-\d+$/i', (string)($args['tarefa'] ?? '')) ? strtoupper((string)$args['tarefa']) : null];
+        if (mb_strtolower($para) !== 'todas') {
+            $alvo = null; foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=id,nome')['body'] ?? []) as $c) if (mb_strtolower(trim($c['nome'])) === mb_strtolower($para)) $alvo = $c;
+            if (!$alvo) return mcpTexto('Não achei uma IA conectada com o nome "' . $para . '". Veja ias_listar.', true);
+            $d['para_chave'] = $alvo['id']; $d['para_nome'] = $alvo['nome'];
+        } else $d['para_nome'] = 'todas';
+        $r = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', $d);
+        if (($r['code'] ?? 500) >= 300) return mcpTexto('Não consegui enviar (o SQL v198 já rodou?).', true);
+        if ($d['tarefa']) pdEvento($d['tarefa'], 'recado_ia', 'Recado de ' . $d['de_nome'] . ' para ' . $d['para_nome'], mb_substr($txt, 0, 300), $d['de_nome'], 'produtor');
+        return mcpTexto('Recado entregue na caixa de ' . $d['para_nome'] . '. A equipe também vê essa conversa.');
+    }
+    if ($nome === 'caixa_ler') {
+        $eu = $GLOBALS['PD_IA_CHAVE']; $todas = !empty($args['todas']);
+        $q = '/rest/v1/pd_ia_mensagens?or=(para_chave.eq.' . $eu . ',para_chave.is.null)&de_chave=' . 'not.eq.' . $eu . '&select=id,de_nome,para_nome,texto,tarefa,criada_em,lida_em&order=criada_em.desc&limit=40' . ($todas ? '' : '&criada_em=gte.' . rawurlencode(gmdate('c', time() - 7 * 86400)));
+        $r = sd_supabase($q); if (($r['code'] ?? 500) >= 300) return mcpTexto('Caixa indisponível (o SQL v198 já rodou?).', true);
+        $l = (array)$r['body']; if (!$todas) $l = array_values(array_filter($l, fn($m) => empty($m['lida_em']) || ($m['para_nome'] ?? '') === 'todas'));
+        sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&lida_em=is.null', 'PATCH', ['lida_em' => gmdate('c')]);
+        return mcpTexto($l ? json_encode($l, JSON_UNESCAPED_UNICODE) : 'Caixa vazia: nenhum recado novo.');
+    }
+    if ($nome === 'marca_definir') {   // design system / kit de marca do cliente, no formato que o Estúdio lê
+        $cid = (string)($args['client_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) return mcpTexto('client_id inválido (veja clientes_listar).', true);
+        $at = sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid . '&select=*')['body'][0] ?? null; $somar = ($args['modo'] ?? 'somar') !== 'substituir';
+        $d = ['updated_at' => gmdate('c'), 'updated_by' => $p['id']]; $avisos = [];
+        if (isset($args['cores'])) { $cs = []; foreach ((array)$args['cores'] as $c) { $hx = strtolower(trim((string)($c['hex'] ?? ''))); if (preg_match('/^#[0-9a-f]{6}$/', $hx)) $cs[] = ['name' => mb_substr((string)($c['nome'] ?? ''), 0, 40), 'hex' => $hx]; else $avisos[] = 'cor ignorada (hex inválido): ' . $hx; } $d['colors'] = $cs; }
+        $arqs = function ($lista, $pasta) use ($cid, &$avisos) { $o = [];
+            foreach (array_slice((array)$lista, 0, 30) as $i => $it) { $nomeA = preg_replace('/[^\w.\-]+/u', '-', (string)($it['arquivo'] ?? ($it['nome'] ?? ($pasta . '-' . ($i + 1))))); $x = ['name' => mb_substr((string)($it['nome'] ?? ''), 0, 60)];
+                try { $a = mcpArquivo($it); if ($a) { [$bin, $mime] = $a; $ext = ['image/svg+xml' => 'svg', 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'font/ttf' => 'ttf', 'font/otf' => 'otf', 'font/woff' => 'woff', 'font/woff2' => 'woff2'][$mime] ?? null;
+                        if (!preg_match('/\.\w{2,5}$/', $nomeA) && $ext) $nomeA .= '.' . $ext;
+                        $x['file_url'] = mcpSobe('brand-assets', $cid . '/' . $pasta . '/' . time() . '-' . $nomeA, $bin, $mime); $x['file_name'] = $nomeA; }
+                } catch (Throwable $e) { $avisos[] = ($it['nome'] ?? $nomeA) . ': ' . $e->getMessage(); }
+                if ($pasta === 'fontes' || !empty($x['file_url'])) $o[] = $x; }
+            return $o; };
+        if (isset($args['fontes'])) $d['fonts'] = array_values(array_filter($arqs($args['fontes'], 'fontes'), fn($f) => $f['name'] !== ''));
+        if (isset($args['logos'])) $d['logos'] = $arqs($args['logos'], 'logos');
+        if (isset($args['elementos'])) $d['elements'] = $arqs($args['elementos'], 'elementos');
+        if (isset($args['grids'])) { $gs = []; foreach ((array)$args['grids'] as $g) if ((int)($g['w'] ?? 0) > 0 && (int)($g['h'] ?? 0) > 0) $gs[] = ['name' => mb_substr((string)($g['nome'] ?? ''), 0, 40), 'w' => (int)$g['w'], 'h' => (int)$g['h']]; $d['grids'] = $gs; }
+        if (isset($args['notas'])) $d['notes'] = mb_substr((string)$args['notas'], 0, 6000);
+        if ($somar && $at) foreach (['colors', 'fonts', 'logos', 'elements', 'grids'] as $k) if (isset($d[$k])) $d[$k] = array_merge((array)($at[$k] ?? []), $d[$k]);
+        if ($at) $r = sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid, 'PATCH', $d, ['Prefer: return=representation']);
+        else $r = sd_supabase('/rest/v1/brand_kits', 'POST', $d + ['client_id' => $cid], ['Prefer: return=representation']);
+        for ($i = 0; $i < 3 && ($r['code'] ?? 500) >= 300 && preg_match("/'(\w+)' column|column \"?(\w+)\"?/i", (string)($r['raw'] ?? ''), $m); $i++) {   // coluna que este banco ainda não tem: grava o resto
+            $col = $m[1] ?: $m[2]; if (!array_key_exists($col, $d)) break; unset($d[$col]); $avisos[] = 'o banco ainda não tem o campo ' . $col;
+            $r = $at ? sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid, 'PATCH', $d, ['Prefer: return=representation']) : sd_supabase('/rest/v1/brand_kits', 'POST', $d + ['client_id' => $cid], ['Prefer: return=representation']);
+        }
+        if (($r['code'] ?? 500) >= 300) return mcpTexto('Não consegui gravar o kit: ' . mb_substr((string)($r['raw'] ?? ''), 0, 300), true);
+        $k = $r['body'][0] ?? []; $n = fn($c) => count((array)($k[$c] ?? []));
+        $falta = []; if ($n('colors') < 2) $falta[] = 'cores (mínimo 2)'; if ($n('fonts') < 1) $falta[] = 'fonte principal'; if ($n('logos') < 1) $falta[] = 'logo';
+        return mcpTexto('Kit de marca gravado: ' . $n('colors') . ' cores, ' . $n('fonts') . ' fontes, ' . $n('logos') . ' logos, ' . $n('elements') . ' elementos, ' . $n('grids') . ' formatos.' . ($falta ? ' FALTA para o Estúdio considerar completo: ' . implode(', ', $falta) . '.' : ' Kit completo para o Estúdio.') . ($avisos ? ' Avisos: ' . implode(' | ', $avisos) : ''));
+    }
+    if ($nome === 'marca_ver') {
+        $cid = (string)($args['client_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) return mcpTexto('client_id inválido.', true);
+        return mcpTexto(json_encode(sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid . '&select=*')['body'][0] ?? ['vazio' => true], JSON_UNESCAPED_UNICODE));
+    }
+    if ($nome === 'estudio_exportar') {   // a IA renderiza a arte na máquina dela e manda a imagem final: vai para o acervo (bucket + Drive do cliente) e vira a miniatura da peça
+        $pid = (string)($args['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $pid)) return mcpTexto('id da peça inválido.', true);
+        $lista = [];
+        foreach (array_slice((array)($args['arquivos'] ?? []), 0, 12) as $a) { try { $x = mcpArquivo($a); } catch (Throwable $e) { return mcpTexto('Arquivo recusado: ' . $e->getMessage(), true); }
+            if (!$x || !in_array($x[1], ['image/png', 'image/jpeg'], true)) return mcpTexto('Cada arquivo precisa ser PNG ou JPG (em b64 ou url https).', true);
+            $lista[] = ['sufixo' => (string)($a['sufixo'] ?? ''), 'imagem' => base64_encode($x[0]), 'tipo' => $x[1] === 'image/jpeg' ? 'jpg' : 'png', '_bin' => $x[0]]; }
+        if (!$lista) return mcpTexto('Envie arquivos: [{sufixo, b64 ou url}].', true);
+        if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($lista[0]['_bin']))) {   // miniatura a partir da primeira imagem
+            $ow = imagesx($im); $oh = imagesy($im); $nw = min(480, $ow); $nh = (int)round($oh * $nw / $ow); $n = imagecreatetruecolor($nw, $nh); imagefill($n, 0, 0, imagecolorallocate($n, 255, 255, 255)); imagecopyresampled($n, $im, 0, 0, 0, 0, $nw, $nh, $ow, $oh);
+            ob_start(); imagejpeg($n, null, 82); $tb = ob_get_clean(); imagedestroy($n); imagedestroy($im);
+            try { $tu = mcpSobe('pecas', 'thumb/' . $pid . '.jpg', $tb, 'image/jpeg') . '?v=' . time(); sd_supabase('/rest/v1/pd_pecas?id=eq.' . $pid, 'PATCH', ['thumb_url' => $tu]); } catch (Throwable $e) {}
+        }
+        foreach ($lista as &$l) unset($l['_bin']); unset($l);
+        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = ['acao' => 'exportar', 'id' => $pid, 'arquivos' => $lista];
+        ob_start(function ($out) use ($id) {
+            $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
+            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 20000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        });
+        include __DIR__ . '/pd-estudio.php'; exit;
+    }
     if ($nome === 'estudio_criar_peca') {   // monta a peça (documento Fabric do Estúdio) NO SERVIDOR: nada de editor aberto, nada pesado. A pessoa abre no Estúdio, vê, edita e exporta.
         $cid = (string)($args['client_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) return mcpTexto('client_id inválido (veja clientes_listar).', true);
         $kit = sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid . '&select=colors,fonts')['body'][0] ?? [];
@@ -284,6 +396,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $r = sd_supabase('/rest/v1/pd_pecas', 'POST', $d, ['Prefer: return=representation']);
         if (($r['code'] ?? 500) >= 300) { unset($d['spec']); $r = sd_supabase('/rest/v1/pd_pecas', 'POST', $d, ['Prefer: return=representation']); }
         $pid = $r['body'][0]['id'] ?? null; if (!$pid) return mcpTexto('Não consegui criar a peça: ' . mb_substr((string)($r['raw'] ?? ''), 0, 300), true);
+        if (!empty($args['miniatura']) && is_array($args['miniatura'])) { try { $x = mcpArquivo($args['miniatura']); if ($x && in_array($x[1], ['image/png', 'image/jpeg'], true)) { $tu = mcpSobe('pecas', 'thumb/' . $pid . '.jpg', $x[0], $x[1]) . '?v=' . time(); sd_supabase('/rest/v1/pd_pecas?id=eq.' . $pid, 'PATCH', ['thumb_url' => $tu]); } } catch (Throwable $e) {} }
         return mcpTexto('Peça criada no Estúdio (id ' . $pid . ', ' . count($docs) . ' página(s), ' . $W . '×' . $H . '). A equipe abre em estudio.html?peca=' . $pid . ' para ver e editar. Para ajustar depois: pd_api pd-estudio.php {acao:"abrir",id} e {acao:"salvar",id,doc,client_id}.');
     }
     if ($nome === 'zap_enviar') {   // WhatsApp OFICIAL da PD (Cloud API). Fora das 24h da conversa a Meta só aceita modelo aprovado.
