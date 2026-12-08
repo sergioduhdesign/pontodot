@@ -43,7 +43,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .btn.w1{background:#fff;color:#111}
 .btn.gh{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.nota{font-size:12px;line-height:1.5;color:var(--gray);max-width:96ch}
+.nota{font-size:12px;line-height:1.5;color:var(--gray)}
 .dk .nota{color:#8d8d88}
 /* topo */
 .hd{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 28px;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -76,52 +76,57 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .itens div{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .itens b{font-size:18px;font-weight:600;letter-spacing:-.015em}
 .itens span{color:var(--gray);font-size:15.5px;line-height:1.45}
+/* 3b. número grande */
+.num{margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+.num b{display:block;font-size:clamp(96px,13vw,190px);font-weight:600;letter-spacing:-.06em;line-height:.82}
+.num span{display:block;margin-top:14px;font-size:clamp(17px,1.5vw,20px);line-height:1.35;color:var(--gray);max-width:24ch}
 /* 4. comparativo em tabela */
-.tw{margin-top:54px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);border:1px solid var(--dline)}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-size:15px}
-th,td{padding:15px 14px;text-align:center;border-top:1px solid var(--dline);vertical-align:middle}
-thead th{border-top:0;padding:22px 12px 18px;font-weight:500;font-size:12.5px;line-height:1.25;color:var(--dgray);vertical-align:bottom;width:15.5%}
-tbody th{text-align:left;font-weight:400;color:#e9e8e4;padding-left:22px;position:sticky;left:0;background:var(--dark);z-index:1}
-thead th:first-child{position:sticky;left:0;background:var(--dark);z-index:2;width:auto}
-.lg{display:flex;justify-content:center;align-items:center;gap:5px;height:30px;margin-bottom:10px}
-.lg img{height:24px;width:auto;max-width:74px;filter:blur(1.4px);opacity:.95;pointer-events:none;user-select:none}
-.lg.k img{height:17px}
-.pdc{background:#fff;color:#111}
-thead th.pdc{color:#111;border-radius:16px 16px 0 0}
-thead th.pdc img{height:22px;margin:0 auto 12px}
-tbody tr:last-child td.pdc{border-radius:0 0 16px 16px}
+.tw{margin-top:54px;border-radius:var(--r);border:1px solid var(--dline);overflow:hidden}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;table-layout:fixed}
+th,td{padding:15px 12px;text-align:center;border-top:1px solid var(--dline);vertical-align:middle}
+col.c0{width:26%}col.cx{width:14.4%}col.cp{width:16.4%}
+td:nth-child(2),td:nth-child(4),thead th:nth-child(2),thead th:nth-child(4){background:rgba(255,255,255,.035)}
+td:nth-child(3),td:nth-child(5),thead th:nth-child(3),thead th:nth-child(5){background:rgba(255,255,255,.075)}
+thead th{border-top:0;padding:24px 8px 20px;font-weight:500;vertical-align:bottom}
+thead th:first-child{text-align:left;padding-left:22px;font-size:clamp(18px,1.7vw,22px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#f4f3f0}
+.cn{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dgray);white-space:nowrap}
+.lg{display:flex;justify-content:center;align-items:center;gap:7px;height:26px;margin-top:14px}
+.lg img{height:24px;width:auto;max-width:92px;pointer-events:none;user-select:none}
+.lg img.inv{filter:invert(1)}
+.lg.k img{height:20px}
+tbody th{text-align:left;font-weight:400;color:#e9e8e4;padding-left:22px;line-height:1.3}
+.pdc{background:#fff!important;color:#111}
+thead th.pdc .cn{color:#111;font-weight:600}
+thead th.pdc img{height:24px;width:auto;margin:14px auto 1px}
 td.pdc{border-top-color:var(--line)}
 .s,.n,.p{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}
 .s{background:var(--ok);color:#fff}.s svg{width:13px;height:13px}
 .n{color:#6b6b68}.n svg{width:12px;height:12px}
 .p{box-shadow:inset 0 0 0 1.5px #6b6b68;color:#b9b9b4;font-size:11px}
-tr.pr td,tr.pr th{font-size:13px;line-height:1.35;padding-top:18px;padding-bottom:18px}
-tr.pr td.pdc{font-weight:600;font-size:14px}
+tr.sm td{font-size:13px;line-height:1.3;color:#d5d4cf}tr.sm td.pdc{color:#111;font-weight:500}
+tr.pr td{padding:24px 10px 26px;vertical-align:top}
+tr.pr th{vertical-align:top;padding-top:30px}
+.pv{display:block;font-size:clamp(17px,1.72vw,24px);font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.pi{display:block;margin-top:9px;font-size:12px;line-height:1.35;color:var(--dgray)}
+td.pdc .pi{color:#55554f}td.pdc .pv{font-size:clamp(24px,2.5vw,36px)}
+tr.ft td{font-size:13px;line-height:1.3;font-weight:500}tr.ft td b{display:block;font-size:22px;letter-spacing:-.02em;font-weight:600}
 .lgd{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:13px;color:var(--dgray);align-items:center}
 .lgd span{display:inline-flex;align-items:center;gap:8px}
 .lgd i{font-style:normal;transform:scale(.8)}
-.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
-.pl>div{border:1px solid var(--dline);border-radius:var(--r);padding:28px}
-.pl h3{font-size:19px}
-.pl .v{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:18px}
-.pl .v small{font-size:14px;font-weight:400;color:var(--dgray);letter-spacing:0}
-.pl p{color:var(--dgray);font-size:14.5px;margin-top:8px}
+.pm{display:none}
 /* 5. carta aberta */
 .carta{position:relative;padding:120px 0;background:#1a1612 center/cover no-repeat;color:#fff;isolation:isolate}
-.carta::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.5),rgba(14,12,10,.72));z-index:-1}
-.folha{max-width:760px;margin:0 auto;background:var(--papel);color:#1c1a16;border-radius:6px;padding:64px 64px 52px;box-shadow:0 40px 120px rgba(0,0,0,.45)}
-.folha .eye{color:#7a7466}
-.folha h2{font-size:clamp(28px,3.6vw,44px);margin-top:16px;max-width:18ch}
-.folha .c{margin-top:34px;display:grid;gap:18px;font-size:clamp(17px,1.5vw,19.5px);line-height:1.55;color:#2c2923}
+.carta::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.18),rgba(14,12,10,.42));z-index:-1}
+.folha{max-width:820px;margin:0 auto;background:#fff;color:var(--ink);border-radius:var(--r);padding:64px 64px 0;box-shadow:0 40px 120px rgba(0,0,0,.4);overflow:hidden}
+.folha h2{font-size:clamp(28px,3.8vw,46px);margin-top:16px;max-width:17ch}
+.folha .c{margin-top:34px;display:grid;gap:18px;font-size:clamp(17px,1.5vw,19.5px);line-height:1.55;color:#2c2c2a}
 .folha .c b{font-weight:600}
-.ass{margin-top:40px;padding-top:26px;border-top:1px solid rgba(0,0,0,.14)}
-.ass p{font-family:"Homemade Apple",cursive;font-size:22px;color:#1c1a16}
-.ass div{display:flex;flex-wrap:wrap;gap:5px;margin-top:16px}
-.ass img{width:33px;height:33px;border-radius:50%}
+.folha .ass{margin-top:34px;font-family:"Homemade Apple",cursive;font-size:24px}
+.folha .tm{display:block;width:calc(100% + 128px);max-width:none;margin:26px -64px 0;height:auto}
 /* 6. quem chega primeiro */
 .gan{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:54px}
 .gan article{border-radius:var(--r);overflow:hidden;background:var(--soft);display:flex;flex-direction:column}
-.gan .im{aspect-ratio:3/1;background:#ddd center/cover no-repeat}
+.gan .im{aspect-ratio:16/9;background:#ddd center/cover no-repeat}
 .gan .tx{padding:32px 32px 34px}
 .gan .q{font-size:clamp(46px,6vw,76px);font-weight:600;letter-spacing:-.04em;line-height:.9}
 .gan h3{font-size:24px;margin-top:12px}
@@ -131,41 +136,92 @@ tr.pr td.pdc{font-weight:600;font-size:14px}
 .todos{margin-top:14px;border-radius:var(--r);border:1px solid var(--line);padding:32px}
 .todos h3{font-size:22px}
 .todos ul{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+/* 6b. as imagens da obra */
+.vtop{border-radius:var(--r);overflow:hidden;margin-top:44px}
+.vtop img{width:100%;height:auto}
+.obras{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.obras figure{margin:0;border-radius:var(--r);overflow:hidden;position:relative}
+.obras img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
+.obras figcaption{position:absolute;left:16px;bottom:14px;color:#fff;font-size:13.5px;font-weight:500;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 /* 7. o acordo */
-.acordo{background:#0c0c0d;padding:110px 0 120px}
-.doc{position:relative;max-width:860px;margin:0 auto;background:var(--papel);color:#1c1a16;border-radius:4px;padding:14px;box-shadow:0 40px 120px rgba(0,0,0,.6);isolation:isolate;overflow:hidden}
-.doc::before{content:"";position:absolute;inset:0;background:url(/pd/escola/capa-2-jardim-1800.jpg) center/cover;filter:grayscale(1) contrast(1.15);opacity:.13;mix-blend-mode:multiply;z-index:-1}
-.doc::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;mix-blend-mode:multiply;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cg fill='none' stroke='%237a6f52' stroke-width='.45'%3E%3Cpath d='M0 14c15-18 45-18 60 0s45 18 60 0'/%3E%3Cpath d='M0 14c15 18 45 18 60 0s45-18 60 0'/%3E%3Cpath d='M0 7c15-9 45-9 60 0s45 9 60 0'/%3E%3Cpath d='M0 21c15 9 45 9 60 0s45-9 60 0'/%3E%3C/g%3E%3C/svg%3E")}
-.doc .in{border:1px solid #2a2720;outline:1px solid #2a2720;outline-offset:-6px;padding:54px 56px 44px}
-.doc .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid #2a2720}
-.doc .cab img{height:50px;width:auto}
-.doc .cab span{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;text-align:right;line-height:1.6}
-.doc h2{font-size:clamp(24px,2.8vw,34px);margin-top:30px;letter-spacing:-.02em;font-weight:500}
-.doc .cl{margin-top:22px;font-size:16.5px;line-height:1.6;color:#2c2923}
-.doc ol{margin:18px 0 0;padding:0;list-style:none;counter-reset:c;display:grid;gap:0}
-.doc ol li{counter-increment:c;display:grid;grid-template-columns:44px 1fr;padding:11px 0;border-top:.5px solid rgba(42,39,32,.5);font-size:15.5px;line-height:1.45}
-.doc ol li::before{content:"§ " counter(c);font-size:12px;letter-spacing:.06em;padding-top:2px}
-.doc form{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
-.doc label{display:grid;gap:4px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#4b473d}
-.doc input,.doc select{font:inherit;font-size:17px;letter-spacing:0;text-transform:none;color:#1c1a16;background:none;border:0;border-bottom:1px solid #2a2720;border-radius:0;padding:8px 0 9px;width:100%;outline:0;appearance:none;-webkit-appearance:none}
-.doc input:focus,.doc select:focus{border-bottom-width:2px;padding-bottom:8px}
+.acordo{position:relative;padding:120px 0 130px;background:#111 center/cover no-repeat;isolation:isolate}
+.acordo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,.12),rgba(10,12,14,.38));z-index:-1}
+.doc{max-width:760px;margin:0 auto;background:#fff;color:var(--ink);border-radius:var(--r);padding:56px 60px 48px;box-shadow:0 40px 120px rgba(0,0,0,.45)}
+.doc .cab{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.doc .cab img{height:44px;width:auto}
+.doc h2{font-size:clamp(26px,3.2vw,40px);margin-top:32px;max-width:16ch}
+.doc .cl{margin-top:18px;font-size:17px;line-height:1.55;color:var(--gray);max-width:52ch}
+.doc ol{margin:26px 0 0;padding:0;list-style:none;counter-reset:c}
+.doc ol li{counter-increment:c;display:grid;grid-template-columns:38px 1fr;padding:14px 0;border-top:1px solid var(--line);font-size:16.5px;line-height:1.4}
+.doc ol li:last-child{border-bottom:1px solid var(--line)}
+.doc ol li::before{content:counter(c,decimal-leading-zero);font-size:12px;letter-spacing:.1em;color:var(--gray);padding-top:3px}
+.doc form{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.doc label{display:grid;gap:7px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray)}
+.doc input,.doc select{font:inherit;font-size:16.5px;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:14px;padding:15px 16px;width:100%;outline:0;appearance:none;-webkit-appearance:none}
+.doc input:focus,.doc select:focus{border-color:var(--ink);background:#fff}
 .doc .f{grid-column:1/-1}
-.sig{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:end}
-.sig input{font-family:"Homemade Apple",cursive;font-size:clamp(26px,3.4vw,38px);padding:10px 0 4px;line-height:1.5}
-.sig input::placeholder{font-family:"Inter Tight",Helvetica,Arial,sans-serif;font-size:16px;color:#8d8778}
-.sig .btn{height:58px;padding:0 38px;font-size:17px}
-.ck{display:flex!important;gap:10px;align-items:flex-start;font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;line-height:1.45}
-.ck input{width:17px;height:17px;flex-shrink:0;margin:1px 0 0;accent-color:#111;border:0;padding:0;appearance:auto;-webkit-appearance:auto}
+.sig{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-top:12px}
+.sig input{font-family:"Homemade Apple",cursive;font-size:clamp(24px,3vw,32px);background:none;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;padding:10px 4px 2px;line-height:1.6}
+.sig input:focus{background:none;border-color:var(--ink)}
+.sig input::placeholder{font-family:"Inter Tight",Helvetica,Arial,sans-serif;font-size:16px;color:#a3a39e}
+.sig .btn{height:58px;padding:0 40px;font-size:17px}
+.ck{display:flex!important;gap:10px;align-items:flex-start;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;line-height:1.45}
+.ck input{width:18px;height:18px;flex-shrink:0;margin:1px 0 0;accent-color:#111;padding:0;appearance:auto;-webkit-appearance:auto;border-radius:4px}
 .hp{position:absolute;left:-9999px}
 .err{font-size:14px;color:#a3301c;min-height:1.1em}
-.doc .pe{margin-top:22px;font-size:12px;line-height:1.5;color:#4b473d}
-.feito{text-align:center;padding:30px 0 10px}
-.feito .n2{font-family:"Homemade Apple",cursive;font-size:clamp(30px,4vw,46px);line-height:1.5}
-.feito p{margin-top:10px;font-size:17px}
-.acordo .gg{text-align:center;margin-top:40px;color:var(--dgray);font-size:15px}
-.acordo .gg .cta{justify-content:center;margin-top:16px}
-footer{background:#0c0c0d;color:#8d8d88;font-size:12.5px;padding:28px 0;border-top:1px solid var(--dline)}
+.doc .pe{margin-top:18px;font-size:12.5px;line-height:1.5;color:var(--gray)}
+.feito{text-align:center;padding:40px 0 6px}
+.feito .n2{font-family:"Homemade Apple",cursive;font-size:clamp(30px,4vw,46px);line-height:1.5;margin-top:10px}
+.feito p{margin:10px auto 0;font-size:17px;max-width:36ch}
+/* Gigi flutuante: a mesma do site da Autoria */
+.wa.zap{display:flex;flex-direction:column;background:#efeae2;overflow:hidden}
+.zap-h{display:flex;align-items:center;gap:12px;background:#008069;color:#fff;padding:12px 16px}
+.zap-h img{width:40px;height:40px;border-radius:50%;object-fit:cover}.zap-h b{display:block;font-weight:700;font-size:16px;line-height:1.2}.zap-h small{display:block;font-size:12.5px;opacity:.85}
+.zap-b{display:flex;flex-direction:column;gap:7px;padding:16px 14px;overflow-y:auto;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:14px 14px;scroll-behavior:smooth}
+.zap-b>*{flex:none}
+.zm{max-width:84%;padding:8px 10px 6px;border-radius:8px;color:#111b21;font-size:16px;line-height:1.38;box-shadow:0 1px 1px rgba(11,20,26,.13)}
+.zm.in{align-self:flex-start;background:rgba(255,255,255,.93);border-top-left-radius:0}.zm.out{align-self:flex-end;background:rgba(217,253,211,.95);border-top-right-radius:0}
+.zm .zh{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}.zm.out .zh{color:#4f7a5b}
+.zty{display:flex;gap:4px;padding:12px 14px}.zty i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:zd 1s infinite}.zty i:nth-child(2){animation-delay:.15s}.zty i:nth-child(3){animation-delay:.3s}
+@keyframes zd{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.zo{display:flex;flex-direction:column;gap:6px;align-self:flex-start;width:min(300px,84%)}
+.zo button{background:rgba(255,255,255,.93);border-radius:8px;padding:11px 12px;color:#00a884;font-weight:600;font-size:15px;line-height:1.2;text-align:center;box-shadow:0 1px 1px rgba(11,20,26,.13)}.zo button:hover{background:#fff}
+.zgo{align-self:flex-start;display:block;background:#25D366;color:#fff!important;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;padding:13px 18px;border-radius:8px;width:min(300px,84%);text-align:center}.zgo:hover{background:#1fb855}
+.zgo.ghost{background:rgba(255,255,255,.93);color:#00a884!important}.zgo.ghost:hover{background:#fff}
+.zmd{padding:4px 4px 6px;max-width:78%;overflow:hidden}.zmd img{display:block;width:100%;border-radius:6px;background:#000;max-height:300px;min-height:90px;object-fit:cover}
+.zmd .zc{display:block;font-size:12.5px;color:#54656f;padding:5px 6px 0}
+.zap-f{display:flex;gap:8px;align-items:center;background:rgba(240,242,245,.78);padding:10px}
+.zap-f input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font:400 16px "Inter Tight",Helvetica,Arial,sans-serif;background:#fff;color:#111b21;outline:0}
+.zap-f button{width:44px;height:44px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;flex:none}
+.zap-x{margin-left:auto;padding:6px;display:flex}
+.gz{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.gz>*{pointer-events:auto}
+.gz-sh{display:none}
+.gz-b{position:relative;width:64px;height:64px;border-radius:50%;background:#25D366;box-shadow:0 10px 28px -6px rgba(0,0,0,.6);transition:transform .2s}
+.gz-b:hover{transform:scale(1.06)}.gz-b img{width:58px;height:58px;border-radius:50%;object-fit:cover;margin:3px;display:block}
+.gz-dot{position:absolute;right:1px;top:1px;width:15px;height:15px;border-radius:50%;background:#25D366;border:2px solid #fff;display:none}
+.gz-b.nt .gz-dot{display:block;animation:gzp 1.6s infinite}
+.gz-b.nt{animation:gzb 2.4s ease-in-out infinite}
+@keyframes gzp{0%{box-shadow:0 0 0 0 rgba(37,211,102,.7)}100%{box-shadow:0 0 0 12px rgba(37,211,102,0)}}
+@keyframes gzb{0%,86%,100%{transform:none}90%{transform:translateY(-7px)}94%{transform:none}97%{transform:translateY(-3px)}}
+.gz-t{display:block;max-width:250px;text-align:left;background:#fff;color:#111b21;border-radius:10px 10px 2px 10px;padding:10px 13px 11px;font-size:15px;line-height:1.35;box-shadow:0 10px 28px -8px rgba(0,0,0,.6);animation:gzi .35s ease both}
+.gz-t[hidden]{display:none}.gz-t b{display:block;font-weight:700;font-size:13px;line-height:1.2;color:#00a884;margin-bottom:3px}
+@keyframes gzi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gz-p{width:min(400px,calc(100vw - 36px));border-radius:22px;overflow:hidden;box-shadow:0 30px 80px -10px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14);animation:gzo .28s cubic-bezier(.2,.8,.2,1) both;transform-origin:100% 100%}
+.gz-p[hidden]{display:none}
+@keyframes gzo{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.gz .wa.zap{background:rgba(239,234,226,.66);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-radius:22px;width:100%}
+.gz .zap-h{background:rgba(0,128,105,.9)}
+.gz .zap-b{height:min(56vh,500px)}
+@media(max-width:520px){
+ .gz{right:12px;bottom:12px}
+ .gz.open{inset:0;right:0;bottom:0;gap:0;justify-content:flex-end;align-items:stretch}
+ .gz.open .gz-sh{display:block;position:absolute;inset:0;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:auto}
+ .gz.open .gz-b{display:none}
+ .gz-p{position:relative;width:calc(100% - 16px);height:min(84dvh,720px);margin:0 8px 8px;transform-origin:50% 100%}
+ .gz .wa.zap{height:100%}.gz .zap-b{flex:1;height:auto}
+}
+footer{background:#0c0c0d;position:relative;color:#8d8d88;font-size:12.5px;padding:28px 0;border-top:1px solid var(--dline)}
 footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
 footer a{text-decoration:none}
 @media(max-width:900px){
@@ -175,22 +231,31 @@ footer a{text-decoration:none}
   .vida{padding-top:72px}.trilho{margin-top:36px;padding-bottom:72px}.fita img{height:240px}
   .cabe{grid-template-columns:1fr;gap:34px}.cabe .fx{position:static}
   .itens div{grid-template-columns:1fr;gap:4px;padding:16px 0}
-  .pl,.gan{grid-template-columns:1fr}.todos ul{grid-template-columns:1fr}.todos{padding:24px}
-  .gan .tx{padding:26px 24px 28px}
-  .carta{padding:64px 0}.folha{padding:40px 26px 34px}
-  .acordo{padding:64px 0 80px}.doc{padding:9px}.doc .in{padding:32px 22px 28px}.doc .cab img{height:36px}
+  .gan{grid-template-columns:1fr}.todos ul{grid-template-columns:1fr}.todos{padding:24px}
+  .gan .tx{padding:26px 24px 28px}.obras{grid-template-columns:1fr}
+  .carta{padding:64px 0}.folha{padding:40px 26px 0}.folha .tm{width:calc(100% + 52px);margin:22px -26px 0}
+  .acordo{padding:64px 0 96px}.doc{padding:34px 24px 30px}.doc .cab img{height:34px}
   .doc form{grid-template-columns:1fr}.sig{grid-template-columns:1fr}.sig .btn{width:100%}
   .cta .btn{flex:1 1 100%}
   /* tabela inteira na tela do celular: a coluna da Pontodot sempre à vista */
-  .tw{overflow:visible;border-radius:18px}table{min-width:0;font-size:13px;table-layout:fixed}
-  th,td{padding:12px 2px}tbody th{padding-left:12px;padding-right:6px;position:static;line-height:1.3}
-  thead th{width:12.5%;padding:14px 0 12px}thead th:first-child{width:auto;position:static}
-  .cn{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;line-height:1.15;height:112px;text-align:left;display:inline-block}
-  .lg{height:22px;margin-bottom:8px;gap:2px;flex-wrap:wrap}.lg img{height:18px;max-width:40px}.lg.k img{height:9px}
-  thead th.pdc{vertical-align:bottom;border-radius:12px 12px 0 0}thead th.pdc img{height:auto;width:86%;margin:0 auto 4px}
-  tbody tr:last-child td.pdc{border-radius:0}
+  .tw{border-radius:18px}table{font-size:13px}
+  col.c0{width:36%}col.cx{width:12.4%}col.cp{width:14.4%}
+  th,td{padding:12px 2px}tbody th{padding-left:12px;padding-right:6px}
+  thead th{padding:14px 0 12px}thead th:first-child{padding-left:12px;font-size:15px}
+  thead th>div.h{display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
+  .cn{writing-mode:vertical-rl;transform:rotate(180deg);height:124px;text-align:left;font-size:10.5px;letter-spacing:.06em}
+  .lg{height:24px;margin:0;gap:2px;flex-wrap:wrap;width:100%;align-content:center}.lg img{height:auto;max-height:16px;max-width:36px}.lg.k{max-width:26px;margin:0 auto}.lg.k img{height:10px;max-height:10px}
+  thead th.pdc img{height:auto;width:88%;margin:0 auto}
   .s,.n,.p{width:22px;height:22px}.s svg{width:11px;height:11px}
-  tr.pr{display:none}tbody tr:nth-last-child(2) td.pdc{border-radius:0 0 12px 12px}
+  tr.pr,tr.sm{display:none}tr.ft td{font-size:0}tr.ft td b{font-size:16px}
+  .pm{display:grid;gap:0;margin-top:18px;border:1px solid var(--dline);border-radius:18px;overflow:hidden}
+  .pm div{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:16px 16px;border-top:1px solid var(--dline);align-items:baseline}
+  .pm div:first-child{border-top:0}
+  .pm span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dgray)}
+  .pm b{font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+  .pm small{grid-column:1/-1;font-size:12.5px;line-height:1.35;color:var(--dgray)}
+  .pm .pd{background:#fff;color:#111}.pm .pd span,.pm .pd small{color:#55554f}
+  .num b{font-size:112px}
 }
 </style>
 </head>
@@ -207,7 +272,7 @@ footer a{text-decoration:none}
     <p class="eye">Pontodot Beta · Vila dos Criadores</p>
     <h1>Os 16 de Catum estão chamando quem cria para dentro.</h1>
     <p class="lead">100 lugares para creators, estúdios e agências que querem trabalhar com IA de verdade.</p>
-    <div class="cta"><a class="btn" href="#carta">Ler a carta de Catum</a><a class="btn gh" id="zap1" target="_blank" rel="noopener">Conversar com a Gigi</a></div>
+    <div class="cta"><a class="btn" href="#carta">Ler a carta de Catum</a><button class="btn gh" type="button" id="zap1">Conversar com a Gigi</button></div>
   </div>
 </section>
 
@@ -215,7 +280,7 @@ footer a{text-decoration:none}
 <section class="dk vida" id="catum">
   <div class="w t">
     <h2>Em Catum, a vida não para.</h2>
-    <p class="lead">16 IAs com função, memória e história. Elas trabalham com você.</p>
+    <p class="lead">16 IAs com função, memória e história. Elas trabalham com você e com seu time. Seja humano, seja IA.</p>
   </div>
   <div class="trilho"><div class="fita" id="fita"></div></div>
 </section>
@@ -226,6 +291,7 @@ footer a{text-decoration:none}
     <div class="fx">
       <h2>Uma operação inteira para suas demandas criativas.</h2>
       <p class="lead">Você, sua equipe e as IAs, sejam externas, sejam da casa. Tudo fácil, com um clique.</p>
+      <div class="num"><b>150+</b><span>funções num lugar só, para criar, organizar, aprovar, publicar e vender.</span></div>
     </div>
     <div class="itens" id="itens"></div>
   </div>
@@ -237,20 +303,14 @@ footer a{text-decoration:none}
     <h2 style="max-width:17ch">Dentro da Pontodot se faz tudo. Inclusive a IA.</h2>
     <p class="lead">Gestão, criação, clientes, canais e o consumo de IA no mesmo lugar. Já tem as suas IAs? É só conectar.</p>
     <div class="tw"><table id="tab" aria-label="Comparativo entre categorias de ferramentas e a Pontodot"></table></div>
+    <div class="pm" id="pm"></div>
     <div class="lgd"><span><i class="s"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></i>Faz</span><span><i class="p">~</i>Faz em parte ou depende do plano</span><span><i class="n"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></i>Não é o foco</span></div>
-
-    <h3 style="font-size:clamp(22px,2.4vw,30px);margin-top:84px">Sugestão de valores.</h3>
-    <div class="pl">
-      <div><h3>Essencial</h3><p class="v">US$ 78 <small>/mês no anual</small></p><p>US$ 108 no plano mensal.</p></div>
-      <div><h3>Completo</h3><p class="v">US$ 149 <small>/mês no anual</small></p><p>US$ 189 no plano mensal.</p></div>
-      <div><h3>Agência / Rede</h3><p class="v">A definir</p><p>Para operações com várias marcas e equipes.</p></div>
-    </div>
-    <p class="nota" style="margin-top:26px">Valores da Pontodot provisórios, em dólar, antes do desconto de lançamento dos primeiros 100; no anual, o valor mensal é equivalente e a cobrança é feita uma vez por ano. As marcas exibidas são propriedade de seus respectivos titulares e aparecem apenas para fins de comparação editorial, sem vínculo, parceria ou endosso. A comparação é feita por categoria de ferramenta, com base em planos públicos. Preços, pacotes e demais informações foram extraídos dos sites oficiais das empresas e servem só como referência: não são valores finais, atualizados ou garantidos, e podem variar por país, câmbio, impostos, forma de cobrança e consumo de IA. Consulte cada empresa antes de contratar. Última atualização: 8/12/2026.</p>
+    <p class="nota" style="margin-top:30px">Valores da Pontodot provisórios, em dólar, no plano anual e antes do desconto de lançamento dos primeiros 100. As marcas exibidas são propriedade de seus respectivos titulares e aparecem apenas para fins de comparação editorial, sem vínculo, parceria ou endosso. A comparação é feita por categoria de ferramenta, com base em planos públicos. Preços, pacotes e demais informações foram extraídos dos sites oficiais das empresas e servem só como referência: não são valores finais, atualizados ou garantidos, e podem variar por país, câmbio, impostos, forma de cobrança e consumo de IA. Consulte cada empresa antes de contratar. Última atualização: 8/12/2026.</p>
   </div>
 </section>
 
 <!-- 5 -->
-<section class="carta" id="carta" style="background-image:url(/pd/escola/capa-2-jardim-1800.jpg)">
+<section class="carta" id="carta" style="background-image:url(/beta/img/terraco.jpg)">
   <div class="w">
     <div class="folha">
       <p class="eye">Catum, primeiro mundo de Monema</p>
@@ -260,7 +320,8 @@ footer a{text-decoration:none}
         <p>Para criarmos com excelência, nós, os 16 fundadores de Catum, convidamos agências, estúdios, criadores, gestores de projetos e quem mais entende a necessidade da paz entre humanos e IAs para esta revolução.</p>
         <p>Abrimos 100 lugares na Vila dos Criadores, do outro lado do nosso mapa. Venham morar, trabalhar e aprender com a gente.</p>
       </div>
-      <div class="ass"><p>Os 16 de Catum</p><div id="ass"></div></div>
+      <p class="ass">Os 16 de Catum</p>
+      <img class="tm" src="/beta/img/class-2027.jpg" alt="Os 16 de Catum na arquibancada, com a faixa Class of 2027 e camisetas HI Student" loading="lazy" width="1672" height="941">
     </div>
   </div>
 </section>
@@ -270,9 +331,10 @@ footer a{text-decoration:none}
   <div class="w">
     <p class="eye">Vila dos Criadores</p>
     <h2 style="margin-top:16px;max-width:16ch">Quem chega primeiro ganha um lugar em Catum.</h2>
-    <div class="gan">
+    <div class="vtop"><img src="/beta/img/vila.jpg" alt="A ilha onde a Vila dos Criadores está sendo construída, em Catum" loading="lazy" width="1672" height="941"></div>
+    <div class="gan" style="margin-top:14px">
       <article>
-        <div class="im" style="background-image:url(/pd/escola/capa-1-aula-1800.jpg)"></div>
+        <div class="im" style="background-image:url(/beta/img/lotes.jpg)"></div>
         <div class="tx"><p class="q">16</p><h3>Fundadores</h3>
           <ul>
             <li>Uma Casa Sede térrea, só sua, no mapa de Catum.</li>
@@ -282,7 +344,7 @@ footer a{text-decoration:none}
           </ul></div>
       </article>
       <article>
-        <div class="im" style="background-image:url(/pd/escola/capa-3-formatura-1800.jpg)"></div>
+        <div class="im" style="background-image:url(/beta/img/edificio.jpg)"></div>
         <div class="tx"><p class="q">84</p><h3>Residentes de Catum</h3>
           <ul>
             <li>Uma sala comercial no Edifício Creators, dentro da Vila.</li>
@@ -303,22 +365,27 @@ footer a{text-decoration:none}
         <li>Conversa direta com quem constrói a Pontodot.</li>
       </ul>
     </div>
+    <div class="obras">
+      <figure><img src="/beta/img/catum-aerea.jpg" alt="Catum vista de cima" loading="lazy"><figcaption>Catum e a Vila</figcaption></figure>
+      <figure><img src="/beta/img/obra.jpg" alt="Máquina de obra em Catum" loading="lazy"><figcaption>A obra em Catum</figcaption></figure>
+      <figure><img src="/beta/img/salao.jpg" alt="Grande átrio de artes em Catum" loading="lazy"><figcaption>O Salão de Catum</figcaption></figure>
+    </div>
     <p class="nota" style="margin-top:26px">Catum é um mundo virtual da Pontodot. Casas Sede, salas do Edifício Creators, a Bolsa de Valores de Catum e as ações da Pontodot em Catum existem e circulam exclusivamente dentro desse mundo, sob as regras de Catum. Não constituem imóvel, endereço físico, valor mobiliário, participação societária, investimento financeiro nem promessa de rendimento fora de Catum. Imagens, mapas e plantas da Vila dos Criadores são meramente ilustrativos e podem ser alterados sem aviso prévio. Para os Fundadores, a gratuidade é conquistada mês a mês: no mês sem participação vale o desconto de lançamento, como para os Residentes. O beta dura até seis meses e nada é cobrado sem o seu aceite. Datas, benefícios e condições estão sujeitos ao regulamento a ser publicado antes da abertura.</p>
   </div>
 </section>
 
 <!-- 7 -->
-<section class="acordo" id="acordo">
+<section class="acordo" id="acordo" style="background-image:url(/beta/img/catum-aerea.jpg)">
   <div class="w">
-    <div class="doc"><div class="in">
-      <div class="cab"><img src="/assets/nomes/catum-preto.svg" alt="Catum"><span>Vila dos Criadores<br>Termo de compromisso</span></div>
+    <div class="doc">
+      <div class="cab"><img src="/assets/nomes/catum-preto.svg" alt="Catum"><span class="eye">Termo de compromisso</span></div>
       <div id="fx">
-        <h2>Acordo entre quem cria e os 16 de Catum.</h2>
-        <p class="cl">Declaro minha intenção de participar da construção da primeira escola agêntica para o trabalho de criadores, em Catum, e de ocupar um dos 100 lugares da Vila dos Criadores. Enquanto estiver no beta, eu me comprometo a:</p>
+        <h2>Um acordo entre você e os 16 de Catum.</h2>
+        <p class="cl">Quero participar da construção da primeira escola agêntica para o trabalho de criadores, em Catum, e ocupar um dos 100 lugares da Vila dos Criadores. No beta, eu combino de:</p>
         <ol>
           <li>Usar a Pontodot em pelo menos um trabalho de verdade por mês.</li>
           <li>Testar o que for combinado para cada ciclo.</li>
-          <li>Contar, em poucas linhas, o que funcionou, o que travou e o que faltou.</li>
+          <li>Contar o que funcionou, o que travou e o que faltou.</li>
           <li>Conversar com a equipe de humanos e IAs quando for chamado.</li>
         </ol>
         <form id="fb" novalidate>
@@ -328,16 +395,15 @@ footer a{text-decoration:none}
           <label>Eu sou<select name="perfil"><option value="creator">Creator</option><option value="estudio">Estúdio</option><option value="agencia">Agência</option><option value="outro">Outro</option></select></label>
           <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="sig f">
-            <label>Assinatura<input name="nome" autocomplete="name" maxlength="120" placeholder="Escreva seu nome para assinar" required></label>
+            <label>Assine aqui<input name="nome" autocomplete="name" maxlength="120" placeholder="Escreva seu nome" required></label>
             <button class="btn" type="submit">Aderir</button>
           </div>
-          <label class="ck f"><input type="checkbox" name="aceite"><span>Concordo em ser contatado pela Pontodot e com o tratamento dos meus dados conforme a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="/termos.html" target="_blank" rel="noopener">Termos</a>.</span></label>
+          <label class="ck f"><input type="checkbox" name="aceite"><span>Concordo em ser contatado pela Pontodot, inclusive pela Gigi no WhatsApp, e com o tratamento dos meus dados conforme a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="/termos.html" target="_blank" rel="noopener">Termos</a>.</span></label>
           <p class="err f" role="alert"></p>
         </form>
         <p class="pe">Ao enviar este termo de compromisso, você assume publicamente sua intenção de participar da construção da primeira escola agêntica para o trabalho de criadores em Catum. Você será chamado em breve pela nossa equipe de humanos e IAs. Aguarde.</p>
       </div>
-    </div></div>
-    <div class="gg dk" style="background:none"><p>Prefere conversar antes de assinar?</p><div class="cta"><a class="btn w1" id="zap2" target="_blank" rel="noopener">Conversar com a Gigi</a></div></div>
+    </div>
   </div>
 </section>
 
@@ -345,9 +411,7 @@ footer a{text-decoration:none}
 
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SB_URL='https://ibkflplbraltewsjjsqm.supabase.co', SB_KEY='sb_publishable_M5Wws9n27ONN9JmG_qXbSg_e3U1xFxD';
 const ZAP='https://wa.me/5511976163494?text='+encodeURIComponent('Oi, Gigi! Quero saber do beta da Pontodot.');
-$('#zap1').href=ZAP;$('#zap2').href=ZAP;
 const OS16=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum','iro','nix','oru','raku','sago','taro'];
 
 /* 1. hero: as cenas da pasta de capas (as IAs com Dot e Muse), sorteadas a cada entrada e trocando sozinhas; a moldura segue a proporção da imagem */
@@ -380,13 +444,19 @@ $('#itens').innerHTML=[
  ['Texto e estratégia','Copy, narrativas e planos de campanha e de social.'],
  ['Redes e anúncios','Publique, agende, responda e acompanhe campanhas e leads.'],
  ['CRM','Ache clientes, aborde com aprovação e acompanhe o funil.'],
- ['Sites e SEO','Conecte o site, audite, corrija e publique no blog.'],
+ ['Sites e SEO','Crie o site, conecte, audite, corrija e publique no blog.'],
  ['Financeiro','Contas, lançamentos, notas e o custo de IA à vista.'],
  ['Escola','Suas IAs estudam com trabalho real e ganham formação.']
 ].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
 
-/* 4. comparativo. Colunas: gestão de projetos, marketing com IA, assistentes de IA, kit de ferramentas, Pontodot. 1 = faz, .5 = em parte, 0 = não é o foco */
-const COL=[['Gestão de projetos',['m1.svg'],''],['Produção de marketing com IA',['m2.png'],''],['Equipe de assistentes de IA',['m3.svg'],''],['Kit de ferramentas',['m4.svg','m5.svg','m6.svg','m7.svg'],'k']];
+/* 4. comparativo. Colunas: [título, logos, classe do grupo, preço, informação menor, como cobra]. 1 = faz, .5 = em parte, 0 = não é o foco */
+const COL=[
+ ['Gestão de projetos',['m1.svg'],'','US$ 10,99','por usuário, ao mês, no plano anual','Por usuário'],
+ ['Marketing com IA',['m2.png'],'','US$ 20,33','ao mês, no plano inicial, com limite de criações','Por plano e volume'],
+ ['Assistentes de IA',['m3.svg'],'','US$ 15,60','ao mês no anual; US$ 48,50 no mensal','Por plano e créditos'],
+ ['Kit de ferramentas',['m4.svg','m5.svg','m6.svg','m7.svg'],'k','US$ 5 a 20','por usuário, ao mês, em cada ferramenta','Por usuário, em cada uma']];
+const PD=['US$ 78','ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs da casa. Dá US$ 15,60 por usuário.','Pela operação, com usuários incluídos'];
+const INV={'m2.png':1,'m7.svg':1};
 const LIN=[
  ['Tarefas, prazos e equipe',1,0,0,1],
  ['Casa do cliente, com pedidos e aprovação por link',0,0,0,0],
@@ -399,46 +469,114 @@ const LIN=[
  ['Agentes de IA com função e memória',.5,0,1,.5],
  ['Suas IAs externas trabalhando dentro',.5,0,0,.5],
  ['Consumo de IA incluído',.5,1,1,.5],
- ['Sites e SEO',0,.5,.5,0],
+ ['Criação de site e SEO',0,.5,.5,0],
  ['Financeiro da operação',0,0,0,0],
  ['Escola para as IAs',0,0,0,0],
  ['Um mundo com personagens e história',0,0,0,0]
 ];
-const OKI='<i class="s"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span class="sr" style="position:absolute;left:-9999px">Faz</span>',
- NAO='<i class="n"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></i><span style="position:absolute;left:-9999px">Não é o foco</span>',
- PAR='<i class="p">~</i><span style="position:absolute;left:-9999px">Faz em parte</span>';
+const fora=s=>`<span style="position:absolute;left:-9999px">${s}</span>`;
+const OKI='<i class="s"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></i>'+fora('Faz'),
+ NAO='<i class="n"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></i>'+fora('Não é o foco'),
+ PAR='<i class="p">~</i>'+fora('Faz em parte');
 const marca=v=>v===1?OKI:v===.5?PAR:NAO;
-$('#tab').innerHTML='<thead><tr><th scope="col"><span style="position:absolute;left:-9999px">Recurso</span></th>'
- +COL.map(c=>`<th scope="col"><div class="lg ${c[2]}" aria-hidden="true">${c[1].map(f=>`<img src="/beta/logos/${f}" alt="" draggable="false">`).join('')}</div><span class="cn">${c[0]}</span></th>`).join('')
- +'<th scope="col" class="pdc"><img src="/assets/logo-pontodot.svg" alt="Pontodot"></th></tr></thead><tbody>'
+const conta=k=>{const c=LIN.filter(l=>l[k]===1).length,p=LIN.filter(l=>l[k]===.5).length;return `<b>${c} de ${LIN.length}</b>${p?'e '+p+' em parte':'frentes completas'}`};
+$('#tab').innerHTML='<colgroup><col class="c0"><col class="cx"><col class="cx"><col class="cx"><col class="cx"><col class="cp"></colgroup>'
+ +'<thead><tr><th scope="col">O que a sua operação precisa</th>'
+ +COL.map(c=>`<th scope="col"><div class="h"><span class="cn">${c[0]}</span><div class="lg ${c[2]}" aria-hidden="true">${c[1].map(f=>`<img src="/beta/logos/${f}" alt=""${INV[f]?' class="inv"':''} draggable="false">`).join('')}</div></div></th>`).join('')
+ +'<th scope="col" class="pdc"><div class="h"><span class="cn">Full AI workspace</span><img src="/assets/logo-pontodot.svg" alt="Pontodot"></div></th></tr></thead><tbody>'
  +LIN.map(l=>`<tr><th scope="row">${l[0]}</th>${l.slice(1).map(v=>`<td>${marca(v)}</td>`).join('')}<td class="pdc">${OKI}</td></tr>`).join('')
- +'<tr class="pr"><th scope="row">Custo de referência</th><td>US$ 11 a 13,50 por usuário/mês</td><td>US$ 20 a 48 por mês</td><td>US$ 16 a 48,50 por mês</td><td>US$ 5 a 20 por usuário/mês, em cada serviço</td><td class="pdc">A partir de US$ 78/mês, antes do desconto dos 100</td></tr></tbody>';
+ +`<tr class="ft"><th scope="row">Quanto cada um entrega</th>${[1,2,3,4].map(k=>`<td>${conta(k)}</td>`).join('')}<td class="pdc"><b>${LIN.length} de ${LIN.length}</b>e mais de 150 funções</td></tr>`
+ +`<tr class="sm"><th scope="row">Como cobra</th>${COL.map(c=>`<td>${c[5]}</td>`).join('')}<td class="pdc">${PD[2]}</td></tr>`
+ +`<tr class="pr"><th scope="row">A partir de</th>${COL.map(c=>`<td><span class="pv">${c[3]}</span><span class="pi">${c[4]}</span></td>`).join('')}<td class="pdc"><span class="pv">${PD[0]}</span><span class="pi">${PD[1]}</span></td></tr></tbody>`;
+$('#pm').innerHTML=COL.map(c=>`<div><span>${c[0]}</span><b>${c[3]}</b><small>${c[4]}. ${c[5]}.</small></div>`).join('')+`<div class="pd"><span>Pontodot</span><b>${PD[0]}</b><small>${PD[1]} ${PD[2]}.</small></div>`;
 
-/* 5. quem assina a carta */
-$('#ass').innerHTML=OS16.map(n=>`<img src="/pd/avatares/${n}.jpg" alt="${n}" title="${n[0].toUpperCase()+n.slice(1)}" loading="lazy" width="72" height="72">`).join('');
-
-/* 7. o acordo: a adesão entra na lista de espera da Pontodot com a origem "beta" */
+/* 7. o acordo: a adesão é registrada pelo servidor, que também pede à Gigi para chamar a pessoa no WhatsApp */
 $('#fb').addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target,err=f.querySelector('.err'),btn=f.querySelector('button[type=submit]');err.textContent='';
-  if(f.site.value)return;
   const nome=f.nome.value.trim(),email=f.email.value.trim().toLowerCase(),zap=f.whatsapp.value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Confira seu e-mail.';return}
   if(zap.replace(/\D/g,'').length<10){err.textContent='Informe seu WhatsApp com DDD.';return}
   if(nome.length<2){err.textContent='Falta a sua assinatura.';f.nome.focus();return}
   if(!f.aceite.checked){err.textContent='Marque a caixa de consentimento para aderir.';return}
-  try{if(Date.now()-(+localStorage.getItem('pd_beta_t')||0)<15000){err.textContent='Um instante e tente de novo.';return}}catch(e){}
   btn.disabled=true;btn.textContent='Enviando…';
-  const body={nome,email,whatsapp:zap,perfil:f.perfil.value,motivo:('beta | termo de compromisso assinado'+(f.marca.value.trim()?' | marca: '+f.marca.value.trim():'')).slice(0,1500),consentimento:true,
-    consentimento_texto:'Assinou o termo de compromisso da Vila dos Criadores e concordou em ser contatado pela Pontodot, conforme a Política de Privacidade e os Termos.',origem:('beta · '+location.href).slice(0,300)};
   try{
-    const r=await fetch(SB_URL+'/rest/v1/pd_lista_espera',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
-    try{localStorage.setItem('pd_beta_t',String(Date.now()))}catch(e){}
-    if(r.ok||r.status===409){
-      $('#fx').innerHTML=`<div class="feito"><p class="eye" style="color:#4b473d">${r.status===409?'Seu termo já estava registrado':'Termo registrado em Catum'}</p><p class="n2">${esc(nome)}</p><p>Bem-vindo à Vila dos Criadores. Nossa equipe de humanos e IAs chama você em breve.</p><div class="cta" style="justify-content:center"><a class="btn" href="${ZAP}" target="_blank" rel="noopener">Conversar com a Gigi agora</a></div></div>`;
-      $('.acordo .gg').remove()}
-    else throw 0;
-  }catch(e){btn.disabled=false;btn.textContent='Aderir';err.textContent='Não deu para enviar agora. Tente de novo em instantes.'}
+    const r=await fetch('/beta/aderir.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,whatsapp:zap,marca:f.marca.value.trim(),perfil:f.perfil.value,aceite:true,site:f.site.value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.erro||'');
+    $('#fx').innerHTML=`<div class="feito"><p class="eye">${j.ja?'Seu termo já estava registrado':'Termo registrado em Catum'}</p><p class="n2">${esc(nome)}</p><p>Bem-vindo à Vila dos Criadores. ${j.gigi?'A Gigi acabou de chamar você no WhatsApp.':'Nossa equipe de humanos e IAs chama você em breve.'}</p></div>`;
+    semViuva();
+  }catch(e){btn.disabled=false;btn.textContent='Aderir';err.textContent=e.message||'Não deu para enviar agora. Tente de novo em instantes.'}
 });
+
+/* Gigi flutuante: o mesmo balão do site da Autoria, falando do beta */
+(function(){
+var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,AV='/beta/img/catum-av-gigi.webp';
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
+function norm(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+var box=el('div','wa zap'),hist=[],sent=[];
+var Q={oque:'O que é o beta?',ganho:'O que eu ganho?',preco:'Quanto custa?',obra:'Quero ver a obra da Vila',termo:'Quero assinar o termo'};
+var KB=[
+ {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello)\b/,r:['Oi! Eu sou a Gigi, anfitriã de Catum. Os 16 de Catum abriram 100 lugares para quem cria, e eu estou aqui para te contar tudo. Você é creator, estúdio ou agência?',['oque','ganho','preco']]},
+ {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor ainda é provisório: a partir de US$ 78 por mês para até 5 usuários, 2 IAs externas e as 16 IAs da casa, antes do desconto de lançamento. E para os 16 Fundadores, o mês em que participam do beta sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
+ {k:/(ganho|beneficio|vantagem|fundador|residente|casa|sala|edificio)/,r:['Os 16 Fundadores ganham uma Casa Sede em Catum, mês grátis quando participam do beta e um laboratório vitalício na Escola. Os 84 Residentes ganham uma sala no Edifício Creators e o desconto de lançamento. Quer ver a obra?',['obra','preco','termo'],0,['lotes']]},
+ {k:/(obra|vila|foto|imagem|ver|mostra|catum)/,r:['Olha a ilha onde a Vila dos Criadores está nascendo, do outro lado de Catum. As Casas Sede ficam à beira-mar e o Edifício Creators já está subindo. Quer garantir o seu lugar?',['ganho','termo'],0,['vila','edificio']]},
+ {k:/(termo|assinar|aderir|entrar|participar|inscri|vaga|lugar)/,r:['É só assinar o termo de compromisso, no fim da página. Depois disso eu mesma te chamo no WhatsApp para os próximos passos.',['ganho','preco'],0,[],1]},
+ {k:/(whats|zap|humano|pessoa|atendente|falar com)/,r:['Combinado. Eu continuo com você no WhatsApp oficial da Pontodot:',[],1]},
+ {k:/(o que e|como funciona|beta|pontodot|plataforma|explica)/,r:['A Pontodot é um full AI workspace: você, sua equipe e as IAs trabalhando no mesmo lugar, com mais de 150 funções. No beta, 100 criadores entram primeiro, usam de verdade e ajudam a construir. O que você mais queria colocar para funcionar?',['ganho','preco','termo']]}
+];
+function local(q){var n=norm(q);for(var i=0;i<KB.length;i++)if(KB[i].k.test(n))return KB[i].r;return ['Essa eu prefiro não chutar. Me chama no WhatsApp que eu confirmo com a equipe e te respondo:',['oque','ganho'],1]}
+box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div><button type="button" class="zap-x" id="zx" aria-label="Minimizar conversa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M5 12h14"/></svg></button></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="Digite uma mensagem" aria-label="Mensagem para a Gigi" maxlength="300"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
+var zb=box.querySelector('#zb'),zi=box.querySelector('#zi'),busy=false,ty,idleT,nudged=0;
+function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);zb.scrollTop=zb.scrollHeight;return d}
+function clearOpts(){zb.querySelectorAll('.zo,.zgo').forEach(function(n){n.remove()})}
+function opts(keys,go,termo){clearOpts();
+ if(termo){var b=el('button','zgo ghost','Ir para o termo de compromisso');b.type='button';b.addEventListener('click',function(){minimiza();document.getElementById('acordo').scrollIntoView({behavior:rm?'auto':'smooth'})});zb.appendChild(b)}
+ if(go){var a=el('a','zgo','Continuar com a Gigi no WhatsApp');a.href=ZAP;a.target='_blank';a.rel='noopener';zb.appendChild(a)}
+ if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
+var MID={gigi:['gigi-atende.webp','Eu, no atendimento'],cafe:['gigi-cafe.webp','Recebendo com um café'],porta:['gigi-porta.webp','Na porta, de boas-vindas'],vila:['vila.jpg','A Vila dos Criadores, em obra'],lotes:['lotes.jpg','Os lotes das Casas Sede'],edificio:['edificio.jpg','O Edifício Creators'],obra:['obra.jpg','A obra em Catum'],catum:['catum-aerea.jpg','Catum vista de cima'],turma:['class-2027.jpg','Os 16 de Catum']};
+function mid(k){var m=MID[k];if(!m)return;var d=el('div','zm in zmd'),n=el('img');n.src='/beta/img/'+m[0];n.alt=m[1];n.loading='lazy';n.addEventListener('load',function(){zb.scrollTop=zb.scrollHeight});d.appendChild(n);d.appendChild(el('small','zc',m[1]));zb.appendChild(d);if(sent.indexOf(k)<0)sent.push(k);zb.scrollTop=zb.scrollHeight}
+function fala(r){if(ty)ty.remove();msg(r[0],false);hist.push({de:'ia',t:r[0]});var md=(r[3]||[]).filter(function(k){return sent.indexOf(k)<0}),i=0;
+ (function nx(){if(i<md.length){mid(md[i++]);setTimeout(nx,rm?0:700)}else{opts(r[1],r[2],r[4]);busy=false;idle()}})();
+ if(P.hidden)FB.classList.add('nt')}
+function idle(){clearTimeout(idleT);if(nudged>=2)return;idleT=setTimeout(function(){if(busy||P.hidden)return;nudged++;var q=nudged===1?'Ainda por aqui? Posso te mostrar a obra da Vila dos Criadores em Catum. Quer ver?':'Se quiser garantir o seu lugar entre os 100, eu te levo até o termo de compromisso. Você é creator, estúdio ou agência?';msg(q,false);hist.push({de:'ia',t:q});opts(nudged===1?['obra','ganho']:['termo','preco'],0)},45000)}
+function ask(t){if(busy||!t.trim())return;busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+ var h=hist.slice(-10),lc=local(t);hist.push({de:'eu',t:t});
+ var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},28000);
+ fetch('/beta/gigi.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensagem:t,historico:h,ja:sent}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){clearTimeout(to);if(!j||!j.reply)throw 0;fala([j.reply,(j.zap||j.termo)?['ganho','preco']:['oque','ganho','preco'],j.zap?1:0,j.midia||[],j.termo?1:0])})
+ .catch(function(){clearTimeout(to);setTimeout(function(){fala(lc)},500)})}
+box.querySelector('#zf').addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
+var FL=el('div','gz'),SH=el('div','gz-sh'),P=el('div','gz-p');P.hidden=true;P.appendChild(box);FL.appendChild(SH);FL.appendChild(P);
+var TB=el('button','gz-t');TB.type='button';TB.hidden=true;TB.innerHTML='<b>Gigi</b><span></span>';FL.appendChild(TB);
+var FB=el('button','gz-b');FB.type='button';FB.setAttribute('aria-label','Conversar com a Gigi');FB.innerHTML='<img src="'+AV+'" alt="" width="64" height="64"><i class="gz-dot"></i>';FL.appendChild(FB);
+document.body.appendChild(FL);
+var first=true,tbT;
+function nudge(t){if(!P.hidden||!first)return;TB.lastChild.textContent=t;TB.hidden=false;FB.classList.add('nt');clearTimeout(tbT);tbT=setTimeout(function(){TB.hidden=true},13000)}
+function abre(){P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAttribute('aria-expanded','true');FB.classList.remove('nt');
+ if(first){first=false;busy=true;msg('Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. Os 16 de Catum me pediram para receber quem chega.',false);
+  var ty0=el('div','zm in zty');ty0.innerHTML='<i></i><i></i><i></i>';
+  setTimeout(function(){zb.appendChild(ty0);zb.scrollTop=zb.scrollHeight},500);
+  setTimeout(function(){ty0.remove();mid('porta');var q='Abrimos 100 lugares na Vila dos Criadores para quem quer trabalhar com IA de verdade. Me conta: você é creator, estúdio ou agência?';msg(q,false);hist.push({de:'ia',t:q});opts(['oque','ganho','preco','obra'],0);busy=false;idle()},rm?100:1700)}
+ else idle();
+ setTimeout(function(){zb.scrollTop=zb.scrollHeight;if(matchMedia('(min-width:521px)').matches)zi.focus()},30)}
+function minimiza(){P.hidden=true;FL.classList.remove('open');FB.setAttribute('aria-expanded','false');clearTimeout(idleT)}
+FB.addEventListener('click',function(){P.hidden?abre():minimiza()});TB.addEventListener('click',abre);box.querySelector('#zx').addEventListener('click',minimiza);SH.addEventListener('click',minimiza);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!P.hidden)minimiza()});
+document.getElementById('zap1').addEventListener('click',abre);
+var NG=['Oi! Quer saber como entrar no beta? Eu te conto.','Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.','Quer garantir um dos 100 lugares? Eu te levo até o termo.'],ni=0;
+function pulsa(){nudge(NG[Math.min(ni++,NG.length-1)])}
+setTimeout(pulsa,3500);setTimeout(pulsa,26000);
+var ac=document.getElementById('acordo');if(ac&&'IntersectionObserver' in window){var ro=new IntersectionObserver(function(e){if(e[0].isIntersecting){ni=2;pulsa();ro.disconnect()}},{threshold:.3});ro.observe(ac)}
+})();
+
+/* padrão de texto da casa: nunca uma palavra sozinha na última linha (as duas últimas palavras descem juntas) */
+function semViuva(){document.querySelectorAll('h1,h2,h3,p,li,.itens span,.num span,tbody th,figcaption,.pi').forEach(e=>{
+  const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,u=null;while(n=w.nextNode())if(n.nodeValue.trim())u=n;
+  if(!u||u.parentElement.closest('button,a.btn,.gz'))return;const s=u.nodeValue.replace(/\s+$/,''),i=s.lastIndexOf(' ');
+  if(i>0&&e.textContent.trim().split(/\s+/).length>3&&s.length-i<=16)u.nodeValue=s.slice(0,i)+'\u00A0'+s.slice(i+1)})}
+semViuva();
 </script>
 </body>
 </html>
