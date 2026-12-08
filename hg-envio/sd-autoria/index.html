@@ -619,6 +619,13 @@ p,li,.sub,.cat-t{text-wrap:pretty}
 @media(max-width:900px){
 .quem figure{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}.quem figure img{width:100vw;max-width:none}
 .grp .sd-conexoes{margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;width:100vw;max-width:none!important;border-radius:0}}
+
+/* v14 */
+.hero.playing .top,.hero.playing .badge,.hero.playing .back{opacity:0!important;pointer-events:none;visibility:hidden}
+.hero.playing .hbody{visibility:hidden}
+.hero .vfade{position:absolute;inset:0;background:#000;opacity:0;z-index:7;pointer-events:none;transition:opacity .9s ease}
+.hero.fading .vfade{opacity:1}
+.hero.fading video::-webkit-media-controls{display:none!important}
 </style>
 </head>
 <body>
@@ -641,6 +648,7 @@ p,li,.sub,.cat-t{text-wrap:pretty}
    <button class="btn nb" id="play" type="button" aria-label="Assistir ao filme com som, 35 segundos"><i></i>Assistir ao filme · 35 s</button>
   </div>
  </div>
+ <div class="vfade" aria-hidden="true"></div>
  <div class="vend" id="vend">
   <button class="lk" type="button" id="again">Rever o filme</button></div>
 </header>
@@ -851,8 +859,9 @@ function back(){started=false;hv.pause();hv.controls=false;hv.muted=true;hv.loop
 $('#play').addEventListener('click',function(){go();track('filme_play')});
 $('#again').addEventListener('click',go);
 $('#back').addEventListener('click',back);
-function toSala(){var t=document.getElementById('sala');if(!t)return;var fsEl=document.fullscreenElement||document.webkitFullscreenElement;var go2=function(){setTimeout(function(){t.scrollIntoView({block:'start',behavior:rm?'auto':'smooth'})},350)};if(fsEl&&document.exitFullscreen){document.exitFullscreen().then(go2).catch(go2)}else if(hv.webkitDisplayingFullscreen&&hv.webkitExitFullscreen){hv.webkitExitFullscreen();go2()}else go2()}
-hv.addEventListener('ended',function(){vend.classList.add('on');track('filme_fim');toSala()});
+function toSala(){var t=document.getElementById('sala');if(!t)return;hv.controls=false;var fsEl=document.fullscreenElement||document.webkitFullscreenElement;try{if(fsEl&&document.exitFullscreen)document.exitFullscreen();else if(hv.webkitDisplayingFullscreen&&hv.webkitExitFullscreen)hv.webkitExitFullscreen()}catch(e){}
+hero.classList.add('fading');setTimeout(function(){t.scrollIntoView({block:'start',behavior:'auto'});setTimeout(function(){hero.classList.remove('fading','playing');started=false;hv.muted=true;hv.loop=true;hv.currentTime=0;vend.classList.remove('on')},500)},rm?50:950)}
+hv.addEventListener('ended',function(){track('filme_fim');toSala()});
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!started&&!rm){e[0].isIntersecting?hv.play().catch(function(){}):hv.pause()}else if(started&&!e[0].isIntersecting){hv.pause()}},{threshold:.2}).observe(stage)}
 /* 1.500 */
 var rv=$('#rv');
