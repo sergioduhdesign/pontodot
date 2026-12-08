@@ -131,6 +131,7 @@ function mcpChamarCliente($nome, $args, $p, $nivel, $ferr) {
     $A = mcpAssuntosCliente();
     $le = function ($assunto, $lim, $extra = '') use ($A, $cid) {
         [$tab, $cols, $ord] = $A[$assunto]; $col = $assunto === 'crm' ? 'carteira_id' : 'client_id';
+        if ($assunto === 'aprovacoes') $extra .= '&interno=not.is.true&share_token=not.is.null';   // lote interno da agência não é do cliente
         $r = sd_supabase('/rest/v1/' . $tab . '?' . $col . '=eq.' . $cid . '&select=' . rawurlencode($cols) . ($ord ? '&order=' . $ord : '') . $extra . '&limit=' . $lim);
         return ($r['code'] ?? 500) < 300 ? (array)$r['body'] : [];
     };

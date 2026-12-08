@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="/pd-tema.js?v=650"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0C0B">
+<title>Painel do cliente · Pontodot</title>
+<link rel="icon" href="assets/icon-pwa.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0B0C0B;--card:rgba(255,255,255,.045);--tx:rgba(255,255,255,.92);--mut:rgba(255,255,255,.55);--lin:rgba(255,255,255,.16);--acc:#fff;--acc-tx:#0B0C0B;--ok:#2fb36d;--verm:#DB2777;--ouro:#D97706;--r:18px;--veu:rgba(11,12,11,.5);--in:rgba(255,255,255,.06)}
+:root[data-theme=light]{--bg:#F6F5F1;--card:#fff;--tx:#1A1B1E;--mut:rgba(26,27,30,.58);--lin:rgba(26,27,30,.14);--acc:#1A1B1E;--acc-tx:#fff;--ok:#16a34a;--veu:rgba(246,245,241,.7);--in:rgba(26,27,30,.04)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html.emb,html.emb body{background:transparent!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+b{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;transition:background-color .2s,opacity .2s,transform .15s}
+button:active:not(:disabled){transform:scale(.97)}
+input,select,textarea{font:inherit;color:inherit}
+.hid{display:none!important}
+a{color:inherit}
+#porta{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.pcx{background:var(--card);border:1px solid var(--lin);border-radius:var(--r);padding:28px;max-width:380px;width:100%;text-align:center}
+.pcx h2{margin:0 0 6px;font-size:21px;font-weight:600}.pcx p{margin:0 0 16px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.bt{border:0;border-radius:999px;padding:11px 20px;font-weight:600;background:var(--acc);color:var(--acc-tx)}
+.bt.sec{background:transparent;color:var(--tx);border:1px solid var(--lin)}
+.bt.mini{padding:7px 14px;font-size:12.5px}
+.bt:disabled{opacity:.5;cursor:default}
+/* cabeçalho no padrão das ferramentas da PD */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 14px;border-bottom:1px solid var(--lin);background:var(--veu);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.top .fl1{flex:1}.top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}.top .sub{font-size:12px;color:var(--mut);margin-left:2px}
+.btn.i{width:38px;height:38px;border:1px solid var(--lin);border-radius:9px;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+.btn.i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.i:hover{background:rgba(127,127,127,.12)}
+
+.corpo{max-width:1240px;margin:0 auto;padding:18px 16px 70px}
+.quem{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--lin);border-radius:var(--r);background:var(--card);margin-bottom:18px}
+.quem img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--in)}
+.quem .t{font-weight:600}.quem .d{font-size:12.5px;color:var(--mut);line-height:1.4}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid currentColor;margin:2px 4px 0 0;white-space:nowrap}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cc{border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.cc:hover{border-color:var(--mut)}
+.cc .n{font-weight:600;font-size:15.5px}.cc .u{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nota{font-weight:800;line-height:1;letter-spacing:-.02em}
+.h2{margin:22px 0 8px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.card{border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:14px 16px}
+.lin{display:flex;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--lin);border-radius:14px;background:var(--card);margin-bottom:8px;flex-wrap:wrap}
+.lin .m{flex:1;min-width:200px}.lin .m b{display:block;font-size:13.5px}.lin .m a{font-size:11.5px;color:var(--mut);text-decoration:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.f label{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+.f textarea,.f input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--lin);background:var(--in);outline:none;resize:vertical;font-size:14px;line-height:1.4}
+.f textarea:focus,.f input:focus{border-color:var(--mut)}
+.edit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.edit{grid-template-columns:1fr}}
+.pg{border:1px solid var(--lin);border-radius:var(--r);overflow:hidden;background:#fff;position:relative}
+.pg iframe{width:100%;height:72vh;border:0;background:#fff;display:block}
+.pg .ld{position:absolute;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;color:#444;font-size:13px}
+.serp{padding:12px 14px;border-radius:12px;background:#fff;color:#202124;border:1px solid var(--lin)}
+.serp .a{font-size:12px;color:#4d5156;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.serp .b{font-size:18px;line-height:1.25;color:#1a0dab;margin:2px 0}.serp .c{font-size:13px;color:#4d5156;line-height:1.45}
+
+.tg{display:inline-block;font:600 10px/1 system-ui,sans-serif;letter-spacing:.04em;padding:3px 6px;border-radius:5px;background:#1a73e8;color:#fff;vertical-align:middle;margin-right:6px;text-transform:none}.tg.m{background:#5f6368}.tg.x{background:#d93025}
+.vit .serp{position:relative}.serp .b.on,.serp .c.on{outline:2px solid #1a73e8;outline-offset:2px;border-radius:4px}.serp .b.err,.serp .c.err{outline:2px dashed #d93025;outline-offset:2px;border-radius:4px}
+.serp .fav{display:flex;align-items:center;gap:8px;margin-bottom:4px}.serp .fav i{width:22px;height:22px;border-radius:50%;background:#e8eaed;flex:0 0 auto}
+.abaM{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px 10px 0 0;background:#2b2c2f;color:#e8eaed;font:12px system-ui,sans-serif;max-width:280px;margin-top:10px}.abaM i{width:14px;height:14px;border-radius:3px;background:#8ab4f8;flex:0 0 auto}.abaM span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zapM{display:flex;gap:0;border-radius:10px;overflow:hidden;background:#fff;color:#202124;border:1px solid var(--lin);max-width:360px;margin-top:10px;font-family:system-ui,sans-serif}.zapM .im{width:96px;min-height:80px;background:#e8eaed center/cover;flex:0 0 auto}.zapM .tx{padding:8px 10px;min-width:0}.zapM .tx b{display:block;font-size:13px;line-height:1.25}.zapM .tx small{font-size:12px;color:#5f6368;display:block;margin-top:2px;line-height:1.3}
+.vnota{font-size:11.5px;color:var(--mut);margin:6px 0 2px;line-height:1.45}
+.gradeL{display:grid;gap:14px;margin-top:12px}.cardL{border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:14px 16px}.lh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.lnota{display:flex;gap:8px;align-items:center;font-size:26px;font-weight:700}.rot{font-size:10.5px;letter-spacing:.09em;color:var(--mut);margin-bottom:5px}.cardL .par{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.cardL .par{grid-template-columns:1fr}}
+.gradeP{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}.cardP{border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px}
+.alt{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.alt img{width:54px;height:54px;object-fit:cover;border-radius:8px;background:var(--in);flex:0 0 auto}
+.tabela{width:100%;border-collapse:collapse}.tabela td,.tabela th{padding:10px 8px;border-bottom:1px solid var(--lin);vertical-align:top;text-align:left}.tabela th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.risco{text-decoration:line-through;color:var(--mut);font-size:12px;margin-bottom:3px}
+.prog{height:6px;border-radius:6px;background:var(--in);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:var(--acc-tx);padding:10px 18px;border-radius:999px;font-size:13.5px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.mut{color:var(--mut)}.pequeno{font-size:12.5px}
+
+/* caixa branca grande, central, com tudo dentro; abaixo do menu do topo da PD */
+html.emb body{padding:68px 20px 28px}
+.folha{max-width:1240px;margin:0 auto;background:var(--card);border:1px solid var(--lin);border-radius:var(--r);box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+:root[data-theme=light] .folha{background:#fff}
+.folha .top{position:sticky;top:0;background:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 18px;min-height:64px}
+.folha .corpo{max-width:none;margin:0;padding:18px 22px 40px}
+html{scrollbar-width:thin}
+@media(max-width:999px){html.emb body{padding:calc(var(--safe,0px) + 60px) 0 0}.folha{border-radius:0;border:0;box-shadow:none;min-height:100vh}.folha .corpo{padding:14px 12px 60px}}
+.pill.bt0{color:var(--mut)}
+.cod{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--in);border:1px solid var(--lin);border-radius:12px;padding:11px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.cop{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}.cop .cod{flex:1;min-width:0}
+.sel{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--lin);background:var(--in);font-size:14px}
+.aviso{border:1px solid var(--ouro);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;margin-bottom:14px}
+@media(max-width:700px){.cop{flex-direction:column;align-items:stretch}.cop .bt{align-self:flex-start}}
+.pass{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px}
+.pass .card b{display:block;margin-bottom:4px}.pass .card p{margin:0 0 8px;font-size:13px;color:var(--mut);line-height:1.45}
+.niv{display:grid;gap:8px}.niv label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:11px 13px;cursor:pointer}
+.niv input{margin-top:3px}.niv span{font-size:12.5px;color:var(--mut);display:block}
+html.emb body{padding:68px 20px 28px}
+.folha{max-width:1000px;margin:0 auto;background:var(--card);border:1px solid var(--lin);border-radius:var(--r);box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+:root[data-theme=light] .folha{background:#fff}
+.folha .top{position:sticky;top:0;background:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 18px;min-height:64px}
+.folha .corpo{max-width:none;margin:0;padding:18px 22px 40px}
+html{scrollbar-width:thin}
+@media(max-width:999px){html.emb body{padding:calc(var(--safe,0px) + 60px) 0 0}.folha{border-radius:0;border:0;box-shadow:none;min-height:100vh}.folha .corpo{padding:14px 12px 60px}}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.num{border:1px solid var(--lin);border-radius:14px;background:var(--card);padding:14px 16px}.num b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.num span{font-size:12px;color:var(--mut)}
+@media(max-width:700px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pc{border:1px solid var(--lin);border-radius:12px;overflow:hidden;background:var(--card)}.pc i{display:block;aspect-ratio:4/5;background:var(--in) center/cover}.pc span{display:block;padding:7px 9px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lin .m span{font-size:12px;color:var(--mut)}.selm{padding:6px 9px;border-radius:9px;border:1px solid var(--lin);background:var(--in);font-size:12.5px}
+.vazio{font-size:13px;color:var(--mut);padding:4px 0 2px}
+.folha{max-width:1100px}
+@media(max-width:700px){.top .sub{display:none}.top h1{white-space:nowrap}#selCli{max-width:150px}}
+</style>
+</head>
+<body>
+<div id="porta"><div class="pcx"><h2>Painel do cliente</h2><p>Carregando…</p></div></div>
+<div id="app" class="hid">
+  <div class="folha">
+  <div class="top">
+    <button class="btn i" id="btVolta" title="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h1 id="tit">Painel do cliente</h1><span class="sub" id="sub"></span>
+    <span class="fl1"></span><span id="topoAcoes" style="display:flex;gap:8px;align-items:center"></span>
+  </div>
+  <div class="corpo" id="cont"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js?v=seo1"></script>
+<script>
+(function(){
+'use strict';
+try{
+  const R = document.documentElement, emb = self !== top; if (emb) R.classList.add('emb');
+  const sf = new URLSearchParams(location.search).get('safe'); if (sf) R.style.setProperty('--safe', Number(sf) + 'px');
+  const cel = matchMedia('(max-width:999px)').matches;
+  R.setAttribute('data-theme', cel ? 'dark' : 'light');   // desktop: caixa branca; celular (app): escuro
+}catch(e){}
+const $ = s => document.querySelector(s);
+const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+const dia = d => d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
+const Q = new URLSearchParams(location.search);
+let CID = Q.get('cliente') || '', CLIENTES = [], D = null, EQUIPE = false;
+
+async function api(corpo){
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch('/pd-cliente.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || ('Erro ' + r.status));
+  return j;
+}
+function porta(h){ $('#porta').classList.remove('hid'); $('#app').classList.add('hid'); $('#porta').innerHTML = '<div class="pcx">' + h + '</div>'; }
+function fecha(){ try { parent.postMessage({ tipo: 'cpn-fechar' }, '*'); } catch(e){} }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
+const pendente = a => !/aprov|fech|conclu|arquiv/i.test(a.estado || '');
+
+async function boot(){
+  if (!sb) return porta('<h2>Painel do cliente</h2><p>Não consegui carregar.</p>');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return porta('<h2>Entre na PD</h2><p>Esta tela abre com a sua conta da plataforma.</p><button class="bt" onclick="location.href=\'/\'">Ir para a PD</button>');
+  const me = await sb.from('profiles').select('role').eq('id', session.user.id).single();
+  EQUIPE = !!(me.data && ['admin', 'team'].includes(me.data.role));
+  if (EQUIPE) { try { CLIENTES = (await api({ acao: 'clientes' })).clientes || []; } catch(e){} if (!CID && CLIENTES[0]) CID = CLIENTES[0].id; }
+  $('#porta').classList.add('hid'); $('#app').classList.remove('hid'); $('#btVolta').onclick = fecha;
+  carrega();
+}
+async function carrega(){
+  $('#cont').innerHTML = '<div class="vazio">Carregando…</div>';
+  $('#topoAcoes').innerHTML = EQUIPE ? '<select class="selm" id="selCli">' + CLIENTES.map(c => '<option value="' + c.id + '"' + (c.id === CID ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '';
+  if (EQUIPE) $('#selCli').onchange = e => { CID = e.target.value; carrega(); };
+  try { D = await api({ acao: 'painel', client_id: CID }); } catch(e){ $('#cont').innerHTML = '<div class="vazio">' + esc(e.message) + '</div>'; return; }
+  $('#tit').textContent = EQUIPE ? 'Painel do cliente' : 'Meu painel'; $('#sub').textContent = D.cliente.name || '';
+  desenha();
+}
+function desenha(){
+  const pend = D.aprovacoes.filter(pendente), outras = D.aprovacoes.filter(a => !pendente(a)).slice(0, 6);
+  const ativas = D.campanhas.filter(c => c.estado === 'ativa').length;
+  const num = (n, r) => '<div class="num"><b>' + n + '</b><span>' + r + '</span></div>';
+  const sec = (t, h) => '<div class="h2">' + t + '</div>' + h;
+  const vazio = t => '<div class="vazio">' + t + '</div>';
+  const ap = a => '<div class="lin"><div class="m"><b>' + esc(a.titulo || 'Material') + '</b><span>' + esc(a.estado || '') + (a.quando ? ' · ' + dia(a.quando) : '') + (a.tarefa ? ' · ' + esc(a.tarefa) : '') + '</span></div><a class="bt ' + (pendente(a) ? '' : 'sec ') + 'mini" style="text-decoration:none" href="' + esc(a.link) + '" target="_blank" rel="noopener">' + (pendente(a) ? 'Ver e aprovar' : 'Ver') + '</a></div>';
+  const est = ['novo', 'em contato', 'convertido', 'descartado'];
+  const lead = l => '<div class="lin"><div class="m"><b>' + esc(l.nome || 'Sem nome') + '</b><span>' + [l.telefone, l.email, l.campanha_nome, dia(l.recebido_em)].filter(Boolean).map(esc).join(' · ') + '</span></div><select class="selm" data-lead="' + esc(l.id) + '">' + est.map(s => '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>';
+  const fun = Object.entries(D.funil || {});
+  $('#cont').innerHTML =
+    '<div class="nums">' + num(pend.length, 'para aprovar') + num(D.tarefas.length, 'trabalhos em andamento') + num(D.leads.length, 'leads em 30 dias') + num(ativas, 'campanhas ativas') + '</div>' +
+    sec('Para aprovar', pend.length ? pend.map(ap).join('') : vazio('Nada esperando sua aprovação.')) +
+    sec('Em andamento', D.tarefas.length ? D.tarefas.slice(0, 30).map(t => '<div class="lin"><div class="m"><b>' + esc(t.o_que) + '</b><span>' + [t.id, t.produto, t.previsao ? 'previsão ' + dia(t.previsao + 'T12:00:00') : ''].filter(Boolean).map(esc).join(' · ') + '</span></div><span class="pill">' + esc(t.estado) + '</span></div>').join('') : vazio('Nenhum trabalho aberto agora.')) +
+    sec('Leads dos últimos 30 dias', (Object.keys(D.leads_por_campanha || {}).length ? '<div class="bar">' + Object.entries(D.leads_por_campanha).map(([k, v]) => '<span class="pill">' + esc(k) + ': ' + v + '</span>').join('') + '</div>' : '') + (D.leads.length ? D.leads.slice(0, 40).map(lead).join('') : vazio('Nenhum lead no período.'))) +
+    sec('Campanhas', D.campanhas.length ? D.campanhas.map(c => '<div class="lin"><div class="m"><b>' + esc(c.nome || 'Campanha') + '</b><span>' + [c.objetivo, c.ligada_em ? 'no ar desde ' + dia(c.ligada_em) : ''].filter(Boolean).map(esc).join(' · ') + '</span></div><span class="pill">' + esc(c.estado) + '</span></div>').join('') : vazio('Nenhuma campanha lançada pela plataforma ainda.')) +
+    (fun.length ? sec('Funil comercial', '<div class="bar">' + fun.map(([k, v]) => '<span class="pill">' + esc(k) + ': ' + v + '</span>').join('') + '</div>') : '') +
+    (D.pecas.length ? sec('Peças recentes', '<div class="pcs">' + D.pecas.map(p => '<div class="pc"><i' + (p.thumb_url ? ' style="background-image:url(\'' + esc(p.thumb_url) + '\')"' : '') + '></i><span>' + esc(p.nome) + '</span></div>').join('') + '</div>') : '') +
+    (outras.length ? sec('Já aprovados', outras.map(ap).join('')) : '');
+  document.querySelectorAll('[data-lead]').forEach(s => s.onchange = async () => {
+    try { await api({ acao: 'lead', client_id: CID, id: s.dataset.lead, status: s.value }); toast('Lead atualizado.'); } catch(e){ toast(e.message); }
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>
