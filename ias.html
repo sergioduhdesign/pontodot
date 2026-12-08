@@ -101,6 +101,14 @@ html.emb body{padding:68px 20px 28px}
 .folha .corpo{max-width:none;margin:0;padding:18px 22px 40px}
 html{scrollbar-width:thin}
 @media(max-width:999px){html.emb body{padding:calc(var(--safe,0px) + 60px) 0 0}.folha{border-radius:0;border:0;box-shadow:none;min-height:100vh}.folha .corpo{padding:14px 12px 60px}}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.op{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--card)}
+.op:has(input:checked){border-color:var(--tx)}
+.op input{margin:3px 0 0;flex:0 0 auto}.op b{display:block;font-size:14.5px}.op span{display:block;font-size:12.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.passo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--lin)}
+.passo>i{flex:0 0 28px;height:28px;border-radius:50%;border:1px solid var(--lin);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+.passo>div{flex:1;min-width:0}.passo b{display:block;font-weight:500;font-size:14.5px;line-height:1.45;margin:3px 0 8px}.passo .cop{margin-bottom:0}
+.vazio{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -211,37 +219,61 @@ async function vConversas(){
   carrega();
 }
 
+let NOVA = { tipo: 'equipe', app: 'claude' };
 function vNova(){
-  VIEW = 'nova'; topo('Nova chave', 'uma por IA', vLista, '<button class="bt mini" id="btCria">Criar chave</button>');
-  const niv = DADOS.niveis || {}, desc = {
-    consulta: 'Só lê: clientes, tarefas, funil. Não altera nada.',
-    trabalho: 'Trabalha: cria e altera tarefas, comenta, usa arte, copy, SEO e CRM (abordagens ficam em rascunho). Não mexe em pessoas e permissões.',
-    total: 'Liberdade total: tudo do nível Trabalho, mais pessoas, permissões, ferramentas e gravar SEO no site do cliente.' };
+  VIEW = 'nova'; topo('Nova IA', 'três escolhas e pronto', vLista, '<button class="bt mini" id="btCria">Criar acesso</button>');
+  const op = (grupo, valor, titulo, texto, marcado) => '<label class="op"><input type="radio" name="' + grupo + '" value="' + valor + '"' + (marcado ? ' checked' : '') + '><div><b>' + titulo + '</b><span>' + texto + '</span></div></label>';
+  const gente = PESSOAS.filter(p => p.tipo === NOVA.tipo);
   $('#cont').innerHTML =
-    '<div class="f"><label>Nome da IA</label><input id="nNome" placeholder="Dot, Muse, IA do João…" maxlength="60"></div>' +
-    '<div class="f"><label>O que ela pode fazer</label><div class="niv">' + Object.keys(niv).map((k, i) => '<label><input type="radio" name="nNiv" value="' + k + '"' + (k === 'trabalho' ? ' checked' : '') + '><div><b>' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[k]) + '</b><span>' + esc(desc[k] || niv[k]) + '</span></div></label>').join('') + '</div></div>' +
-    '<div class="f"><label>Age como (assina o que fizer)</label><select class="sel" id="nPes">' + PESSOAS.map(p => '<option value="' + p.id + '"' + (p.id === EU ? ' selected' : '') + '>' + esc(p.name) + ' (' + p.role + ')</option>').join('') + '</select></div>';
+    '<div class="h2" style="margin-top:0">1. De quem é esta IA</div><div class="ops">' +
+      op('nTipo', 'equipe', 'Da equipe', 'Trabalha dentro da agência, com os clientes e as ferramentas da casa.', NOVA.tipo === 'equipe') +
+      op('nTipo', 'cliente', 'De um cliente', 'Vê e mexe só no que é daquele cliente.', NOVA.tipo === 'cliente') + '</div>' +
+    '<div class="f" style="margin-top:12px"><label>' + (NOVA.tipo === 'cliente' ? 'Pessoa do cliente que a IA representa' : 'Pessoa da equipe que a IA representa (assina o que fizer)') + '</label>' +
+      (gente.length ? '<select class="sel" id="nPes">' + gente.map(p => '<option value="' + p.id + '"' + (p.id === EU ? ' selected' : '') + '>' + esc(p.name) + (p.tipo === 'cliente' && p.cliente ? ' · ' + esc(p.cliente) : '') + '</option>').join('') + '</select>' : '<div class="vazio">Nenhuma pessoa de cliente com acesso ainda. Crie o acesso da pessoa primeiro.</div>') + '</div>' +
+    '<div class="h2">2. Qual é a IA</div><div class="ops">' +
+      op('nApp', 'claude', 'Claude', 'App do Claude, no computador ou no navegador.', NOVA.app === 'claude') +
+      op('nApp', 'chatgpt', 'ChatGPT', 'App do ChatGPT.', NOVA.app === 'chatgpt') +
+      op('nApp', 'outra', 'Outra agêntica', 'Muse, Dot ou qualquer IA que aceite uma mensagem com o endereço.', NOVA.app === 'outra') + '</div>' +
+    '<div class="f" style="margin-top:12px"><label>Nome da IA</label><input id="nNome" placeholder="Dot, Muse, IA do João…" maxlength="60" value="' + esc(NOVA.nome || '') + '"></div>' +
+    '<div class="h2">3. O que ela pode fazer</div><div class="ops">' +
+      op('nNiv', 'consulta', 'Só olhar', 'Lê tudo que pode ver. Não altera nada.', NOVA.nivel === 'consulta') +
+      op('nNiv', 'trabalho', 'Trabalhar', NOVA.tipo === 'cliente' ? 'Abre pedidos, comenta e marca o andamento dos leads.' : 'Cria e altera tarefas, faz arte, copy, SEO, CRM e entrega peças.', !NOVA.nivel || NOVA.nivel === 'trabalho' || (NOVA.tipo === 'cliente' && NOVA.nivel === 'total')) +
+      (NOVA.tipo === 'equipe' ? op('nNiv', 'total', 'Liberdade total', 'Tudo acima, mais pessoas, permissões, banco e todas as ferramentas.', NOVA.nivel === 'total') : '') + '</div>';
+  const guarda = () => { NOVA.nome = $('#nNome').value; NOVA.app = (document.querySelector('input[name=nApp]:checked') || {}).value || 'claude'; NOVA.nivel = (document.querySelector('input[name=nNiv]:checked') || {}).value || 'trabalho'; };
+  document.querySelectorAll('input[name=nTipo]').forEach(i => i.onchange = () => { guarda(); NOVA.tipo = i.value; vNova(); });
   $('#btCria').onclick = async () => {
-    const nome = $('#nNome').value.trim(); if (!nome) return toast('Dê um nome à IA.');
-    const nivel = (document.querySelector('input[name=nNiv]:checked') || {}).value || 'trabalho';
+    guarda(); const nome = NOVA.nome.trim(); if (!nome) return toast('Dê um nome à IA.');
+    const pes = $('#nPes'); if (!pes) return toast('Escolha a pessoa que a IA representa.');
     $('#btCria').disabled = true;
-    try { const r = await api({ acao: 'criar', nome, nivel, user_id: $('#nPes').value }); DADOS = await api({ acao: 'listar' }); vPronta(r); }
+    try { const r = await api({ acao: 'criar', nome, nivel: NOVA.nivel, user_id: pes.value }); DADOS = await api({ acao: 'listar' }); const app = NOVA.app; NOVA = { tipo: 'equipe', app: 'claude' }; vPronta(r, app); }
     catch(e){ toast(e.message); $('#btCria').disabled = false; }
   };
 }
 
-function vPronta(r){
-  VIEW = 'pronta'; topo('Chave criada', r.nome, vLista, '');
-  const cfg = JSON.stringify({ mcpServers: { pontodot: { url: r.url, headers: { Authorization: 'Bearer ' + r.chave } } } }, null, 2);
-  const msg = 'Conecte-se à Pontodot, a plataforma de trabalho da SD Agência, como servidor MCP.\nEndereço: ' + r.url + '\nCabeçalho: Authorization: Bearer ' + r.chave + '\nDepois de conectar, chame a ferramenta pd_guia: ela explica a casa e o que você pode fazer.';
+function vPronta(r, app){
+  VIEW = 'pronta'; topo('Conectar ' + r.nome, 'siga os passos', vLista, '');
+  const msg = 'Conecte-se à Pontodot, a plataforma de trabalho da SD Agência. Ela é um servidor MCP neste endereço (a chave já está nele, trate como senha):\n' + r.url_com_chave + '\nDepois de conectar, chame a ferramenta pd_guia e me diga o que você consegue fazer aqui.';
+  const passo = (n, t, h) => '<div class="passo"><i>' + n + '</i><div><b>' + t + '</b>' + (h || '') + '</div></div>';
+  let h;
+  if (app === 'claude') h =
+    passo(1, 'No Claude, abra Personalizar e entre em Conectores.') +
+    passo(2, 'Clique em Adicionar e depois em Adicionar conector personalizado.') +
+    passo(3, 'Cole este endereço e continue.', bloco(r.url, 'Copiar endereço')) +
+    passo(4, 'Em método de entrada, escolha Chave de API, cole a chave abaixo e deixe o envio como Authorization: Bearer.', bloco(r.chave, 'Copiar chave')) +
+    passo(5, 'Clique em Adicionar. Numa conversa, ligue o conector Pontodot no botão de mais e peça: "chame pd_guia".');
+  else if (app === 'chatgpt') h =
+    passo(1, 'No ChatGPT, abra Plugins.') +
+    passo(2, 'Clique no botão de mais e em Adicionar servidor MCP personalizado.') +
+    passo(3, 'Dê o nome Pontodot e, em Conexão, cole este endereço (a chave já está nele).', bloco(r.url_com_chave, 'Copiar endereço')) +
+    passo(4, 'Confirme o aviso de risco e crie o plugin. Numa conversa nova, digite @ e escolha Pontodot.') +
+    '<div class="aviso" style="margin-top:12px">No ChatGPT, contas pessoais só deixam a IA ler. Para ela criar e alterar coisas, a conta precisa ser de empresa (Business ou Enterprise).</div>';
+  else h =
+    passo(1, 'Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
+    passo(2, 'Cole no chat da sua IA e envie. É só isso.') +
+    passo(3, 'Se ela disser que não consegue conectar por mensagem, procure nas configurações dela por "MCP" ou "conectores" e cole este endereço.', bloco(r.url_com_chave, 'Copiar endereço'));
   $('#cont').innerHTML =
-    '<div class="aviso"><b>Copie agora.</b> Esta chave aparece só desta vez. Se perder, revogue e crie outra.</div>' +
-    '<div class="h2">Chave</div>' + bloco(r.chave, 'Copiar chave') +
-    '<div class="h2">Como colocar na IA</div><div class="pass">' +
-    '<div class="card"><b>1. Mais simples: cole a mensagem</b><p>Para IAs que conectam por texto ou assistente de configuração.</p>' + bloco(msg, 'Copiar mensagem') + '</div>' +
-    '<div class="card"><b>2. Cliente que pede só um endereço</b><p>Use a URL com a chave embutida. Trate como senha.</p>' + bloco(r.url_com_chave, 'Copiar URL') + '</div>' +
-    '<div class="card"><b>3. Arquivo de configuração MCP</b><p>Para apps que leem JSON de servidores MCP.</p>' + bloco(cfg, 'Copiar JSON') + '</div></div>' +
-    '<p class="mut pequeno" style="margin-top:16px">Nível ' + esc(r.nivel) + '. A IA assina como a pessoa escolhida e tudo que ela altera pode ser desfeito.</p>';
+    '<div class="aviso"><b>Faça agora.</b> A chave aparece só desta vez. Se perder, revogue e crie outra.</div>' + h +
+    '<p class="mut pequeno" style="margin-top:16px">A IA assina como a pessoa escolhida. Você acompanha o que ela faz no botão Uso e revoga quando quiser.</p>';
 }
 
 boot().catch(e => porta('<h2>Ops</h2><p>' + esc(e.message || e) + '</p>'));

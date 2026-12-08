@@ -33,6 +33,26 @@ function pdErro($origem, $mensagem, $onde = '', $detalhe = []) {
             CURLOPT_POSTFIELDS => json_encode(['origem' => $origem, 'onde' => mb_substr((string)$onde, 0, 200), 'mensagem' => $mensagem, 'detalhe' => (object)$detalhe, 'quem' => $GLOBALS['PD_ERRO_QUEM'] ?? null])]);
         curl_exec($ch); curl_close($ch);
     } catch (Throwable $e) { /* silêncio de propósito */ }
+    pdErroAvisa($origem, $mensagem, $onde, $k);
+}
+/** Problema registrado tem de CHEGAR em alguém: sino + push para os admins e zap para quem ativou. O mesmo problema não repete em 30 min; no máximo 6 avisos por hora. */
+function pdErroAvisa($origem, $mensagem, $onde, $k) {
+    static $dentro = false; if ($dentro || !function_exists('sd_supabase')) return; $dentro = true;
+    try {
+        $dir = sys_get_temp_dir(); $f = $dir . '/pd-erro-' . $k . '.t'; $g = $dir . '/pd-erro-hora.t';
+        if (is_file($f) && time() - filemtime($f) < 1800) { $dentro = false; return; }
+        $hora = is_file($g) ? array_filter(explode(',', (string)@file_get_contents($g)), fn($t) => (int)$t > time() - 3600) : [];
+        if (count($hora) >= 6) { $dentro = false; return; }
+        @touch($f); $hora[] = time(); @file_put_contents($g, implode(',', $hora));
+        $titulo = 'Problema na Pontodot: ' . $origem; $corpo = ($onde ? $onde . ' · ' : '') . mb_substr((string)$mensagem, 0, 240);
+        $r = sd_supabase('/rest/v1/profiles?role=eq.admin&active=eq.true&select=id'); $ids = array_map(fn($p) => $p['id'], (array)($r['body'] ?? []));
+        if ($ids) {
+            sd_supabase('/rest/v1/notifications', 'POST', array_map(fn($id) => ['user_id' => $id, 'type' => 'pd_erro', 'title' => $titulo, 'body' => $corpo, 'link' => null], $ids));
+            if (function_exists('sd_push_usuario')) foreach ($ids as $id) { try { sd_push_usuario($id, $titulo, $corpo, '/', 'sd-pd-erro'); } catch (Throwable $e) {} }
+        }
+        if (function_exists('pdZapEquipe')) pdZapEquipe($titulo, $corpo, null);
+    } catch (Throwable $e) { /* nunca derruba quem chamou */ }
+    $dentro = false;
 }
 /** Liga a captura de erros do PHP: exceção que ninguém pegou e erro fatal (tela branca / HTTP 500). */
 function pdErrosLiga() {

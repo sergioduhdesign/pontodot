@@ -14,7 +14,7 @@ if ($acao === 'listar') {
 }
 if ($acao === 'pessoas') {
     $r = sd_supabase('/rest/v1/profiles?active=is.true&role=in.(admin,team,client)&select=id,name,role,client_id,clients(name)&order=role,name');
-    $ps = array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'role' => $x['role'] === 'client' ? 'cliente ' . ($x['clients']['name'] ?? '') . ': vê só o que é dele' : $x['role']], (array)($r['body'] ?? []));
+    $ps = array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'role' => $x['role'], 'tipo' => $x['role'] === 'client' ? 'cliente' : 'equipe', 'cliente' => $x['clients']['name'] ?? ''], (array)($r['body'] ?? []));
     echo json_encode(['ok' => true, 'pessoas' => $ps, 'eu' => $me['id']], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'criar') {
