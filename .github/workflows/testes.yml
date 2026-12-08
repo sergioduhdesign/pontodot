@@ -1,0 +1,14 @@
+# Testes do caminho das IAs (quem pode o quê). Roda a cada envio; não toca em produção.
+name: Testes das IAs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mcp.php', 'oauth.php', 'pd-chaves*.php', 'sd-auth.php', 'pd-ia-lib.php', 'fonte/testes/**']
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Rodar os testes
+        run: bash fonte/testes/rodar.sh
