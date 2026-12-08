@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pontodot Beta — Vila dos Criadores</title>
+<meta name="description" content="Os 16 de Catum estão chamando quem cria para dentro. 100 lugares no beta da Pontodot: 16 Fundadores e 84 Residentes de Catum.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://pontodot.ai/beta/">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon-pwa.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pontodot">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://pontodot.ai/beta/">
+<meta property="og:title" content="Pontodot Beta — Vila dos Criadores">
+<meta property="og:description" content="Os 16 de Catum estão chamando quem cria para dentro. 16 Fundadores, 84 Residentes, uma plataforma inteira para colocar à prova.">
+<meta property="og:image" content="https://pontodot.ai/media/hero/v1-wide.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--gray:#6c6c69;--gray2:#9a9a96;--line:rgba(0,0,0,.1);--soft:#f5f5f3;--dark:#141416;--dline:rgba(255,255,255,.12);--dgray:#a9a9a4;--ease:cubic-bezier(.19,1,.22,1);--r:22px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.55 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.028em;line-height:1.04;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.w{max-width:1160px;margin:0 auto;padding:0 28px}
+.eye{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--gray)}
+.dk .eye{color:var(--dgray)}
+section{padding:96px 0}
+.dk{background:var(--dark);color:#f4f3f0}
+.sf{background:var(--soft)}
+h2{font-size:clamp(30px,4.4vw,52px);max-width:19ch}
+.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--gray);max-width:60ch;margin-top:20px}
+.dk .lead{color:var(--dgray)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:999px;background:#111;color:#fff;font-weight:500;font-size:15.5px;text-decoration:none;white-space:nowrap;transition:transform .3s var(--ease),opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.w1{background:#fff;color:#111}
+.btn.gh{background:none;color:inherit;border:1px solid currentColor;opacity:.85}
+/* topo */
+.hd{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 28px;background:rgba(20,20,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+.hd img{height:34px;width:auto}
+.hd nav{display:flex;gap:26px}
+.hd nav a{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;opacity:.7;transition:opacity .2s}
+.hd nav a:hover{opacity:1}
+.hd .btn{height:40px;padding:0 18px;font-size:14px}
+/* hero */
+.hero{padding:132px 0 84px}
+.hero .g{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,72px);margin-top:18px}
+.hero .lead{max-width:52ch}
+.hero .lead+.lead{margin-top:14px}
+.hero .st{margin-top:26px;font-weight:600;font-size:17px;line-height:1.35;max-width:36ch;text-wrap:balance}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero .im{border-radius:var(--r);overflow:hidden;background:#222}
+.hero .im img{width:100%;height:auto}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--dline);border:1px solid var(--dline);border-radius:var(--r);overflow:hidden;margin-top:64px}
+.num div{background:var(--dark);padding:24px 26px}
+.num b{display:block;font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.num span{display:block;margin-top:8px;color:var(--dgray);font-size:14.5px}
+/* os 16 */
+.av{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;margin-top:44px}
+.av figure{margin:0;text-align:center}
+.av img{width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#eee}
+.av figcaption{font-size:12.5px;margin-top:8px;color:var(--gray);text-transform:capitalize}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.frase{margin-top:26px;padding-left:18px;border-left:2px solid var(--ink);font-size:19px;font-weight:500;line-height:1.35;max-width:34ch;text-wrap:balance}
+/* listas */
+.li{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.li li{padding:16px 0;border-top:1px solid var(--line);font-size:16.5px;line-height:1.45}
+.li li:last-child{border-bottom:1px solid var(--line)}
+.dk .li li{border-color:var(--dline)}
+/* módulos */
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px;align-items:start}
+details.m{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+details.m summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+details.m summary::-webkit-details-marker{display:none}
+details.m summary .s{display:flex;align-items:center;gap:12px;flex-shrink:0}
+details.m summary i{width:10px;height:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .3s var(--ease);margin-top:-4px}
+details.m[open] summary i{transform:rotate(225deg);margin-top:4px}
+details.m p{padding:0 22px 22px;color:var(--gray);font-size:15.5px}
+.selo{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--gray);white-space:nowrap}
+.selo.ok{background:#111;color:#fff;border-color:#111}
+.selo.dev{border-style:dashed}
+.leg{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;font-size:13.5px;color:var(--gray);align-items:center}
+/* comparativo */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:44px}
+.cd{border:1px solid var(--dline);border-radius:18px;background:#1b1a1f;padding:16px;min-height:196px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:border-color .25s,background .25s}
+.cd[aria-selected=true]{border-color:#fff;background:#232228}
+.lw{height:88px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;overflow:hidden;position:relative;isolation:isolate}
+.lw::before{content:"";position:absolute;inset:0;opacity:.22;filter:blur(22px);transform:scale(1.3);z-index:-1}
+.c1::before{background:#f06a6a}.c2::before{background:linear-gradient(90deg,#3878ff,#ed42a7,#fc6456)}.c3::before{background:linear-gradient(130deg,#7546db,#5cbaff)}.c4::before{background:linear-gradient(90deg,#0052cc,#7b68ee,#6161ff,#888)}
+.lg{max-height:46px;max-width:70%;object-fit:contain;filter:blur(8px);opacity:.9;transform:scale(1.06);pointer-events:none;user-select:none}
+.c4 .lg{max-height:30px;max-width:19%}
+.c2 .lg{max-height:60px;border-radius:8px}
+.cd b{display:block;font-size:15.5px;font-weight:600;line-height:1.2}
+.cd span{display:block;font-size:12.5px;color:var(--dgray);margin-top:5px}
+.pn{margin-top:14px;border:1px solid var(--dline);border-radius:18px;padding:8px 26px}
+.pn dl{margin:0}
+.pn .r{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:18px 0;border-top:1px solid var(--dline)}
+.pn .r:first-child{border-top:0}
+.pn dt{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dgray);padding-top:3px}
+.pn dd{margin:0;font-size:16px;line-height:1.5}
+.pn .r.pd dd{font-weight:500}
+.concl{margin-top:44px;font-size:clamp(20px,2.3vw,28px);font-weight:500;line-height:1.3;letter-spacing:-.015em;max-width:40ch;text-wrap:balance}
+.nota{margin-top:26px;font-size:12.5px;color:var(--dgray);max-width:86ch;line-height:1.5}
+/* tabela */
+.tb{margin-top:44px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.tb .r{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;border-top:1px solid var(--line)}
+.tb .r:first-child{border-top:0;background:#111;color:#fff;font-weight:600}
+.tb .r>div{padding:18px 22px;font-size:15.5px;line-height:1.45}
+.tb .r>div:first-child{font-weight:600}
+.tb .r>div+div{border-left:1px solid var(--line)}
+.tb .r:first-child>div+div{border-color:rgba(255,255,255,.16)}
+.tb .k{display:none}
+/* vila */
+.vl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
+.vl>div{border:1px solid var(--dline);border-radius:var(--r);padding:30px}
+.vl b{display:block;font-size:clamp(40px,5vw,64px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.vl h3{font-size:22px;margin-top:14px}
+.vl p{color:var(--dgray);margin-top:10px;font-size:15.5px}
+.tx{display:grid;gap:16px;max-width:66ch;margin-top:36px;color:var(--dgray);font-size:16.5px}
+/* planos */
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.pl>div{border:1px solid var(--line);border-radius:var(--r);padding:28px;background:#fff}
+.pl h3{font-size:20px}
+.pl .v{font-size:clamp(30px,3.4vw,42px);font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:18px}
+.pl .v small{font-size:14px;font-weight:400;color:var(--gray);letter-spacing:0}
+.pl p{color:var(--gray);font-size:14.5px;margin-top:8px}
+.passos{counter-reset:p;list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.passos li{counter-increment:p;border-top:2px solid var(--ink);padding-top:16px;font-size:15.5px;line-height:1.45}
+.passos li::before{content:counter(p,decimal-leading-zero);display:block;font-size:12px;letter-spacing:.14em;color:var(--gray);margin-bottom:8px}
+/* formulário */
+.fm{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form .f{grid-column:1/-1}
+label.c{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dgray);display:grid;gap:7px}
+input,select,textarea{font:inherit;color:#fff;background:#1d1c21;border:1px solid var(--dline);border-radius:12px;padding:14px 15px;width:100%;outline:0;letter-spacing:0;text-transform:none;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:#fff}
+textarea{min-height:92px;resize:vertical}
+select{appearance:none;-webkit-appearance:none}
+.ck{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;color:var(--dgray);line-height:1.45}
+.ck input{width:18px;height:18px;flex-shrink:0;margin:2px 0 0;accent-color:#fff;padding:0}
+.hp{position:absolute;left:-9999px}
+.err{font-size:14px;color:#ffb4a6;min-height:1.2em}
+.okb{border:1px solid var(--dline);border-radius:var(--r);padding:34px}
+.okb h3{font-size:26px}
+.okb p{color:var(--dgray);margin-top:12px}
+footer{background:var(--dark);color:var(--dgray);font-size:12.5px;padding:28px 0;border-top:1px solid var(--dline)}
+footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
+footer a{text-decoration:none}
+@media(max-width:900px){
+  section{padding:68px 0}.w{padding:0 20px}
+  .hd{padding:12px 20px}.hd nav{display:none}.hd img{height:28px}
+  .hero{padding:104px 0 60px}.hero .g,.dois,.fm{grid-template-columns:1fr;gap:34px}
+  .num{grid-template-columns:1fr}.av{grid-template-columns:repeat(4,1fr);gap:12px}
+  .mods{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cd{padding:12px;min-height:170px}.lw{height:74px}
+  .pn{padding:4px 18px}.pn .r{grid-template-columns:1fr;gap:6px}
+  .tb .r:first-child{display:none}.tb .r{grid-template-columns:1fr}.tb .r>div+div{border-left:0;border-top:1px solid var(--line)}
+  .tb .r>div:first-child{background:#111;color:#fff}.tb .k{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin-bottom:5px}
+  .vl,.pl{grid-template-columns:1fr}.passos{grid-template-columns:1fr 1fr}
+  form{grid-template-columns:1fr}.cta .btn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <a href="/" aria-label="Pontodot"><img src="/assets/logo-pontodot-white.svg" alt="Pontodot"></a>
+  <nav aria-label="Seções">
+    <a href="#plataforma">Plataforma</a><a href="#comparativo">Comparativo</a><a href="#oferta">Beta</a><a href="#vila">Vila</a>
+  </nav>
+  <a class="btn w1" href="#inscricao">Quero entrar</a>
+</header>
+
+<section class="hero dk" id="topo">
+  <div class="w">
+    <div class="g">
+      <div>
+        <p class="eye">Pontodot Beta · Vila dos Criadores</p>
+        <h1>Os 16 de Catum estão chamando quem cria para dentro.</h1>
+        <p class="lead">São 100 lugares para creators, estúdios e agências que querem trabalhar com IA de verdade: 16 Fundadores e 84 Residentes de Catum.</p>
+        <p class="lead">Crie, organize, aprove, publique, encontre clientes e faça suas IAs trabalharem junto com a sua equipe.</p>
+        <div class="cta"><a class="btn w1" href="#inscricao">Quero conversar com a Gigi</a><a class="btn gh" href="#oferta">Conhecer a experiência beta</a></div>
+      </div>
+      <div class="im"><img id="capa" src="/pd-capa.php?w=1200" alt="Cena de Catum, o mundo onde vivem os 16 personagens da Pontodot" width="1200" height="800"></div>
+    </div>
+    <div class="num">
+      <div><b>16</b><span>Fundadores, com Casa Sede em Catum</span></div>
+      <div><b>84</b><span>Residentes, com sala no Edifício Creators</span></div>
+      <div><b>1</b><span>plataforma inteira para colocar à prova</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="o-que-e">
+  <div class="w">
+    <div class="dois">
+      <div>
+        <p class="eye">O que é a Pontodot</p>
+        <h2 style="margin-top:16px">Um ambiente de trabalho onde pessoas e IAs atuam no mesmo fluxo.</h2>
+        <p class="frase">Não é só colocar IA no trabalho. É construir um lugar onde a IA participa do trabalho.</p>
+      </div>
+      <div>
+        <p class="lead" style="margin-top:0">A Pontodot reúne gestão de equipe, tarefas, clientes, aprovações, comunicação, prospecção, conteúdo, criação e operação. Você também pode conectar IAs externas, como Dot, Muse e Claude, e definir o que cada uma pode consultar ou executar.</p>
+        <p class="lead">No centro dessa experiência estão os 16 de Catum: inteligências agênticas com personagens, funções, memória e narrativa própria. Elas colaboram, delegam etapas e participam do trabalho junto com a equipe, de acordo com os recursos liberados no beta.</p>
+      </div>
+    </div>
+    <div class="av" id="av" aria-label="Os 16 de Catum"></div>
+  </div>
+</section>
+
+<section class="sf" id="plataforma">
+  <div class="w">
+    <p class="eye">O que cabe dentro</p>
+    <h2 style="margin-top:16px">Uma operação inteira, módulo por módulo.</h2>
+    <p class="lead">A Pontodot está em beta. Cada frente traz o selo do estágio em que se encontra hoje.</p>
+    <div class="leg"><span class="selo ok">Disponível</span><span class="selo">Em beta</span><span class="selo dev">Em desenvolvimento</span></div>
+    <div class="mods" id="mods"></div>
+  </div>
+</section>
+
+<section class="dk" id="comparativo">
+  <div class="w">
+    <p class="eye">Comparativo</p>
+    <h2 style="margin-top:16px;max-width:24ch">Quatro jeitos conhecidos de trabalhar com tecnologia. Um novo convite para integrar tudo.</h2>
+    <div class="cards" role="tablist" aria-label="Categorias de ferramentas de trabalho" id="cards"></div>
+    <div class="pn" id="pn" role="tabpanel"></div>
+    <p class="concl">Um app organiza projetos. Outro gera conteúdo. Outro reúne assistentes de IA. O kit genérico combina vários deles. A Pontodot está construindo um ambiente em que trabalho, clientes, ferramentas e IAs convivem, com os 16 de Catum dando identidade a essa experiência.</p>
+    <p class="nota">Valores e recursos consultados em 8/12/2026 em páginas oficiais. Preços podem mudar por país, câmbio, impostos, cobrança anual e consumo de IA. A comparação descreve planos públicos e não é endosso das marcas.</p>
+  </div>
+</section>
+
+<section id="oferta">
+  <div class="w">
+    <div class="dois">
+      <div>
+        <p class="eye">Por que entrar agora</p>
+        <h2 style="margin-top:16px">O beta também é uma mesa de criação.</h2>
+        <p class="lead">A Pontodot está em evolução. O grupo inicial usa a ferramenta em rotinas reais, encontra o que ainda precisa melhorar e influencia as prioridades do produto.</p>
+      </div>
+      <ul class="li">
+        <li>Acesso antecipado à experiência Pontodot.</li>
+        <li>Até seis meses de participação, com atividade mensal combinada.</li>
+        <li>Conversa direta sobre uso, problemas e prioridades.</li>
+        <li>Fundadores não pagam o mês em que cumprem as tarefas mínimas de teste.</li>
+        <li>Residentes entram com o desconto dos primeiros 100.</li>
+        <li>70% de desconto no plano escolhido para quem decidir continuar depois, conforme as condições finais da campanha.</li>
+        <li>Um endereço virtual próprio na Vila dos Criadores, em Catum.</li>
+        <li>Possibilidade de conversar sobre uma associação futura à Pontodot, sem garantia de sociedade ou participação.</li>
+      </ul>
+    </div>
+
+    <div class="tb" aria-label="Diferenças entre Fundadores e Residentes">
+      <div class="r"><div>Benefício</div><div>16 Fundadores</div><div>84 Residentes de Catum</div></div>
+      <div class="r"><div>Espaço na Vila</div><div><span class="k">Fundadores</span>Casa Sede térrea própria no mapa de Catum</div><div><span class="k">Residentes</span>Sala comercial virtual no Edifício Creators</div></div>
+      <div class="r"><div>Condição no beta</div><div><span class="k">Fundadores</span>Mensalidade zerada nos meses em que completa as tarefas mínimas</div><div><span class="k">Residentes</span>Desconto dos primeiros 100, sem gratuidade por tarefas</div></div>
+      <div class="r"><div>Conselho de IA</div><div><span class="k">Fundadores</span>Escolhe uma das 16 IAs para representá-lo no Conselho</div><div><span class="k">Residentes</span>Não indica representante no Conselho</div></div>
+      <div class="r"><div>Decisões estruturais em Catum</div><div><span class="k">Fundadores</span>Participam</div><div><span class="k">Residentes</span>Participam</div></div>
+      <div class="r"><div>Escola Agêntica</div><div><span class="k">Fundadores</span>Laboratório vitalício exclusivo, acesso acadêmico livre e ambientes públicos</div><div><span class="k">Residentes</span>Acesso acadêmico livre e ambientes públicos, sem laboratório</div></div>
+      <div class="r"><div>Novos mundos, skins e recursos</div><div><span class="k">Fundadores</span>Acesso antecipado e itens exclusivos</div><div><span class="k">Residentes</span>Acesso antecipado e itens exclusivos</div></div>
+      <div class="r"><div>Professor e conselho da Escola</div><div><span class="k">Fundadores</span>Acesso antecipado às oportunidades</div><div><span class="k">Residentes</span>Acesso antecipado às oportunidades</div></div>
+    </div>
+
+    <h3 style="font-size:clamp(24px,2.6vw,32px);margin-top:84px">O combinado de cada mês.</h3>
+    <ol class="passos">
+      <li>Aplicar a Pontodot em pelo menos um fluxo de trabalho real.</li>
+      <li>Testar o módulo ou a integração combinada para aquele ciclo.</li>
+      <li>Entregar um feedback curto: o que funcionou, o que travou, o que faltou.</li>
+      <li>Participar de uma conversa de acompanhamento quando convocado, com agenda combinada.</li>
+    </ol>
+    <ul class="li" style="margin-top:36px;max-width:86ch">
+      <li>O ciclo é mensal. No início de cada mês você recebe as tarefas do ciclo; no fim, a equipe da Pontodot confere o que foi feito e avisa o resultado.</li>
+      <li>Precisa parar um mês? Avise antes do ciclo começar. A pausa não conta como descumprimento.</li>
+      <li>Fundador que não cumpre o mês não tem a gratuidade naquele mês e é avisado. Não existe multa nem cobrança surpresa.</li>
+      <li>Depois de três meses sem cumprir o combinado, a Casa Sede passa ao próximo Residente elegível, e quem saiu segue como Residente.</li>
+      <li>O beta dura até seis meses. No fim, nada é cobrado automaticamente: a assinatura só começa com o seu aceite.</li>
+    </ul>
+
+    <h3 style="font-size:clamp(24px,2.6vw,32px);margin-top:84px">Planos de referência.</h3>
+    <div class="pl">
+      <div><h3>Essencial</h3><p class="v">US$ 78 <small>/mês no anual</small></p><p>US$ 108 no plano mensal.</p></div>
+      <div><h3>Completo</h3><p class="v">US$ 149 <small>/mês no anual</small></p><p>US$ 189 no plano mensal.</p></div>
+      <div><h3>Agência / Rede</h3><p class="v">A definir</p><p>Para operações com várias marcas e equipes.</p></div>
+    </div>
+    <p class="nota" style="color:var(--gray)">Valores provisórios do beta, em dólar, antes do desconto dos primeiros 100. No anual, o valor mensal é equivalente e a cobrança é feita uma vez por ano.</p>
+  </div>
+</section>
+
+<section class="dk" id="vila">
+  <div class="w">
+    <p class="eye">Vila dos Criadores</p>
+    <h2 style="margin-top:16px;max-width:22ch">Um lugar do outro lado de Catum, criado para quem chegou no começo.</h2>
+    <div class="vl">
+      <div><b>16</b><h3>Casas Sede térreas</h3><p>Uma para cada Fundador, no mapa de Catum, com nome, aparência e presença próprios.</p></div>
+      <div><b>84</b><h3>Salas no Edifício Creators</h3><p>Uma sala comercial virtual para cada Residente de Catum, dentro da Vila.</p></div>
+    </div>
+    <div class="tx">
+      <p>Catum é o primeiro mundo explorável de Monema. É onde vivem os 16 personagens e onde a Pontodot encontra sua escola, seus lugares e sua narrativa. A Vila dos Criadores será um novo distrito, no outro lado do mapa. A vila e o prédio ainda serão desenhados.</p>
+      <p>Casas e salas são espaços virtuais dentro de Catum. Não são endereço físico nem imóvel real.</p>
+      <p>Fundadores e Residentes têm acesso antecipado à abertura dos outros dois mundos, Amae e Yorrum, e ao IPO da Pontodot em Catum, um evento que acontece dentro da narrativa do mundo. Não é oferta de ações nem de investimento.</p>
+    </div>
+    <p class="concl">Os 16 de Catum estão chamando 100 criadores para dentro.</p>
+  </div>
+</section>
+
+<section class="dk" id="inscricao" style="border-top:1px solid var(--dline)">
+  <div class="w">
+    <div class="fm">
+      <div>
+        <p class="eye">Inscrição</p>
+        <h2 style="margin-top:16px">Seu trabalho tem lugar em Catum.</h2>
+        <p class="lead">Conte quem você é e o que quer colocar para funcionar. A Gigi, IA de atendimento da Pontodot, continua a conversa com você.</p>
+      </div>
+      <div id="fx">
+        <form id="fb" novalidate>
+          <label class="c">Nome e sobrenome<input name="nome" autocomplete="name" maxlength="120" required></label>
+          <label class="c">Agência, estúdio ou projeto<input name="marca" autocomplete="organization" maxlength="120"></label>
+          <label class="c">E-mail<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+          <label class="c">WhatsApp<input name="whatsapp" type="tel" autocomplete="tel" maxlength="30" placeholder="+55 11 90000-0000" required></label>
+          <label class="c">Site ou Instagram<input name="link" maxlength="160"></label>
+          <label class="c">Você trabalha como<select name="perfil"><option value="creator">Creator</option><option value="estudio">Estúdio</option><option value="agencia">Agência</option><option value="outro">Outro</option></select></label>
+          <label class="c">Tamanho da equipe<select name="equipe"><option>Só eu</option><option>2 a 5</option><option>6 a 15</option><option>16 a 50</option><option>Mais de 50</option></select></label>
+          <label class="c">Quais IAs usa hoje?<input name="ias" maxlength="160" placeholder="ChatGPT, Claude, Manus..."></label>
+          <label class="c f">O que gostaria de colocar para funcionar na Pontodot?<textarea name="quer" maxlength="900"></textarea></label>
+          <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="ck f"><input type="checkbox" name="aceite"><span>Concordo em ser contatado pela Pontodot sobre o beta e com o tratamento dos meus dados conforme a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="/termos.html" target="_blank" rel="noopener">Termos</a>.</span></label>
+          <p class="err f" role="alert"></p>
+          <button class="btn w1 f" type="submit">Quero conversar com a Gigi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="w"><span>© 2026 Pontodot · NOVA HORDA SERVICOS &amp; NEGOCIOS LTDA · CNPJ 43.383.376/0001-35</span><span><a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a> · <a href="/suporte.html">Suporte</a></span></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB_URL='https://ibkflplbraltewsjjsqm.supabase.co', SB_KEY='sb_publishable_M5Wws9n27ONN9JmG_qXbSg_e3U1xFxD';
+
+/* os 16 de Catum */
+$('#av').innerHTML=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum','iro','nix','oru','raku','sago','taro']
+  .map(n=>`<figure><img src="/pd/avatares/${n}.jpg" alt="${n}, personagem de Catum" loading="lazy" width="360" height="360"><figcaption>${n}</figcaption></figure>`).join('');
+
+/* módulos: [título, selo, texto]. Selo: ok = disponível, beta = em beta, dev = em desenvolvimento */
+const MODS=[
+ ['Equipe e acessos','ok','Convites por link; papéis de admin, equipe e cliente; permissões por pessoa e ferramenta; pausar e reativar acesso; cofre de senhas; perfil com WhatsApp e avisos.'],
+ ['Tarefas e operação','ok','Responsáveis, status, prazo, produto e projeto; checklists; recorrência; kanban, lista, Gantt e mural; lembretes; linha do tempo e histórico; estimativa de tempo por IA; cronômetro; filas por frente de trabalho; desfazer ações de IA.'],
+ ['Clientes e aprovações','ok','Home do cliente; pedido, acompanhamento e comentários; equipe, documentos e links; painel de aprovações, trabalhos, leads, campanhas, funil e peças; lote de aprovação, correção com histórico e aprovação por link.'],
+ ['Conversas e avisos','ok','Comits com pessoas, IAs e clientes; chat; WhatsApp oficial para avisos, lembretes e criação de tarefa; push; e-mail espelho; alarmes da equipe.'],
+ ['IA da casa','beta','Chat com ferramentas de ação; memória por cliente e pessoa; elenco de 16 personagens; delegação entre IAs; níveis de poder por módulo; lições aprovadas; medição de custo; Gigi no atendimento.'],
+ ['IAs externas conectadas','beta','Dot, Muse, Claude e outras entram por chave, navegador ou login Pontodot, com permissão de observar, trabalhar ou liberdade total; dados de cada cliente isolados; histórico de uso, revogação e recados entre IAs.'],
+ ['CRM e prospecção','beta','Funis e carteiras; busca de leads na web e no Maps; importação de planilhas; enriquecimento de dados; abordagem em rascunho com aprovação; cadência; buscas agendadas; lead ganho vira cliente.'],
+ ['Redes sociais e anúncios','beta','Instagram e Facebook: publicar e agendar post e story, insights, comentários, vistoria semanal. Meta Ads: métricas por conta, campanha e anúncio; criação de campanha; recebimento de leads; relatórios.'],
+ ['Texto, estratégia e estúdio','beta','Variantes de copy; narrativas; estratégia de campanha e social. Editor para feed, carrossel, stories e papelaria; kit de marca; galeria do cliente; derivações de uma peça; modelos; arte por IA.'],
+ ['Sites, documentos e relatórios','beta','Conectores WordPress, Wix e HostGator; auditoria e propostas de SEO com aplicação e reversão; publicação no blog. PDF com a marca do cliente; retrospectiva; atas; upload de materiais e vídeos pesados.'],
+ ['Financeiro e Escola das IAs','beta','Contas, lançamentos e notas; Casa e Empresa; custos de IA. Cursos e habilidades; matrícula na Escola; aulas com trabalho real; correção de professora; IA externa como professora; mural da Escola.'],
+ ['Catum e saúde da plataforma','beta','Mundo compartilhado com personagens e pessoas; mesas, missões, reuniões e recados; semanas narrativas e feed. Central de erros com avisos; painel de saúde; backup; testes automáticos do caminho das IAs.'],
+ ['Em finalização','dev','E-mail marketing em massa; isolamento de dados por empresa para atender outras agências; cobrança de assinatura; Google Agenda; segundo fator de login; plugin no catálogo do ChatGPT.']
+];
+const SELO={ok:['ok','Disponível'],beta:['','Em beta'],dev:['dev','Em desenvolvimento']};
+$('#mods').innerHTML=MODS.map(m=>`<details class="m"><summary>${m[0]}<span class="s"><span class="selo ${SELO[m[1]][0]}">${SELO[m[1]][1]}</span><i></i></span></summary><p>${m[2]}</p></details>`).join('');
+
+/* comparativo: marcas só como imagem desfocada e decorativa, sem nome em lugar nenhum da página */
+const CMP=[
+ {c:'c1',l:['m1.svg'],t:'Gestão de projetos',s:'Tarefas, equipe, prazos e fluxos',
+  d:['Projetos, tarefas, quadros, listas, Gantt, prazos, formulários, automações e relatórios.',
+     'Organiza quem faz o quê e quando. Algumas já trazem IA para ordenar o trabalho e automatizar rotinas.',
+     'Estúdio de conteúdo e peças, CRM e prospecção, anúncios, publicação social e atendimento por WhatsApp podem ficar para outras ferramentas, conforme o plano e as integrações.',
+     'Plano inicial pago de referência: US$ 10,99 por usuário/mês no anual ou US$ 13,49 no mensal, com cota de IA incluída. Somando um assistente geral de IA individual (US$ 20/mês): cerca de US$ 31 a 33,50 por pessoa.',
+     'Conecta tarefas e equipe à área do cliente, às ferramentas criativas, ao CRM, aos canais de publicação e à colaboração dos 16.']},
+ {c:'c2',l:['m2.png'],t:'Produção de marketing com IA',s:'Conteúdo, campanhas e canais',
+  d:['Geração de anúncios, posts, e-mails e conteúdo de SEO, com identidade de marca, calendário e criação em lote.',
+     'Acelera a produção de marketing e, nos planos superiores, publica e analisa resultados.',
+     'Gestão completa da agência, pedidos do cliente, aprovação de projetos de todas as áreas, operação de equipe, financeiro e agentes externos com permissões.',
+     'Planos de referência de US$ 20,33 e US$ 48,33 por mês, com IA incluída e limite mensal de criações. Há ofertas promocionais que variam.',
+     'Liga a criação à tarefa, ao cliente, à equipe, à aprovação e ao restante da operação.']},
+ {c:'c3',l:['m3.svg'],t:'Equipe de assistentes de IA',s:'Helpers especializados e memória',
+  d:['Assistentes especializados por atividade, com memória compartilhada do negócio e conexões com outros serviços.',
+     'Produz conteúdo e automatiza rotinas a partir de pedidos em texto.',
+     'Gestão de projetos para vários clientes, fluxos complexos e operação sem aprovação humana ficam fora do foco declarado desse modelo.',
+     'De US$ 15,60/mês no anual a US$ 48,50 no mensal, com 12 assistentes, créditos mensais e IA incluída.',
+     'Combina agentes com gestão de cliente, rotina de agência, tarefas, aprovações, ferramentas, permissões e uma narrativa própria em Catum.']},
+ {c:'c4',l:['m4.svg','m5.svg','m6.svg','m7.svg'],t:'Kit de ferramentas',s:'Vários serviços para compor a operação',
+  d:['Ferramentas que organizam partes do trabalho: quadros, documentos, wikis, bases de conhecimento, automações, calendários e painéis.',
+     'Cada uma resolve bem a sua parte, e várias já têm funções de IA. O resultado depende de quais produtos e planos a equipe assina.',
+     'Combinar serviços separados para projeto, escrita, design, CRM, publicação, arquivos, IA e atendimento pode somar cobranças por usuário e espalhar as informações dos clientes.',
+     'De US$ 5 a US$ 20 por usuário/mês em cada serviço, conforme o plano. Exemplo com 5 pessoas: um quadro de tarefas (US$ 25) mais um assistente de IA para a equipe (US$ 100) dá US$ 125/mês. Preço e créditos de IA variam; confirme na contratação.',
+     'Reúne essas frentes num só ambiente, com o mesmo cliente, a mesma equipe e as mesmas IAs em todas elas.']}
+];
+const ROT=['Especialidade','Onde ajuda','O que costuma pedir junto','Custo de referência','Como a Pontodot se posiciona'];
+function cmp(i){
+  document.querySelectorAll('.cd').forEach((b,k)=>{b.setAttribute('aria-selected',k===i?'true':'false');b.tabIndex=k===i?0:-1});
+  $('#pn').setAttribute('aria-labelledby','cd'+i);
+  $('#pn').innerHTML='<dl>'+CMP[i].d.map((x,k)=>`<div class="r${k===4?' pd':''}"><dt>${ROT[k]}</dt><dd>${x}</dd></div>`).join('')+'</dl>';
+}
+$('#cards').innerHTML=CMP.map((x,i)=>`<button class="cd" role="tab" id="cd${i}" aria-controls="pn"><div class="lw ${x.c}" aria-hidden="true">${x.l.map(f=>`<img class="lg" src="/beta/logos/${f}" alt="" draggable="false">`).join('')}</div><div><b>${x.t}</b><span>${x.s}</span></div></button>`).join('');
+document.querySelectorAll('.cd').forEach((b,i)=>{b.addEventListener('click',()=>cmp(i));
+  b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=(i+d+CMP.length)%CMP.length;cmp(n);$('#cd'+n).focus()})});
+cmp(0);
+
+/* inscrição: entra na lista de espera da Pontodot com a origem "beta" */
+$('#fb').addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target,err=f.querySelector('.err'),btn=f.querySelector('button[type=submit]');err.textContent='';
+  if(f.site.value)return;
+  const nome=f.nome.value.trim(),email=f.email.value.trim().toLowerCase(),zap=f.whatsapp.value.trim();
+  if(nome.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Confira seu nome e seu e-mail.';return}
+  if(zap.replace(/\D/g,'').length<10){err.textContent='Informe seu WhatsApp com DDD.';return}
+  if(!f.aceite.checked){err.textContent='Marque a caixa de consentimento para continuar.';return}
+  try{if(Date.now()-(+localStorage.getItem('pd_beta_t')||0)<15000){err.textContent='Um instante e tente de novo.';return}}catch(e){}
+  btn.disabled=true;btn.textContent='Enviando…';
+  const det=[['marca',f.marca.value],['link',f.link.value],['equipe',f.equipe.value],['ias',f.ias.value],['quer',f.quer.value]].filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()).join(' | ');
+  const body={nome,email,whatsapp:zap,perfil:f.perfil.value,motivo:('beta | '+det).slice(0,1500),consentimento:true,
+    consentimento_texto:'Concordo em ser contatado pela Pontodot sobre o beta e com o tratamento dos meus dados conforme a Política de Privacidade e os Termos.',origem:('beta · '+location.href).slice(0,300)};
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/pd_lista_espera',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+    try{localStorage.setItem('pd_beta_t',String(Date.now()))}catch(e){}
+    if(r.ok||r.status===409){
+      $('#fx').innerHTML=`<div class="okb"><h3>${r.status===409?'Você já está na lista.':'Recebemos sua inscrição.'}</h3><p>A Pontodot vai falar com você pelo WhatsApp <b>${esc(zap)}</b> e pelo e-mail <b>${esc(email)}</b> para continuar a conversa sobre o beta.</p></div>`}
+    else throw 0;
+  }catch(e){btn.disabled=false;btn.textContent='Quero conversar com a Gigi';err.textContent='Não deu para enviar agora. Tente de novo em instantes.'}
+});
+</script>
+</body>
+</html>
