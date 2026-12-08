@@ -32,4 +32,10 @@ if ($acao === 'revogar') {
     sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['ativo' => false]);
     echo json_encode(['ok' => true]); exit;
 }
+if ($acao === 'log') {
+    $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia_log?chave_id=eq.' . $id . '&select=ferramenta,resumo,criada_em&order=criada_em.desc&limit=25');
+    if ($r['code'] >= 300) sd_fail('Rode o SQL v197 no Supabase para ver o registro de uso.');
+    echo json_encode(['ok' => true, 'itens' => $r['body'] ?? []], JSON_UNESCAPED_UNICODE); exit;
+}
 sd_fail('Ação desconhecida.');

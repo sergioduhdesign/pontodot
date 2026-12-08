@@ -175,9 +175,19 @@ function vLista(){
     (ativas.length ? '<div class="h2">Chaves ativas</div>' + ativas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
       '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
-      '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div>').join('') :
+      '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
+      '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Crie a primeira chave: leva um minuto e a própria tela mostra o que colar na IA.</p></div>') +
     '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar');
+  document.querySelectorAll('[data-log]').forEach(b => b.onclick = async () => {
+    const el = document.getElementById('lg' + b.dataset.log);
+    if (el.style.display === 'block') { el.style.display = 'none'; return; }
+    try {
+      const r = await api({ acao: 'log', id: b.dataset.log });
+      el.innerHTML = (r.itens || []).length ? r.itens.map(i => dt(i.criada_em) + ' · <b>' + esc(i.ferramenta) + '</b> ' + esc((i.resumo || '').slice(0, 90))).join('<br>') : 'Nenhuma chamada registrada ainda.';
+      el.style.display = 'block';
+    } catch(e){ toast(e.message); }
+  });
   document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmar'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Revogar'; }, 4000); return; }
     try { await api({ acao: 'revogar', id: b.dataset.rev }); DADOS = await api({ acao: 'listar' }); toast('Chave revogada.'); vLista(); } catch(e){ toast(e.message); }

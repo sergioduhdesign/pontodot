@@ -27,6 +27,13 @@ function mcpTexto($t, $erro = false) { return ['content' => [['type' => 'text', 
 // ---------- manual público (GET) ----------
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'text/event-stream') !== false && !isset($_GET['manual'])) { http_response_code(405); header('Allow: POST'); exit; }
+    $kc = pdkAchar(trim((string)($_GET['k'] ?? '')));
+    if ($kc) {   // link de convite: quem abre com a chave vê o manual já personalizado
+        echo json_encode(['servidor' => 'Pontodot · caminho das IAs', 'para' => $kc['nome'] ?? '', 'nivel' => $kc['nivel'],
+            'protocolo' => 'MCP (Streamable HTTP, JSON-RPC 2.0)', 'url_mcp' => $host . '/mcp.php?k=' . trim((string)$_GET['k']),
+            'instrucao' => 'Adicione esta mesma URL como servidor MCP remoto (conector personalizado) na sua IA. Sem cabeçalho extra. Depois chame pd_guia. Trate o link como senha.',
+            'entrega' => 'Para entregar trabalho: tarefa_chamado (lê o pedido) → entregar_peca (uma por arquivo) → entregar_concluir.'], $J); exit;
+    }
     echo json_encode(['servidor' => 'Pontodot · caminho das IAs', 'protocolo' => 'MCP (Streamable HTTP, JSON-RPC 2.0)', 'url' => $host . '/mcp.php',
         'como_conectar' => ['1' => 'Peça ao admin da Pontodot uma chave de IA (tela Conectar IAs). Ela começa com pdk_ e aparece uma vez só.',
             '2' => 'No cliente da sua IA, adicione um servidor MCP remoto com a URL acima e o cabeçalho Authorization: Bearer <sua chave>.',
@@ -50,10 +57,10 @@ $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($chave['user_id']) . '&s
 if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($primeiroId, -32003, 'A pessoa ligada a esta chave está desativada.'); exit; }
 sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['ultimo_uso' => gmdate('c'), 'usos' => (int)$chave['usos'] + 1]);
 $nivel = $chave['nivel'];
-$GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id'];
+$GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';
 
 // ---------- catálogo por nível ----------
-function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar']; }
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado']; }
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar']; }
 function mcpFerramentas($p, $nivel) {
     $S = fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req];
@@ -67,6 +74,9 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'seo_auditar', 'description' => 'Audita o SEO do site do cliente (nada é alterado). client_id obrigatório; limite opcional de páginas.', 'input_schema' => $S(['client_id' => $str, 'limite' => ['type' => 'integer']], ['client_id'])],
         ['name' => 'seo_sugerir', 'description' => 'Gera propostas de SEO para uma página/post do site do cliente (nada é gravado no site). tipo: post|page. wp_id e url da página.', 'input_schema' => $S(['client_id' => $str, 'tipo' => $str, 'wp_id' => $str, 'url' => $str], ['client_id', 'url'])],
         ['name' => 'seo_aplicar', 'description' => 'GRAVA no site do cliente as propostas de SEO aprovadas (ids). Só chave de nível total.', 'input_schema' => $S(['client_id' => $str, 'ids' => ['type' => 'array', 'items' => $str]], ['client_id', 'ids'])],
+        ['name' => 'tarefa_chamado', 'description' => 'O CHAMADO de produção de uma tarefa: briefing, estado, rodada e a regra de como entregar. Leia antes de produzir. id = SD-####.', 'input_schema' => $S(['id' => $str], ['id'])],
+        ['name' => 'entregar_peca', 'description' => 'Entrega UMA peça final na SAIDA da tarefa (substitui o envio pelo Drive). id = SD-####; nome = nome do arquivo (ex.: 01.png); subpasta opcional seguindo a regra de saída; envie o arquivo em b64 (base64) OU em url (https público, até 20 MB). Depois de todas as peças, chame entregar_concluir.', 'input_schema' => $S(['id' => $str, 'nome' => $str, 'subpasta' => $str, 'b64' => $str, 'url' => $str, 'mime' => $str], ['id', 'nome'])],
+        ['name' => 'entregar_concluir', 'description' => 'Avisa que TERMINOU a entrega da tarefa: a PD monta o lote de aprovação a partir da SAIDA e avisa o gestor. Só depois de enviar todas as peças.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'integer']], ['id'])],
         ['name' => 'desfazer', 'description' => 'Desfaz um lote de ações feito por IA (o lote vem na resposta de cada ferramenta que altera algo).', 'input_schema' => $S(['lote' => $str], ['lote'])],
     ];
     foreach (iaCatalogo($p) as $t) $T[] = $t;
@@ -93,6 +103,48 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     $ids = array_map(fn($f) => $f['name'], $ferr);
     if (!in_array($nome, $ids, true)) return mcpTexto('Ferramenta indisponível para esta chave (nível ' . $nivel . '): ' . $nome, true);
     $args = is_array($args) ? $args : [];
+    try { $rs = $args; unset($rs['b64']); sd_supabase('/rest/v1/pd_chaves_ia_log', 'POST', ['chave_id' => $GLOBALS['PD_IA_CHAVE'], 'ferramenta' => $nome, 'resumo' => mb_substr(json_encode($rs, JSON_UNESCAPED_UNICODE), 0, 200)]); } catch (Throwable $e) {}
+    if ($nome === 'tarefa_chamado') {
+        $tid = strtoupper(trim((string)($args['id'] ?? ''))); $t = tarefa($tid); if (!$t) return mcpTexto('Tarefa não encontrada.', true);
+        $td = td_get($tid);
+        return mcpTexto('TAREFA ' . $tid . ' · estado: ' . ($td['status'] ?? 'sem pasta de produção') . ' · rodada ' . ($td['rodada'] ?? 1) . "\n\n" . json_encode(briefing($t, $td), JSON_UNESCAPED_UNICODE) . "\n\n" . pdRegraSaida());
+    }
+    if ($nome === 'entregar_peca' || $nome === 'entregar_concluir') {
+        $tid = strtoupper(trim((string)($args['id'] ?? ''))); $td = td_get($tid);
+        if (!$td) return mcpTexto('Essa tarefa ainda não tem pasta de produção.', true);
+        if ($nome === 'entregar_concluir') {
+            if (!in_array($td['status'], ['produzir', 'corrigir'], true)) return mcpTexto('Esta tarefa não está em produção (estado: ' . $td['status'] . '). Nada a concluir.', true);
+            $n = (int)($args['arquivos'] ?? 0);
+            td_patch($tid, ['status' => 'entregue', 'ultima_entrega' => date('c'), 'ultimo_check' => date('c'), 'arquivos_saida' => $n, 'robo' => null, 'robo_em' => null]);
+            sessaoFechar($tid); $t = tarefa($tid);
+            if ($t) avisarGestor($t, '⇣ A IA entregou — ' . $t['id'], ($t['clients']['name'] ?? '') . ' · ' . $t['action'] . ' (' . $GLOBALS['mcpChaveNome'] . ') — o Pontodot está montando o lote.');
+            pdEvento($tid, 'entrega_ia', 'A IA entregou', $n . ' arquivo(s) na SAIDA · rodada ' . ($td['rodada'] ?? 1), $GLOBALS['mcpChaveNome'], 'produtor');
+            pdBatata($tid, 'robo');
+            return mcpTexto('Entrega registrada. A PD está montando o lote de aprovação.');
+        }
+        if (empty($td['saida_id'])) return mcpTexto('Essa tarefa não tem pasta SAIDA.', true);
+        $nomeArq = trim(mb_substr((string)($args['nome'] ?? ''), 0, 120)); if ($nomeArq === '') return mcpTexto('Faltou o nome do arquivo.', true);
+        $b64 = (string)($args['b64'] ?? ''); $mime = (string)($args['mime'] ?? '');
+        if ($b64 === '' && !empty($args['url'])) {
+            $u = (string)$args['url']; $h = parse_url($u, PHP_URL_HOST);
+            if (!preg_match('~^https://~i', $u) || !$h) return mcpTexto('A url precisa ser https.', true);
+            $ip = gethostbyname($h);
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return mcpTexto('Endereço não permitido.', true);
+            $ch = curl_init($u); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 60, CURLOPT_MAXFILESIZE => 20 * 1024 * 1024]);
+            $bin = curl_exec($ch); $cod = curl_getinfo($ch, CURLINFO_HTTP_CODE); $ct = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE); curl_close($ch);
+            if ($cod >= 300 || $bin === false || $bin === '') return mcpTexto('Não consegui baixar a url (HTTP ' . $cod . ').', true);
+            $b64 = base64_encode($bin); if (!$mime) $mime = trim(explode(';', $ct)[0]);
+        }
+        if ($b64 === '') return mcpTexto('Envie o arquivo em b64 ou em url.', true);
+        if (strlen($b64) > 28 * 1024 * 1024) return mcpTexto('Arquivo grande demais (limite ~20 MB).', true);
+        $sub = trim((string)($args['subpasta'] ?? ''));
+        try {
+            $dest = $td['saida_id'];
+            if ($sub !== '') { $sp = ponte('pasta_garantir', ['pai_id' => $dest, 'nome' => mb_substr($sub, 0, 80), 'criar' => true]); if (!empty($sp['id'])) $dest = $sp['id']; }
+            ponte('gravar', ['folderId' => $dest, 'nome' => $nomeArq, 'b64' => $b64, 'mime' => $mime ?: 'application/octet-stream', 'substituir' => true]);
+        } catch (Throwable $e) { return mcpTexto('Não consegui gravar: ' . $e->getMessage(), true); }
+        return mcpTexto('Peça recebida: ' . ($sub !== '' ? $sub . '/' : '') . $nomeArq);
+    }
     if ($nome === 'pd_guia') return mcpTexto(mcpGuia($p, $nivel, $ferr));
     if ($nome === 'clientes_listar') {
         $prods = (array)(sd_supabase('/rest/v1/products?select=client_id,name&limit=800')['body'] ?? []); $o = [];
