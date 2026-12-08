@@ -1,0 +1,35 @@
+<?php
+// Gestão das chaves de IA (tela "Conectar IAs"). Só admin.
+// POST { acao: listar | criar{nome,nivel,user_id?} | revogar{id} | pessoas }
+require_once __DIR__ . '/sd-auth.php';
+require_once __DIR__ . '/pd-chaves-lib.php';
+$me = sd_require_role(['admin']); $b = sd_body(); $acao = (string)($b['acao'] ?? 'listar');
+$teste = sd_supabase('/rest/v1/pd_chaves_ia?select=id&limit=1');
+if (($teste['code'] ?? 500) >= 300) sd_fail('Rode o SQL v196 (chaves de IA) no Supabase.', 500);
+$base = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'sd.sergioduh.com');
+$url = $base . '/mcp.php';
+if ($acao === 'listar') {
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo&order=criada_em.desc');
+    echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis()], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'pessoas') {
+    $r = sd_supabase('/rest/v1/profiles?active=is.true&role=in.(admin,team)&select=id,name,role&order=name');
+    echo json_encode(['ok' => true, 'pessoas' => $r['body'] ?? [], 'eu' => $me['id']], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'criar') {
+    $nome = trim(mb_substr((string)($b['nome'] ?? ''), 0, 60)); if ($nome === '') sd_fail('Dê um nome à IA.');
+    $nivel = (string)($b['nivel'] ?? 'trabalho'); if (!isset(pdkNiveis()[$nivel])) sd_fail('Nível inválido.');
+    $uid = (string)($b['user_id'] ?? '') ?: $me['id'];
+    $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team)&select=id')['body'][0] ?? null;
+    if (!$p) sd_fail('A pessoa escolhida não existe ou não é da equipe.');
+    $k = pdkNova();
+    $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']], ['Prefer: return=representation']);
+    if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
+    echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'revogar') {
+    $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['ativo' => false]);
+    echo json_encode(['ok' => true]); exit;
+}
+sd_fail('Ação desconhecida.');

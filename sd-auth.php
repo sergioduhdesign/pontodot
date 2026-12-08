@@ -72,6 +72,7 @@ function sd_supabase($path, $method = 'GET', $body = null, $extraHeaders = []) {
 
 /** Lê o corpo JSON da requisição. */
 function sd_body() {
+    if (isset($GLOBALS['PD_BODY_OVERRIDE'])) return $GLOBALS['PD_BODY_OVERRIDE'];   // caminho MCP (mcp.php): a chamada da IA vira o corpo do endpoint
     static $cached = null;
     if ($cached === null) {
         $cached = json_decode(file_get_contents('php://input'), true) ?: [];
@@ -85,6 +86,7 @@ function sd_body() {
  * que é o token de SESSÃO do usuário (não a chave secreta).
  */
 function sd_current_user() {
+    if (!empty($GLOBALS['PD_USER_OVERRIDE'])) return $GLOBALS['PD_USER_OVERRIDE'];   // caminho MCP: a chave de IA já identificou o usuário
     static $cached = null;
     if ($cached !== null) return $cached;
 

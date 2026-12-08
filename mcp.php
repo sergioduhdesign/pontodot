@@ -1,0 +1,148 @@
+<?php
+// =====================================================================
+// Pontodot — CAMINHO DAS IAs (MCP sobre HTTP). Qualquer IA agêntica entra por aqui com uma chave "pdk_...".
+//   URL:   https://<host>/mcp.php            Autenticação: Authorization: Bearer pdk_...   (ou X-API-Key, ou ?k=pdk_...)
+//   GET sem chave → manual de conexão (JSON). POST → JSON-RPC 2.0: initialize · tools/list · tools/call · ping.
+// A IA age como o usuário ligado à chave, limitada pelo NÍVEL da chave (consulta | trabalho | total).
+// Tudo que ela muda entra no registro da IA da casa (lote) e pode ser desfeito com a ferramenta "desfazer".
+// =====================================================================
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-API-Key, Mcp-Session-Id, Mcp-Protocol-Version');
+header('X-Content-Type-Options: nosniff');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
+require_once __DIR__ . '/sd-auth.php';
+require_once __DIR__ . '/pd-lib.php';
+require_once __DIR__ . '/pd-ia-lib.php';
+require_once __DIR__ . '/pd-chaves-lib.php';
+header('Content-Type: application/json; charset=utf-8');
+@set_time_limit(280);
+$J = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+$host = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'sd.sergioduh.com');
+
+function mcpOut($id, $result) { echo json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => $result], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
+function mcpErr($id, $code, $msg) { echo json_encode(['jsonrpc' => '2.0', 'id' => $id, 'error' => ['code' => $code, 'message' => $msg]], JSON_UNESCAPED_UNICODE); }
+function mcpTexto($t, $erro = false) { return ['content' => [['type' => 'text', 'text' => (string)$t]], 'isError' => $erro]; }
+
+// ---------- manual público (GET) ----------
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    if (stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'text/event-stream') !== false && !isset($_GET['manual'])) { http_response_code(405); header('Allow: POST'); exit; }
+    echo json_encode(['servidor' => 'Pontodot · caminho das IAs', 'protocolo' => 'MCP (Streamable HTTP, JSON-RPC 2.0)', 'url' => $host . '/mcp.php',
+        'como_conectar' => ['1' => 'Peça ao admin da Pontodot uma chave de IA (tela Conectar IAs). Ela começa com pdk_ e aparece uma vez só.',
+            '2' => 'No cliente da sua IA, adicione um servidor MCP remoto com a URL acima e o cabeçalho Authorization: Bearer <sua chave>.',
+            '3' => 'Se o cliente não aceita cabeçalho, use a URL com a chave: ' . $host . '/mcp.php?k=<sua chave> (trate como senha).',
+            '4' => 'Chame a ferramenta pd_guia primeiro: ela explica a casa, os clientes e o que sua chave pode fazer.'],
+        'niveis' => pdkNiveis()], $J); exit;
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'DELETE') { http_response_code(200); exit; }
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit; }
+
+// ---------- autenticação ----------
+$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+if (!$auth && function_exists('apache_request_headers')) { $h = array_change_key_case(apache_request_headers(), CASE_LOWER); $auth = $h['authorization'] ?? ($h['x-api-key'] ?? ''); }
+$kTxt = preg_match('/^Bearer\s+(.+)$/i', trim($auth), $m) ? $m[1] : (trim($auth) ?: ($_SERVER['HTTP_X_API_KEY'] ?? ($_GET['k'] ?? '')));
+$chave = pdkAchar($kTxt);
+$raw = json_decode(file_get_contents('php://input'), true);
+$primeiroId = is_array($raw) && isset($raw['id']) ? $raw['id'] : null;
+if (!$chave) { http_response_code(401); header('WWW-Authenticate: Bearer realm="pontodot"'); mcpErr($primeiroId, -32001, 'Chave de IA ausente, errada ou revogada. Peça uma nova ao admin da Pontodot.'); exit; }
+if (!pdkLimite($chave['id'])) { http_response_code(429); mcpErr($primeiroId, -32002, 'Muitas chamadas por minuto. Espere um pouco.'); exit; }
+$p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($chave['user_id']) . '&select=id,name,email,role,team_key,client_id,active')['body'][0] ?? null;
+if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($primeiroId, -32003, 'A pessoa ligada a esta chave está desativada.'); exit; }
+sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['ultimo_uso' => gmdate('c'), 'usos' => (int)$chave['usos'] + 1]);
+$nivel = $chave['nivel'];
+$GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id'];
+
+// ---------- catálogo por nível ----------
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar']; }
+function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar']; }
+function mcpFerramentas($p, $nivel) {
+    $S = fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req];
+    $str = ['type' => 'string'];
+    $T = [
+        ['name' => 'pd_guia', 'description' => 'COMECE POR AQUI. Explica a Pontodot (plataforma de trabalho da SD Agência), o que esta chave pode fazer e como pedir cada coisa.', 'input_schema' => $S([])],
+        ['name' => 'clientes_listar', 'description' => 'Lista os clientes (id, nome) e seus produtos/empreendimentos. Use o id nas ferramentas de arte, copy e SEO.', 'input_schema' => $S([])],
+        ['name' => 'tarefas_listar', 'description' => 'Lista tarefas abertas (até 60). Filtros opcionais: cliente (nome), resp (chave do responsável), status.', 'input_schema' => $S(['cliente' => $str, 'resp' => $str, 'status' => $str])],
+        ['name' => 'arte_gerar', 'description' => 'Cria uma arte (SVG) com o kit de marca e o conhecimento do cliente. client_id obrigatório (veja clientes_listar). tipo: post|carrossel|story|video|anuncio. assunto, titulo e prompt descrevem o pedido.', 'input_schema' => $S(['client_id' => $str, 'tipo' => $str, 'assunto' => $str, 'titulo' => $str, 'prompt' => $str], ['client_id'])],
+        ['name' => 'copy_gerar', 'description' => 'Gera variantes de texto (Copys da PD): briefing + dados estratégicos, com os estilos da casa. client_id e briefing obrigatórios; dados (texto livre), links (lista de URLs) e estilos (ids) opcionais.', 'input_schema' => $S(['client_id' => $str, 'briefing' => $str, 'dados' => $str, 'links' => ['type' => 'array', 'items' => $str], 'estilos' => ['type' => 'array', 'items' => $str]], ['client_id', 'briefing'])],
+        ['name' => 'seo_auditar', 'description' => 'Audita o SEO do site do cliente (nada é alterado). client_id obrigatório; limite opcional de páginas.', 'input_schema' => $S(['client_id' => $str, 'limite' => ['type' => 'integer']], ['client_id'])],
+        ['name' => 'seo_sugerir', 'description' => 'Gera propostas de SEO para uma página/post do site do cliente (nada é gravado no site). tipo: post|page. wp_id e url da página.', 'input_schema' => $S(['client_id' => $str, 'tipo' => $str, 'wp_id' => $str, 'url' => $str], ['client_id', 'url'])],
+        ['name' => 'seo_aplicar', 'description' => 'GRAVA no site do cliente as propostas de SEO aprovadas (ids). Só chave de nível total.', 'input_schema' => $S(['client_id' => $str, 'ids' => ['type' => 'array', 'items' => $str]], ['client_id', 'ids'])],
+        ['name' => 'desfazer', 'description' => 'Desfaz um lote de ações feito por IA (o lote vem na resposta de cada ferramenta que altera algo).', 'input_schema' => $S(['lote' => $str], ['lote'])],
+    ];
+    foreach (iaCatalogo($p) as $t) $T[] = $t;
+    $ok = [];
+    foreach ($T as $t) {
+        $n = $t['name'];
+        if ($nivel === 'consulta' && !in_array($n, mcpLeitura(), true)) continue;
+        if ($nivel !== 'total' && in_array($n, mcpSoTotal(), true)) continue;
+        $ok[$n] = ['name' => $n, 'description' => $t['description'], 'inputSchema' => $t['input_schema']];
+    }
+    return array_values($ok);
+}
+
+function mcpGuia($p, $nivel, $ferr) {
+    $nomes = array_map(fn($f) => $f['name'], $ferr);
+    return "PONTODOT: plataforma de trabalho da SD Agência (branding e marketing para o mercado imobiliário). Clientes são empresas (incorporadoras, construtoras); dentro de cada um há produtos/empreendimentos. O trabalho vive em TAREFAS (ids SD-####) com responsável, status e prazos; cada cliente tem kit de marca (cores, fontes) e conhecimento acumulado.\n\n" .
+        "Você age como " . ($p['name'] ?? 'a pessoa ligada à chave') . " (nível da chave: $nivel). Tudo que você muda fica registrado em um lote e pode ser desfeito com a ferramenta desfazer.\n\n" .
+        "Como trabalhar: 1) clientes_listar para achar o id do cliente; 2) tarefas_listar/ver_tarefa para entender o que existe; 3) criar_tarefas, alterar_tarefas, comentar para operar; 4) arte_gerar, copy_gerar, seo_auditar/seo_sugerir para produzir; 5) vendas_* para o CRM (abordagens saem como rascunho até aprovação); 6) lembrar para guardar algo duradouro na memória da casa. Seja específica, use os nomes reais, não invente dados do cliente.\n\n" .
+        "Ferramentas disponíveis agora: " . implode(', ', $nomes) . '.';
+}
+
+// ---------- execução ----------
+function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
+    $ids = array_map(fn($f) => $f['name'], $ferr);
+    if (!in_array($nome, $ids, true)) return mcpTexto('Ferramenta indisponível para esta chave (nível ' . $nivel . '): ' . $nome, true);
+    $args = is_array($args) ? $args : [];
+    if ($nome === 'pd_guia') return mcpTexto(mcpGuia($p, $nivel, $ferr));
+    if ($nome === 'clientes_listar') {
+        $prods = (array)(sd_supabase('/rest/v1/products?select=client_id,name&limit=800')['body'] ?? []); $o = [];
+        foreach (iaClientes() as $c) { $pp = []; foreach ($prods as $x) if ($x['client_id'] === $c['id']) $pp[] = $x['name']; $o[] = ['id' => $c['id'], 'nome' => $c['name'], 'produtos' => $pp]; }
+        return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
+    }
+    if ($nome === 'tarefas_listar') {
+        $q = '/rest/v1/tasks?status=neq.ENTREGUE&select=id,action,status,resp,project,date_int,date_cli,clients(name),products(name)&order=id.desc&limit=60';
+        if (!empty($args['status'])) $q = str_replace('status=neq.ENTREGUE', 'status=eq.' . urlencode((string)$args['status']), $q);
+        if (!empty($args['resp'])) $q .= '&resp=eq.' . urlencode(strtoupper((string)$args['resp']));
+        $r = (array)(sd_supabase($q)['body'] ?? []); $o = [];
+        foreach ($r as $t) { $cn = $t['clients']['name'] ?? ''; if (!empty($args['cliente']) && stripos($cn, (string)$args['cliente']) === false) continue; $o[] = ['id' => $t['id'], 'tarefa' => $t['action'], 'status' => $t['status'], 'resp' => $t['resp'], 'cliente' => $cn, 'produto' => $t['products']['name'] ?? '', 'prazo' => substr((string)($t['date_int'] ?? ''), 0, 10)]; }
+        return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
+    }
+    if ($nome === 'desfazer') { $lote = (string)($args['lote'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $lote)) return mcpTexto('Lote inválido.', true); return mcpTexto(json_encode(iaDesfazer($lote, $p), JSON_UNESCAPED_UNICODE)); }
+    $mapa = ['arte_gerar' => ['pd-arte.php', []], 'copy_gerar' => ['pd-copy.php', ['acao' => 'gerar']], 'seo_auditar' => ['pd-seo.php', ['acao' => 'auditar']], 'seo_sugerir' => ['pd-seo.php', ['acao' => 'sugerir']], 'seo_aplicar' => ['pd-seo.php', ['acao' => 'aplicar']]];
+    if (isset($mapa[$nome])) {   // roda o endpoint da PD como o usuário da chave e embrulha a resposta (o script termina com exit; o buffer fecha a resposta)
+        [$arq, $fixo] = $mapa[$nome];
+        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $fixo + $args;
+        ob_start(function ($out) use ($id) {
+            $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
+            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 80000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        });
+        include __DIR__ . '/' . $arq; exit;
+    }
+    $lote = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x', mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0x0fff) | 0x4000, mt_rand(0, 0x3fff) | 0x8000, mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff));
+    try { $r = iaExecutarTudo($nome, $args, $p, $lote); } catch (Throwable $e) { return mcpTexto('Erro: ' . $e->getMessage(), true); }
+    $txt = is_array($r) ? (string)($r['texto'] ?? json_encode($r, JSON_UNESCAPED_UNICODE)) : (string)$r;
+    if (is_array($r) && !empty($r['ids'])) $txt .= "\n[lote para desfazer: $lote]";
+    return mcpTexto($txt, strpos($txt, '⚠️') === 0);
+}
+
+// ---------- JSON-RPC ----------
+function mcpUm($r, $p, $nivel, $chave) {
+    $id = $r['id'] ?? null; $met = (string)($r['method'] ?? ''); $par = (array)($r['params'] ?? []);
+    if ($met === 'initialize') { $pv = (string)($par['protocolVersion'] ?? ''); $ok = ['2025-06-18', '2025-03-26', '2024-11-05'];
+        return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['protocolVersion' => in_array($pv, $ok, true) ? $pv : '2025-03-26', 'capabilities' => ['tools' => ['listChanged' => false]],
+            'serverInfo' => ['name' => 'pontodot', 'title' => 'Pontodot', 'version' => '1.0'], 'instructions' => 'Chame pd_guia primeiro. Você opera a Pontodot como ' . ($p['name'] ?? '') . ' (chave "' . $chave['nome'] . '", nível ' . $nivel . ').']]; }
+    if ($met === 'ping') return ['jsonrpc' => '2.0', 'id' => $id, 'result' => (object)[]];
+    if ($met === 'tools/list') return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['tools' => mcpFerramentas($p, $nivel)]];
+    if ($met === 'tools/call') { $f = mcpFerramentas($p, $nivel); return ['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpChamar((string)($par['name'] ?? ''), $par['arguments'] ?? [], $p, $nivel, $f, $id)]; }
+    if ($met === 'resources/list') return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['resources' => []]];
+    if ($met === 'prompts/list') return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['prompts' => []]];
+    if (strpos($met, 'notifications/') === 0) return null;
+    return ['jsonrpc' => '2.0', 'id' => $id, 'error' => ['code' => -32601, 'message' => 'Método não suportado: ' . $met]];
+}
+if (!is_array($raw)) { http_response_code(400); mcpErr(null, -32700, 'JSON inválido.'); exit; }
+$lote = array_keys($raw) === range(0, count($raw) - 1) && $raw;
+if ($lote) { $out = []; foreach ($raw as $r) { $x = mcpUm((array)$r, $p, $nivel, $chave); if ($x !== null) $out[] = $x; } echo $out ? json_encode($out, $J) : ''; if (!$out) http_response_code(202); exit; }
+$x = mcpUm($raw, $p, $nivel, $chave);
+if ($x === null) { http_response_code(202); exit; }
+echo json_encode($x, $J);
