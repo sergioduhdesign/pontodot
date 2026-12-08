@@ -61,7 +61,12 @@ $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBAL
 
 // ---------- catálogo por nível ----------
 function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado']; }
-function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar']; }
+function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
+function mcpEndpointOk($b) {   // quais .php a IA pode chamar: os de API; fora bibliotecas, webhooks, cofre, chaves e o próprio mcp
+    if (!preg_match('/^[a-z0-9][a-z0-9-]*\.php$/', $b)) return false;
+    if (preg_match('/-lib\.php$/', $b)) return false;
+    return !in_array($b, ['mcp.php', 'pd-chaves.php', 'pd-cofre.php', 'phpinfo.php', 'sd-auth.php', 'sd-base.php', 'wa-webhook.php', 'meta-webhook.php', 'meta-callback.php', 'manifest.php', 'pusher-chat.php', 'pd-senha.php'], true);
+}
 function mcpFerramentas($p, $nivel) {
     $S = fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req];
     $str = ['type' => 'string'];
@@ -74,6 +79,10 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'seo_auditar', 'description' => 'Audita o SEO do site do cliente (nada é alterado). client_id obrigatório; limite opcional de páginas.', 'input_schema' => $S(['client_id' => $str, 'limite' => ['type' => 'integer']], ['client_id'])],
         ['name' => 'seo_sugerir', 'description' => 'Gera propostas de SEO para uma página/post do site do cliente (nada é gravado no site). tipo: post|page. wp_id e url da página.', 'input_schema' => $S(['client_id' => $str, 'tipo' => $str, 'wp_id' => $str, 'url' => $str], ['client_id', 'url'])],
         ['name' => 'seo_aplicar', 'description' => 'GRAVA no site do cliente as propostas de SEO aprovadas (ids). Só chave de nível total.', 'input_schema' => $S(['client_id' => $str, 'ids' => ['type' => 'array', 'items' => $str]], ['client_id', 'ids'])],
+        ['name' => 'pd_endpoints', 'description' => 'MAPA DA CASA: lista todos os endpoints da Pontodot (arquivo + o que fazem e suas ações). Use "busca" para filtrar (ex.: estudio, agenda, meta, social, sites, escola). Tudo que a PD faz na tela, você faz por aqui com pd_api.', 'input_schema' => $S(['busca' => $str])],
+        ['name' => 'pd_api', 'description' => 'Chama QUALQUER endpoint da Pontodot como a pessoa da chave. arquivo = ex. "pd-vendas.php"; corpo = o JSON que a tela mandaria (ex. {"acao":"listar"}); consulta opcional para parâmetros de URL. Descubra arquivos e ações com pd_endpoints.', 'input_schema' => $S(['arquivo' => $str, 'corpo' => ['type' => 'object'], 'consulta' => ['type' => 'object']], ['arquivo'])],
+        ['name' => 'db_consultar', 'description' => 'Lê direto do banco da PD (Supabase/PostgREST). tabela; colunas (padrão *); filtro no formato PostgREST (ex.: client_id=eq.UUID&order=created_at.desc); limite até 200.', 'input_schema' => $S(['tabela' => $str, 'colunas' => $str, 'filtro' => $str, 'limite' => ['type' => 'integer']], ['tabela'])],
+        ['name' => 'db_gravar', 'description' => 'Grava direto no banco da PD. operacao: inserir | atualizar | apagar. tabela; dados (objeto ou lista, para inserir/atualizar); filtro PostgREST obrigatório em atualizar/apagar (ex.: id=eq.X); apagar exige confirmar:true.', 'input_schema' => $S(['tabela' => $str, 'operacao' => $str, 'dados' => ['type' => ['object', 'array']], 'filtro' => $str, 'confirmar' => ['type' => 'boolean']], ['tabela', 'operacao'])],
         ['name' => 'tarefa_chamado', 'description' => 'O CHAMADO de produção de uma tarefa: briefing, estado, rodada e a regra de como entregar. Leia antes de produzir. id = SD-####.', 'input_schema' => $S(['id' => $str], ['id'])],
         ['name' => 'entregar_peca', 'description' => 'Entrega UMA peça final na SAIDA da tarefa (substitui o envio pelo Drive). id = SD-####; nome = nome do arquivo (ex.: 01.png); subpasta opcional seguindo a regra de saída; envie o arquivo em b64 (base64) OU em url (https público, até 20 MB). Depois de todas as peças, chame entregar_concluir.', 'input_schema' => $S(['id' => $str, 'nome' => $str, 'subpasta' => $str, 'b64' => $str, 'url' => $str, 'mime' => $str], ['id', 'nome'])],
         ['name' => 'entregar_concluir', 'description' => 'Avisa que TERMINOU a entrega da tarefa: a PD monta o lote de aprovação a partir da SAIDA e avisa o gestor. Só depois de enviar todas as peças.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'integer']], ['id'])],
@@ -95,6 +104,8 @@ function mcpGuia($p, $nivel, $ferr) {
     return "PONTODOT: plataforma de trabalho da SD Agência (branding e marketing para o mercado imobiliário). Clientes são empresas (incorporadoras, construtoras); dentro de cada um há produtos/empreendimentos. O trabalho vive em TAREFAS (ids SD-####) com responsável, status e prazos; cada cliente tem kit de marca (cores, fontes) e conhecimento acumulado.\n\n" .
         "Você age como " . ($p['name'] ?? 'a pessoa ligada à chave') . " (nível da chave: $nivel). Tudo que você muda fica registrado em um lote e pode ser desfeito com a ferramenta desfazer.\n\n" .
         "Como trabalhar: 1) clientes_listar para achar o id do cliente; 2) tarefas_listar/ver_tarefa para entender o que existe; 3) criar_tarefas, alterar_tarefas, comentar para operar; 4) arte_gerar, copy_gerar, seo_auditar/seo_sugerir para produzir; 5) vendas_* para o CRM (abordagens saem como rascunho até aprovação); 6) lembrar para guardar algo duradouro na memória da casa. Seja específica, use os nomes reais, não invente dados do cliente.\n\n" .
+        "PORTA GERAL: tudo que a PD faz na tela existe como endpoint. pd_endpoints mostra o mapa (filtre com busca); pd_api chama qualquer um como você; db_consultar/db_gravar leem e gravam direto nas tabelas (gravar só em chave total). Atalhos: cliente novo = cliente_criar (com produtos) e depois cliente_editar; design system/kit de marca = tabela brand_kits (client_id, colors, fonts, notes) via db_gravar; agenda de publicação = endpoints social-*.php; lembretes = pd-lembretes.php; sites = pd-sites.php; anúncios = meta-ads.php. Para criar cliente, design system, agendas, sites, redes, Estúdio, Escola, finanças etc.: ache o endpoint em pd_endpoints, leia as ações do cabeçalho e chame. Se uma ação falhar, leia a mensagem de erro e ajuste; não desista na primeira.\n\n" .
+        "Entrega de trabalho: tarefa_chamado → entregar_peca (uma por arquivo) → entregar_concluir.\n\n" .
         "Ferramentas disponíveis agora: " . implode(', ', $nomes) . '.';
 }
 
@@ -160,6 +171,45 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
     }
     if ($nome === 'desfazer') { $lote = (string)($args['lote'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $lote)) return mcpTexto('Lote inválido.', true); return mcpTexto(json_encode(iaDesfazer($lote, $p), JSON_UNESCAPED_UNICODE)); }
+    if ($nome === 'pd_endpoints') {   // o mapa vivo da casa: cada endpoint com o cabeçalho que descreve suas ações
+        $o = [];
+        foreach (glob(__DIR__ . '/*.php') as $f) {
+            $b = basename($f); if (!mcpEndpointOk($b)) continue;
+            $ini = (string)file_get_contents($f, false, null, 0, 2600); $doc = [];
+            foreach (preg_split('/\R/', $ini) as $ln) if (preg_match('~^\s*(//|#)\s?(.*)$~', $ln, $m) && !preg_match('/^[=\-]{5,}$/', trim($m[2])) && trim($m[2]) !== '') $doc[] = trim($m[2]);
+            $o[] = $b . ' — ' . mb_substr(implode(' | ', array_slice($doc, 0, 14)), 0, 700);
+        }
+        $q = strtolower(trim((string)($args['busca'] ?? '')));
+        if ($q !== '') $o = array_values(array_filter($o, fn($l) => strpos(strtolower($l), $q) !== false));
+        return mcpTexto("Endpoints da Pontodot (chame com pd_api: arquivo + corpo JSON). Para a lista completa de ações de um, leia o cabeçalho acima ou tente acao:\"listar\".\n\n" . implode("\n", $o));
+    }
+    if ($nome === 'pd_api') {
+        $arq = basename((string)($args['arquivo'] ?? '')); if (!mcpEndpointOk($arq) || !is_file(__DIR__ . '/' . $arq)) return mcpTexto('Endpoint inexistente ou não liberado: ' . $arq . '. Veja pd_endpoints.', true);
+        $corpo = is_array($args['corpo'] ?? null) ? $args['corpo'] : [];
+        if (!empty($args['consulta']) && is_array($args['consulta'])) $_GET = array_merge($_GET, $args['consulta']);
+        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $corpo;
+        ob_start(function ($out) use ($id) {
+            $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
+            http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+            return json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => mcpTexto(mb_substr((string)$out, 0, 80000), $erro)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        });
+        include __DIR__ . '/' . $arq; exit;
+    }
+    if ($nome === 'db_consultar' || $nome === 'db_gravar') {   // banco da PD (Supabase), sem travas: só nível total
+        $tab = (string)($args['tabela'] ?? ''); if (!preg_match('/^[a-z][a-z0-9_]{1,60}$/', $tab) || strpos($tab, 'pd_chaves_ia') === 0) return mcpTexto('Tabela inválida ou protegida.', true);
+        $filtro = ltrim((string)($args['filtro'] ?? ''), '?&');
+        if ($nome === 'db_consultar') {
+            $q = '/rest/v1/' . $tab . '?select=' . rawurlencode((string)($args['colunas'] ?? '*')) . ($filtro !== '' ? '&' . $filtro : '') . '&limit=' . max(1, min(200, (int)($args['limite'] ?? 50)));
+            $r = sd_supabase($q); return mcpTexto(mb_substr(json_encode($r['body'] ?? $r['raw'], JSON_UNESCAPED_UNICODE), 0, 80000), ($r['code'] ?? 500) >= 300);
+        }
+        $op = (string)($args['operacao'] ?? ''); $dados = $args['dados'] ?? null;
+        if (!in_array($op, ['inserir', 'atualizar', 'apagar'], true)) return mcpTexto('operacao: inserir | atualizar | apagar', true);
+        if ($op !== 'inserir' && $filtro === '') return mcpTexto('atualizar/apagar exigem filtro (ex.: id=eq.123) para não pegar a tabela inteira.', true);
+        if ($op === 'apagar' && empty($args['confirmar'])) return mcpTexto('Apagar é definitivo. Repita com confirmar:true se for isso mesmo.', true);
+        $m = ['inserir' => 'POST', 'atualizar' => 'PATCH', 'apagar' => 'DELETE'][$op];
+        $r = sd_supabase('/rest/v1/' . $tab . ($filtro !== '' ? '?' . $filtro : ''), $m, $op === 'apagar' ? null : $dados, ['Prefer: return=representation']);
+        return mcpTexto(mb_substr(json_encode($r['body'] ?? $r['raw'], JSON_UNESCAPED_UNICODE), 0, 40000), ($r['code'] ?? 500) >= 300);
+    }
     $mapa = ['arte_gerar' => ['pd-arte.php', []], 'copy_gerar' => ['pd-copy.php', ['acao' => 'gerar']], 'seo_auditar' => ['pd-seo.php', ['acao' => 'auditar']], 'seo_sugerir' => ['pd-seo.php', ['acao' => 'sugerir']], 'seo_aplicar' => ['pd-seo.php', ['acao' => 'aplicar']]];
     if (isset($mapa[$nome])) {   // roda o endpoint da PD como o usuário da chave e embrulha a resposta (o script termina com exit; o buffer fecha a resposta)
         [$arq, $fixo] = $mapa[$nome];
