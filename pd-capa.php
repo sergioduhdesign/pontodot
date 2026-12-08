@@ -33,7 +33,7 @@ function capaDoDia($total) {   // índice (0..total-1) da imagem de hoje
     if ($total < 1) return -1;
     $tz = new DateTimeZone('America/Sao_Paulo'); $hoje = new DateTime('today', $tz);
     $dia = (int)floor(($hoje->getTimestamp() - (new DateTime(PD_CAPA_INICIO, $tz))->getTimestamp()) / 86400); if ($dia < 0) $dia = 0;
-    if ($dia < PD_CAPA_CICLO) return $dia % $total;                              // primeiro mês: em ordem, uma por dia
+    if ($dia < max(PD_CAPA_CICLO, $total)) return $dia % $total;                 // primeiro mês (ou até mostrar todas): em ordem, uma por dia
     mt_srand((int)$hoje->format('Ymd')); $i = mt_rand(0, $total - 1); mt_srand(); return $i;   // depois: sorteio do dia
 }
 function capaLocal() { $ls = glob(__DIR__ . '/pd/escola/capa-*-1800.jpg') ?: []; if (!$ls) return null; sort($ls); $tz = new DateTimeZone('America/Sao_Paulo'); return $ls[((int)(new DateTime('today', $tz))->format('z')) % count($ls)]; }
