@@ -78,4 +78,4 @@ if (preg_match_all('/\[\[(FOTO|VIDEO):(\w+)\]\]|\[\[(CATUM)\]\]/', $t, $mm, PREG
 }
 $t = trim(preg_replace('/\s*\[\[[^\]]*\]\]/', '', $t)); $midia = array_slice($midia, 0, 2);
 if ($t === '') out(['erro' => 'vazio'], 502);
-out(['reply' => $t, 'zap' => $zap, 'midia' => $midia]);
+out(['reply' => $t, 'zap' => $zap, 'midia' => $midia, 'stop' => $j['stop_reason'] ?? '', 'tok' => $j['usage']['output_tokens'] ?? 0]);
