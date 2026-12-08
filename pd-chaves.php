@@ -13,15 +13,17 @@ if ($acao === 'listar') {
     echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis()], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'pessoas') {
-    $r = sd_supabase('/rest/v1/profiles?active=is.true&role=in.(admin,team)&select=id,name,role&order=name');
-    echo json_encode(['ok' => true, 'pessoas' => $r['body'] ?? [], 'eu' => $me['id']], JSON_UNESCAPED_UNICODE); exit;
+    $r = sd_supabase('/rest/v1/profiles?active=is.true&role=in.(admin,team,client)&select=id,name,role,client_id,clients(name)&order=role,name');
+    $ps = array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'role' => $x['role'] === 'client' ? 'cliente ' . ($x['clients']['name'] ?? '') . ': vê só o que é dele' : $x['role']], (array)($r['body'] ?? []));
+    echo json_encode(['ok' => true, 'pessoas' => $ps, 'eu' => $me['id']], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'criar') {
     $nome = trim(mb_substr((string)($b['nome'] ?? ''), 0, 60)); if ($nome === '') sd_fail('Dê um nome à IA.');
     $nivel = (string)($b['nivel'] ?? 'trabalho'); if (!isset(pdkNiveis()[$nivel])) sd_fail('Nível inválido.');
     $uid = (string)($b['user_id'] ?? '') ?: $me['id'];
-    $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team)&select=id')['body'][0] ?? null;
-    if (!$p) sd_fail('A pessoa escolhida não existe ou não é da equipe.');
+    $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team,client)&select=id,role,client_id')['body'][0] ?? null;
+    if (!$p) sd_fail('A pessoa escolhida não existe ou está desativada.');
+    if ($p['role'] === 'client') { if (empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.'); if ($nivel === 'total') $nivel = 'trabalho'; }   // chave de cliente nunca é total
     $k = pdkNova();
     $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']], ['Prefer: return=representation']);
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);

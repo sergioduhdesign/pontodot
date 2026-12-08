@@ -67,8 +67,82 @@ function mcpEndpointOk($b) {   // quais .php a IA pode chamar: os de API; fora b
     if (preg_match('/-lib\.php$/', $b)) return false;
     return !in_array($b, ['mcp.php', 'pd-chaves.php', 'pd-cofre.php', 'phpinfo.php', 'sd-auth.php', 'sd-base.php', 'wa-webhook.php', 'meta-webhook.php', 'meta-callback.php', 'manifest.php', 'pusher-chat.php', 'pd-senha.php'], true);
 }
+// ---------- AMBIENTE DO CLIENTE: a chave ligada a uma pessoa de cliente só enxerga e mexe no que é DAQUELE cliente ----------
+function mcpAssuntosCliente() {   // assunto => [tabela, colunas, ordem]; o filtro client_id é sempre posto pelo servidor
+    return ['tarefas' => ['tasks', 'id,action,status,project,date_cli,obs,products(name)', 'id.desc'],
+        'aprovacoes' => ['approval_sets', 'id,title,task_id,status,share_token,created_at', 'created_at.desc'],
+        'leads' => ['meta_leads', 'id,nome,email,telefone,campanha_nome,ad_nome,status,recebido_em,campos', 'recebido_em.desc'],
+        'campanhas' => ['pd_campanhas_lancadas', 'id,nome,objetivo,estado,conta,criado_em,ligada_em', 'criado_em.desc'],
+        'contas_anuncio' => ['meta_ad_accounts', 'id,nome,moeda,status_meta', 'nome.asc'],
+        'pecas' => ['pd_pecas', 'id,nome,formato,thumb_url,task_id,mudado_em', 'mudado_em.desc'],
+        'produtos' => ['products', 'id,name', 'name.asc'],
+        'marca' => ['brand_kits', 'colors,fonts,notes', ''],
+        'crm' => ['pd_prospects', '*', '']];
+}
+function mcpFerramentasCliente($p, $nivel) {
+    $S = fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req]; $str = ['type' => 'string'];
+    $T = [
+        ['name' => 'pd_guia', 'description' => 'COMECE POR AQUI. Explica o seu ambiente na Pontodot e o que esta chave pode fazer.', 'input_schema' => $S([])],
+        ['name' => 'meu_painel', 'description' => 'Visão geral do cliente: tarefas abertas por estado, materiais esperando aprovação (com link), leads recentes e campanhas.', 'input_schema' => $S([])],
+        ['name' => 'meus_dados', 'description' => 'Lê os dados do cliente por assunto: ' . implode(' | ', array_keys(mcpAssuntosCliente())) . '. Opcionais: limite (até 200), filtro extra no formato PostgREST (ex.: status=eq.novo), desde (data AAAA-MM-DD, para leads).', 'input_schema' => $S(['assunto' => $str, 'limite' => ['type' => 'integer'], 'filtro' => $str, 'desde' => $str], ['assunto'])],
+    ];
+    if ($nivel !== 'consulta') {
+        $T[] = ['name' => 'lead_atualizar', 'description' => 'Muda o estado de um lead do cliente: novo | em contato | convertido | descartado.', 'input_schema' => $S(['id' => $str, 'status' => $str], ['id', 'status'])];
+        foreach (iaCatalogoCliente($p) as $t) $T[] = $t;
+    } else foreach (iaCatalogoCliente($p) as $t) if ($t['name'] === 'ver_tarefa') $T[] = $t;
+    $ok = []; foreach ($T as $t) $ok[$t['name']] = ['name' => $t['name'], 'description' => $t['description'], 'inputSchema' => $t['input_schema']];
+    return array_values($ok);
+}
+function mcpChamarCliente($nome, $args, $p, $nivel, $ferr) {
+    $cid = (string)($p['client_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) return mcpTexto('Esta chave é de uma pessoa de cliente sem cliente ligado. Peça ao admin para corrigir.', true);
+    $GLOBALS['PD_IA_CLIENTE'] = $cid;   // as ferramentas da casa também se travam neste cliente
+    $host = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'pontodot.ai');
+    $cli =sd_supabase('/rest/v1/clients?id=eq.' . $cid . '&select=name')['body'][0]['name'] ?? 'cliente';
+    if ($nome === 'pd_guia') return mcpTexto("PONTODOT, ambiente do cliente $cli. Você é a IA de " . ($p['name'] ?? 'uma pessoa do cliente') . " e enxerga SOMENTE o que é deste cliente (nível da chave: $nivel).\n\n" .
+        "meu_painel dá a visão geral. meus_dados lê por assunto: tarefas (o que a agência está fazendo e prazos), aprovacoes (materiais esperando o cliente; cada um tem link para ver e aprovar), leads (contatos que chegaram pelas campanhas), campanhas e contas_anuncio, pecas (artes do Estúdio), produtos, marca (kit de marca), crm (funil comercial do cliente)." .
+        ($nivel !== 'consulta' ? "\n\nPara agir: pedir_trabalho abre um pedido para a agência (entra na fila, por ordem de chegada e por frente de trabalho); comentar fala dentro de uma tarefa; lead_atualizar marca o andamento de um lead. Aprovar material é decisão de pessoa: entregue o link da aprovação para ela." : '') .
+        "\n\nFerramentas: " . implode(', ', array_map(fn($f) => $f['name'], $ferr)) . '.');
+    $A = mcpAssuntosCliente();
+    $le = function ($assunto, $lim, $extra = '') use ($A, $cid) {
+        [$tab, $cols, $ord] = $A[$assunto]; $col = $assunto === 'crm' ? 'carteira_id' : 'client_id';
+        $r = sd_supabase('/rest/v1/' . $tab . '?' . $col . '=eq.' . $cid . '&select=' . rawurlencode($cols) . ($ord ? '&order=' . $ord : '') . $extra . '&limit=' . $lim);
+        return ($r['code'] ?? 500) < 300 ? (array)$r['body'] : [];
+    };
+    $comLink = fn($l) => array_map(function ($a) use ($host) { if (!empty($a['share_token'])) $a['link'] = $host . '/ver.html?t=' . $a['share_token']; unset($a['share_token']); return $a; }, $l);
+    if ($nome === 'meu_painel') {
+        $ts = $le('tarefas', 200, '&status=neq.ENTREGUE'); $porEst = []; foreach ($ts as $t) $porEst[$t['status']] = ($porEst[$t['status']] ?? 0) + 1;
+        $ap = array_values(array_filter($comLink($le('aprovacoes', 30)), fn($a) => !in_array(strtolower((string)($a['status'] ?? '')), ['aprovado', 'fechado', 'arquivado'], true)));
+        $ld = $le('leads', 200, '&recebido_em=gte.' . date('Y-m-d', strtotime('-30 days'))); $porCamp = []; foreach ($ld as $l) { $k = $l['campanha_nome'] ?: 'sem campanha'; $porCamp[$k] = ($porCamp[$k] ?? 0) + 1; }
+        return mcpTexto(json_encode(['cliente' => $cli, 'tarefas_abertas' => count($ts), 'tarefas_por_estado' => $porEst, 'aguardando_aprovacao' => array_slice($ap, 0, 12),
+            'leads_30_dias' => count($ld), 'leads_por_campanha' => $porCamp, 'ultimos_leads' => array_map(fn($l) => ['nome' => $l['nome'], 'campanha' => $l['campanha_nome'], 'status' => $l['status'], 'quando' => $l['recebido_em']], array_slice($ld, 0, 8)),
+            'campanhas' => $le('campanhas', 20)], JSON_UNESCAPED_UNICODE));
+    }
+    if ($nome === 'meus_dados') {
+        $as = strtolower(trim((string)($args['assunto'] ?? ''))); if (!isset($A[$as])) return mcpTexto('assunto: ' . implode(' | ', array_keys($A)), true);
+        $extra = ''; $f = ltrim((string)($args['filtro'] ?? ''), '?&');
+        if ($f !== '') { foreach (explode('&', $f) as $par) { if (preg_match('/^(client_id|carteira_id|select|limit|offset|or|and)\b/i', $par) || strpos($par, '(') !== false && !preg_match('/=in\.\(/', $par)) return mcpTexto('Filtro não permitido: ' . $par, true); } $extra .= '&' . $f; }
+        if ($as === 'leads' && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($args['desde'] ?? ''))) $extra .= '&recebido_em=gte.' . $args['desde'];
+        $l = $le($as, max(1, min(200, (int)($args['limite'] ?? 50))), $extra); if ($as === 'aprovacoes') $l = $comLink($l);
+        return mcpTexto(mb_substr(json_encode($l, JSON_UNESCAPED_UNICODE), 0, 80000));
+    }
+    if ($nome === 'lead_atualizar') {
+        $st = (string)($args['status'] ?? ''); if (!in_array($st, ['novo', 'em contato', 'convertido', 'descartado'], true)) return mcpTexto('status: novo | em contato | convertido | descartado', true);
+        $r = sd_supabase('/rest/v1/meta_leads?id=eq.' . urlencode((string)($args['id'] ?? '')) . '&client_id=eq.' . $cid, 'PATCH', ['status' => $st], ['Prefer: return=representation']);
+        return empty($r['body'][0]) ? mcpTexto('Lead não encontrado neste cliente.', true) : mcpTexto('Lead marcado como ' . $st . '.');
+    }
+    // ferramentas da casa para o cliente (pedir_trabalho, ver_tarefa, comentar...): qualquer tarefa citada tem de ser deste cliente
+    foreach (['id', 'tarefa', 'task_id'] as $k) if (!empty($args[$k]) && preg_match('/^SD-\d+$/i', (string)$args[$k])) {
+        $t = sd_supabase('/rest/v1/tasks?id=eq.' . urlencode(strtoupper((string)$args[$k])) . '&select=client_id')['body'][0] ?? null;
+        if (!$t || ($t['client_id'] ?? '') !== $cid) return mcpTexto('Essa tarefa não é deste cliente.', true);
+    }
+    $lote = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x', mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0x0fff) | 0x4000, mt_rand(0, 0x3fff) | 0x8000, mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff));
+    try { $r = iaExecutarTudo($nome, $args, $p, $lote); } catch (Throwable $e) { return mcpTexto('Erro: ' . $e->getMessage(), true); }
+    $txt = is_array($r) ? (string)($r['texto'] ?? json_encode($r, JSON_UNESCAPED_UNICODE)) : (string)$r;
+    return mcpTexto($txt, strpos($txt, '⚠️') === 0);
+}
 function mcpFerramentas($p, $nivel) {
-    $S = fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req];
+    if (($p['role'] ?? '') === 'client') return mcpFerramentasCliente($p, $nivel);
+    $S =fn($props, $req = []) => ['type' => 'object', 'properties' => (object)$props, 'required' => $req];
     $str = ['type' => 'string'];
     $T = [
         ['name' => 'pd_guia', 'description' => 'COMECE POR AQUI. Explica a Pontodot (plataforma de trabalho da SD Agência), o que esta chave pode fazer e como pedir cada coisa.', 'input_schema' => $S([])],
@@ -117,6 +191,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     if (!in_array($nome, $ids, true)) return mcpTexto('Ferramenta indisponível para esta chave (nível ' . $nivel . '): ' . $nome, true);
     $args = is_array($args) ? $args : [];
     try { $rs = $args; unset($rs['b64']); sd_supabase('/rest/v1/pd_chaves_ia_log', 'POST', ['chave_id' => $GLOBALS['PD_IA_CHAVE'], 'ferramenta' => $nome, 'resumo' => mb_substr(json_encode($rs, JSON_UNESCAPED_UNICODE), 0, 200)]); } catch (Throwable $e) {}
+    if (($p['role'] ?? '') === 'client') return mcpChamarCliente($nome, $args, $p, $nivel, $ferr);
     if ($nome === 'tarefa_chamado') {
         $tid = strtoupper(trim((string)($args['id'] ?? ''))); $t = tarefa($tid); if (!$t) return mcpTexto('Tarefa não encontrada.', true);
         $td = td_get($tid);
