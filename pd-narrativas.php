@@ -19,6 +19,7 @@
 // =====================================================================
 
 require_once __DIR__ . '/../sd-private/sd-config.php';
+require_once __DIR__ . '/sd-base.php';   // pdIaCorpo (modelo de IA)
 
 $PASTA = defined('PD_PASTA_NARRATIVAS') ? PD_PASTA_NARRATIVAS : '1HMpMSo7ZEVWxvKnW0GbEKOHoFw1HYVoO';
 const PDN_CACHE    = __DIR__ . '/.cache-pd';
