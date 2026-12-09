@@ -232,12 +232,12 @@ function pdSeoLicoes($clientId) {
 function pdSeoIA($system, $user, $max = 1500) {
     if (!defined('SD_ANTHROPIC_KEY') || !SD_ANTHROPIC_KEY) throw new Exception('Sem chave da IA.');
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
-    foreach ([defined('PD_SEO_MODEL') ? PD_SEO_MODEL : 'claude-sonnet-4-5', 'claude-haiku-4-5'] as $modelo) {
+    foreach ([defined('PD_SEO_MODEL') ? PD_SEO_MODEL : 'claude-sonnet-5-5', 'claude-haiku-4-5'] as $modelo) {
         $ch = curl_init($base . '/v1/messages');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 70,
             CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode(['model' => $modelo, 'max_tokens' => $max,
-                'system' => $system . (function_exists('pdBlindagem') ? pdBlindagem() : ''), 'messages' => [['role' => 'user', 'content' => $user]]])]);
+            CURLOPT_POSTFIELDS => json_encode(pdIaCorpo(['model' => $modelo, 'max_tokens' => $max,
+                'system' => $system . (function_exists('pdBlindagem') ? pdBlindagem() : ''), 'messages' => [['role' => 'user', 'content' => $user]]]))]);
         $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         if ($code !== 200) continue;
         $t = ''; foreach ((array)(json_decode((string)$raw, true)['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $t .= $c['text'];

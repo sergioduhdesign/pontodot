@@ -213,11 +213,11 @@ function retro_analise($d) {
         . 'Compare sempre com o mercado quando houver faixa. Pt-BR, direto, sem markdown pesado, sem emoji, no máximo 900 caracteres.';
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
     $enxuto = $d; unset($enxuto['alertas']);
-    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-4-5', 'max_tokens' => 900, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
+    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 900, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
         'messages' => [['role' => 'user', 'content' => json_encode($enxuto, JSON_UNESCAPED_UNICODE)]]];
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 90,
-        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode($body)]);
+        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) { error_log('retro analise HTTP ' . $code); return null; }
     $j = json_decode((string)$raw, true); $t = '';

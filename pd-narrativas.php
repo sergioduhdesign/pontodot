@@ -116,7 +116,7 @@ function pdn_voz(array &$blocos, array $personagens) {
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40,
         CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($corpo)]);
+        CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($corpo))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) return;
     $j = json_decode((string)$raw, true); $txt = '';

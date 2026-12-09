@@ -136,12 +136,12 @@ function sdp_alvo_txt($a) {
          . (!empty($a['metricas']) ? ' · NÚMEROS: ' . json_encode($a['metricas'], JSON_UNESCAPED_UNICODE) : '') . '. Compare tudo contra ESSE item, não contra o cliente em geral.' . "\n";
 }
 function sdp_ia($sys, $msgs, $max = 1800, $busca = 4) {
-    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-4-5', 'max_tokens' => $max, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : '') . "\n\n" . pdElencoTexto(false), 'messages' => $msgs];
+    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-5-5', 'max_tokens' => $max, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : '') . "\n\n" . pdElencoTexto(false), 'messages' => $msgs];
     if ($busca) $body['tools'] = [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => $busca]];
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 150,
-        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE)]);
+        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body), JSON_UNESCAPED_UNICODE)]);
     $t0 = microtime(true); $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) sd_fail('A IA não respondeu (HTTP ' . $code . ').', 502);
     $j = json_decode((string)$raw, true); $t = ''; foreach ((array)($j['content'] ?? []) as $x) if (($x['type'] ?? '') === 'text') $t .= $x['text'];
@@ -219,13 +219,13 @@ if ($acao === 'perguntar') {
          . 'deixe claro o que veio da web. Não fale de outros clientes da casa. Português do Brasil, curto, números com unidade. '
          . 'No fim, quando fizer sentido, uma linha "Próximo passo:".';
     $t0 = microtime(true);
-    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-4-5', 'max_tokens' => 1800, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
+    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 1800, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
         'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 4]], 'messages' => $msgs];
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 110,
         CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE)]);
+        CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body), JSON_UNESCAPED_UNICODE)]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) sd_fail('A IA não respondeu (HTTP ' . $code . ').', 502);
     $j = json_decode((string)$raw, true); $t = '';

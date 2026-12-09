@@ -18,8 +18,8 @@ $tempo('Central de erros (tabela pd_erros)', function () {
 
 $tempo('IA (Anthropic)', function () use ($http) {
     if (!defined('SD_ANTHROPIC_KEY') || SD_ANTHROPIC_KEY === '') return [false, 'sem chave SD_ANTHROPIC_KEY no servidor'];
-    $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com'; $model = defined('SD_IA_CHAT_MODEL') ? SD_IA_CHAT_MODEL : 'claude-sonnet-4-5';
-    [$c, $j, $raw, $e] = $http($base . '/v1/messages', ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], json_encode(['model' => $model, 'max_tokens' => 5, 'messages' => [['role' => 'user', 'content' => 'ok']]]), 25);
+    $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com'; $model = defined('SD_IA_CHAT_MODEL') ? SD_IA_CHAT_MODEL : 'claude-sonnet-5-5';
+    [$c, $j, $raw, $e] = $http($base . '/v1/messages', ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], json_encode(pdIaCorpo(['model' => $model, 'max_tokens' => 5, 'messages' => [['role' => 'user', 'content' => 'ok']]])), 25);
     if ($c === 200) return [true, 'responde (modelo ' . $model . ')'];
     $m = $j['error']['message'] ?? ($e ?: mb_substr($raw, 0, 160)); $dica = stripos($m, 'credit') !== false ? ' — SEM CRÉDITO: recarregue em console.anthropic.com' : ($c === 401 ? ' — chave inválida' : ($c === 429 ? ' — limite de uso' : ''));
     return [false, 'HTTP ' . $c . ' ' . $m . $dica]; });

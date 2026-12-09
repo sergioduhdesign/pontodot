@@ -143,12 +143,12 @@ if ($m2 && $m2[0]['role'] !== 'user') array_shift($m2);
 if ($m2 && $m2[count($m2) - 1]['role'] === 'user') $m2[count($m2) - 1]['content'] .= "\n" . $msg . $anexos; else $m2[] = ['role' => 'user', 'content' => $msg . $anexos];
 $msgs = $m2;
 
-$model = defined('SD_IA_CHAT_MODEL') ? SD_IA_CHAT_MODEL : 'claude-sonnet-4-5';
+$model = defined('SD_IA_CHAT_MODEL') ? SD_IA_CHAT_MODEL : 'claude-sonnet-5-5';
 $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
 $chamar = function ($corpo) use ($base) {
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 170,
-        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode($corpo)]);
+        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($corpo))]);
     $r = curl_exec($ch); $c = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); return [$c, json_decode((string)$r, true), $r];
 };
 $lote = sprintf('%08x-%04x-4%03x-%04x-%012x', mt_rand(0, 0xffffffff), mt_rand(0, 0xffff), mt_rand(0, 0xfff), mt_rand(0x8000, 0xbfff), mt_rand(0, 0xffffffffffff));

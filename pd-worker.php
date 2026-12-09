@@ -353,7 +353,7 @@ function w_alunos() {
             $ch = curl_init($base . '/v1/messages');
             curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40,
                 CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-                CURLOPT_POSTFIELDS => json_encode($body)]);
+                CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body))]);
             $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
             $j = json_decode((string)$raw, true);
             if ($code === 200) foreach ((array)($j['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $texto .= $b['text'];
@@ -478,7 +478,7 @@ function w_rotina_ia($slot, $nome, $tasks, $reun, $hoje) {
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40,
-        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode($body)]);
+        CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) return null;
     $j = json_decode((string)$raw, true); $t = '';
@@ -580,7 +580,7 @@ function w_analisar($cliente, $corpo) {
         . 'o que os números dizem, o que fazer hoje, e um olhar de mercado (segmento do cliente, sazonalidade, '
         . 'comportamento de lead imobiliário). Pesquise na web quando ajudar a ancorar o cenário. '
         . 'Responda em pt-BR, 5 a 8 frases curtas, direto, sem enrolação, sem markdown pesado.';
-    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-4-5',
+    $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-5-5',
         'max_tokens' => 1200, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
         'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3]],
         'messages' => [['role' => 'user', 'content' => 'Cliente: ' . $cliente . "\nNúmeros de ontem e 7 dias:\n"
@@ -589,7 +589,7 @@ function w_analisar($cliente, $corpo) {
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 120,
         CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($body)]);
+        CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) { error_log('Pontodot relatorio - anthropic HTTP ' . $code); return null; }
     $j = json_decode((string)$raw, true);

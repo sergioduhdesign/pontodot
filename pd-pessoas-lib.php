@@ -62,8 +62,8 @@ function vdVerificarPessoas(array $lista, $criterio) {
         $ch = curl_init($base . '/v1/messages');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 150,
             CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode(['model' => defined('SD_PESSOAS_VERIF_MODEL') ? SD_PESSOAS_VERIF_MODEL : 'claude-haiku-4-5', 'max_tokens' => 1200, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
-                'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3]], 'messages' => [['role' => 'user', 'content' => $q]]])]);
+            CURLOPT_POSTFIELDS => json_encode(pdIaCorpo(['model' => defined('SD_PESSOAS_VERIF_MODEL') ? SD_PESSOAS_VERIF_MODEL : 'claude-haiku-4-5', 'max_tokens' => 1200, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
+                'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 3]], 'messages' => [['role' => 'user', 'content' => $q]]]))]);
         curl_multi_add_handle($mh, $ch); $chs[$i] = $ch;
     }
     do { $st = curl_multi_exec($mh, $run); if ($run) curl_multi_select($mh, 1.0); } while ($run && $st === CURLM_OK);
@@ -99,9 +99,9 @@ function vdColetarPlanejado($consulta, $quantos, $sysColeta) {
         $ch = curl_init($base . '/v1/messages');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 110,
             CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode(['model' => defined('SD_PESSOAS_COLETA_MODEL') ? SD_PESSOAS_COLETA_MODEL : 'claude-haiku-4-5', 'max_tokens' => 4000, 'system' => str_replace('até ' . $quantos . ' itens', 'até ' . $porRec . ' itens', $sysColeta) . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
+            CURLOPT_POSTFIELDS => json_encode(pdIaCorpo(['model' => defined('SD_PESSOAS_COLETA_MODEL') ? SD_PESSOAS_COLETA_MODEL : 'claude-haiku-4-5', 'max_tokens' => 4000, 'system' => str_replace('até ' . $quantos . ' itens', 'até ' . $porRec . ' itens', $sysColeta) . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
                 'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 5]],
-                'messages' => [['role' => 'user', 'content' => 'PEDIDO ORIGINAL: ' . mb_substr($consulta, 0, 900) . "\n\nSEU RECORTE: " . ($r['recorte'] ?? '') . ' — ' . ($r['onde'] ?? '') . "\nCOMANDO: " . $r['comando']]]])]);
+                'messages' => [['role' => 'user', 'content' => 'PEDIDO ORIGINAL: ' . mb_substr($consulta, 0, 900) . "\n\nSEU RECORTE: " . ($r['recorte'] ?? '') . ' — ' . ($r['onde'] ?? '') . "\nCOMANDO: " . $r['comando']]]]))]);
         curl_multi_add_handle($mh, $ch); $chs[$i] = $ch;
     }
     do { $st = curl_multi_exec($mh, $run); if ($run) curl_multi_select($mh, 1.0); } while ($run && $st === CURLM_OK);
@@ -133,8 +133,8 @@ function vdDescobrirPessoas($consulta, $quantos, $carteira, $uid) {
     $ch = curl_init($base . '/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 240,
         CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode(['model' => defined('SD_ALUNA_MODEL') ? SD_ALUNA_MODEL : 'claude-sonnet-4-5', 'max_tokens' => 7000, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
-            'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 10]], 'messages' => [['role' => 'user', 'content' => 'PEDIDO (' . $quantos . ' pessoas novas): ' . mb_substr($consulta, 0, 1800)]]])]);
+        CURLOPT_POSTFIELDS => json_encode(pdIaCorpo(['model' => defined('SD_ALUNA_MODEL') ? SD_ALUNA_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 7000, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),
+            'tools' => [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 10]], 'messages' => [['role' => 'user', 'content' => 'PEDIDO (' . $quantos . ' pessoas novas): ' . mb_substr($consulta, 0, 1800)]]]))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) { $m = json_decode((string)$raw, true); return ['erro' => 'a busca na web não respondeu (HTTP ' . $code . ')' . (!empty($m['error']['message']) ? ': ' . mb_substr($m['error']['message'], 0, 160) : '')]; }
     $j = json_decode((string)$raw, true); $t = ''; foreach ((array)($j['content'] ?? []) as $bl) if (($bl['type'] ?? '') === 'text') $t .= $bl['text'];

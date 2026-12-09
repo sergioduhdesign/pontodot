@@ -107,7 +107,7 @@ function pdIaZapBeta($tel, $texto, $tipo = 'text') {
     $body = ['model' => defined('SD_IA_ZAP_CLIENTE_MODEL') ? SD_IA_ZAP_CLIENTE_MODEL : (defined('SD_IA_ZAP_MODEL') ? SD_IA_ZAP_MODEL : 'claude-haiku-4-5'), 'max_tokens' => 600, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''), 'messages' => $msgs];
     $base = defined('PD_ANTHROPIC_BASE') ? rtrim(PD_ANTHROPIC_BASE, '/') : 'https://api.anthropic.com';
     $ch = curl_init($base . '/v1/messages');
-    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 50, CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode($body)]);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 50, CURLOPT_HTTPHEADER => ['x-api-key: ' . SD_ANTHROPIC_KEY, 'anthropic-version: 2023-06-01', 'content-type: application/json'], CURLOPT_POSTFIELDS => json_encode(pdIaCorpo($body))]);
     $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($code !== 200) { $falha('Anthropic HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160)); $enviar('Dei uma travada aqui e não consegui te responder agora. Me chama de novo daqui a pouquinho? Prometo que retorno.'); pdBetaAvisaAdmins('Gigi do beta travou', 'Não respondeu a ' . $quem, $tel); return; }
     $j = json_decode((string)$raw, true); $resp = ''; foreach ((array)($j['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $resp .= $b['text'];
