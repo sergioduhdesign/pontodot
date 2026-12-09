@@ -77,7 +77,6 @@
 "Máquina de obra em Catum": "Construction machine in Catum",
 "Grande átrio de artes em Catum": "Great arts atrium in Catum",
 "Escreva seu nome": "Write your name",
-"Oi, Gigi! Quero saber do beta da Pontodot.": "Hi, Gigi! I’d like to know about the Pontodot beta.",
 "{n} em Catum": "{n} in Catum",
 "Equipe": "Team",
 "Convide por link e defina o que cada pessoa, ou até mesmo IA externa, vê e faz. Dots, Muses, Claudes: todos são bem-vindos.": "Invite by link and define what each person, or even an external AI, sees and does. Dots, Muses, Claudes: all are welcome.",
@@ -145,7 +144,6 @@
 "por usuário, ao mês, em cada ferramenta": "per user, per month, in each tool",
 "US$ 78": "$78",
 "ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs da casa. Dá US$ 15,60 por usuário.": "per month, for up to 5 users, 2 external AIs and the 16 in-house AIs. That’s $15.60 per user.",
-"O que é o beta?": "What is the beta?",
 "O que eu ganho?": "What do I get?",
 "Quanto custa?": "How much does it cost?",
 "Quero ver a obra da Vila": "I want to see the Village site",
@@ -154,7 +152,6 @@
 "Digite uma mensagem": "Type a message",
 "Mensagem para a Gigi": "Message to Gigi",
 "Enviar": "Send",
-"Oi! Quer saber como entrar no beta? Eu te conto.": "Hi! Want to know how to join the beta? I’ll tell you.",
 "Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.": "Hey, still there? I’ll show you the Village site in 10 seconds.",
 "Quer garantir um dos 100 lugares? Eu te levo até o termo.": "Want to secure one of the 100 places? I’ll take you to the letter.",
 "Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. Os 16 de Catum me pediram para receber quem chega.": "Hi! I’m Gigi, host of Catum and Pontodot’s AI. The 16 of Catum asked me to welcome whoever arrives.",
@@ -184,5 +181,8 @@
 "O Edifício Creators": "The Creators Building",
 "Muitas tentativas. Tente de novo mais tarde.": "Too many attempts. Please try again later.",
 "Não deu para registrar agora. Tente de novo em instantes.": "We couldn’t register it right now. Please try again in a moment.",
-"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "The characters of Catum are creations owned by NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), trading as Pontodot.ai. The official mascots of Dot and Muse appear as guests in some illustrations. The rights to these two mascots remain with their respective owners, and their appearances do not indicate a partnership, sponsorship or endorsement of Pontodot."
+"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "The characters of Catum are creations owned by NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), trading as Pontodot.ai. The official mascots of Dot and Muse appear as guests in some illustrations. The rights to these two mascots remain with their respective owners, and their appearances do not indicate a partnership, sponsorship or endorsement of Pontodot.",
+"O que é esse convite especial?": "What is this special invitation?",
+"Oi! Quer saber o que é esse convite especial? Eu te conto.": "Hi! Want to know what this special invitation is? I’ll tell you.",
+"Oi, Gigi! Quero saber do convite da Pontodot.": "Hi, Gigi! I’d like to know about the Pontodot invitation."
 }

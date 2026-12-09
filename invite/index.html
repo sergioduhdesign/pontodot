@@ -435,7 +435,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LG=window.BETA_L||'pt',DIC=window.BETA_D||{},t=(s,v)=>{let r=DIC[s]||s;if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r};
-const ZAP='https://wa.me/5511976163494?text='+encodeURIComponent(t('Oi, Gigi! Quero saber do beta da Pontodot.'));
+const ZAP='https://wa.me/5511976163494?text='+encodeURIComponent(t('Oi, Gigi! Quero saber do convite da Pontodot.'));
 const OS16=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum','iro','nix','oru','raku','sago','taro'];
 
 /* 1. hero: as cenas da pasta de capas (as IAs com Dot e Muse), sorteadas a cada entrada e trocando sozinhas; a moldura segue a proporção da imagem */
@@ -539,7 +539,7 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 function norm(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 var box=el('div','wa zap'),hist=[],sent=[];
-var Q={oque:t('O que é o beta?'),ganho:t('O que eu ganho?'),preco:t('Quanto custa?'),obra:t('Quero ver a obra da Vila'),termo:t('Quero assinar o termo')};
+var Q={oque:t('O que é esse convite especial?'),ganho:t('O que eu ganho?'),preco:t('Quanto custa?'),obra:t('Quero ver a obra da Vila'),termo:t('Quero assinar o termo')};
 var KB=[
  {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello)\b/,r:['Oi! Eu sou a Gigi, anfitriã de Catum. Os 16 de Catum abriram 100 lugares para quem cria, e eu estou aqui para te contar tudo. Você é creator, estúdio ou agência?',['oque','ganho','preco']]},
  {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor ainda é provisório: a partir de US$ 78 por mês para até 5 usuários, 2 IAs externas e as 16 IAs da casa, antes do desconto de lançamento. E para os 16 Fundadores, o mês em que participam do beta sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
@@ -547,7 +547,7 @@ var KB=[
  {k:/(obra|vila|foto|imagem|ver|mostra|catum)/,r:['Olha a ilha onde a Vila dos Criadores está nascendo, do outro lado de Catum. As Casas Sede ficam à beira-mar e o Edifício Creators já está subindo. Quer garantir o seu lugar?',['ganho','termo'],0,['vila','edificio']]},
  {k:/(termo|assinar|aderir|entrar|participar|inscri|vaga|lugar)/,r:['É só assinar o termo de compromisso, no fim da página. Depois disso eu mesma te chamo no WhatsApp para os próximos passos.',['ganho','preco'],0,[],1]},
  {k:/(whats|zap|humano|pessoa|atendente|falar com)/,r:['Combinado. Eu continuo com você no WhatsApp oficial da Pontodot:',[],1]},
- {k:/(o que e|como funciona|beta|pontodot|plataforma|explica)/,r:['A Pontodot é um full AI workspace: você, sua equipe e as IAs trabalhando no mesmo lugar, com mais de 150 funções. No beta, 100 criadores entram primeiro, usam de verdade e ajudam a construir. O que você mais queria colocar para funcionar?',['ganho','preco','termo']]}
+ {k:/(o que e|como funciona|convite|beta|pontodot|plataforma|explica)/,r:['A Pontodot é um full AI workspace: você, sua equipe e as IAs trabalhando no mesmo lugar, com mais de 150 funções. Este é um convite especial: 100 criadores entram primeiro, usam de verdade e ajudam a construir. O que você mais queria colocar para funcionar?',['ganho','preco','termo']]}
 ];
 function local(q){var n=norm(q);if(LG==='pt')for(var i=0;i<KB.length;i++)if(KB[i].k.test(n))return KB[i].r;return [t('Essa eu prefiro não chutar. Me chama no WhatsApp que eu confirmo com a equipe e te respondo:'),['oque','ganho'],1]}
 box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div><button type="button" class="zap-x" id="zx" aria-label="'+t('Minimizar conversa')+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M5 12h14"/></svg></button></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="'+t('Digite uma mensagem')+'" aria-label="'+t('Mensagem para a Gigi')+'" maxlength="300"><button type="submit" aria-label="'+t('Enviar')+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
@@ -589,7 +589,7 @@ function minimiza(){P.hidden=true;FL.classList.remove('open');FB.setAttribute('a
 FB.addEventListener('click',function(){P.hidden?abre():minimiza()});TB.addEventListener('click',abre);box.querySelector('#zx').addEventListener('click',minimiza);SH.addEventListener('click',minimiza);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!P.hidden)minimiza()});
 document.getElementById('zap1').addEventListener('click',abre);
-var NG=[T('Oi! Quer saber como entrar no beta? Eu te conto.'),T('Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.'),T('Quer garantir um dos 100 lugares? Eu te levo até o termo.')],ni=0;
+var NG=[T('Oi! Quer saber o que é esse convite especial? Eu te conto.'),T('Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.'),T('Quer garantir um dos 100 lugares? Eu te levo até o termo.')],ni=0;
 function pulsa(){nudge(NG[Math.min(ni++,NG.length-1)])}
 setTimeout(pulsa,3500);setTimeout(pulsa,26000);
 var ac=document.getElementById('acordo');if(ac&&'IntersectionObserver' in window){var ro=new IntersectionObserver(function(e){if(e[0].isIntersecting){ni=2;pulsa();ro.disconnect()}},{threshold:.3});ro.observe(ac)}

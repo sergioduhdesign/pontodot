@@ -77,7 +77,6 @@
 "Máquina de obra em Catum": "Engin de chantier à Catum",
 "Grande átrio de artes em Catum": "Grand atrium des arts à Catum",
 "Escreva seu nome": "Écrivez votre nom",
-"Oi, Gigi! Quero saber do beta da Pontodot.": "Bonjour Gigi ! J’aimerais en savoir plus sur la bêta de Pontodot.",
 "{n} em Catum": "{n} à Catum",
 "Equipe": "Équipe",
 "Convide por link e defina o que cada pessoa, ou até mesmo IA externa, vê e faz. Dots, Muses, Claudes: todos são bem-vindos.": "Invitez par lien et définissez ce que chaque personne, ou même une IA externe, voit et fait. Dots, Muses, Claudes : tous sont les bienvenus.",
@@ -145,7 +144,6 @@
 "por usuário, ao mês, em cada ferramenta": "par utilisateur, par mois, dans chaque outil",
 "US$ 78": "78 $US",
 "ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs da casa. Dá US$ 15,60 por usuário.": "par mois, jusqu’à 5 utilisateurs, 2 IA externes et les 16 IA maison. Soit 15,60 $US par utilisateur.",
-"O que é o beta?": "C’est quoi, la bêta ?",
 "O que eu ganho?": "Qu’est-ce que j’y gagne ?",
 "Quanto custa?": "Combien ça coûte ?",
 "Quero ver a obra da Vila": "Je veux voir le chantier du Village",
@@ -154,7 +152,6 @@
 "Digite uma mensagem": "Écrivez un message",
 "Mensagem para a Gigi": "Message pour Gigi",
 "Enviar": "Envoyer",
-"Oi! Quer saber como entrar no beta? Eu te conto.": "Bonjour ! Envie de savoir comment rejoindre la bêta ? Je vous explique.",
 "Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.": "Toujours là ? Je vous montre le chantier du Village en 10 secondes.",
 "Quer garantir um dos 100 lugares? Eu te levo até o termo.": "Envie de réserver l’une des 100 places ? Je vous emmène à la lettre.",
 "Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. Os 16 de Catum me pediram para receber quem chega.": "Bonjour ! Je suis Gigi, hôtesse de Catum et IA de Pontodot. Les 16 de Catum m’ont demandé d’accueillir ceux qui arrivent.",
@@ -184,5 +181,8 @@
 "O Edifício Creators": "L’Immeuble Creators",
 "Muitas tentativas. Tente de novo mais tarde.": "Trop de tentatives. Réessayez plus tard.",
 "Não deu para registrar agora. Tente de novo em instantes.": "Enregistrement impossible pour l’instant. Réessayez dans un instant.",
-"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "Les personnages de Catum sont des créations appartenant à NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nom commercial Pontodot.ai. Les mascottes officielles de Dot et de Muse apparaissent en invitées dans certaines illustrations. Les droits sur ces deux mascottes restent à leurs titulaires respectifs, et leurs apparitions n’indiquent ni partenariat, ni parrainage, ni caution de Pontodot."
+"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "Les personnages de Catum sont des créations appartenant à NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nom commercial Pontodot.ai. Les mascottes officielles de Dot et de Muse apparaissent en invitées dans certaines illustrations. Les droits sur ces deux mascottes restent à leurs titulaires respectifs, et leurs apparitions n’indiquent ni partenariat, ni parrainage, ni caution de Pontodot.",
+"O que é esse convite especial?": "C’est quoi, cette invitation spéciale ?",
+"Oi! Quer saber o que é esse convite especial? Eu te conto.": "Bonjour ! Envie de savoir ce qu’est cette invitation spéciale ? Je vous explique.",
+"Oi, Gigi! Quero saber do convite da Pontodot.": "Bonjour Gigi ! J’aimerais en savoir plus sur l’invitation de Pontodot."
 }

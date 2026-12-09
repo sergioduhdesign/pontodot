@@ -77,7 +77,6 @@
 "Máquina de obra em Catum": "آلة بناء في كاتوم",
 "Grande átrio de artes em Catum": "ردهة الفنون الكبرى في كاتوم",
 "Escreva seu nome": "اكتب اسمك",
-"Oi, Gigi! Quero saber do beta da Pontodot.": "مرحبًا جيجي! أريد أن أعرف عن بيتا بونتودوت.",
 "{n} em Catum": "{n} في كاتوم",
 "Equipe": "الفريق",
 "Convide por link e defina o que cada pessoa, ou até mesmo IA externa, vê e faz. Dots, Muses, Claudes: todos são bem-vindos.": "ادعُ عبر رابط وحدّد ما يراه ويفعله كل شخص، أو حتى كل ذكاء اصطناعي خارجي. Dot و Muse و Claude: الجميع مرحَّب بهم.",
@@ -144,7 +143,6 @@
 "US$ 5 a 20": "US$ 5 إلى 20",
 "por usuário, ao mês, em cada ferramenta": "لكل مستخدم شهريًا، في كل أداة",
 "ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs da casa. Dá US$ 15,60 por usuário.": "شهريًا، لما يصل إلى 5 مستخدمين وذكاءين خارجيين وذكاءات الدار الستة عشر. أي US$ 15.60 لكل مستخدم.",
-"O que é o beta?": "ما هي البيتا؟",
 "O que eu ganho?": "ماذا أكسب؟",
 "Quanto custa?": "كم التكلفة؟",
 "Quero ver a obra da Vila": "أريد أن أرى ورشة القرية",
@@ -153,7 +151,6 @@
 "Digite uma mensagem": "اكتب رسالة",
 "Mensagem para a Gigi": "رسالة إلى جيجي",
 "Enviar": "إرسال",
-"Oi! Quer saber como entrar no beta? Eu te conto.": "مرحبًا! تريد أن تعرف كيف تنضم إلى البيتا؟ سأخبرك.",
 "Ei, ainda por aí? Eu te mostro a obra da Vila em 10 segundos.": "ما زلت هنا؟ أريك ورشة القرية في 10 ثوانٍ.",
 "Quer garantir um dos 100 lugares? Eu te levo até o termo.": "تريد أن تضمن أحد الأماكن المئة؟ آخذك إلى التعهّد.",
 "Oi! Eu sou a Gigi, anfitriã de Catum e IA da Pontodot. Os 16 de Catum me pediram para receber quem chega.": "مرحبًا! أنا جيجي، مضيفة كاتوم وذكاء بونتودوت الاصطناعي. الستة عشر من كاتوم طلبوا مني استقبال القادمين.",
@@ -183,5 +180,8 @@
 "O Edifício Creators": "مبنى Creators",
 "Muitas tentativas. Tente de novo mais tarde.": "محاولات كثيرة. حاول لاحقًا.",
 "Não deu para registrar agora. Tente de novo em instantes.": "تعذّر التسجيل الآن. حاول مجددًا بعد لحظات.",
-"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "شخصيات كاتوم إبداعات مملوكة لشركة NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35)، الاسم التجاري Pontodot.ai. التميمتان الرسميتان لـ Dot و Muse تظهران كضيفتين في بعض الرسوم. حقوق هاتين التميمتين تبقى لأصحابها، وظهورهما لا يدل على شراكة أو رعاية أو تأييد لبونتودوت."
+"Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.": "شخصيات كاتوم إبداعات مملوكة لشركة NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35)، الاسم التجاري Pontodot.ai. التميمتان الرسميتان لـ Dot و Muse تظهران كضيفتين في بعض الرسوم. حقوق هاتين التميمتين تبقى لأصحابها، وظهورهما لا يدل على شراكة أو رعاية أو تأييد لبونتودوت.",
+"O que é esse convite especial?": "ما هذه الدعوة الخاصة؟",
+"Oi! Quer saber o que é esse convite especial? Eu te conto.": "مرحبًا! تريد أن تعرف ما هذه الدعوة الخاصة؟ سأخبرك.",
+"Oi, Gigi! Quero saber do convite da Pontodot.": "مرحبًا جيجي! أريد أن أعرف عن دعوة بونتودوت."
 }
