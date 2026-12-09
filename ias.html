@@ -191,11 +191,16 @@ function vLista(){
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
       (c.pendentes ? '<span class="pill" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso' : ' avisos') + ' sem resposta desde ' + dt(c.pendente_desde) + '</span>' : '') +
       (DADOS.adm && c.cobertura ? '<button class="bt sec mini" data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '" title="Quais avisos da Pontodot chegam a esta IA. Clique para trocar.">Avisos: ' + (c.cobertura === 'casa' ? 'da casa toda' : 'só de ' + esc(pes(c.user_id).split(' ')[0])) + '</button>' : '') +
-      (c.professora ? '<span class="pill">Professora</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
+      (DADOS.adm && Array.isArray(c.papeis) ? [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Papel desta IA dentro da casa. Clique para ligar ou desligar.">' + x[1] + '</button>').join('') : (c.professora ? '<span class="pill">Professora</span>' : '')) +
+      ('termo_aceito_em' in c ? '<span class="pill" title="A IA só trabalha depois de aceitar as leis da casa">' + (c.termo_aceito_em ? 'Termo aceito em ' + dt(c.termo_aceito_em) : 'Termo pendente') + '</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
       '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
       '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Crie a primeira chave: leva um minuto e a própria tela mostra o que colar na IA.</p></div>') +
     (DADOS.adm ? '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar') : '');
+  document.querySelectorAll('[data-pap]').forEach(b => b.onclick = async () => {
+    const c = (DADOS.chaves || []).find(x => x.id === b.dataset.pap); if (!c) return; const s = new Set(c.papeis || []); s.has(b.dataset.p) ? s.delete(b.dataset.p) : s.add(b.dataset.p);
+    try { await api({ acao: 'papeis', id: c.id, papeis: [...s] }); DADOS = await api({ acao: 'listar' }); toast('Papéis atualizados. Valem na próxima sessão da IA.'); vLista(); } catch(e){ toast(e.message); }
+  });
   document.querySelectorAll('[data-cob]').forEach(b => b.onclick = async () => {
     try { await api({ acao: 'cobertura', id: b.dataset.cob, cobertura: b.dataset.at === 'casa' ? 'pessoa' : 'casa' }); DADOS = await api({ acao: 'listar' }); toast(b.dataset.at === 'casa' ? 'Agora ela recebe só os avisos da pessoa dela.' : 'Agora ela recebe os avisos da casa toda.'); vLista(); } catch(e){ toast(e.message); }
   });
