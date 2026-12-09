@@ -11,7 +11,12 @@ if (($teste['code'] ?? 500) >= 300) sd_fail('Rode o SQL v196 (chaves de IA) no S
 $base = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'sd.sergioduh.com');
 $url = $base . '/mcp.php';
 if ($acao === 'listar') {
-    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora' . $meu . '&order=criada_em.desc');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora,cobertura' . $meu . '&order=criada_em.desc');
+    if (($r['code'] ?? 500) < 300) {   // quantos avisos cada IA ainda não confirmou (SQL v201)
+        $pe = sd_supabase('/rest/v1/pd_ia_eventos?confirmado_em=is.null&select=chave_id,criado_em&order=criado_em.asc&limit=1000'); $cont = []; $velho = [];
+        foreach ((array)(($pe['code'] ?? 500) < 300 ? $pe['body'] : []) as $e) { $cont[$e['chave_id']] = ($cont[$e['chave_id']] ?? 0) + 1; $velho[$e['chave_id']] = $velho[$e['chave_id']] ?? $e['criado_em']; }
+        foreach ($r['body'] as &$c) { $c['pendentes'] = $cont[$c['id']] ?? 0; $c['pendente_desde'] = $velho[$c['id']] ?? null; } unset($c);
+    } else $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora' . $meu . '&order=criada_em.desc');   // antes do SQL v201
     if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo' . $meu . '&order=criada_em.desc');   // antes do SQL v199
     echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis(), 'adm' => $adm, 'papel' => $me['role']], JSON_UNESCAPED_UNICODE); exit;
 }
@@ -35,6 +40,17 @@ if ($acao === 'criar') {
     if ($prof && ($r['code'] ?? 500) >= 300) sd_fail('Para marcar a IA como professora, rode antes o SQL v199 no Supabase.');
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
     echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel, 'professora' => $prof], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa dela, ou os da casa inteira (decisão do admin)
+    if (!$adm) sd_fail('Só o admin muda a cobertura de avisos.', 403);
+    $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    $cob = ($b['cobertura'] ?? '') === 'casa' ? 'casa' : 'pessoa';
+    $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=user_id')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
+    $pp = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role')['body'][0] ?? null;
+    if ($cob === 'casa' && ($pp['role'] ?? '') === 'client') sd_fail('IA de cliente nunca recebe os avisos da casa.', 403);
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['cobertura' => $cob]);
+    if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v201 no Supabase para usar a cobertura de avisos.');
+    echo json_encode(['ok' => true, 'cobertura' => $cob]); exit;
 }
 if ($acao === 'revogar') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');

@@ -189,11 +189,16 @@ function vLista(){
     '<p class="mut" style="margin:0 0 14px;max-width:62ch">Conecte a sua IA à Pontodot. Ela passa a trabalhar aqui dentro no seu nome, no limite que você escolher. Você acompanha o que ela faz e desliga quando quiser.</p>' +
     (ativas.length ? '<div class="h2">Chaves ativas</div>' + ativas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
+      (c.pendentes ? '<span class="pill" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso' : ' avisos') + ' sem resposta desde ' + dt(c.pendente_desde) + '</span>' : '') +
+      (DADOS.adm && c.cobertura ? '<button class="bt sec mini" data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '" title="Quais avisos da Pontodot chegam a esta IA. Clique para trocar.">Avisos: ' + (c.cobertura === 'casa' ? 'da casa toda' : 'só de ' + esc(pes(c.user_id).split(' ')[0])) + '</button>' : '') +
       (c.professora ? '<span class="pill">Professora</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
       '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
       '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Crie a primeira chave: leva um minuto e a própria tela mostra o que colar na IA.</p></div>') +
     (DADOS.adm ? '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar') : '');
+  document.querySelectorAll('[data-cob]').forEach(b => b.onclick = async () => {
+    try { await api({ acao: 'cobertura', id: b.dataset.cob, cobertura: b.dataset.at === 'casa' ? 'pessoa' : 'casa' }); DADOS = await api({ acao: 'listar' }); toast(b.dataset.at === 'casa' ? 'Agora ela recebe só os avisos da pessoa dela.' : 'Agora ela recebe os avisos da casa toda.'); vLista(); } catch(e){ toast(e.message); }
+  });
   document.querySelectorAll('[data-log]').forEach(b => b.onclick = async () => {
     const el = document.getElementById('lg' + b.dataset.log);
     if (el.style.display === 'block') { el.style.display = 'none'; return; }

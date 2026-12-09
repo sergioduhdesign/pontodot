@@ -693,4 +693,5 @@ try { require_once __DIR__ . '/meta-ads-lib.php'; echo "Campanhas agendadas: " .
 try { require_once __DIR__ . '/pd-dig-lib.php'; echo "Digs programadas: " . digAgendaTick() . "\n"; } catch (Throwable $e) { echo "Digs programadas: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
 $n16 = 0; try { $n16 = pdPedidosRodar(2); } catch (Throwable $e) { echo "Pedidos entre IAs: erro " . $e->getMessage() . "\n"; }
 echo "Pedidos entre IAs: $n16\n";
+try { require_once __DIR__ . '/pd-chaves-lib.php'; echo "Avisos das IAs externas: " . pdIaEventosVigia() . "\n"; } catch (Throwable $e) { echo "Avisos das IAs externas: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
 echo "\nConcluido.\n";

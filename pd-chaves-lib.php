@@ -34,3 +34,30 @@ function pdoAchar($tok) {
     if (!$t || strtotime($t['expira_em']) < time()) return null;
     return sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $t['chave_id'] . '&ativo=is.true&select=*&limit=1')['body'][0] ?? null;
 }
+
+/** VIGIA DA CAIXA DE EVENTOS (relógio da casa): aviso que a IA externa não confirmou em 45 min vira alerta para a pessoa dela
+ *  e para os admins, uma única vez por evento. O tipo ia_parada não volta para a caixa da IA (o gatilho do SQL v201 pula). */
+function pdIaEventosVigia($min = 45) {
+    $r = sd_supabase('/rest/v1/pd_ia_eventos?confirmado_em=is.null&alertado_em=is.null&criado_em=lt.' . rawurlencode(gmdate('c', time() - $min * 60)) . '&select=id,chave_id,user_id,tarefa,titulo,criado_em,entregas&order=criado_em.asc&limit=300');
+    if (($r['code'] ?? 500) >= 300) return 'sem a tabela (SQL v201)';
+    $ev = (array)$r['body']; if (!$ev) return 'nada parado';
+    $por = []; foreach ($ev as $e) $por[$e['chave_id']][] = $e;
+    $chaves = []; foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?id=in.(' . implode(',', array_keys($por)) . ')&select=id,nome,user_id,ativo,ultimo_uso')['body'] ?? []) as $c) $chaves[$c['id']] = $c;
+    $admins = array_map(fn($a) => $a['id'], (array)(sd_supabase('/rest/v1/profiles?role=eq.admin&active=eq.true&select=id')['body'] ?? []));
+    $n = 0;
+    foreach ($por as $cid => $lista) {
+        $ids = array_map(fn($e) => $e['id'], $lista); $c = $chaves[$cid] ?? null;
+        if ($c && !empty($c['ativo'])) {
+            $lidos = count(array_filter($lista, fn($e) => (int)$e['entregas'] > 0)); $q = count($lista);
+            $tit = $c['nome'] . ' não respondeu a ' . $q . ($q === 1 ? ' aviso' : ' avisos') . ' da Pontodot';
+            $corpo = mb_substr(implode(' · ', array_map(fn($e) => trim(($e['tarefa'] ?? '') . ' ' . (string)$e['titulo']), array_slice($lista, 0, 4))), 0, 240)
+                . ($lidos ? ' Ela leu ' . $lidos . ' e não confirmou.' : ' Ela não veio buscar' . (!empty($c['ultimo_uso']) ? ' (último acesso ' . (new DateTime($c['ultimo_uso']))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('d/m H:i') . ').' : ' (nunca acessou).'));
+            $tar = null; foreach ($lista as $e) if (!empty($e['tarefa'])) { $tar = $e['tarefa']; break; }
+            foreach (array_unique(array_merge([$c['user_id']], $admins)) as $uid) { try { pdNotificarUsuario($uid, 'ia_parada', $tit, $corpo, $tar ? 'task:' . $tar : null, $tar); } catch (Throwable $e) {} }
+            $n++;
+        }
+        sd_supabase('/rest/v1/pd_ia_eventos?id=in.(' . implode(',', $ids) . ')', 'PATCH', ['alertado_em' => gmdate('c')]);
+    }
+    return $n . ' IA(s) com aviso parado';
+}
+

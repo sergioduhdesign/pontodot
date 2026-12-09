@@ -20,8 +20,10 @@ create table if not exists public.pd_ia_eventos (
   entregas      integer not null default 0,  -- quantas vezes foi entregue (reenvio)
   confirmado_em timestamptz,                 -- a IA confirmou o recebimento
   nota          text,
+  alertado_em   timestamptz,                 -- o relógio já avisou a pessoa e os admins de que ficou parado
   unique (chave_id, origem_id)
 );
+alter table public.pd_ia_eventos add column if not exists alertado_em timestamptz;   -- para quem rodou a primeira versão deste arquivo
 create index if not exists pd_ia_eventos_pend on public.pd_ia_eventos (chave_id, criado_em) where confirmado_em is null;
 alter table public.pd_ia_eventos enable row level security;
 -- sem policy: só o servidor lê e escreve
@@ -34,7 +36,9 @@ begin
          upper(substring(coalesce(new.link, '') || ' ' || coalesce(new.title, '') || ' ' || coalesce(new.body, '') from '(?i)SD-[0-9]+')),
          left(new.title, 140), left(coalesce(new.body, ''), 300), new.id::text
     from public.pd_chaves_ia c
+    join public.profiles pf on pf.id = c.user_id and pf.role in ('admin', 'team')   -- IA de cliente não tem caixa de eventos
    where c.ativo and (c.expira_em is null or c.expira_em > now())
+     and new.type <> 'ia_parada'                                                  -- o alerta de "IA parada" é para gente, não volta para a IA
      and (c.user_id = new.user_id or c.cobertura = 'casa')
   on conflict (chave_id, origem_id) do nothing;
   return new;
