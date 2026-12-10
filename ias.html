@@ -155,7 +155,7 @@ html{scrollbar-width:thin}
 @media(min-width:1000px){
 html.emb,html.emb body{height:100%;overflow:hidden}
 html.emb body{padding:68px 20px 28px;display:flex;align-items:center;justify-content:center}
-html.emb .folha{width:100%;display:flex;flex-direction:column;max-height:100%}
+html.emb .folha{width:100%;display:flex;flex-direction:column;max-height:calc(100vh - 96px);min-height:0}
 html.emb .folha .top{position:static;flex:0 0 auto}
 html.emb .folha .corpo{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent}
 html.emb .folha .corpo::-webkit-scrollbar{width:6px}html.emb .folha .corpo::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}
