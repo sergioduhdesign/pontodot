@@ -151,10 +151,10 @@ foreach ((array)($j['entry'] ?? []) as $e) foreach ((array)($e['changes'] ?? [])
         if (!$membro && !$cid && trim((string)$txt) !== '') { try { require_once __DIR__ . '/pd-beta-lib.php';
             if (pdBetaEhConversa($para, (string)$txt)) { @set_time_limit(120); pdZapDigitando($id); pdIaZapBeta($para, (string)$txt, $t === 'text' || $t === 'button' || $t === 'interactive' ? 'text' : $t); continue; }
         } catch (Throwable $e) { error_log('wa-webhook beta: ' . $e->getMessage()); } }
-        // quem é da equipe (número cadastrado, não cliente) conversa com a IA da casa
+        // quem é da equipe (número cadastrado, não cliente) conversa com a IA de Catum
         // cliente com "IA no WhatsApp" ligada: a Gigi (atendimento) responde, só com os dados dele
         // o número é de um cliente E aparece num cadastro: se o cadastro é de CLIENTE (perfil de cliente com o zap salvo), é o cliente falando e a Gigi responde;
-        // se é de equipe/admin, quem fala é a equipe (a IA da casa) e não o cliente
+        // se é de equipe/admin, quem fala é a equipe (a IA de Catum) e não o cliente
         if ($cid && $membro && ($membro['role'] ?? '') === 'client') $membro = null;
         elseif ($cid && $membro) { $cid = null; $clRow = null; }
         $gigiOn = $clRow && (!array_key_exists('ia_zap', (array)$clRow) || !empty($clRow['ia_zap']));   // coluna ainda não existe no banco = Gigi ligada por padrão

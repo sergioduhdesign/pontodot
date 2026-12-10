@@ -212,7 +212,7 @@ $FAMILIAS = [
 function paQuemFaz($u) {
     $j = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($u['id']) . '&select=user_id,personagem,apelido')['body'][0] ?? null;
     if (!$j) { $f = sd_supabase('/rest/v1/pd_formacoes?apta_em=not.is.null&skill_id=like.ARTE*&select=ia_user_id,personagem&limit=1')['body'][0] ?? null; if ($f) $j = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($f['ia_user_id']) . '&select=user_id,personagem,apelido')['body'][0] ?? ['user_id' => $f['ia_user_id'], 'personagem' => $f['personagem'], 'apelido' => '']; }
-    if (!$j) return ['id' => null, 'personagem' => 'maestro', 'nome' => 'a IA da casa'];
+    if (!$j) return ['id' => null, 'personagem' => 'maestro', 'nome' => 'a IA de Catum'];
     $cat = function_exists('pdPersonagens') ? pdPersonagens() : []; $pers = strtolower(trim((string)$j['personagem']));
     return ['id' => $j['user_id'], 'personagem' => $pers, 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[$pers][0] ?? ucfirst($pers))];
 }

@@ -39,8 +39,8 @@ function roboTela(f){
     document.body.appendChild(fr);
   });
 }
-   // a data da casa, não a de Greenwich
-// ATRASADA — regra única da casa, a mesma do servidor: prazo interno ANTERIOR a hoje, não entregue e FORA de BRIEFING.
+   // a data da PD, não a de Greenwich
+// ATRASADA — regra única da PD, a mesma do servidor: prazo interno ANTERIOR a hoje, não entregue e FORA de BRIEFING.
 // Vence hoje não é atrasada; briefing que não começou não é atraso.
 function ehAtrasada(t){ return !!t && t.status !== 'ENTREGUE' && t.status !== 'BRIEFING' && !!t.date_int && String(t.date_int).slice(0,10) < hojeISO(); }
 function caraDe(t){
@@ -90,7 +90,7 @@ async function carregarReal(){
     .then(({data}) => { clientesReais = data || []; })
     .catch(()=>{ sbR.from('clients').select('id,name,color,logo_url,active')
       .then(({data}) => { clientesReais = data || []; }).catch(()=>{}); });
-  // quem mais está com o cronômetro rodando agora (o mostrador da casa)
+  // quem mais está com o cronômetro rodando agora (o mostrador da PD)
   sbR.from('task_sessions').select('task_id,user_id,started_at,profiles(name)').is('ended_at', null).limit(40)
     .then(({data}) => { window.sessoesMinhas = (data||[]).filter(s => s.user_id === perfil.id).map(s => ({ task_id: s.task_id, started_at: s.started_at })); setTimeout(() => { try { pvAviso(); } catch(e){} }, 4000);
       window.sessoesEquipe = (data||[])
@@ -145,7 +145,7 @@ async function carregarReal(){
 
   const nIA = Object.values(driveMap).filter(d => d.status !== 'pausado').length;
   if (IAS[0]) IAS[0].d = `${nIA} tarefa${nIA===1?'':'s'} com a IA agora · chamados por e-mail`;
-  if (IAS[1]) IAS[1].d = `revisor da casa · responde no “Fale comigo”`;
+  if (IAS[1]) IAS[1].d = `revisor da PD · responde no “Fale comigo”`;
 
   // o verso conta a verdade
   const nCli = new Set(tasksReais.map(t=>t.clients?.name||'SD')).size;
@@ -236,7 +236,7 @@ function miniEscolha(titulo, botoes){
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${botoes}</div>
   </div>`);
 }
-// gavetinha seletora: desce colada no botão, como um select da casa
+// gavetinha seletora: desce colada no botão, como um select da PD
 function abrirMenuSel(ev, itensHtml){
   const m = $('#menuCtx'); if (!m) return;
   m.innerHTML = itensHtml;
@@ -252,7 +252,7 @@ function escolherStatus(ev, id){
   abrirMenuSel(ev, `<div class="mini">STATUS DE ${id}</div>` + STATUS_SD.map(s =>
     `<button onclick="fecharMenuCtx();aplicarCampo('${id}','status','${s}')">${rotStatus(s)}</button>`).join(''));
 }
-// IAs que recebem tarefa pelo mesmo campo dos humanos (externas conectadas + as da casa). Vem do servidor, que também prepara a chave de cada uma.
+// IAs que recebem tarefa pelo mesmo campo dos humanos (externas conectadas + as da PD). Vem do servidor, que também prepara a chave de cada uma.
 window.IAS_RESP = window.IAS_RESP || [];
 async function iasRespCarrega(){
   try { if (!window.REAL || ehCliente()) return; const { data:{ session } } = await sbR.auth.getSession(); if (!session) return;
@@ -261,7 +261,7 @@ async function iasRespCarrega(){
     if (r.ok && j.quem) window.IAS_QUEM = j.quem;   // quem é quem: IAs de trabalho (junto das pessoas) e conexões técnicas (lista pequena)
   } catch(e){}
 }
-function iaRespRotulo(i){ return i.nome + (i.tipo === 'externa' ? ' · IA conectada' : ' · IA da casa'); }
+function iaRespRotulo(i){ return i.nome + (i.tipo === 'externa' ? ' · IA conectada' : ' · IA de Catum'); }
 function nomeDoResp(k){ const i = (window.IAS_RESP || []).find(x => x.chave === String(k || '').toUpperCase()); return i ? i.nome : k; }
 function escolherResp(ev, id){
   if (typeof ev === 'string'){ id = ev; ev = null; }

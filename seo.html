@@ -152,7 +152,7 @@ async function boot(){
   (a.data || []).forEach(x => { if (!ULT[x.client_id]) ULT[x.client_id] = x; });
   if (a.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v176_pd_seo.sql</b> (e o v177) no SQL Editor do Supabase.</p>');
   try { AGENDA = (await api({ acao: 'agenda_ler' })).agenda || AGENDA; } catch(e){}
-  try { QUEM = await api({ acao: 'quem' }); } catch(e){ QUEM = { nome: 'IA da casa', titulo: '', avatar: '', acertos: 0, total: 0, personagem: 'sumi' }; }
+  try { QUEM = await api({ acao: 'quem' }); } catch(e){ QUEM = { nome: 'IA de Catum', titulo: '', avatar: '', acertos: 0, total: 0, personagem: 'sumi' }; }
   $('#porta').classList.add('hid'); $('#app').classList.remove('hid');
   const q = new URLSearchParams(location.search).get('cid');
   if (q && CLIS.some(x => x.id === q)) return abreCliente(q);
@@ -170,7 +170,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && VIEW === '
 function cartaQuem(){
   const q = QUEM; const taxa = q.total ? ' · acertou de primeira <b>' + q.acertos + ' de ' + q.total + '</b>' : ' · ainda sem histórico';
   return '<div class="quem">' + (q.avatar ? '<img src="' + esc(q.avatar) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '') +
-    '<div><div class="t">' + esc(q.nome) + (q.titulo ? ' <span class="mut" style="font-weight:400">· ' + esc(q.titulo) + '</span>' : '') + '</div><div class="d">Cuida do SEO da casa' + taxa + '. O que você corrige à mão vira lição para a aula.</div></div></div>';
+    '<div><div class="t">' + esc(q.nome) + (q.titulo ? ' <span class="mut" style="font-weight:400">· ' + esc(q.titulo) + '</span>' : '') + '</div><div class="d">Cuida do SEO da PD' + taxa + '. O que você corrige à mão vira lição para a aula.</div></div></div>';
 }
 
 // ------------------------------------------------------------------ lista de clientes
@@ -280,7 +280,7 @@ function estima(it, v){
 async function abreEditor(it){
   VIEW = 'editor'; topo('Corrigir página', (it.analise && it.analise.titulo) || it.titulo_wp || '', () => vCliente());
   ED = { it, rows: { titulo_seo: null, meta: null, alts: {} }, v: { titulo: it.analise.titulo || '', meta: it.analise.meta || '', alts: {} }, timer: null, ok: false };
-  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da casa', 'Lendo a página e escrevendo as correções') + '<div class="card mut">' + esc(QUEM.nome) + ' está lendo a página… (até 1 min)</div>';
+  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da PD', 'Lendo a página e escrevendo as correções') + '<div class="card mut">' + esc(QUEM.nome) + ' está lendo a página… (até 1 min)</div>';
   try {
     let rows = PROPS[it.url];
     if (!rows) { rows = (await api({ acao: 'sugerir', client_id: CID, tipo: it.tipo, wp_id: it.wp_id, url: it.url })).propostas || []; PROPS[it.url] = rows; }
@@ -308,7 +308,7 @@ function vitrine(url, titulo, meta, og, flag, rot){
 }
 function vEditor(){
   const it = ED.it, v = ED.v, imgs = (it.analise.imgs_sem_alt || []).filter(i => i.id);
-  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da casa', 'Escreveu as correções abaixo') + `
+  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da PD', 'Escreveu as correções abaixo') + `
   <div class="edit">
     <div><div class="pg"><iframe id="ifr" sandbox="" title="Prévia da página"></iframe><div class="ld" id="ld">Montando a prévia na página real…</div></div>
       <div class="pequeno mut" style="margin-top:8px">Esta é a página real do cliente com as suas mudanças aplicadas só aqui na tela. Imagens com alt novo ficam contornadas em verde. Nada foi gravado no site.</div></div>
@@ -385,7 +385,7 @@ async function corrigirTodos(){
   if (!fix.length) return toast('Nada para corrigir com a IA.');
   VIEW = 'lote'; topo('Corrigir todos', fix.length + ' páginas', () => vCliente());
   LOTE = { itens: fix, feito: 0, erros: [] };
-  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da casa', 'Escrevendo as correções') + '<div class="card"><div id="lt">' + esc(QUEM.nome) + ' está lendo as páginas…</div><div class="prog"><i id="pr"></i></div><div class="pequeno mut">Uma página por vez. Nada é gravado no site agora; você confere a amostra de cada uma antes.</div></div>';
+  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da PD', 'Escrevendo as correções') + '<div class="card"><div id="lt">' + esc(QUEM.nome) + ' está lendo as páginas…</div><div class="prog"><i id="pr"></i></div><div class="pequeno mut">Uma página por vez. Nada é gravado no site agora; você confere a amostra de cada uma antes.</div></div>';
   for (const it of fix) {
     if (VIEW !== 'lote') return;
     $('#lt').textContent = esc(QUEM.nome) + ' está lendo: ' + (it.analise.titulo || it.titulo_wp || it.url) + ' (' + (LOTE.feito + 1) + ' de ' + fix.length + ')';
@@ -408,7 +408,7 @@ function vLote(){
       '<div>' + (m ? '<div class="f" style="margin:0"><label>Meta description <span data-cm></span></label><textarea rows="3" data-id="' + m.id + '" data-k="m">' + esc(m.depois) + '</textarea></div>' : '') + '</div></div>' +
       (a.length ? '<div class="pequeno mut" style="margin-top:8px">+ ' + a.length + ' texto' + (a.length > 1 ? 's' : '') + ' alternativo' + (a.length > 1 ? 's' : '') + ' de imagem</div>' : '') + '</div>';
   }).join('');
-  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da casa', 'Escreveu estas correções') +
+  $('#cont').innerHTML = cartaQuem().replace('Cuida do SEO da PD', 'Escreveu estas correções') +
     (LOTE.erros.length ? '<div class="card pequeno" style="margin-bottom:12px">' + LOTE.erros.length + ' página(s) não deu para ler: ' + esc(LOTE.erros[0][1]) + '</div>' : '') +
     '<div class="bar" style="margin-top:4px"><button class="bt" id="bApTudo">Aplicar marcadas</button><span class="mut pequeno">Desmarque o que não quiser, edite o texto (a nota e o Google mudam na hora) ou clique no título para abrir a página real. Carrinho, checkout e login ficam de fora: não devem aparecer no Google.</span></div>' +
     (cards ? '<div class="gradeL">' + cards + '</div>' : '<div class="mut">A IA não achou o que mudar nessas páginas.</div>');
@@ -457,7 +457,7 @@ function relatorioPdf(){
   try { if ((self !== top || window.__pdfTeste) && typeof parent.pdfDoc === 'function') return pdfCasa(); } catch(e){}
   relatorioPdfSolo();
 }
-// PDF no padrão da casa (index.html pdfDoc): identidade PD + logo do cliente, wide 1920×1080, Baixar/Compartilhar/Copiar link
+// PDF no padrão da PD (index.html pdfDoc): identidade PD + logo do cliente, wide 1920×1080, Baixar/Compartilhar/Copiar link
 function pdfCasa(){
   const nome = cli().name || '', R = FULL.resumo, e = esc, sumi = QUEM.nome || 'Sumi';
   const home = FULL.itens.find(i => i.tipo === 'home'), site = home ? home.url : (FULL.itens[0] || {}).url || '';

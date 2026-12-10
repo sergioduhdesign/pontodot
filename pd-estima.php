@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// TEMPO DE PRODUÇÃO — a IA da casa lê a tarefa e diz a frente e o tempo.
+// TEMPO DE PRODUÇÃO — a IA de Catum lê a tarefa e diz a frente e o tempo.
 // Base: catálogo de tempos de referência (pd_ref_tempos), o tempo REAL das
 // tarefas já entregues (cronômetro) e o peso de cada cliente (quem costuma
 // dar mais trabalho que a média entra com tempo maior).

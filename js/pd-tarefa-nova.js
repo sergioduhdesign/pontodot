@@ -2,7 +2,7 @@
 // Pontodot — CRIAR TAREFA PELO CHAT (a IA da pessoa pergunta, a tarefa se monta)
 //
 //   "+" ao lado do chat → Criar tarefa. A IA parceira pergunta um campo por
-//   vez; tudo que já existe na casa (clientes, produtos, projetos, pessoas)
+//   vez; tudo que já existe na PD (clientes, produtos, projetos, pessoas)
 //   vira autopreenchimento: a pessoa escreve duas letras e aparece o chip.
 //   A tarefa vai se montando como um card limpo dentro da conversa; no fim,
 //   "Criar" grava no banco e oferece subir material para aprovação.

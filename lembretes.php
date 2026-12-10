@@ -8,7 +8,7 @@
 //   GET  /lembretes.php?key=SUA_CHAVE          -> manda os avisos
 //   GET  /lembretes.php?key=...&seco=1         -> só mostra quem receberia
 //
-// Regras da casa:
+// Regras da PD:
 //   · Um aviso por pessoa, com tudo junto. Cinco tarefas não viram cinco
 //     vibrações no bolso de ninguém.
 //   · Dentro do horário de trabalho (8h–20h de Campinas). Prazo não

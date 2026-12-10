@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // Pontodot — ACERVO: links habilitados para clientes (bancos de fotos, elementos, vídeos, marca…) e o
-// histórico de tudo que entrou na casa (uploads do Estúdio, banco de mídia, exportações). Quem, para quem, quando, link.
+// histórico de tudo que entrou na PD (uploads do Estúdio, banco de mídia, exportações). Quem, para quem, quando, link.
 // Ações: listar · link_salvar (equipe/admin) · apagar (só admin; nunca apaga arquivo, só o registro de link)
 // =====================================================================
 require_once __DIR__ . '/sd-auth.php';

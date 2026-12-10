@@ -1,6 +1,6 @@
 /* Arquivos do site (HostGator pelo cPanel) — só admin. Caixa branca central, seta de voltar; backup antes de cada gravação, com desfazer. */
 window.pdArquivosAbrir = function (cid) {
-  cid = cid || '';   // vazio = acesso universal da casa (raiz da conta)
+  cid = cid || '';   // vazio = acesso universal da PD (raiz da conta)
   const old = document.getElementById('arqVeu'); if (old) old.remove();
   const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const api = b => sdFetch('/pd-arquivos.php', Object.assign(cid ? { client_id: cid, escopo } : { escopo: 'conta' }, b));

@@ -4,7 +4,7 @@
 //   POST /pd-zap-agora.php   (Authorization: Bearer <sessão>)
 //   { "texto": "...", "user_id": "..." | "client_id": "..." | "para": "5511..." , "task_id": "..." }
 // Só equipe (não cliente). Manda na hora, registra no histórico de avisos e,
-// se for pra alguém da equipe, também por e-mail (regra da casa).
+// se for pra alguém da equipe, também por e-mail (regra da PD).
 // =====================================================================
 require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/pd-lib.php';

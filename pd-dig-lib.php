@@ -159,7 +159,7 @@ function digAgendaRodar($ag, $uid = null) {
     vdSup('/rest/v1/pd_dig_agenda?id=eq.' . $ag['id'], 'PATCH', ['ultima_dig_id' => $c['dig']['id'] ?? null, 'ultimo_status' => mb_substr($st, 0, 200), 'rodadas' => (int)$ag['rodadas'] + 1]);
     return $st;
 }
-/** Chamado pelo relógio da casa (a cada 5 min): roda no máximo UMA programação vencida por vez (cada Dig leva minutos). */
+/** Chamado pelo relógio da PD (a cada 5 min): roda no máximo UMA programação vencida por vez (cada Dig leva minutos). */
 function digAgendaTick() {
     if (time() - (int)($_SERVER['REQUEST_TIME'] ?? time()) > 90) return 'sem tempo neste ciclo';   // o worker já gastou o tempo: fica pro próximo
     $v = vdLinhas(vdSup('/rest/v1/pd_dig_agenda?ativo=is.true&proxima_em=lte.' . rawurlencode(gmdate('c')) . '&select=*&order=proxima_em.asc&limit=1'))[0] ?? null;

@@ -2,7 +2,7 @@
 // =====================================================================
 // Pontodot — SALA DE AULA: o motor
 // O PROFESSOR (GPT via SD_OPENAI_KEY; sem a chave, o Claude assume o papel) dá o exercício
-// e corrige. A ALUNA é a IA da casa (Claude): produz a arte em SVG. Cada rodada fica guardada.
+// e corrige. A ALUNA é a IA de Catum (Claude): produz a arte em SVG. Cada rodada fica guardada.
 // Nota boa vira LIÇÃO proposta; o gestor valida; lição aprovada passa a valer na produção.
 // Tudo respeita o teto de gasto diário da incubação (pd_incubacao).
 // =====================================================================
@@ -86,7 +86,7 @@ function pdLicoesTexto($iaUserId, $skillId = null) {
 // ---------------------------------------------------------------- a aluna produz a arte
 function pdArteProduzir($iaUserId, $personagem, $skillId, $marca, $pedido, $anterior = null, $feedback = null) {
     $licoes = pdLicoesTexto($iaUserId, null);
-    $sys = 'Você é ' . ($personagem ?: 'a IA de design da casa') . ', designer sênior de uma agência de branding do mercado imobiliário. Você produz a arte como UM SVG autocontido. '
+    $sys = 'Você é ' . ($personagem ?: 'a IA de design da PD') . ', designer sênior de uma agência de branding do mercado imobiliário. Você produz a arte como UM SVG autocontido. '
         . 'REGRAS: use SOMENTE as cores e fontes da marca informada; foto/imagem = retângulo placeholder com o rótulo "FOTO"; sem links externos, sem script; texto em português do Brasil; '
         . 'não invente preço, metragem nem dado do empreendimento; respeite formato (viewBox) e margens. Responda SOMENTE com o código <svg>…</svg>, nada antes nem depois.'
         . ($licoes ? "\n\n" . $licoes : '');
@@ -162,8 +162,8 @@ function pdAulaArquivosRodada($a, $r) {
 }
 function pdHierarquia($a, $sk) {
     $ex = (array)($a['exercicio'] ?? []); $cf = (array)($ex['cliente_ficticio'] ?? []);
-    if (($a['tipo'] ?? 'arte') === 'documento') return ['cliente' => trim((string)($ex['cliente_real'] ?? '')) ?: 'Cliente da casa', 'tipo' => ($sk['nome'] ?? $a['skill_id']), 'o_que_fazer' => 'Avaliar a versão R' . $a['rodada'] . ' do documento da aluna ' . ($a['personagem'] ?: 'IA') . ' (job real' . (!empty($a['task_id']) ? ', tarefa ' . $a['task_id'] : '') . ') e devolver o parecer'];
-    if (pdAulaEhArteJob($a)) return ['cliente' => trim((string)($ex['cliente_real'] ?? '')) ?: 'Cliente da casa', 'tipo' => ($sk['nome'] ?? $a['skill_id']), 'o_que_fazer' => 'Avaliar as artes R' . $a['rodada'] . ' da aluna ' . ($a['personagem'] ?: 'IA') . ' (job real, copy aprovada pelo cliente' . (!empty($a['task_id']) ? ', tarefa ' . $a['task_id'] : '') . ') e devolver o parecer'];
+    if (($a['tipo'] ?? 'arte') === 'documento') return ['cliente' => trim((string)($ex['cliente_real'] ?? '')) ?: 'Cliente da PD', 'tipo' => ($sk['nome'] ?? $a['skill_id']), 'o_que_fazer' => 'Avaliar a versão R' . $a['rodada'] . ' do documento da aluna ' . ($a['personagem'] ?: 'IA') . ' (job real' . (!empty($a['task_id']) ? ', tarefa ' . $a['task_id'] : '') . ') e devolver o parecer'];
+    if (pdAulaEhArteJob($a)) return ['cliente' => trim((string)($ex['cliente_real'] ?? '')) ?: 'Cliente da PD', 'tipo' => ($sk['nome'] ?? $a['skill_id']), 'o_que_fazer' => 'Avaliar as artes R' . $a['rodada'] . ' da aluna ' . ($a['personagem'] ?: 'IA') . ' (job real, copy aprovada pelo cliente' . (!empty($a['task_id']) ? ', tarefa ' . $a['task_id'] : '') . ') e devolver o parecer'];
     return ['cliente' => trim((string)($cf['nome'] ?? '')) ?: 'Escola das IAs (cliente fictício)', 'tipo' => ($sk['nome'] ?? $a['skill_id']), 'o_que_fazer' => 'Avaliar a entrega da aluna ' . ($a['personagem'] ?: 'IA') . ' (rodada ' . $a['rodada'] . ') e devolver o parecer'];
 }
 
@@ -197,7 +197,7 @@ function pdProfessorTexto($a, $sk, $cfg, $chamado) {
     $h = pdHierarquia($a, $sk); $L = [];
     $L[] = 'ISTO NÃO É PRODUÇÃO: é uma AULA da escola de IAs. Ignore os passos 2–4 da planilha (são de produção).';
     $L[] = 'Chamado: ' . $chamado . ' · Aula: ' . $a['id'] . ' · Rodada ' . $a['rodada'] . ' de ' . $a['max_rodadas'] . ($a['modo'] === 'teste' ? ' · RODADA DE TESTE da ponte (sem efeito sobre a formação)' : '');
-    $L[] = 'Aluna: ' . ($a['personagem'] ?: 'IA da casa');
+    $L[] = 'Aluna: ' . ($a['personagem'] ?: 'IA de Catum');
     if (!empty($a['contexto']['ajuda'])) { $aj = $a['contexto']['ajuda'];
         $L[] = 'PEDIDO DE AJUDA DA ALUNA (ela não chegou à nota de corte em ' . (int)($aj['na_rodada'] ?? 3) . ' rodadas): "' . ($aj['dificuldade'] ?? '') . '" · Onde trava: ' . ($aj['onde_travei'] ?? '') . ' · Ela pede: ' . ($aj['pergunta'] ?? '');
         $L[] = 'Por isso, NESTA rodada o parecer deve PEGAR NA MÃO: passo a passo numerado do que fazer, um exemplo concreto pronto do trecho que ela erra e a regra geral por trás (para virar lição). Responda à pergunta dela de forma direta.'; }

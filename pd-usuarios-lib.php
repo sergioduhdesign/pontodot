@@ -1,5 +1,5 @@
 <?php
-// Cadastro de pessoa (convite por link) — usado pelo create-user.php (tela) e pela IA da casa (chat/zap).
+// Cadastro de pessoa (convite por link) — usado pelo create-user.php (tela) e pela IA de Catum (chat/zap).
 // Devolve ['user_id'=>..., 'link'=>..., 'team_key'=>...] ou lança Exception com a mensagem pra pessoa.
 function pdUsuarioCriar(array $body, array $me) {
 

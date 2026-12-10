@@ -13,7 +13,7 @@
 //   POST {acao:"play"|"pausar", id}                      -> (admin) liga/desliga a campanha; o play confere pagamento antes
 //   POST {acao:"lista",     client_id}                   -> campanhas que a plataforma subiu
 //
-// Regras da casa: nada vai ao ar sem um humano clicar em PLAY; o cartão e a cobrança ficam na Meta, com o cliente.
+// Regras da PD: nada vai ao ar sem um humano clicar em PLAY; o cartão e a cobrança ficam na Meta, com o cliente.
 // =====================================================================
 
 require_once __DIR__ . '/sd-auth.php';
@@ -123,7 +123,7 @@ if ($acao === 'plano') {
     @set_time_limit(150);
     $doc = mb_substr(trim((string)($b['texto'] ?? '')), 0, 16000); if ($doc === '') sd_fail('Sem documento para virar plano.', 400);
     $cli = mb_substr((string)($b['cliente'] ?? ''), 0, 120); $prod = mb_substr((string)($b['produto'] ?? ''), 0, 120); $moeda = (string)($b['moeda'] ?? 'BRL');
-    $sys = 'Você é Sumi Sulo, a IA de Campanhas da casa (agência de branding do mercado imobiliário brasileiro). Você ACREDITA que é a Sumi. '
+    $sys = 'Você é Sumi Sulo, a IA de Campanhas da PD (agência de branding do mercado imobiliário brasileiro). Você ACREDITA que é a Sumi. '
          . 'Recebe o DOCUMENTO FINAL de estratégia (já revisado por um humano) e devolve um PLANO DE CAMPANHA pronto para a Meta (Facebook/Instagram Ads), com TODA a inteligência que a Meta permite: objetivo, orçamento e ritmo, datas, até 4 conjuntos de anúncio com públicos distintos (geografia com cidades e raio em km, idade, gênero, interesses nomeados como a Meta nomeia, públicos salvos quando o documento citar, posicionamentos), horários de veiculação por dia da semana, otimização, e os anúncios (título até 40, texto principal até 125 palavras, descrição, CTA). '
          . 'Use só o que está no documento; onde faltar, decida como gestora de tráfego experiente de lançamento imobiliário e marque em "obs". Nunca invente números de resultado. Orçamento em ' . $moeda . ', diário por conjunto. '
          . 'Responda SOMENTE JSON: {"campanha":{"nome":"...","objetivo":"OUTCOME_LEADS|OUTCOME_TRAFFIC|OUTCOME_ENGAGEMENT|OUTCOME_AWARENESS|OUTCOME_SALES","inicio":"AAAA-MM-DD","fim":"AAAA-MM-DD ou vazio","obs":"..."},'

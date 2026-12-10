@@ -911,7 +911,7 @@ el('btnSave').onclick = async () => {
       // sobe todos primeiro (relatório de salvos × não salvos, ↻ por arquivo); só então monta as peças
       AP.onVideo = m => { el('status').textContent = m; };
       const filaS = soltas.map(p => ({ p, nome: p.file.name, rodar: async () => {
-        // Mesma regra do resto da casa: a arte nasce no Drive. Se a ponte
+        // Mesma regra do resto da PD: a arte nasce no Drive. Se a ponte
         // estiver fora, cai no Supabase — ninguém fica sem mandar aprovação.
         let midia = null;
         const arq = p.file;

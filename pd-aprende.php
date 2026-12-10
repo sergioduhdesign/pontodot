@@ -2,7 +2,7 @@
 // =====================================================================
 // Pontodot — APRENDIZADO CENTRAL (vale para TODA função com IA)
 //  1) pdAprendeBloco(): as lições APROVADAS da área entram no prompt. Ligado dentro do pdBlindagem(),
-//     que já fecha o prompt de toda chamada de IA da casa; por isso nenhuma função fica de fora
+//     que já fecha o prompt de toda chamada de IA de Catum; por isso nenhuma função fica de fora
 //     (inclusive as ainda não liberadas para todos).
 //  2) pdAprendeCorrecao(): quando a equipe corrige à mão o que a IA fez, vira lição PROPOSTA
 //     (só vale depois que o gestor aprova na Escola e a nota de corte é atingida).
@@ -30,7 +30,7 @@ function pdAprendeContexto() {
     foreach ($m as $k => $v) if (strpos($s, $k) === 0) return $v;      // social-*.php, meta-ads-*.php, pd-vendas-*.php…
     return null;
 }
-/** Texto das lições aprovadas desta habilidade (comuns da casa, gerais da IA e as do cliente). Cache por requisição. */
+/** Texto das lições aprovadas desta habilidade (comuns da PD, gerais da IA e as do cliente). Cache por requisição. */
 function pdAprendeBloco($skill = null, $cid = null) {
     static $cache = [];
     try {

@@ -1,7 +1,7 @@
 <?php
 // Pontodot — COPYS: a área de narrativa do PD · Studio Design.
-// Briefing rápido + dados estratégicos (texto, links, docs do Drive) + estilos (da casa, do cliente, de redatores) → variantes.
-// Equipe/admin. Guarda em pd_copys; estilos em pd_estilos; as referências da casa vêm da pasta PD · REFERÊNCIAS › COPYS no Drive.
+// Briefing rápido + dados estratégicos (texto, links, docs do Drive) + estilos (da PD, do cliente, de redatores) → variantes.
+// Equipe/admin. Guarda em pd_copys; estilos em pd_estilos; as referências da PD vêm da pasta PD · REFERÊNCIAS › COPYS no Drive.
 require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/pd-lib.php';
 define('PD_SO_FUNCOES', 1); require_once __DIR__ . '/pd-estudio-ia.php';   // paClaude / paReferencias / paJson (sem rodar o roteador de lá)
@@ -33,7 +33,7 @@ function cpGanchos() { return [
   ['id' => 'teste', 'nome' => 'Teste em cena', 'formula' => 'Formular uma questão e executar um teste observável.', 'ex' => 'Vamos desenhar os móveis em escala antes da visita.'],
   ['id' => 'criterio', 'nome' => 'Mudança de critério', 'formula' => 'Reformular o que vale comparar.', 'ex' => 'E se você comparasse a casa pela terça-feira, não pelo domingo?'],
 ]; }
-// estilos-base da casa: vozes de redatores e escolas que funcionam (o banco de referências do Drive soma a estes)
+// estilos-base da PD: vozes de redatores e escolas que funcionam (o banco de referências do Drive soma a estes)
 function cpEstilosBase() { return [
   ['id' => 'ogilvy', 'nome' => 'Ogilvy · fato e benefício', 'resumo' => 'Clareza, informação útil, promessa concreta. Título longo com fato específico.', 'dna' => 'Começa pelo benefício mais forte. Usa fatos, números e nomes próprios. Frases completas, sem gíria. Nunca esperto demais: o leitor é inteligente. Fecha com uma razão para acreditar.'],
   ['id' => 'bernbach', 'nome' => 'Bernbach · ideia única', 'resumo' => 'Uma ideia só, humor inteligente, honestidade desarmante (Think small).', 'dna' => 'Uma única ideia por peça. Admite o defeito e vira virtude. Título curto e inesperado; texto que conversa. Nunca repete o que a imagem mostra.'],
@@ -49,7 +49,7 @@ function cpEstilosBase() { return [
   ['id' => 'performance', 'nome' => 'Performance · direto ao ponto', 'resumo' => 'Gancho em 3 palavras, benefício, prova, CTA claro. Para anúncio e social.', 'dna' => 'Gancho nas primeiras 3 palavras. Um benefício. Uma prova (número, depoimento). CTA único e literal. Sem rodeio.'],
   ['id' => 'imobiliario', 'nome' => 'Imobiliário premium · vida, não metro quadrado', 'resumo' => 'Vende a vida que acontece ali; dado técnico só como apoio; bairro, luz, tempo, família.', 'dna' => 'Começa pela cena de vida (manhã, luz, caminho). Bairro e vizinhança como personagem. Metragem, planta e condições entram depois, como prova. Sem "oportunidade única". Fecha com um convite concreto (visitar, conhecer o decorado).'],
 ]; }
-function cpRefsDrive() {   // referências da casa: docs na pasta PD · REFERÊNCIAS › COPYS (lidos como texto, até 6)
+function cpRefsDrive() {   // referências da PD: docs na pasta PD · REFERÊNCIAS › COPYS (lidos como texto, até 6)
     try { $r = sd_supabase('/rest/v1/app_settings?id=eq.1&select=drive_refs_id'); $raiz = trim((string)($r['body'][0]['drive_refs_id'] ?? '')); if (!$raiz || !function_exists('ponte')) return [];
         $g = ponte('pasta_garantir', ['pai_id' => $raiz, 'nome' => 'COPYS', 'criar' => false]); $pid = $g['id'] ?? null; if (!$pid) return [];
         $l = ponte('listar', ['folderId' => $pid]); $out = [];
@@ -165,7 +165,7 @@ function cpGerar($b, $u) {
         else { $x = sd_supabase('/rest/v1/pd_estilos?id=eq.' . urlencode($sid) . '&select=nome,dna,resumo')['body'][0] ?? null; if ($x) $estTxt[] = "- {$x['nome']} (peso $peso/3): " . ($x['dna'] ?: $x['resumo']); } }
     $refs = !empty($b['usar_refs']) ? cpRefsDrive() : [];
     $fmt = (string)($br['formato'] ?? 'post'); $pedidoTxt = (string)($br['pedido'] ?? ''); if ($fmt !== 'calendario' && preg_match('/\b(\d{1,2}|trinta|quinze)\s*dias\b|stories? por dia|calend[aá]rio|dia sim dia n[aã]o|semana de posts/iu', $pedidoTxt)) $fmt = 'calendario';
-    if ($fmt === 'calendario') {   // entrega no padrão da casa (legendas.xlsx): uma linha por peça, com dia, tipo, título, legenda, hashtags e a direção visual
+    if ($fmt === 'calendario') {   // entrega no padrão da PD (legendas.xlsx): uma linha por peça, com dia, tipo, título, legenda, hashtags e a direção visual
         $dias = preg_match('/(\d{1,2})\s*dias/u', $pedidoTxt, $mm) ? max(1, min(31, (int)$mm[1])) : 30;
         $system = "Você é a redatora-chefe da Pontodot, agência de branding com foco em mercado imobiliário. Escreve em português do Brasil (ou no idioma que o briefing pedir), com precisão e sem clichê. Responde SÓ com JSON válido, compacto, sem comentários, sem aspas duplas dentro das strings (use aspas simples) e sem quebras de linha cruas (use \\n).\nFormato: {\"leitura\":\"2 linhas: o conceito que vai amarrar o calendário\",\"itens\":[{\"dia\":1,\"tipo\":\"FEED|CARROSSEL|STORIES|REELS|BLOG|CAPA_SITE\",\"titulo\":\"...\",\"subtitulo\":\"só em BLOG/CAPA_SITE: subtítulo do post\",\"texto\":\"legenda ou fala, pronta pra publicar (em BLOG, o artigo inteiro)\",\"hashtags\":\"#a #b\",\"visual\":\"1 linha: direção de arte da peça (fundo, foto, texto em destaque)\",\"cta\":\"...\"}]}.\nREGRAS: siga EXATAMENTE a estrutura e a cadência que o pedido descreve (quantos stories por dia, em que dias tem post, por onde começa). O dia 1 é o primeiro dia do calendário. Cada item é UMA peça; um story = um item. BLOG e CAPA_SITE só quando o pedido falar em blog, artigo ou site. Varie ângulo e abertura: nada de repetir estrutura. Use só fatos dos dados; sem fato, [a confirmar]. Nunca invente números, nomes, preços ou prazos.";
         $txt = pdConhecimentoCliente($cid, (string)($b['dados'] ?? '')) . "CLIENTE: " . ($c['name'] ?? '') . ($c['segment'] ? ' · ' . $c['segment'] : '') . ($c['site'] ? ' · ' . $c['site'] : '') .

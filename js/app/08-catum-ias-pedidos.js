@@ -1,4 +1,4 @@
-// Pontodot · Hora de Catum, IAs da casa, pedidos do cliente e revisão (funções). Saiu do index.html na divisão por assunto; edite aqui.
+// Pontodot · Hora de Catum, IAs de Catum, pedidos do cliente e revisão (funções). Saiu do index.html na divisão por assunto; edite aqui.
 async function catFala(dados){
   const { data:{ session } } = await sbR.auth.getSession();
   const r = await fetch('/pd-catum.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(dados) });
@@ -111,7 +111,7 @@ async function estAbaFecha(id){ const a = EST_ABAS.find(x => x.id === id); if (!
 // balão da IA: carinha + "terminei xyz!" no canto, some sozinho
 function balaoIA(d){ const q = d.quem || {}; let box = document.getElementById('balaoIA'); if (!box){ box = document.createElement('div'); box.id = 'balaoIA'; box.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:9600;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.style.cssText = 'display:flex;align-items:flex-end;gap:8px;pointer-events:auto;animation:balaoEntra .35s ease';
-  el.innerHTML = `<div class="vida" style="border-radius:14px 14px 4px 14px;padding:10px 14px;max-width:300px;font-size:13px;line-height:1.4"><b>${esc(q.nome || 'IA da casa')}</b> <small style="opacity:.6">· avisa</small><br>${esc(d.texto || '')}${d.peca ? `<br><small style="opacity:.6">${esc(d.peca)}</small>` : ''}</div><img src="/icone-ia.php?p=${encodeURIComponent(q.personagem || 'maestro')}&s=128" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.25);flex-shrink:0">`;
+  el.innerHTML = `<div class="vida" style="border-radius:14px 14px 4px 14px;padding:10px 14px;max-width:300px;font-size:13px;line-height:1.4"><b>${esc(q.nome || 'IA de Catum')}</b> <small style="opacity:.6">· avisa</small><br>${esc(d.texto || '')}${d.peca ? `<br><small style="opacity:.6">${esc(d.peca)}</small>` : ''}</div><img src="/icone-ia.php?p=${encodeURIComponent(q.personagem || 'maestro')}&s=128" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.25);flex-shrink:0">`;
   el.onclick = () => el.remove(); box.appendChild(el); setTimeout(() => { el.style.transition = 'opacity .5s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 500); }, 9000);
   if (!document.getElementById('balaoCss')){ const st = document.createElement('style'); st.id = 'balaoCss'; st.textContent = '@keyframes balaoEntra{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}'; document.head.appendChild(st); }
 }
@@ -168,13 +168,13 @@ function htmlEstudio(){
 }
 async function iasCarrega(){ if (IACASA.busy) return; IACASA.busy = true; try { const { data:{ session } } = await sbR.auth.getSession(); const r = await fetch('/pd-escola.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_casa' }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('servidor respondeu ' + r.status)); IACASA.d = j; IACASA.msg = ''; } catch(e){ IACASA.d = { ias:[], fixas:[] }; IACASA.msg = e.message; } IACASA.busy = false; renderBoard(); }
 function htmlIAs(){
-  if (!window.REAL) return gadCaixa('Inteligências da casa', `<div class="nota">Entre na sua conta.</div>`);
-  if (!IACASA.d && !IACASA.msg){ iasCarrega(); return gadCaixa('Inteligências da casa', `<div class="nota">Carregando…</div>`); }
+  if (!window.REAL) return gadCaixa('Inteligências de Catum', `<div class="nota">Entre na sua conta.</div>`);
+  if (!IACASA.d && !IACASA.msg){ iasCarrega(); return gadCaixa('Inteligências de Catum', `<div class="nota">Carregando…</div>`); }
   const linha = ia => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--sep)"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
     <div style="min-width:0"><b style="font-size:12.5px">${esc(ia.nome)}</b> <small class="nota">· ${esc(ia.titulo || '')}${ia.dona ? ' · de ' + esc(ia.dona) : ''}</small><div class="nota" style="font-size:11px;line-height:1.35">${(ia.aptas || []).length ? esc(ia.aptas.join(' · ')) : (ia.fixa ? '' : 'estudando na escola — ainda não assumiu trabalho')}</div></div></div>`;
-  // As IAs de trabalho saíram daqui: moram na Equipe, junto das pessoas. Nesta caixa fica só o que não é gente: o maestro e o GPT da casa (e os motores que forem conectados).
+  // As IAs de trabalho saíram daqui: moram na Equipe, junto das pessoas. Nesta caixa fica só o que não é gente: o maestro e o GPT da PD (e os motores que forem conectados).
   const d = IACASA.d; const lista = (d.fixas || []).map(linha).join('') + `<div class="nota" style="padding:8px 0 0">As IAs de trabalho estão na <a href="#" onclick="abrirEquipe();return false" style="color:inherit">Equipe</a>, junto das pessoas.</div>`;
-  return gadCaixa('Inteligências da casa', (IACASA.msg ? `<div class="nota">${esc(IACASA.msg)}</div>` : '') + lista, ['Atualizar', 'IACASA.d=null;renderBoard()']);
+  return gadCaixa('Inteligências de Catum', (IACASA.msg ? `<div class="nota">${esc(IACASA.msg)}</div>` : '') + lista, ['Atualizar', 'IACASA.d=null;renderBoard()']);
 }
 function htmlEscolaAdmin(abas){
   abas = abas || '';
@@ -232,7 +232,7 @@ async function filaCarrega(){
   try { coringaBarra(); } catch(e){}
   try { if (antes !== JSON.stringify(m)) { if (ehCliente()) render(); else filaLembra(); } } catch(e){}
 }
-// pede à IA da casa a frente e o tempo das tarefas que ainda não têm (lotes de 12)
+// pede à IA de Catum a frente e o tempo das tarefas que ainda não têm (lotes de 12)
 async function filaEstimar(ids, forcar){
   ids = (ids || []).filter(Boolean); if (!ids.length || FILA.falta || FILA.semTempo) return 0; let feitos = 0;
   const { data: { session } } = await sbR.auth.getSession();
@@ -258,10 +258,10 @@ function filaLinha(t, rot, ctrl, num){       // num = posição na fila, bem vis
   const nb = num ? `<span style="flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid currentColor;${num === 1 ? 'background:var(--text,currentColor);color:var(--bg,#fff);border-color:transparent' : 'opacity:.8'}">${num}</span>` : '';
   return `<div class="ia-linha" style="gap:10px"><button type="button" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;flex:1;min-width:0" onclick="abrirTarefaReal('${t.id}')">${nb || logoCliente(t.clients?.name || '', 30)}<div class="c" style="min-width:0"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.action)}</div><div class="d">${rot}${(() => { const r = FILA.m[t.id] || {}; return (r.frente ? ' · ' + esc(r.frente) : '') + (r.est_min ? ' · ' + fmtMin(r.est_min) : (FILA.semTempo || FILA.falta ? '' : ' · tempo em análise')); })()}${t.date_cli ? ' · para ' + fmtD(t.date_cli) : ''}</div></div></button>${ctrl || ''}</div>`;
 }
-// as frentes de atuação que este cliente tem na fila, com o tamanho da fila de cada uma na casa inteira
+// as frentes de atuação que este cliente tem na fila, com o tamanho da fila de cada uma na PD inteira
 function filaFrentes(f){
   const meus = {}; f.agora.concat(f.prio, f.fila).forEach(t => { const fr = (FILA.m[t.id] || {}).frente; if (fr) meus[fr] = (meus[fr] || 0) + 1; }); const ks = Object.keys(meus); if (!ks.length) return '';
-  return `<div class="nota" style="margin:16px 0 2px">Frentes de atuação</div><div class="nota" style="opacity:.75;margin:0 0 6px;text-transform:none;letter-spacing:0">Cada frente tem a própria fila na agência. Quando uma frente está cheia, o pedido novo espera a vez dela.</div>` + ks.map(k => { const c = FILA.carga[k]; return `<div class="ia-linha"><div class="c"><div class="n">${esc(k)}</div><div class="d">${c ? c.tarefas + ' tarefa' + (c.tarefas === 1 ? '' : 's') + ' na casa' + (c.minutos ? ' · ' + fmtMin(c.minutos) + ' na frente' : '') : 'fila da frente em cálculo'} · ${meus[k]} sua${meus[k] === 1 ? '' : 's'}</div></div></div>`; }).join('');
+  return `<div class="nota" style="margin:16px 0 2px">Frentes de atuação</div><div class="nota" style="opacity:.75;margin:0 0 6px;text-transform:none;letter-spacing:0">Cada frente tem a própria fila na agência. Quando uma frente está cheia, o pedido novo espera a vez dela.</div>` + ks.map(k => { const c = FILA.carga[k]; return `<div class="ia-linha"><div class="c"><div class="n">${esc(k)}</div><div class="d">${c ? c.tarefas + ' tarefa' + (c.tarefas === 1 ? '' : 's') + ' na PD' + (c.minutos ? ' · ' + fmtMin(c.minutos) + ' na frente' : '') : 'fila da frente em cálculo'} · ${meus[k]} sua${meus[k] === 1 ? '' : 's'}</div></div></div>`; }).join('');
 }
 function htmlFila(){
   const f = filaDe(perfil.client_id), ord = f.prio.concat(f.fila), n = f.agora.length + ord.length + f.comvc.length;
@@ -329,7 +329,7 @@ async function filaRevisar(soIds){
   const pinta = (ocupada) => { const L = lista(), falta = L.filter(t => !(FILA.m[t.id]?.est_fonte === 'pessoa')).length;
     abrirJanela(`<h3>Revisão das tarefas</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px"><button class="btn" onclick="filaConfirmaTodas()">Confirmar todas</button><button class="btn" onclick="filaPedeIA()">${ocupada ? 'A IA está estimando…' : 'Pedir sugestão da IA'}</button></div>
-      <div class="nota" style="text-transform:none;letter-spacing:0;margin:6px 0 4px">${L.length ? `${falta} de ${L.length} sem conferir. A IA sugere a frente e o tempo de produção a partir do catálogo da casa, do tempo real das tarefas já entregues e do peso de cada cliente. Ajuste o que estiver errado e confirme: é isso que monta a fila de entrega.` : 'Você não tem tarefa aberta.'}</div>
+      <div class="nota" style="text-transform:none;letter-spacing:0;margin:6px 0 4px">${L.length ? `${falta} de ${L.length} sem conferir. A IA sugere a frente e o tempo de produção a partir do catálogo da PD, do tempo real das tarefas já entregues e do peso de cada cliente. Ajuste o que estiver errado e confirme: é isso que monta a fila de entrega.` : 'Você não tem tarefa aberta.'}</div>
       ${L.map(t => { const r = FILA.m[t.id] || {}, ok = r.est_fonte === 'pessoa';
         return `<div class="ia-linha" style="flex-wrap:wrap;gap:8px" data-fr="${t.id}"><button type="button" style="all:unset;cursor:pointer;flex:1 1 220px;min-width:0" onclick="abrirTarefaReal('${t.id}')"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.action)}</div><div class="d">${esc(t.clients?.name || 'SD')} · ${ROT_STATUS[t.status] || t.status}${r.est_nota ? ' · ' + esc(r.est_nota) : ''}</div></button>
           <select class="fr-f" style="${campo};max-width:170px"><option value="">frente…</option>${FRENTES.map(f => `<option${r.frente === f ? ' selected' : ''}>${f}</option>`).join('')}</select>

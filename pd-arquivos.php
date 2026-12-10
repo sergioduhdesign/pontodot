@@ -22,7 +22,7 @@ $d = sd_body(); $acao = (string)($d['acao'] ?? '');
 header('Content-Type: application/json; charset=utf-8');
 $J = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
 $cid = (string)($d['client_id'] ?? '');
-$uni = ($cid === '');   // sem cliente = acesso universal da casa (raiz da conta)
+$uni = ($cid === '');   // sem cliente = acesso universal da PD (raiz da conta)
 if (!$uni && !preg_match('/^[0-9a-f-]{36}$/i', $cid)) sd_fail('Cliente inválido.', 400);
 const PD_ARQ_MAX = 1048576;
 
@@ -40,7 +40,7 @@ function pdArqProibido($p) {
 }
 function pdArqDivide($p) { $i = strrpos($p, '/'); return $i === false ? ['', $p] : [substr($p, 0, $i), substr($p, $i + 1)]; }
 
-/** Pastas fechadas (relativas à raiz da conta): padrão da casa + as que o admin cadastrou. Nem listar, nem ler, nem gravar. */
+/** Pastas fechadas (relativas à raiz da conta): padrão da PD + as que o admin cadastrou. Nem listar, nem ler, nem gravar. */
 function pdArqFechadas() {
     $base = ['mail', '.ssh', '.cpanel', '.gnupg', 'etc', 'logs', 'ssl', 'tmp', '.trash', 'perl5', '.softaculous'];
     $r = sd_supabase('/rest/v1/app_settings?id=eq.1&select=arquivos_fechados'); $x = $r['body'][0]['arquivos_fechados'] ?? [];

@@ -1,26 +1,26 @@
 // ============================================================================
 // PD · AJUDA — o "?" elegante e o tour "Entenda a plataforma".
-// Ideia da casa: a plataforma não carrega textão. Cada ferramenta tem um ?
+// Ideia da PD: a plataforma não carrega textão. Cada ferramenta tem um ?
 // do lado; o clique abre uma caixinha que explica. E o primeiro usuário ganha
 // a jornada completa, passo a passo, no botão "Entenda a plataforma".
 // ============================================================================
 window.PD_AJUDA = {
-  plataforma: { t: 'Bem-vindo à PD', p: 'Oi! Eu sou a Gigi, recebo quem chega. Aqui você e as IAs da casa trabalham juntos. Tudo que entra vira tarefa, a produção acontece na área de Trabalho, passa pela aprovação e sai publicado. Este tour mostra o caminho inteiro — e, em cada ferramenta, o ? do ladinho explica o resto.' },
+  plataforma: { t: 'Bem-vindo à PD', p: 'Oi! Eu sou a Gigi, recebo quem chega. Aqui você e as IAs de Catum trabalham juntos. Tudo que entra vira tarefa, a produção acontece na área de Trabalho, passa pela aprovação e sai publicado. Este tour mostra o caminho inteiro — e, em cada ferramenta, o ? do ladinho explica o resto.' },
   lertarefa: { t: 'Como ler uma tarefa', p: 'Abri a lista completa pra você ver. Cada linha é uma tarefa: a carinha diz o estado (sorrindo = andando, piscando = pausada, séria = parada), o nome diz o que é, e o chip do lado diz quem cuida — IA ou pessoa. Clique na linha e ela abre inteira: briefing, prazo, cliente, conversa e o play pra ligar o cronômetro. O ponto colorido avisa que tem novidade desde a última vez.' },
   tarefas: { t: 'Tarefas', p: 'Vou começar por onde tudo começa: cada pedido vira uma tarefa com responsável e prazo. Dá pra criar pela plataforma ou mandando mensagem no zap da PD. O play liga o cronômetro; quem é marcado recebe aviso na hora, aqui e no zap.' },
-  trabalho: { t: 'Trabalho', p: 'Aqui é onde a gente põe a mão na massa: a área de produção da casa. Por enquanto a ferramenta aberta pra equipe é a de Copys — as outras (arte, locução, vídeo, gráfica) aparecem apagadinhas até serem liberadas pra você, pessoa por pessoa, pelo admin.' },
+  trabalho: { t: 'Trabalho', p: 'Aqui é onde a gente põe a mão na massa: a área de produção da PD. Por enquanto a ferramenta aberta pra equipe é a de Copys — as outras (arte, locução, vídeo, gráfica) aparecem apagadinhas até serem liberadas pra você, pessoa por pessoa, pelo admin.' },
   copys: { t: 'Copys', p: 'Preencha o briefing, cole os dados estratégicos, escolha um estilo e peça. A IA escreve as variantes; você lapida direto nos cards. O que estiver bom segue pra revisão interna e, depois, pro cliente — sem redigitar nada.' },
   aprovacoes: { t: 'Aprovação', p: 'Essa parte eu gosto: o trabalho pronto entra num lote de aprovação. Primeiro a revisão interna — o "tá bom pra mostrar" da equipe —, depois o cliente. Correção volta pra IA com o apontamento; aprovação segue pro próximo passo sozinha.' },
   social: { t: 'Social', p: 'O conteúdo aprovado entra na fila de publicação e agenda nas redes do cliente: feed, carrossel, stories e reels. Os comentários chegam aqui também, pra responder sem sair da plataforma.' },
   publicacao: { t: 'Publicação', p: 'A fila do que vai ao ar: o que está agendado, pra quando, em qual rede. Deu problema em alguma publicação, é aqui que aparece.' },
   anuncios: { t: 'Anúncios', p: 'As campanhas de mídia dos clientes: investimento, resultado e alertas. Os números vêm direto das contas conectadas.' },
-  suaia: { t: 'Antes de tudo: crie a sua IA', p: 'Cada pessoa da casa tem uma IA própria — a sua dupla de trabalho, que aprende o seu jeito e responde por você no chat e no WhatsApp. Ela ainda não nasceu: clique no ovo, escolha quem ela é e dê um nome. Tudo o que vem depois neste tour passa por ela.' },
+  suaia: { t: 'Antes de tudo: crie a sua IA', p: 'Cada pessoa da PD tem uma IA própria — a sua dupla de trabalho, que aprende o seu jeito e responde por você no chat e no WhatsApp. Ela ainda não nasceu: clique no ovo, escolha quem ela é e dê um nome. Tudo o que vem depois neste tour passa por ela.' },
   minhaia: { t: 'Minha IA', p: 'A sua dupla de trabalho. Ela aprende o seu jeito, lembra do que vocês combinaram e resolve pedidos no chat. Quanto mais você usa, melhor ela fica.' },
   cronograma: { t: 'Cronograma', p: 'A linha do tempo dos trabalhos: o que está pra hoje, o que vem depois e o que está atrasado de verdade (briefing não conta como atraso).' },
   zap: { t: 'Zap', p: 'A PD no seu bolso. Pelo WhatsApp dá pra criar tarefa, pedir lembrete (até pros colegas), receber avisos e perguntar qualquer coisa. É a mesma conversa da plataforma — o que vale aqui, vale lá.' },
-  escola: { t: 'Escola das IAs', p: 'As IAs da casa estudam todos os dias: fazem exercícios, recebem correção e só assumem trabalho de verdade quando provam que aprenderam. Os cursos pra humanos abrem em breve — por enquanto, a turma é delas.' },
+  escola: { t: 'Escola das IAs', p: 'As IAs de Catum estudam todos os dias: fazem exercícios, recebem correção e só assumem trabalho de verdade quando provam que aprenderam. Os cursos pra humanos abrem em breve — por enquanto, a turma é delas.' },
   oficina: { t: 'Saída de materiais', p: 'O balcão de entrega: tudo que a oficina terminou aparece aqui pra você abrir, conferir e usar.' },
-  ias: { t: 'Inteligências da casa', p: 'O time de IAs da PD: cada personagem tem um ofício e um jeito. Elas trabalham nas ferramentas, aprendem na escola e aparecem aqui com o que estão fazendo.' },
+  ias: { t: 'Inteligências de Catum', p: 'O time de IAs da PD: cada personagem tem um ofício e um jeito. Elas trabalham nas ferramentas, aprendem na escola e aparecem aqui com o que estão fazendo.' },
   lembretes: { t: 'Lembretes', p: 'Peça aqui ou pelo zap: "me lembra amanhã às 9h", com ou sem repetição, pra você ou pra um colega. O aviso chega na plataforma e no zap.' },
   catumIA: { t: 'Hora de Catum', p: 'É o tempo de ofício que essa IA já acumulou: o que assistiu você fazer, o que entregou e o que estudou. Quanto mais sobe, mais ela faz sozinha.' },
   catum: { t: 'Hora de Catum', p: 'O termômetro de confiança: de tantos trabalhos, quantos a IA acertou de primeira — "de primeira" é quando a equipe topa usar sem corrigir. Correção por mudança de direção ou briefing vago não conta contra ela. Quando a leitura firma, você sabe que já dá pra confiar aquela tarefa àquela IA; o valor por trás é tempo humano devolvido.' },
@@ -30,16 +30,16 @@ window.PD_AJUDA = {
   escolaag: { t: 'Escola Agêntica', p: 'A primeira aba do verso é a escola das IAs vista por dentro: cursos, aulas e a evolução de cada personagem. Ela ainda está em finalização pra uso — por enquanto você só acompanha; os cursos abrem pra equipe em breve.' },
   lista: { t: 'Lista', p: 'Os mesmos trabalhos do funil, em linhas: dá pra ordenar, filtrar por cliente, responsável ou status e ver prazo de tudo de uma vez. Ideal pra conferir muita coisa rápido.' },
   fluxo: { t: 'Fluxo', p: 'O caminho de cada trabalho em forma de mapa: de onde veio, por quem passou e o que falta pra sair. Mostra gargalos e dependências sem precisar abrir card por card.' },
-  mural: { t: 'Mural', p: 'O quadro de avisos da casa: recados, referências e combinados da equipe num lugar só, pra ninguém depender de mensagem perdida.' },
+  mural: { t: 'Mural', p: 'O quadro de avisos da PD: recados, referências e combinados da equipe num lugar só, pra ninguém depender de mensagem perdida.' },
   redes: { t: 'Redes sociais', p: 'A fila de publicação por rede: o que está agendado, o que já saiu e o que espera aprovação. Daqui você acompanha o calendário de postagens de cada cliente.' },
   funil: { t: 'Funil', p: 'Todo trabalho anda por aqui: entra como briefing, vira produção, passa pela aprovação e sai entregue. Os cards andam pelas colunas com prazo e responsável sempre à vista.' },
   clientes: { t: 'Clientes', p: 'Meus favoritos: a ficha de cada cliente — marca, acessos, redes conectadas e o zap. É aqui que você liga a Gigi pra atender o cliente no WhatsApp e escolhe quem entra no social.' },
-  painel: { t: 'Painel', p: 'Os números da casa: o que está atrasado de verdade (briefing não conta), a carga de cada pessoa e o ritmo das entregas. O raio-x pra decidir sem achismo.' },
+  painel: { t: 'Painel', p: 'Os números da PD: o que está atrasado de verdade (briefing não conta), a carga de cada pessoa e o ritmo das entregas. O raio-x pra decidir sem achismo.' },
   pronto: { t: 'É isso', p: 'Foi um prazer te mostrar a casa. O S do canto gira entre os dois lados quando você quiser. Qualquer dúvida, procura o ? do ladinho de cada ferramenta — e este tour fica guardado no "Entenda a plataforma".' },
 };
-// ---- tour do CLIENTE: a Gigi recebe quem contrata a casa ----
+// ---- tour do CLIENTE: a Gigi recebe quem contrata a PD ----
 window.PD_AJUDA_CLI = {
-  cli_plataforma: { t: 'Que bom ter você aqui', p: 'Oi! Eu sou a Gigi, a anfitriã da casa — e vou ser a sua pessoa aqui dentro. A PD é onde o trabalho que você contratou acontece: você pede, acompanha, aprova e vê sair publicado, tudo num lugar só. Vou te mostrar em cinco passos.' },
+  cli_plataforma: { t: 'Que bom ter você aqui', p: 'Oi! Eu sou a Gigi, a anfitriã da PD — e vou ser a sua pessoa aqui dentro. A PD é onde o trabalho que você contratou acontece: você pede, acompanha, aprova e vê sair publicado, tudo num lugar só. Vou te mostrar em cinco passos.' },
   cli_tarefas: { t: 'Pedir é simples', p: 'Cada pedido seu vira uma tarefa com prazo e responsável. Dá pra pedir aqui, escrevendo o que precisa, ou me mandando mensagem no WhatsApp — eu mesma abro pra você. A carinha de cada linha mostra se está andando, e o ponto colorido avisa quando tem novidade.' },
   cli_aprovacoes: { t: 'Você aprova em um toque', p: 'Quando a equipe termina, o material chega aqui num lote pra você olhar. Aprovou, segue pra publicação sozinho. Quer mudar algo, escreve o que precisa no próprio card: o apontamento vai direto pra quem faz, sem telefone nem e-mail perdido.' },
   cli_social: { t: 'As suas redes', p: 'O que você aprovou entra na fila e é publicado nas suas redes no dia e na hora combinados. Daqui você vê o calendário do que vai ao ar e o que já saiu — e os comentários que chegam também aparecem aqui.' },
@@ -51,7 +51,7 @@ window.PD_TOUR_CLI = ['cli_plataforma','cli_tarefas','cli_aprovacoes','cli_socia
 window.PD_TOUR_IMG = window.PD_TOUR_IMG || {};
 try { fetch('/pd/tour/indice.json?v=' + Math.floor(Date.now() / 3600000), { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(ls => { (ls || []).forEach(f => { const k = String(f).replace(/\.[a-z]+$/i, ''); window.PD_TOUR_IMG[k] = '/pd/tour/' + f; }); }).catch(() => {}); } catch(e){}
 Object.assign(window.PD_AJUDA, window.PD_AJUDA_CLI);
-window.PD_AJUDA_TIT = { 'Trabalho':'trabalho', 'Escola das IAs':'escola', 'Saída de materiais':'oficina', 'Inteligências da casa':'ias', 'Publicação':'publicacao', 'Anúncios':'anuncios', 'Social':'social', 'Minha IA':'minhaia', 'Cronograma':'cronograma', 'Zap':'zap', 'Lembretes':'lembretes' };
+window.PD_AJUDA_TIT = { 'Trabalho':'trabalho', 'Escola das IAs':'escola', 'Saída de materiais':'oficina', 'Inteligências de Catum':'ias', 'Publicação':'publicacao', 'Anúncios':'anuncios', 'Social':'social', 'Minha IA':'minhaia', 'Cronograma':'cronograma', 'Zap':'zap', 'Lembretes':'lembretes' };
 window.PD_TOUR = ['plataforma','tarefas','lertarefa','trabalho','copys','aprovacoes','social','zap','escola','verso','escolaag','funil','lista','fluxo','mural','redes','clientes','pronto'];
 window.PD_AJUDA_ALVO = {
   tarefas: ['#cxTarefas', '.gad[data-fk="gad-tarefas"]'],
@@ -201,7 +201,7 @@ function abrirAjuda(chave, passo, origem){
   const d = window.PD_AJUDA[chave]; if (!d) return;
   const tok = ++_ajudaSegue;
   const cabeca = tour
-    ? `${(window.PD_TOUR_IMG && window.PD_TOUR_IMG[chave]) ? `<img class="capa" src="${window.PD_TOUR_IMG[chave]}" alt="">` : ''}<div class="guia"><img src="/pd/personagens/gigi/avatar.jpg" alt="Gigi"><div><b>Gigi, a anfitriã da casa</b><small>te apresenta a PD · ${i + 1} de ${seq.length}</small></div></div>`
+    ? `${(window.PD_TOUR_IMG && window.PD_TOUR_IMG[chave]) ? `<img class="capa" src="${window.PD_TOUR_IMG[chave]}" alt="">` : ''}<div class="guia"><img src="/pd/personagens/gigi/avatar.jpg" alt="Gigi"><div><b>Gigi, a anfitriã da PD</b><small>te apresenta a PD · ${i + 1} de ${seq.length}</small></div></div>`
     : `<div class="kk">Pontodot</div>`;
   const corpo = `${cabeca}<h3>${d.t}</h3><p>${d.p}</p><div class="rodape"><span style="flex:1"></span>${tour
     ? `${i > 0 ? `<button class="bt" onclick="abrirAjuda('${seq[i-1]}',${i-1})">Voltar</button>` : `<button class="bt" onclick="fecharAjuda()">Sair</button>`}

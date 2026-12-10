@@ -121,8 +121,8 @@ if ($acao === 'area_quem') {   // {minha: a IA da pessoa, mestre: a IA da área,
     $total = 0; try { $r = pdAulaSup('/rest/v1/pd_observacoes?user_id=eq.' . urlencode($u['id']) . ($area ? '&area=eq.' . urlencode($area) : '') . '&select=id&limit=5000'); $total = count($r['body'] ?? []); } catch (Throwable $e) {}
     $recentes = []; try { $r = pdAulaSup('/rest/v1/pd_observacoes?user_id=eq.' . urlencode($u['id']) . ($area ? '&area=eq.' . urlencode($area) : '') . '&select=evento,dados,em,client_id&order=em.desc&limit=8'); $recentes = array_map(fn($x) => ['evento' => $x['evento'], 'dados' => is_array($x['dados']) ? array_slice($x['dados'], 0, 4, true) : null, 'em' => $x['em']], $r['body'] ?? []); } catch (Throwable $e) {}
     $relogio = pdRelogioCatum($minha['id'] ?? null); $relogioMestre = pdRelogioCatum($mestre['id'] ?? null);
-    $porque = 'definida no Painel › Inteligências da casa como mestre de ' . ($area ?: 'digital') . ': é ela quem assina o que sai daqui quando você não tem IA sua, e quem revisa o que a sua faz.';
-    echo json_encode(['minha' => $minha, 'mestre' => $mestre + ['porque' => $porque], 'chefe' => ['personagem' => 'maestro', 'nome' => 'Maestro', 'titulo' => 'chefe da casa', 'porque' => 'distribui o trabalho entre as IAs, cobra prazo e revisa antes de ir pro cliente'], 'hoje' => $hoje, 'total' => $total, 'masters' => pdAreaMasters(), 'recentes' => $recentes, 'relogio' => $relogio, 'relogio_mestre' => $relogioMestre], JSON_UNESCAPED_UNICODE); exit;
+    $porque = 'definida no Painel › Inteligências de Catum como mestre de ' . ($area ?: 'digital') . ': é ela quem assina o que sai daqui quando você não tem IA sua, e quem revisa o que a sua faz.';
+    echo json_encode(['minha' => $minha, 'mestre' => $mestre + ['porque' => $porque], 'chefe' => ['personagem' => 'maestro', 'nome' => 'Maestro', 'titulo' => 'chefe da PD', 'porque' => 'distribui o trabalho entre as IAs, cobra prazo e revisa antes de ir pro cliente'], 'hoje' => $hoje, 'total' => $total, 'masters' => pdAreaMasters(), 'recentes' => $recentes, 'relogio' => $relogio, 'relogio_mestre' => $relogioMestre], JSON_UNESCAPED_UNICODE); exit;
 }
 // ---------------------------------------------------------------- AULA DE DOCUMENTO (job real)
 if ($acao === 'aula_documento') {   // {persona, texto, client_id, task_id, doc_id, origem, afinacao, extra}
@@ -292,7 +292,7 @@ if ($acao === 'ias_casa') {   // as IAs agênticas já habilitadas (formação a
     foreach ($forms as $f) { $k = $f['ia_user_id']; $j = $jm[$k] ?? []; $pers = strtolower(trim((string)($j['personagem'] ?? $f['personagem'])));
         $ias[$k] = $ias[$k] ?? ['id' => $k, 'personagem' => $pers, 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[$pers][0] ?? ucfirst($pers)), 'titulo' => $cat[$pers][2] ?? '', 'dona' => $nm[$k] ?? '', 'aptas' => [], 'formando' => []];
         if (!empty($f['apta_em'])) $ias[$k]['aptas'][] = $sn[$f['skill_id']] ?? $f['skill_id']; else $ias[$k]['formando'][] = $sn[$f['skill_id']] ?? $f['skill_id']; }
-    // toda a equipe que já fez o teste (tem personagem) aparece na casa; quem ainda não está apta fica como "estudando"
+    // toda a equipe que já fez o teste (tem personagem) aparece na PD; quem ainda não está apta fica como "estudando"
     foreach ($jm as $k => $j) { if (isset($ias[$k]) || empty($eq[$k]) || trim((string)($j['personagem'] ?? '')) === '') continue; $pers = strtolower(trim((string)$j['personagem']));
         $ias[$k] = ['id' => $k, 'personagem' => $pers, 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[$pers][0] ?? ucfirst($pers)), 'titulo' => $cat[$pers][2] ?? '', 'dona' => $nm[$k] ?? '', 'aptas' => [], 'formando' => []]; }
     $lista = array_values($ias);
@@ -300,7 +300,7 @@ if ($acao === 'ias_casa') {   // as IAs agênticas já habilitadas (formação a
     unset($i);
     foreach ($lista as &$i) $i['relogio'] = pdRelogioCatum($i['id']); unset($i);
     usort($lista, fn($a, $b2) => count($b2['aptas']) <=> count($a['aptas']));
-    $fixas = [['id' => 'dot', 'personagem' => 'dot', 'nome' => 'ChatGPT', 'titulo' => 'motor externo da casa',   /* na tela é o ChatGPT; "Dot" é nome de gente: a agêntica que cada pessoa conecta */ 'dona' => '', 'aptas' => ['transporte e produção externa'], 'fixa' => true], ['id' => 'maestro', 'personagem' => 'maestro', 'nome' => 'Maestro', 'titulo' => 'distribui, cobra e revisa', 'dona' => '', 'aptas' => ['orquestração'], 'fixa' => true]];
+    $fixas = [['id' => 'dot', 'personagem' => 'dot', 'nome' => 'ChatGPT', 'titulo' => 'motor externo da PD',   /* na tela é o ChatGPT; "Dot" é nome de gente: a agêntica que cada pessoa conecta */ 'dona' => '', 'aptas' => ['transporte e produção externa'], 'fixa' => true], ['id' => 'maestro', 'personagem' => 'maestro', 'nome' => 'Maestro', 'titulo' => 'distribui, cobra e revisa', 'dona' => '', 'aptas' => ['orquestração'], 'fixa' => true]];
     $out = ['ias' => $lista, 'fixas' => $fixas];
     if ($ehAdmin) { $ini = gmdate('Y-m-01') . 'T00:00:00Z'; $ur = pdAulaSup('/rest/v1/pd_openai_uso?criado_em=gte.' . $ini . '&select=servico,custo_usd,criado_em&limit=20000'); $uso = ['semTabela' => (($ur['code'] ?? 200) >= 300), 'servicos' => []]; $hoje = gmdate('Y-m-d');
         foreach ((array)($ur['body'] ?? []) as $x) { $sv = $x['servico'] ?? '?'; $uso['servicos'][$sv] = $uso['servicos'][$sv] ?? ['mes' => 0, 'hoje' => 0, 'n' => 0]; $uso['servicos'][$sv]['mes'] += (float)$x['custo_usd']; $uso['servicos'][$sv]['n']++; if (substr((string)$x['criado_em'], 0, 10) === $hoje) $uso['servicos'][$sv]['hoje'] += (float)$x['custo_usd']; }
@@ -406,7 +406,7 @@ if (in_array($acao, ['esc_skills', 'esc_skill_salvar', 'esc_skill_pausar', 'esc_
                 'exemplos' => $h['exemplos'] ?? [], 'criada_em' => $h['criada_em'], 'pausada' => !empty($h['pausada']), 'origem' => $h['origem'] ?? '', 'versoes' => $v['versoes'], 'alunos' => $al, 'aulas' => $ac[$k]['t'] ?? 0, 'validadas' => $ac[$k]['v'] ?? 0]; }
         echo json_encode(['skills' => $out], JSON_UNESCAPED_UNICODE); exit;
     }
-    if ($acao === 'esc_ias') {   // todas as IAs da casa, para inscrever
+    if ($acao === 'esc_ias') {   // todas as IAs de Catum, para inscrever
         $jeito = pdAulaSup('/rest/v1/pd_jeito?select=user_id,personagem,apelido&limit=300')['body'] ?? [];
         $pf = pdAulaSup('/rest/v1/profiles?select=id,name,role,active&limit=300')['body'] ?? []; $nm = []; foreach ($pf as $p) $nm[$p['id']] = $p;
         $cat = pdPersonagens(); $o = [];

@@ -148,7 +148,7 @@ async function venExporta(lote, fmt){
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Empresas');
       const bin = XLSX.write(wb, { bookType:'xlsx', type:'array' });
       venEntrega(new Blob([bin], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nome + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); return; }
-    // PDF no padrão da casa (capa preta + páginas em pé), cada empresa em um cartão que não é cortado
+    // PDF no padrão da PD (capa preta + páginas em pé), cada empresa em um cartão que não é cortado
     const cor = v => v == null ? '#999' : v >= 60 ? '#11BA98' : v >= 40 ? '#E0B342' : '#E6557A';
     const css = `.it{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:15px 0;border-top:1px solid #E4E3DE}
       .nota{grid-row:span 3;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px}
@@ -158,7 +158,7 @@ async function venExporta(lote, fmt){
   } catch(e){ toast(e.message); }
 }
 function abrirVendas(carteira, lote, nova){
-  // abre DENTRO do site (a janela da casa), com o chat e o resto da plataforma por perto — nada de tela por cima
+  // abre DENTRO do site (a janela da PD), com o chat e o resto da plataforma por perto — nada de tela por cima
   abrirJanela(`<div class="caixa painel invertida" data-sem-fio style="padding:0;display:flex;flex-direction:column;overflow:hidden;background:#0e100f;color:#fff;border-color:rgba(255,255,255,.28)">
     <div class="tc-topo" style="padding:10px 12px 0"><span class="tc-id" style="align-self:center;color:rgba(255,255,255,.6)">PD · Dig</span><button class="fechar" style="color:#fff" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     <iframe title="Dig" src="vendas.html?v=${encodeURIComponent(window.SD_VERSAO || Date.now())}${carteira !== undefined ? '&cart=' + encodeURIComponent(carteira || '') : ''}${lote ? '&lote=' + encodeURIComponent(lote) : ''}${nova ? '&nova=1' : ''}" style="flex:1;border:0;width:100%;min-height:0;background:transparent" allowtransparency="true"></iframe></div>`, true);
@@ -541,7 +541,7 @@ function linhaDoJeito(){
   return linha;
 }
 function sincronizarJeito(jaJa){
-  if (ehCliente()) return;   // a IA do cliente é da casa, não sobe nada
+  if (ehCliente()) return;   // a IA do cliente é da PD, não sobe nada
   if (!window.REAL || !perfil || !sbR || !syncJeito.carregado) return;
   clearTimeout(syncJeito.timer);
   syncJeito.timer = setTimeout(async () => {
@@ -778,7 +778,7 @@ function zerarJeito(){
  *  — é o que o cânone pede, e é o que faz a IA mudar de verdade. */
 async function confirmarJeito(){
   const st = jeitoCompleto();
-  if (!(jeito.diretas && jeito.diretas.funcao_principal) && !ehCliente()){ toast('Antes de tudo: escolha o que você vai fazer na casa (topo da tela).'); try { document.getElementById('jeitoCorpo').scrollTo({top:0,behavior:'smooth'}); } catch(e){} return; }
+  if (!(jeito.diretas && jeito.diretas.funcao_principal) && !ehCliente()){ toast('Antes de tudo: escolha o que você vai fazer na PD (topo da tela).'); try { document.getElementById('jeitoCorpo').scrollTo({top:0,behavior:'smooth'}); } catch(e){} return; }
   if (!st.pronto && !confirm(`Faltam ${st.total-st.feitos} perguntas. Salvar assim mesmo?\n\nSem todas, eu não calculo o resultado — mas os ajustes que você escolheu valem.`)) return;
   jeito.confirmado = true;
   jeito.confirmado_em = new Date().toISOString();

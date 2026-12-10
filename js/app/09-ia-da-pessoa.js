@@ -1,5 +1,5 @@
 // Pontodot · Cliente coringa e a IA de cada pessoa (funções). Saiu do index.html na divisão por assunto; edite aqui.
-// ---- CLIENTE CORINGA: a conta de cliente da casa entra como qualquer cliente, para testar antes de liberar ----
+// ---- CLIENTE CORINGA: a conta de cliente da PD entra como qualquer cliente, para testar antes de liberar ----
 function coringaBarra(){
   let b = document.getElementById('coringaBar'); if (!(perfil && perfil.coringa && ehCliente())){ if (b) b.remove(); return; }
   if (!b){ b = document.createElement('button'); b.id = 'coringaBar'; b.type = 'button'; b.onclick = coringaTroca; b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:420;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,21,26,.88);color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; document.body.appendChild(b); }
@@ -51,14 +51,14 @@ async function abrirClientesAdmin(){
   </div>`, true);
 }
 // a equipe do SD — ver e falar
-// a IA de cada pessoa da equipe (vem da lista "Inteligências da casa")
+// a IA de cada pessoa da equipe (vem da lista "Inteligências de Catum")
 function iaDe(p){ try { return ((IACASA.d && IACASA.d.ias) || []).find(i => i.id === p.id) || null; } catch(e){ return null; } }
 function escolherFuncao(k){ jeito.diretas = jeito.diretas || {}; jeito.diretas.funcao_principal = k; guardarJeito(); pintarJeito(); }
 function funcaoPrincipal(p){ const eu = !p || (perfil && p.id === perfil.id); const f = eu && jeito && jeito.diretas && jeito.diretas.funcao_principal; return f || (((p||{}).funcoes||[])[0]) || null; }
 function arquetipoDaPessoa(p){ const fp = (!p || (perfil && p.id === perfil.id)) && jeito && jeito.diretas && jeito.diretas.funcao_principal; if (fp && FUNCAO_ARQUETIPO[fp]) return FUNCAO_ARQUETIPO[fp];
   const fs = (p && p.funcoes) || []; const c = {}; fs.forEach(f => { const a = FUNCAO_ARQUETIPO[f]; if (a) c[a] = (c[a] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || null; }
 function iasDoTime(){ try { return ((IACASA.d && IACASA.d.ias) || []).filter(i => i.id !== (perfil && perfil.id)); } catch(e){ return []; } }
-   // papéis da casa
+   // papéis da PD
 function iaRodada(){
   const pool = ((UNIVERSO && UNIVERSO.characters) || []).filter(c => !IA_RESERVADAS.includes(c.id));
   const cont = {}; pool.forEach(c => cont[c.id] = 0);
@@ -102,7 +102,7 @@ async function recomendacaoSemanal(){
 }
 function iaChip(p, t){ const ia = iaDe(p); if (!ia) return ''; return `<span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=48" alt="" style="width:${t||16}px;height:${t||16}px;border-radius:50%;object-fit:cover"><span>IA ${esc(ia.nome)}</span></span>`; }
 function iaGarante(){ if (window.REAL && !IACASA.d && !IACASA.msg && !IACASA.indo){ IACASA.indo = true; iasCarrega(); } }
-// Conversar com QUALQUER IA da casa (a sua, a de um colega ou uma das fixas): a mesma conversa da casa, respondida por ela.
+// Conversar com QUALQUER IA de Catum (a sua, a de um colega ou uma das fixas): a mesma conversa da PD, respondida por ela.
 function abrirChatIAcasa(persona, nome, minha){
   window.IA_PERSONA_CONVERSA = minha ? null : String(persona || '').toLowerCase();
   try { fecharJanela(); } catch(e){}
@@ -110,7 +110,7 @@ function abrirChatIAcasa(persona, nome, minha){
   window.IA_PERSONA_CONVERSA = minha ? null : String(persona || '').toLowerCase();   // abrir a conversa pode ter zerado
   if (!minha) toast('Você está falando com ' + nome + '. Ao fechar a conversa, volta a ser a sua IA.');
 }
-// EQUIPE = todo mundo que trabalha na casa, numa lista só. Embaixo do nome, o que cada um é:
+// EQUIPE = todo mundo que trabalha na PD, numa lista só. Embaixo do nome, o que cada um é:
 //   humano | IA conectada · equipe · Fulano | IA conectada · cliente · Fulano | IA de Catum · equipe · Fulano
 // O que não é IA de trabalho (conexão técnica, maestro) fica na lista pequena do fim.
 function equipeLinhaIA(ia, minha){
@@ -135,7 +135,7 @@ function abrirEquipe(){
       <h3 style="margin:0;flex:1;font-size:25px;font-weight:400;letter-spacing:-.01em">Equipe</h3>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharComFio('#janela .caixa',fecharJanela)" aria-label="Fechar">✕</button>
     </div>
-    <div class="nota" style="margin:2px 0 10px">humanos e IAs, todo mundo que trabalha na casa: passe tarefa ou converse com qualquer um</div>
+    <div class="nota" style="margin:2px 0 10px">humanos e IAs, todo mundo que trabalha na PD: passe tarefa ou converse com qualquer um</div>
     <div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none">
       ${equipeParaMim().filter(p => !catumPerfis.has(p.id)).map(p=>{   // a IA de Catum que já tem perfil aparece logo abaixo da dona, não solta na lista
         const pn = p.name.split(' ')[0];
@@ -222,7 +222,7 @@ function abrirConversasMovel(){
       <button class="hist-item" onclick="fecharJanela();novoChat()"><span class="hq">${miniCaraIA()}</span><span class="ht"><span class="h1">Nova conversa com ${esc(nome)}</span><span class="h2">começar do zero</span></span></button>
       <button class="hist-item" onclick="fecharJanela();abrirNovaConversa()"><span class="hq">＋</span><span class="ht"><span class="h1">Nova conversa</span><span class="h2">com qualquer pessoa ou IA</span></span></button>
       <button class="hist-item" onclick="fecharJanela();abrirComits()"><span class="hq">${ico('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.6-3 3-4.5 5.5-4.5s4.9 1.5 5.5 4.5M15 15c2.5-.3 4.7 1 5.3 4"/>')}</span><span class="ht"><span class="h1">Comits</span><span class="h2">grupos com pessoas, IAs e clientes</span></span></button>
-      <button class="hist-item" onclick="fecharJanela();abrirChatEquipe()"><span class="hq">${ico('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</span><span class="ht"><span class="h1">Chat da equipe ${nBadge?`<b style="background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px">${nBadge}</b>`:''}</span><span class="h2">todo mundo da casa</span></span></button>
+      <button class="hist-item" onclick="fecharJanela();abrirChatEquipe()"><span class="hq">${ico('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</span><span class="ht"><span class="h1">Chat da equipe ${nBadge?`<b style="background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px">${nBadge}</b>`:''}</span><span class="h2">todo mundo da PD</span></span></button>
       ${window.CMsideHtml ? CMsideHtml('fecharJanela();') : ''}
       ${CONVERSAS.map(c=>`<button class="hist-item" onclick="fecharJanela();abrirChatCom('${c.quem.replace(/'/g,'’')}')">
         <span class="hq">${c.av?`<img src="${c.av}" alt="">`:c.ini}</span><span class="ht"><span class="h1">${esc(c.quem)} <span style="opacity:.5;font-weight:400">· ${c.h}</span></span><span class="h2">${esc(c.ultima)}</span></span></button>`).join('')}
@@ -298,7 +298,7 @@ async function carregarFundos(){
     try { localStorage.setItem('pd_ia_mobile', JSON.stringify(ia ? ia.imagens.slice(0, 12) : [])); } catch(e){}
     atualizarIconeApp(id);
     const ids = FUNDOS.albuns.map(a => a.id);
-    if (!fundoCfg.escolhido) fundoCfg.album = ids.indexOf('ia') >= 0 ? 'ia' : '';   // padrão: as imagens da IA (se houver no formato do aparelho); senão, as da casa
+    if (!fundoCfg.escolhido) fundoCfg.album = ids.indexOf('ia') >= 0 ? 'ia' : '';   // padrão: as imagens da IA (se houver no formato do aparelho); senão, as da PD
     else if (fundoCfg.album && ids.indexOf(fundoCfg.album) < 0) fundoCfg.album = '';
   } catch(e){ FUNDOS.albuns = []; }
   aplicarFundo();
@@ -326,7 +326,7 @@ function abrirFundos(){
   const escolhe = (cod) => `fundoCfg.album='';fundoCfg.cor='';fundoCfg.escolhido=1;fundoDesligado=false;try{localStorage.setItem('sd_fundo_off','0')}catch(e){};${cod}salvarFundo();aplicarFundoFlag();abrirFundos()`;
   const alb = a => `<button class="fundo-alb ${fundoCfg.album===a.id&&!fundoCfg.cor?'on':''}" onclick="${escolhe(`fundoCfg.album='${esc(a.id)}';`)}">
       <span class="fundo-pil">${(a.miniaturas||a.imagens).slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</span><b>${esc(a.nome)}</b><small>${a.imagens.length} imagens</small></button>`;
-  const psico = `<button class="fundo-alb ${!fundoCfg.album&&!fundoCfg.cor&&!fundoDesligado?'on':''}" onclick="${escolhe('')}"><span class="fundo-pil">${[3,11,19].map(n=>`<img src="${BASE}intro-sd-${n}.webp" alt="" loading="lazy">`).join('')}</span><b>Psico</b><small>as imagens da casa · 30</small></button>`;
+  const psico = `<button class="fundo-alb ${!fundoCfg.album&&!fundoCfg.cor&&!fundoDesligado?'on':''}" onclick="${escolhe('')}"><span class="fundo-pil">${[3,11,19].map(n=>`<img src="${BASE}intro-sd-${n}.webp" alt="" loading="lazy">`).join('')}</span><b>Psico</b><small>as imagens da PD · 30</small></button>`;
   const cor = `<div class="fundo-alb ${fundoCfg.cor?'on':''}" style="cursor:default"><span class="fundo-pil" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:none">${CORES.map(c=>`<button aria-label="${c}" style="border:1.5px solid ${fundoCfg.cor===c?'currentColor':'transparent'};background:${c};border-radius:7px;cursor:pointer;min-height:28px" onclick="${escolhe(`fundoCfg.cor='${c}';`)}"></button>`).join('')}</span><b style="display:flex;align-items:center;gap:8px">Uma cor <input type="color" value="${esc(fundoCfg.cor||'#0B0C0B')}" style="width:34px;height:24px;padding:0;border:0;background:none;cursor:pointer" onchange="${escolhe('fundoCfg.cor=this.value;')}"></b><small>fundo liso, leve e rápido</small></div>`;
   const tg = (on, cod, txt) => `<label style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(127,127,127,.18);font-size:13px"><span>${txt}</span><button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" style="position:relative;width:42px;height:24px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:${on?'#2f8f5b':'rgba(127,127,127,.18)'};cursor:pointer;padding:0;flex:0 0 auto" onclick="${cod};abrirFundos()"><i style="position:absolute;top:2px;left:${on?'20px':'2px'};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s"></i></button></label>`;
   abrirJanela(`<div class="caixa invertida" data-sem-fio style="padding:22px 18px 18px">

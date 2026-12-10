@@ -106,7 +106,7 @@ if ($acao === 'isca_apagar') { sd_supabase('/rest/v1/pd_iscas?id=eq.' . urlencod
 // ---------------------------------------------------------------- 4 · fornecedor licenciado de contatos B2B (Apollo)
 function capApolloChave() {
     $r = sd_supabase('/rest/v1/pd_credenciais?client_id=is.null&servico=eq.apollo&select=segredo'); $s = trim((string)($r['body'][0]['segredo'] ?? ''));
-    if ($s === '') throw new Exception('Falta a chave do fornecedor de contatos (Apollo) no cofre da casa.'); return $s;
+    if ($s === '') throw new Exception('Falta a chave do fornecedor de contatos (Apollo) no cofre da PD.'); return $s;
 }
 function capApollo($path, $body) {
     $ch = curl_init('https://api.apollo.io/api/v1' . $path);

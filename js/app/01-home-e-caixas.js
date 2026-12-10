@@ -379,7 +379,7 @@ function abrirAlbum(){
 }
 function htmlPainelIA(){
   return `<div class="caixa painel invertida">
-    ${cabPainel('Inteligências da casa','ia')}
+    ${cabPainel('Inteligências de Catum','ia')}
     <div class="nota">O Claude distribui, cobra e revisa — só te chama quando precisa.</div>
     ${IAS.map((ia,i)=>`
       <div class="ia-linha" data-fk="ia-${i}" style="${ia.on?'':'opacity:.45'}">
@@ -410,7 +410,7 @@ function rotuloConversa(){
   return c ? `conversa na tarefa ${c.tarefa} · ${c.tnome}` : 'conversa com ' + String(atual).split(' ')[0];
 }
 function chipQuem(){
-  return atual === 'sd' ? 'você está falando com a IA da casa agora'
+  return atual === 'sd' ? 'você está falando com a IA de Catum agora'
     : String(atual).startsWith('zap:') ? 'isto vai para o WhatsApp dela agora — gente de verdade, a IA fica de fora'
     : `você está falando com ${String(atual).split(' ')[0]} agora — gente de verdade, a IA fica de fora`;
 }
@@ -420,7 +420,7 @@ function abrirPickerConversas(ev){
     ? PERFIS.filter(p => p.name && !p.client_id && p.name !== (perfil?.name||'')).slice(0,8).map(p=>p.name)
     : CONVERSAS.map(c=>c.quem);
   abrirMenuSel(ev, `<div class="mini">FALAR COM…</div>
-    <button onclick="fecharMenuCtx();irConversa('sd')"><b>${esc(nomeDaIA())}</b>&nbsp; a IA da casa</button>
+    <button onclick="fecharMenuCtx();irConversa('sd')"><b>${esc(nomeDaIA())}</b>&nbsp; a IA de Catum</button>
     ${pessoas.map(n=>`<button onclick="fecharMenuCtx();abrirChatCom('${n.replace(/'/g,'’')}')">${n.split(' ')[0]}<span style="opacity:.5;margin-left:auto;font-size:11px">pessoa</span></button>`).join('')}
     ${threadsSalvas.length?`<div class="sep"></div><div class="mini">CONVERSAS SALVAS</div>`+threadsSalvas.slice(0,6).map(t=>
       `<button onclick="fecharMenuCtx();abrirThreadSalva('${t.id}')">${esc((t.titulo||'conversa').slice(0,38))}<span style="opacity:.5;margin-left:auto;font-size:10px">${t.publico?'pública':'sua'}</span></button>`).join(''):''}
@@ -979,7 +979,7 @@ function abrirChatCom(quem){
   if ($('#mundo').classList.contains('virado')){ $('#vConversa').classList.remove('oculto'); render(); $('#campoVerso')?.focus(); }
   else { modoChat(true); render(); }
 }
-// conversa com PESSOA é conversa de verdade: o chat da casa (tabela messages), sem a IA no meio
+// conversa com PESSOA é conversa de verdade: o chat da PD (tabela messages), sem a IA no meio
 async function carregarDM(quem){
   const p = PERFIS.find(x => x.name === quem); if (!p) return null;
   try {

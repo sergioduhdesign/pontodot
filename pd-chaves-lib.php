@@ -35,7 +35,7 @@ function pdoAchar($tok) {
     return sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $t['chave_id'] . '&ativo=is.true&select=*&limit=1')['body'][0] ?? null;
 }
 
-/** VIGIA DA CAIXA DE EVENTOS (relógio da casa): aviso que a IA externa não confirmou em 45 min vira alerta para a pessoa dela
+/** VIGIA DA CAIXA DE EVENTOS (relógio da PD): aviso que a IA externa não confirmou em 45 min vira alerta para a pessoa dela
  *  e para os admins, uma única vez por evento. O tipo ia_parada não volta para a caixa da IA (o gatilho do SQL v201 pula). */
 function pdIaEventosVigia($min = 45) {
     $r = sd_supabase('/rest/v1/pd_ia_eventos?confirmado_em=is.null&alertado_em=is.null&criado_em=lt.' . rawurlencode(gmdate('c', time() - $min * 60)) . '&select=id,chave_id,user_id,tarefa,titulo,criado_em,entregas&order=criado_em.asc&limit=300');

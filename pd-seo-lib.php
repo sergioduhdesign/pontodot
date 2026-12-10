@@ -210,8 +210,8 @@ function pdSeoAuditar($clientId, $limite = 60) {
     return ['resumo' => $resumo, 'itens' => $itens];
 }
 
-// ------------------------------------------------------------------ quem faz o SEO na casa
-/** A IA da casa responsável pelo SEO (área "seo" → Sumi por padrão) e quantas vezes acertou de primeira. */
+// ------------------------------------------------------------------ quem faz o SEO na PD
+/** A IA de Catum responsável pelo SEO (área "seo" → Sumi por padrão) e quantas vezes acertou de primeira. */
 function pdSeoQuem() {
     $q = pdQuemFazArea('seo'); $cat = pdPersonagens(); $p = $q['personagem'];
     $r = sd_supabase('/rest/v1/pd_seo_propostas?status=in.(aplicada,revertida,recusada)&ia_personagem=not.is.null&select=status,editado&limit=5000')['body'] ?? [];
@@ -220,7 +220,7 @@ function pdSeoQuem() {
     return ['personagem' => $p, 'nome' => $q['nome'], 'titulo' => $q['titulo'], 'user_id' => $q['id'],
             'sobre' => $cat[$p][4] ?? '', 'avatar' => '/icone-ia.php?p=' . $p . '&s=88', 'acertos' => $acertos, 'total' => $total];
 }
-/** Lições aprovadas (da casa e deste cliente) que a IA precisa seguir ao escrever SEO. */
+/** Lições aprovadas (da PD e deste cliente) que a IA precisa seguir ao escrever SEO. */
 function pdSeoLicoes($clientId) {
     $r = sd_supabase('/rest/v1/pd_licoes?status=eq.aprovada&skill_id=eq.SEO_TEXTOS&or=(comum.eq.true,cliente_ref.eq.' . urlencode($clientId) . ')&select=regra,exemplo_bom,exemplo_ruim&order=criada_em.desc&limit=15');
     $t = [];
@@ -268,7 +268,7 @@ function pdSeoSugerir($clientId, $tipo, $wpId, $url, $usuarioId = null) {
     $cli = sd_supabase('/rest/v1/clients?id=eq.' . urlencode($clientId) . '&select=name')['body'][0]['name'] ?? '';
     $sem = array_slice(array_filter($a['imgs_sem_alt'], fn($i) => $i['id'] > 0), 0, 12);
     $q = pdSeoQuem(); $t0 = microtime(true); $lic = pdSeoLicoes($clientId);
-    $sys = 'Você é ' . $q['nome'] . ', ' . mb_strtolower($q['titulo']) . ' da casa Pontodot (SD Agência), e hoje cuida do SEO. ' . $q['sobre'] . ' '
+    $sys = 'Você é ' . $q['nome'] . ', ' . mb_strtolower($q['titulo']) . ' da PD Pontodot (SD Agência), e hoje cuida do SEO. ' . $q['sobre'] . ' '
          . 'Você é um especialista sênior em SEO para o mercado imobiliário brasileiro. Reescreva o SEO de UMA página existente, em pt-BR. '
          . 'Regras: título SEO de 40 a 60 caracteres, com o assunto principal no começo e a marca no fim quando couber; meta description de 130 a 155 caracteres, com benefício concreto e chamada para ação, sem aspas; '
          . 'texto alternativo de imagem descritivo, até 110 caracteres, sem "imagem de". NUNCA invente dados do empreendimento (preço, metragem, prazo, endereço, número de unidades) — use só o que está no conteúdo da página ou no conhecimento do cliente. '

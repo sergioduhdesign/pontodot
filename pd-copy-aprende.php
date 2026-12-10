@@ -8,7 +8,7 @@
 // =====================================================================
 if (!defined('CP_SKILL')) define('CP_SKILL', 'COPY_TEXTOS');
 
-/** Texto pronto para o prompt: lições aprovadas pela equipe (comuns da casa + as deste cliente). */
+/** Texto pronto para o prompt: lições aprovadas pela equipe (comuns da PD + as deste cliente). */
 function cpLicoesBloco($cid, $iaId = null) {
     try {
         $cid = preg_replace('/[^0-9a-fA-F-]/', '', (string)$cid);

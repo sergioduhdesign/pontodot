@@ -310,7 +310,7 @@ async function produzirIA(btn){
   const b = bolhaCadeia();
   let taskId = null;
 
-  // 1) a tarefa, com id oficial da casa
+  // 1) a tarefa, com id oficial da PD
   const p1 = b.passo('criando a tarefa');
   try {
     const cli = (clientesReais||[]).find(c => (c.name||'').toLowerCase() === String(job.cliente||'').toLowerCase());
@@ -547,7 +547,7 @@ function descartarMemorias(btn){
   (THREADS.sd = THREADS.sd || []).push({ t:'Beleza, não guardo.', h:hAgora() });
   salvarThread(); render();
 }
-// o que a casa sabe — e o botão de esquecer
+// o que a PD sabe — e o botão de esquecer
 async function abrirMemoria(filtro){
   let linhas = [];
   try {
@@ -567,7 +567,7 @@ async function abrirMemoria(filtro){
   abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
     <div style="display:flex;align-items:center;gap:12px">
       <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:23px;font-weight:400">Sua IA</h3>
-        <div class="nota" style="margin:2px 0 0">O que ela sabe · ${linhas.length} coisa${linhas.length===1?'':'s'} que a casa ensinou</div></div>
+        <div class="nota" style="margin:2px 0 0">O que ela sabe · ${linhas.length} coisa${linhas.length===1?'':'s'} que a PD ensinou</div></div>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button>
     </div>
     <div style="flex:1;min-height:0;overflow-y:auto;margin-top:12px">
@@ -578,7 +578,7 @@ async function abrirMemoria(filtro){
           <div class="d" style="font-size:10px;opacity:.5;margin-top:3px">${l.natureza} · ${esc(l.profiles?.name||'')} · ${fmtD(l.created_at)}</div></div>
         <button class="btn" style="min-height:32px;padding:4px 11px;font-size:11px" onclick="esquecer('${l.id}')">esquecer</button>
       </div>`).join('') || '<div class="nota">Ainda não me ensinaram nada. Me conte uma regra de cliente e eu guardo.</div>'}
-      ${aprendidos.length ? `<div class="nota" style="margin:16px 0 4px">Material que a casa estudou · ${aprendidos.length}</div>` + aprendidos.map(x=>`<div class="ia-linha" style="align-items:flex-start">
+      ${aprendidos.length ? `<div class="nota" style="margin:16px 0 4px">Material que a PD estudou · ${aprendidos.length}</div>` + aprendidos.map(x=>`<div class="ia-linha" style="align-items:flex-start">
         <div class="c"><div class="n">📚 ${esc(x.titulo)} <span style="opacity:.55;font-weight:400;font-size:11px">· ${x.escopo==='cliente' ? esc((clientesReais||[]).find(c=>String(c.id)===String(x.client_id))?.name||'cliente') : 'a casa toda'}</span></div>
           <div class="d">${esc(String(x.resumo||'').slice(0,260))}${(x.resumo||'').length>260?'…':''}</div>
           <div class="d" style="font-size:10px;opacity:.5;margin-top:3px">${esc(x.tipo||'')} ${x.fonte?'· '+esc(String(x.fonte).slice(0,60)):''} · ${fmtD(x.created_at)}</div></div>
@@ -665,7 +665,7 @@ function perguntarClienteAnexo(){
       acoes.push(['material de origem (ENTRADA) · ' + rot, (i===0 && !querAprovar)?'verde':'', `subirNaTarefa('${t.id}',this)`]);
     } else acoes.push([rot, i===0?'verde':'', `subirNaTarefa('${t.id}',this)`]);
   });
-  acoes.push(['aprender com isso (memória da casa)','', 'aprenderDosAnexos(this)']);
+  acoes.push(['aprender com isso (memória da PD)','', 'aprenderDosAnexos(this)']);
   if (ativos.length) acoes.push(['↓ guardar na pasta de um cliente','', 'perguntarClientePuro()']);
 
   const abertura = ehCorrecao
@@ -679,7 +679,7 @@ function perguntarClienteAnexo(){
     acoes: acoes.length ? acoes : [['escolher o cliente','','perguntarClientePuro()']] });
   salvarThread(); render();
 }
-// APRENDER: o material vai pro armazenamento e a IA lê, resume e guarda no aprendizado da casa (vale pra equipe toda)
+// APRENDER: o material vai pro armazenamento e a IA lê, resume e guarda no aprendizado da PD (vale pra equipe toda)
 async function aprenderDosAnexos(btn){
   const fs = window._anexos || []; window._anexos = null;
   if (botaoCarregando(btn, !fs.length) && !fs.length) return;
@@ -696,7 +696,7 @@ async function aprenderDosAnexos(btn){
   if (!subidos.length) return;
   window._anexosParaIA = subidos;
   atual = 'sd';
-  const campo = $('#campo'); if (campo){ campo.value = 'Aprenda com este material e guarde no aprendizado da casa: ' + subidos.map(x => x.nome).join(', '); enviar(); }
+  const campo = $('#campo'); if (campo){ campo.value = 'Aprenda com este material e guarde no aprendizado da PD: ' + subidos.map(x => x.nome).join(', '); enviar(); }
 }
 // o ID dito na conversa, ou a tarefa que a gente estava falando
 function tarefaDaConversa(){
@@ -1075,7 +1075,7 @@ async function responder(txt){
   if (!window.REAL) return resposta(txt);
   const t = txt.toLowerCase();
 
-  // "SD-2749 + link do Drive" (e quase mais nada): a casa já sabe o que fazer — liga a pasta, o robô
+  // "SD-2749 + link do Drive" (e quase mais nada): a PD já sabe o que fazer — liga a pasta, o robô
   // lê tudo o que tem dentro (imagens, subpastas, legendas.xlsx) e monta o lote. Sem botão, sem IA no meio.
   {
     const mId = txt.match(/\bSD[-\s]?(\d{1,5})\b/i);
@@ -1111,7 +1111,7 @@ async function responder(txt){
     return { t:'<b>Abertas por cliente:</b><br>' + Object.entries(por).sort((a,b)=>b[1]-a[1])
       .map(([c,n])=>`• ${c}: ${n}`).join('<br>') };
   }
-  // IA da casa com AUTONOMIA: executa no servidor (pd-ia.php) e volta com o que fez + Desfazer.
+  // IA de Catum com AUTONOMIA: executa no servidor (pd-ia.php) e volta com o que fez + Desfazer.
   // Se o servidor não estiver no ar (404/5xx), cai no caminho antigo (edge function, que só propõe).
   try {
     const { data:{ session } } = await sbR.auth.getSession();
@@ -1178,7 +1178,7 @@ async function responder(txt){
             return { t: texto, acoes: [[`Criar ${a.novas.length>1?a.novas.length+' tarefas':'a tarefa'}`,'verde','criarLoteIA(this)']],
               memo: '[proposta: criar ' + a.novas.map(x => String(x.action||'').slice(0,50)).join(' | ').slice(0,600) + ']' };
           }
-          // a casa aprende: a IA propõe guardar, você confirma
+          // a PD aprende: a IA propõe guardar, você confirma
           if (a.tipo === 'lembrar' && Array.isArray(a.memorias) && a.memorias.length){
             window._memoriasIA = a.memorias;
             const lista = a.memorias.map(m =>

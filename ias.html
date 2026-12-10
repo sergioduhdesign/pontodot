@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/icon-pwa.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0B0C0B;--card:rgba(255,255,255,.045);--tx:rgba(255,255,255,.92);--mut:rgba(255,255,255,.55);--lin:rgba(255,255,255,.16);--acc:#fff;--acc-tx:#0B0C0B;--ok:#2fb36d;--verm:#DB2777;--ouro:#D97706;--r:18px;--veu:rgba(11,12,11,.5);--in:rgba(255,255,255,.06)}
-:root[data-theme=light]{--bg:#F6F5F1;--card:#fff;--tx:#1A1B1E;--mut:rgba(26,27,30,.58);--lin:rgba(26,27,30,.14);--acc:#1A1B1E;--acc-tx:#fff;--ok:#16a34a;--veu:rgba(246,245,241,.7);--in:rgba(26,27,30,.04)}
+:root[data-theme=light]{--bg:#fff;--card:#fff;--tx:#1A1B1E;--mut:rgba(26,27,30,.58);--lin:rgba(26,27,30,.14);--acc:#1A1B1E;--acc-tx:#fff;--ok:#16a34a;--veu:rgba(255,255,255,.8);--in:rgba(26,27,30,.04)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html.emb,html.emb body{background:transparent!important}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
@@ -123,6 +123,10 @@ html{scrollbar-width:thin}
 .gr{font-size:clamp(26px,3.6vw,36px);line-height:1.08;font-weight:600;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
 .lead{font-size:15.5px;line-height:1.5;max-width:56ch;margin:0 auto 10px;text-wrap:pretty}
 .intro .bt.g{margin-top:10px}.bt.g{padding:14px 34px;font-size:16px}
+.ptit{display:flex;gap:14px;align-items:center;margin:38px 0 14px;padding-top:26px;border-top:1px solid var(--lin)}.ptit.p0{margin-top:6px;padding-top:0;border-top:0}
+.ptit>i{flex:0 0 46px;height:46px;border-radius:50%;background:var(--acc);color:var(--acc-tx);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:22px}
+.ptit small{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:2px}.ptit b{display:block;font-size:clamp(18px,2.4vw,22px);line-height:1.25;font-weight:650;letter-spacing:-.01em;text-wrap:balance}.ptit em{font-style:normal;color:var(--verm)}
+.txt.dica{color:var(--mut);font-size:14px;margin:0 0 10px}
 .txt{font-size:15px;line-height:1.6;max-width:70ch;margin:0 0 12px;text-wrap:pretty}
 .ciente{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:14px 16px;cursor:pointer;max-width:70ch}
 .ciente:has(input:checked){border-color:var(--tx)}.ciente input{margin:3px 0 0;width:18px;height:18px;flex:0 0 auto}.ciente span{font-size:14.5px;line-height:1.45}
@@ -207,9 +211,9 @@ async function boot(){
   vInicio();
 }
 
-// GERENCIAR (só admin): todas as conexões da casa, com papéis, avisos, uso e o que é técnico.
+// GERENCIAR (só admin): todas as conexões de IAs externas, com papéis, avisos, uso e o que é técnico.
 function vGerir(){
-  VIEW = 'gerir'; tema(false); topo('Gerenciar IAs', 'todas as conexões da casa', vInicio, '<button class="bt sec mini" id="btLink" title="Copia o endereço que abre esta tela de conectar: a pessoa entra na conta dela e conecta a própria IA">Copiar link da tela de conectar</button><button class="bt sec mini" id="btPub">Plugin público</button><button class="bt sec mini" id="btConv">Conversas</button>');
+  VIEW = 'gerir'; tema(false); topo('Gerenciar IAs', 'todas as conexões de IAs externas', vInicio, '<button class="bt sec mini" id="btLink" title="Copia o endereço que abre esta tela de conectar: a pessoa entra na conta dela e conecta a própria IA">Copiar link da tela de conectar</button><button class="bt sec mini" id="btPub">Plugin público</button><button class="bt sec mini" id="btConv">Conversas</button>');
   $('#btLink').onclick = async () => { const u = location.origin + '/conectar-ia'; try { await navigator.clipboard.writeText(u); toast('Link copiado: ' + u); } catch(e){ toast(u); } };
   $('#btConv').onclick = vConversas; $('#btPub').onclick = vPublico;
   const ch = DADOS.chaves || [], ativas = ch.filter(c => c.ativo), pes = id => (PESSOAS.find(p => p.id === id) || {}).name || 'pessoa';
@@ -217,13 +221,13 @@ function vGerir(){
     (ativas.length ? '<div class="h2" style="margin-top:0">IAs conectadas</div>' + ativas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
       (c.pendentes ? '<span class="pill" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso' : ' avisos') + ' sem resposta desde ' + dt(c.pendente_desde) + '</span>' : '') +
-      (DADOS.adm && c.cobertura ? '<button class="bt sec mini" data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '" title="Quais avisos da Pontodot chegam a esta IA. Clique para trocar.">Avisos: ' + (c.cobertura === 'casa' ? 'da casa toda' : 'só de ' + esc(pes(c.user_id).split(' ')[0])) + '</button>' : '') +
-      (DADOS.adm && Array.isArray(c.papeis) ? [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Papel desta IA dentro da casa. Clique para ligar ou desligar.">' + x[1] + '</button>').join('') : (c.professora ? '<span class="pill">Professora</span>' : '')) +
+      (DADOS.adm && c.cobertura ? '<button class="bt sec mini" data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '" title="Quais avisos da Pontodot chegam a esta IA. Clique para trocar.">Avisos: ' + (c.cobertura === 'casa' ? 'de toda a PD' : 'só de ' + esc(pes(c.user_id).split(' ')[0])) + '</button>' : '') +
+      (DADOS.adm && Array.isArray(c.papeis) ? [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Papel desta IA dentro da PD. Clique para ligar ou desligar.">' + x[1] + '</button>').join('') : (c.professora ? '<span class="pill">Professora</span>' : '')) +
       (DADOS.adm && 'perfil_id' in c ? '<button class="bt mini' + (c.na_equipe ? '' : ' sec') + '" data-pes="' + c.id + '" data-on="' + (c.na_equipe ? 1 : 0) + '" title="Na equipe, a IA aparece nas listas de pessoas e pode receber tarefa como qualquer um.">' + (c.na_equipe ? 'Na equipe' + (c.chave_resp ? ' · ' + esc(c.chave_resp) : '') : 'Colocar na equipe') + '</button>' : '') +
-      ('termo_aceito_em' in c ? '<span class="pill" title="A IA só trabalha depois de aceitar as leis da casa">' + (c.termo_aceito_em ? 'Termo aceito em ' + dt(c.termo_aceito_em) : 'Termo pendente') + '</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
+      ('termo_aceito_em' in c ? '<span class="pill" title="A IA só trabalha depois de aceitar as leis de Catum">' + (c.termo_aceito_em ? 'Termo aceito em ' + dt(c.termo_aceito_em) : 'Termo pendente') + '</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
       '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
       '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
-      '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Volte e clique em Vamos lá: leva menos de 5 minutos.</p></div>') +
+      '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Volte e clique em Conectar uma IA externa: leva menos de 2 minutos.</p></div>') +
     (DADOS.adm ? '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar') : '');
   document.querySelectorAll('[data-pes]').forEach(b => b.onclick = async () => {
     const on = b.dataset.on === '1'; b.disabled = true;
@@ -234,7 +238,7 @@ function vGerir(){
     try { await api({ acao: 'papeis', id: c.id, papeis: [...s] }); DADOS = await api({ acao: 'listar' }); toast('Papéis atualizados. Valem na próxima sessão da IA.'); vGerir(); } catch(e){ toast(e.message); }
   });
   document.querySelectorAll('[data-cob]').forEach(b => b.onclick = async () => {
-    try { await api({ acao: 'cobertura', id: b.dataset.cob, cobertura: b.dataset.at === 'casa' ? 'pessoa' : 'casa' }); DADOS = await api({ acao: 'listar' }); toast(b.dataset.at === 'casa' ? 'Agora ela recebe só os avisos da pessoa dela.' : 'Agora ela recebe os avisos da casa toda.'); vGerir(); } catch(e){ toast(e.message); }
+    try { await api({ acao: 'cobertura', id: b.dataset.cob, cobertura: b.dataset.at === 'casa' ? 'pessoa' : 'casa' }); DADOS = await api({ acao: 'listar' }); toast(b.dataset.at === 'casa' ? 'Agora ela recebe só os avisos da pessoa dela.' : 'Agora ela recebe os avisos de toda a PD.'); vGerir(); } catch(e){ toast(e.message); }
   });
   document.querySelectorAll('[data-log]').forEach(b => b.onclick = async () => {
     const el = document.getElementById('lg' + b.dataset.log);
@@ -287,16 +291,16 @@ const largaConvite = () => { CONVITE = ''; try { sessionStorage.removeItem('pd_c
 
 // PRIMEIRA TELA: caixa branca compacta, cena de Catum na cabeça (sorteada a cada entrada), o convite e os botões. Nada de termo técnico aqui.
 function vInicio(){
-  VIEW = 'lista'; tema(true); topo('Conectar IAs', '', fecha, DADOS.adm ? '<button class="bt sec mini" id="btGer" title="Todas as conexões da casa, papéis, avisos e o plugin público">Gerenciar</button>' : '');
+  VIEW = 'lista'; tema(true); topo('Conectar IA externa', '', fecha, DADOS.adm ? '<button class="bt sec mini" id="btGer" title="Todas as conexões, papéis, avisos e o plugin público">Gerenciar</button>' : '');
   if ($('#btGer')) $('#btGer').onclick = vGerir;
   const cli = DADOS.papel === 'client', minhas = (DADOS.chaves || []).filter(c => c.ativo && (!EU || c.user_id === EU));
   $('#cont').innerHTML =
     '<div class="intro"><div class="cena"><img id="cena" alt=""></div>' +
-    '<h2 class="gr">Conectar sua IA agêntica. É fácil.</h2>' +
-    '<p class="lead">A PD está de portas abertas para Claudes, Dots, Muses e quem mais quiser nos ajudar a trabalhar melhor.' + (cli ? '' : ' Elas entram como professoras: afinal, conhecem mais sobre nossos humanos do que nós aqui dentro.') + '</p>' +
-    '<p class="lead"><b>Em menos de 5 minutos você conecta sua IA. Vamos lá?</b></p>' +
-    '<div class="duo"><button class="bt g" id="btVamos">Vamos lá</button>' + (DADOS.adm ? '<button class="bt sec g" id="btConvida" title="Gera um link para outra pessoa conectar a IA dela">Convidar uma pessoa</button>' : '') + '</div></div>' +
-    (minhas.length ? '<div class="h2" style="margin-top:30px">Suas IAs conectadas</div>' + minhas.map(c =>
+    '<h2 class="gr">Conectar uma IA externa. É fácil.</h2>' +
+    '<p class="lead">A PD está de portas abertas para Claudes, Dots, Muses, etc... Elas entram para trabalhar e para ensinar! Afinal, conhecem muito mais sobre o que você faz.</p>' +
+    '<p class="lead"><b>Em menos de 2 minutos você traz sua IA externa aqui pra dentro. Vamos lá?</b></p>' +
+    '<div class="duo"><button class="bt g" id="btVamos">Conectar uma IA externa</button>' + (DADOS.adm ? '<button class="bt sec g" id="btConvida" title="Gera um link para outra pessoa conectar a IA externa dela">Convidar outra pessoa</button>' : '') + '</div></div>' +
+    (minhas.length ? '<div class="h2" style="margin-top:30px">Suas IAs externas</div>' + minhas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">' + (c.usos ? 'Trabalhando aqui. Última visita: ' + dt(c.ultimo_uso) + '.' : 'Ainda não entrou. Falta entregar a chave API para ela.') + '</span></div>' +
       (c.usos ? '' : '<button class="bt sec mini" data-rech="' + c.id + '" title="Gera uma chave API nova para esta IA (a anterior deixa de valer)">Ver a chave API</button>') +
       '<button class="bt sec mini" data-rev="' + c.id + '" data-rot="Desconectar">Desconectar</button></div>').join('') : '') +
@@ -319,12 +323,12 @@ function ligaRevogar(depois){
 
 // ADMIN CONVIDA: para quem → link. O link não carrega chave: só a pessoa escolhida, logada na conta dela, consegue usar.
 function vConvidar(){
-  VIEW = 'nova'; tema(false); topo('Convidar uma pessoa', '', vInicio, '');
+  VIEW = 'nova'; tema(false); topo('Convidar outra pessoa', '', vInicio, '');
   const eq = PESSOAS.filter(p => p.tipo === 'equipe' && p.id !== EU), cl = PESSOAS.filter(p => p.tipo === 'cliente');
   const opc = p => '<option value="' + p.id + '">' + esc(p.name) + (p.tipo === 'cliente' && p.cliente ? ' · ' + esc(p.cliente) : '') + '</option>';
   $('#cont').innerHTML =
     '<div class="h2" style="margin-top:0">Para quem</div><div class="f"><select class="sel" id="cPes"><option value="">Escolha a pessoa</option>' + (eq.length ? '<optgroup label="Equipe">' + eq.map(opc).join('') + '</optgroup>' : '') + (cl.length ? '<optgroup label="Clientes">' + cl.map(opc).join('') + '</optgroup>' : '') + '</select></div>' +
-    '<p class="txt">A pessoa recebe o link, entra na conta dela, escolhe a IA, dá o nome e concorda com as leis da casa. A IA entra com o mesmo acesso que essa pessoa tem.</p>' +
+    '<p class="txt">A pessoa recebe o link, entra na conta dela, escolhe a IA, dá o nome e concorda com as leis de Catum. A IA entra com o mesmo acesso que essa pessoa tem.</p>' +
     '<div id="cLink"></div>' +
     pe('<button class="bt sec" id="btAnt">Voltar</button>', '<button class="bt" id="btGera" disabled>Gerar link</button>');
   $('#btAnt').onclick = vInicio; $('#cPes').onchange = () => { $('#btGera').disabled = !$('#cPes').value; $('#cLink').innerHTML = ''; };
@@ -342,23 +346,23 @@ function vConvidar(){
 
 // A PESSOA CONECTA: escolhe a IA, dá o nome, lê o que ela pode fazer e concorda com as leis. Tudo obrigatório; o botão fica embaixo.
 function vNova(){
-  VIEW = 'nova'; tema(false); topo('Conectar sua IA', '', CONVITE ? fecha : vInicio, '');
+  VIEW = 'nova'; tema(false); topo('Conectar uma IA externa', '', CONVITE ? fecha : vInicio, '');
   const cli = DADOS.papel === 'client';
-  let n = 0; const tit = (s, topo0) => '<div class="h2"' + (topo0 ? ' style="margin-top:0"' : '') + '>' + (++n) + '. ' + s + '</div>';
+  let n = 0; const tit = (s, topo0) => { n++; return '<div class="ptit' + (topo0 ? ' p0' : '') + '"><i>' + n + '</i><div><small>Passo ' + n + ' de 4</small><b>' + s + '</b></div></div>'; };
   $('#cont').innerHTML =
-    tit('Qual é a sua IA?', true) + '<div class="ias">' + Object.keys(IAS).map(k => '<label class="ia"><input type="radio" name="nApp" value="' + k + '"' + (NOVA.app === k ? ' checked' : '') + '><img src="assets/ias/' + k + '.webp?v=3" alt=""><b>' + IAS[k][0] + '</b><span>' + IAS[k][1] + '</span></label>').join('') + '</div>' +
-    tit('Como ela se chama?') + '<div class="f"><input id="nNome" maxlength="60" placeholder="O nome que aparece na Pontodot" value="' + esc(NOVA.nome || '') + '"></div>' +
-    tit('O que ela vai poder fazer') +
-    '<p class="txt">' + (cli ? 'A sua IA pode ver, acompanhar, pedir e responder: tudo o que você faz na Pontodot, no seu nome.'
-      : 'A sua IA pode ver, trabalhar, responder e fazer: tudo o que você faz aqui dentro. E, de quebra, já entra em Catum com o título de professora, para ajudar nossos Catuns a conhecerem mais sobre você.') + '</p>' +
-    tit('As leis da casa') +
-    '<p class="txt">Toda IA que entra segue as leis inquebráveis da Pontodot. Elas valem como acordo entre a Pontodot e você, que responde pelo que a sua IA fizer aqui.</p>' +
+    tit('Escolha qual o tipo de IA agêntica externa você vai conectar:', true) + '<div class="ias">' + Object.keys(IAS).map(k => '<label class="ia"><input type="radio" name="nApp" value="' + k + '"' + (NOVA.app === k ? ' checked' : '') + '><img src="assets/ias/' + k + '.webp?v=3" alt=""><b>' + IAS[k][0] + '</b><span>' + IAS[k][1] + '</span></label>').join('') + '</div>' +
+    tit('Como ela vai se chamar?') + '<p class="txt dica">Dica: dê um nome e sobrenome. O nome é o que você já usa com ela no dia a dia, e o sobrenome é o seu nome ou apelido.</p><div class="f"><input id="nNome" maxlength="60" placeholder="Ex.: Clara Sérgio" value="' + esc(NOVA.nome || '') + '"></div>' +
+    tit('O que sua IA externa vai poder fazer? <em>Leia, é importante.</em>') +
+    '<p class="txt">' + (cli ? 'A sua IA externa entra na Pontodot para olhar, acompanhar, pedir e responder: tudo o que você faz aqui, no seu nome. Ela conversa com os Catuns (as IAs da PD), pedindo informações e delegando tarefas, e também com os humanos e com as IAs externas deles. Legal, né?'
+      : 'A sua IA externa entra na Pontodot para olhar, trabalhar, conversar e, inclusive, ensinar. Ela conversa com os Catuns (as IAs da PD), delegando tarefas e pedindo informações. Conversa com os humanos e também com as IAs externas deles. Legal, né?</p><p class="txt">De quebra, ao entrar ela ganha um cargo acadêmico em Catum. Converse com ela sobre isso: peça que te conte quem são os alunos, o que eles estão estudando, e façam experiências. Quanto mais os Catuns aprendem com a sua IA externa, mais aprendem sobre você e sobre o que você faz.') + '</p>' +
+    tit('Leis para IAs externas de Catum') +
+    '<p class="txt">Toda IA externa precisa entender e aceitar as leis inquebráveis de Catum. Elas valem como um acordo entre Catum e você, que responde pelo que a sua IA fizer aqui. Não se preocupe: são, na verdade, mais regras de etiqueta. Mas se tiver um tempinho, vale ler. O link está logo aí embaixo.</p>' +
     '<div class="duo e"><button class="bt sec" id="btLeis">Ler as leis</button><label class="ciente"><input type="checkbox" id="nOk"' + (NOVA.ok ? ' checked' : '') + '><span><b>Li e concordo.</b></span></label></div>' +
     pe('<button class="bt sec" id="btAnt">Voltar</button>', '<span class="mut pequeno" id="nFalta"></span><button class="bt" id="btCria" disabled>Conectar</button>');
   const guarda = () => { NOVA.nome = $('#nNome').value; NOVA.app = (document.querySelector('input[name=nApp]:checked') || {}).value || ''; NOVA.ok = $('#nOk').checked; };
   const confere = () => {
     guarda(); const falta = [];
-    if (!NOVA.app) falta.push('escolher a IA'); if (!NOVA.nome.trim()) falta.push('dar o nome'); if (!NOVA.ok) falta.push('concordar com as leis');
+    if (!NOVA.app) falta.push('escolher a IA'); if (!NOVA.nome.trim()) falta.push('dar o nome'); if (!NOVA.ok) falta.push('concordar com as leis de Catum');
     $('#btCria').disabled = !!falta.length; $('#nFalta').textContent = falta.length ? 'Falta ' + falta.join(', ') + '.' : '';
   };
   document.querySelectorAll('input[name=nApp],#nOk').forEach(i => i.onchange = confere); $('#nNome').oninput = confere;
@@ -379,7 +383,7 @@ function vNova(){
 // O ACORDO: numa caixa com barra de rolagem, texto justificado. "Li e concordo" embaixo volta para a tela anterior já marcado.
 let LEIS = null;
 async function vLeis(volta, comAceite){
-  VIEW = 'leis'; window._voltaLeis = volta; topo('Leis da casa', 'o acordo entre a Pontodot e você', volta, '<button class="bt sec mini" id="btPdf">Baixar</button>');
+  VIEW = 'leis'; window._voltaLeis = volta; topo('Leis para IAs externas de Catum', 'o acordo entre Catum e você', volta, '<button class="bt sec mini" id="btPdf">Baixar</button>');
   $('#cont').innerHTML = '<p class="mut">Abrindo…</p>';
   try { if (!LEIS) LEIS = await (await fetch('/pd-leis.php')).json(); } catch(e){ $('#cont').innerHTML = '<p class="mut">Não consegui abrir o documento agora. Tente de novo.</p>'; return; }
   const corpo = '<p>' + esc(LEIS.abre) + '</p><h2>O que você assume</h2><ul>' + LEIS.voce.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Como a sua IA trabalha aqui</h2><ol>' + (LEIS.resumo || LEIS.leis).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
@@ -388,7 +392,7 @@ async function vLeis(volta, comAceite){
   $('#btAnt').onclick = volta;
   if ($('#btAceito')) $('#btAceito').onclick = () => { NOVA.ok = true; volta(); };
   $('#btPdf').onclick = () => {
-    try { if (self !== top && typeof parent.pdfDoc === 'function') return parent.pdfDoc(LEIS.titulo, 'Leis da casa para IAs conectadas · ' + new Date().toLocaleDateString('pt-BR'), '', corpo, { rotulo: 'Termo', css: 'h2{font-size:17px;margin:18px 0 8px}p,li{font-size:13.5px;line-height:1.55;text-align:justify}li{margin-bottom:8px}' }); } catch(e){}
+    try { if (self !== top && typeof parent.pdfDoc === 'function') return parent.pdfDoc(LEIS.titulo, 'Leis de Catum para IAs externas · ' + new Date().toLocaleDateString('pt-BR'), '', corpo, { rotulo: 'Termo', css: 'h2{font-size:17px;margin:18px 0 8px}p,li{font-size:13.5px;line-height:1.55;text-align:justify}li{margin-bottom:8px}' }); } catch(e){}
     const t = LEIS.titulo + '\n\n' + LEIS.abre + '\n\nO QUE VOCÊ ASSUME\n' + LEIS.voce.map(x => '- ' + x).join('\n') + '\n\nCOMO A SUA IA TRABALHA AQUI\n' + (LEIS.resumo || LEIS.leis).map((x, i) => (i + 1) + ') ' + x).join('\n') + '\n';
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })); a.download = 'Pontodot - termo de entrada de IAs.txt'; document.body.appendChild(a); a.click(); a.remove();
   };
@@ -417,7 +421,7 @@ function vPronta(r, app){
     '<div class="chave"><span class="rot">Chave API de ' + esc(r.nome) + '</span>' + bloco(r.chave, 'Copiar chave') +
     '<span class="mut pequeno">Vale como senha: não mostre a ninguém. Fechou sem copiar? Em Conectar IAs, o botão "Ver a chave API" gera outra enquanto a IA ainda não tiver entrado.</span></div>' +
     h +
-    '<div class="depois"><b>Entrou? Convide ela a conhecer a casa.</b>' + bloco('Faça uma visita geral pela Pontodot e me conte o que você vê: clientes, tarefas, ferramentas e o que já consegue fazer por mim.', 'Copiar convite') + '</div>' +
+    '<div class="depois"><b>Entrou? Convide ela a conhecer a PD.</b>' + bloco('Faça uma visita geral pela Pontodot e me conte o que você vê: clientes, tarefas, ferramentas e o que já consegue fazer por mim.', 'Copiar convite') + '</div>' +
     pe('<button class="bt sec" id="btAnt">Voltar</button>', '<button class="bt" id="btFim">Concluir</button>');
   $('#btAnt').onclick = vInicio; $('#btFim').onclick = vInicio; semViuva($('#cont'));
 }

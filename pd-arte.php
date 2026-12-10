@@ -1,5 +1,5 @@
 <?php
-// Arte pela IA da casa: monta a peça em SVG a partir do pedido do Rascunho + kit de marca + LIÇÕES APROVADAS da IA de quem pede.
+// Arte pela IA de Catum: monta a peça em SVG a partir do pedido do Rascunho + kit de marca + LIÇÕES APROVADAS da IA de quem pede.
 require_once __DIR__ . '/pd-aula-lib.php';
 $u = sd_current_user(); if (!in_array($u['role'], ['admin', 'team'], true)) sd_fail('Só a equipe.', 403);
 @set_time_limit(150);

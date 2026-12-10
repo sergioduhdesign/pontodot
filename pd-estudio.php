@@ -4,7 +4,7 @@
 // POST (sessão): listar · abrir · salvar · arquivar · exportar · galeria · subir · fontes
 // GET  (assinado): ?img=<id do Drive>&k=<assinatura>&w=<largura>  → imagem da galeria do cliente (cópia local em cache)
 //
-// Regras da casa: toda peça é de um cliente (só modelo pode ficar sem). O acervo é o Drive:
+// Regras da PD: toda peça é de um cliente (só modelo pode ficar sem). O acervo é o Drive:
 //   cliente › MÍDIA     — galeria do cliente (fotos, vídeos, marcas; upload em lote cai aqui)
 //   cliente › ESTÚDIO › <peça>  — exportações (todos os recortes)
 // Exportações também ficam no bucket público "pecas" (miniaturas e cópia rápida).
@@ -249,7 +249,7 @@ if ($acao === 'elementos') {   // vetores que existem nas peças do cliente (gra
             unset($o['clipPath_abs']); $itens[] = ['nome' => trim((string)($o['name'] ?? '')) ?: ($t === 'group' ? 'grupo' : 'vetor'), 'de' => $pc['nome'], 'obj' => $o]; if (count($itens) >= 40) break 3; } }
     echo json_encode(['itens' => $itens], JSON_UNESCAPED_UNICODE); exit;
 }
-if ($acao === 'banco_listar') {   // bancos salvos: da casa + deste cliente
+if ($acao === 'banco_listar') {   // bancos salvos: da PD + deste cliente
     $q = '/rest/v1/pd_bancos_drive?select=id,nome,folder_id,url,client_id&order=nome.asc'; $cid = (string)($b['client_id'] ?? '');
     $q .= $cid ? '&or=(client_id.is.null,client_id.eq.' . urlencode($cid) . ')' : '&client_id=is.null';
     $r = sd_supabase($q); if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v125 (bancos do Drive) no Supabase.', 500);
@@ -278,7 +278,7 @@ if ($acao === 'subir') {   // upload em lote para cliente › MÍDIA (› subpas
     pdAcervo('upload', 'estudio', ['categoria' => stripos((string)($a['mime'] ?? ''), 'video/') === 0 ? 'videos' : 'banco_fotos', 'client_id' => $c['id'], 'nome' => esNomeSeguro($a['nome']), 'url' => (string)($g['url'] ?? ''), 'mime' => (string)($a['mime'] ?? ''), 'bytes' => strlen($bytes), 'por' => $u['id']]);
     echo json_encode(['ok' => true, 'id' => $g['id'] ?? null, 'url' => $g['url'] ?? null]); exit;
 }
-if ($acao === 'fontes_casa') {   // as fontes da casa moram numa pasta do Drive (SD_DRIVE_FONTES); servidas pelo proxy assinado
+if ($acao === 'fontes_casa') {   // as fontes da PD moram numa pasta do Drive (SD_DRIVE_FONTES); servidas pelo proxy assinado
     $pasta = pdDriveFontes();
     if (!esPonteOk()) echo json_encode(['fontes' => [], 'aviso' => 'Ponte do Drive não configurada.']); else {
         try { $l = ponte('listar', ['folderId' => $pasta]); } catch (Exception $e) { echo json_encode(['fontes' => [], 'aviso' => $e->getMessage()]); exit; }
@@ -291,7 +291,7 @@ if ($acao === 'fontes_casa') {   // as fontes da casa moram numa pasta do Drive 
         echo json_encode(['fontes' => $out, 'pasta_url' => 'https://drive.google.com/drive/folders/' . $pasta], JSON_UNESCAPED_UNICODE); }
     exit;
 }
-if ($acao === 'fonte_subir') {   // sobe uma fonte: para a casa (Drive) ou para o kit do cliente (bucket brand-assets + brand_kits.fonts)
+if ($acao === 'fonte_subir') {   // sobe uma fonte: para a PD (Drive) ou para o kit do cliente (bucket brand-assets + brand_kits.fonts)
     $a = (array)($b['arquivo'] ?? []); if (empty($a['b64']) || empty($a['nome']) || !preg_match('/\.(ttf|otf|woff2?)$/i', (string)$a['nome'])) sd_fail('Mande um arquivo .ttf, .otf ou .woff.');
     $bytes = esB64($a['b64']); $nome = esNomeSeguro($a['nome']); $fam = mb_substr(trim((string)($b['familia'] ?? '')), 0, 60) ?: preg_replace('/\.(ttf|otf|woff2?)$/i', '', $nome);
     if (($b['destino'] ?? 'casa') === 'cliente') {
@@ -306,7 +306,7 @@ if ($acao === 'fonte_subir') {   // sobe uma fonte: para a casa (Drive) ou para 
     }
     $pasta = pdDriveFontes();
     try { $g = ponte('gravar', ['folderId' => $pasta, 'nome' => $nome, 'mime' => 'font/' . strtolower(pathinfo($nome, PATHINFO_EXTENSION)), 'b64' => base64_encode($bytes), 'substituir' => false]); } catch (Exception $e) { sd_fail($e->getMessage(), 500); }
-    pdAcervo('upload', 'estudio', ['categoria' => 'marca', 'nome' => $nome, 'url' => (string)($g['url'] ?? ''), 'mime' => 'font', 'bytes' => strlen($bytes), 'nota' => 'fonte da casa', 'por' => $u['id']]);
+    pdAcervo('upload', 'estudio', ['categoria' => 'marca', 'nome' => $nome, 'url' => (string)($g['url'] ?? ''), 'mime' => 'font', 'bytes' => strlen($bytes), 'nota' => 'fonte da PD', 'por' => $u['id']]);
     echo json_encode(['ok' => true, 'id' => $g['id'] ?? null]); exit;
 }
 if ($acao === 'kit_cor_salvar') {   // cor nova na paleta do cliente

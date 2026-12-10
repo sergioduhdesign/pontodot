@@ -23,7 +23,7 @@ function pdAulaDocEhDoc($a) { return (($a['tipo'] ?? 'arte') === 'documento'); }
 function pdAulaDocPersonaSistema($personagem) {
     if ($personagem === 'muru') return sdp_muru_sistema();
     if ($personagem === 'sumi') return pd_sumi_sistema();
-    return 'Você é a IA de copy da casa (agência de branding do mercado imobiliário brasileiro). Escreve títulos, textos e legendas no tom da marca, com promessa sustentada pela ficha do cliente, sem adjetivo vazio, com CTA claro. Responda em markdown simples, pt-BR.';
+    return 'Você é a IA de copy da PD (agência de branding do mercado imobiliário brasileiro). Escreve títulos, textos e legendas no tom da marca, com promessa sustentada pela ficha do cliente, sem adjetivo vazio, com CTA claro. Responda em markdown simples, pt-BR.';
 }
 /** Pacote de contexto que vai na pasta e no prompt: ficha, produtos, briefing da tarefa, afinação. */
 function pdAulaDocContexto($clientId, $taskId, $afinacao, $extra = []) {
@@ -84,7 +84,7 @@ function pdAulaDocCriar($criadoPor, $personagem, $texto, $clientId = null, $task
 function pdAulaDocRefazer($a, $feedback) {
     $ent = (array)$a['entregas']; $ult = end($ent); $ctx = (array)($a['contexto'] ?? []);
     $sys = pdAulaDocPersonaSistema($a['personagem']) . "\n\n" . pdLicoesTexto($a['ia_user_id'], $a['skill_id'])
-         . "\nVocê está numa AULA da escola da casa: a professora corrigiu a sua versão. Refaça o DOCUMENTO INTEIRO, no mesmo formato e seções, aplicando cada correção; mantenha o que não foi apontado. No fim, acrescente a seção '## O que mudei e por quê' (3 a 8 linhas, uma por correção aplicada; se discordar de algo, diga o motivo em vez de aplicar).";
+         . "\nVocê está numa AULA da escola da PD: a professora corrigiu a sua versão. Refaça o DOCUMENTO INTEIRO, no mesmo formato e seções, aplicando cada correção; mantenha o que não foi apontado. No fim, acrescente a seção '## O que mudei e por quê' (3 a 8 linhas, uma por correção aplicada; se discordar de algo, diga o motivo em vez de aplicar).";
     $msg = pdAulaDocContextoTexto($ctx) . "\n\n=== SUA VERSÃO ATUAL (rodada " . (int)($ult['rodada'] ?? 1) . ") ===\n" . mb_substr((string)($ult['texto'] ?? ''), 0, 24000) . "\n\n=== CORREÇÃO DA PROFESSORA ===\n" . mb_substr((string)$feedback, 0, 8000);
     @set_time_limit(280);
     [$t, $custo, $erro] = pd_ia_campanhas($sys, [['role' => 'user', 'content' => $msg]], 6000, 0, 240);   // sem busca na web (reescrever não precisa) e com tempo para o documento inteiro

@@ -4,7 +4,7 @@
 //
 // As aprovações passaram a morar no Drive. Sem este arquivo, o endereço
 // da imagem na tela do cliente seria drive.google.com — e botão direito
-// > "abrir imagem" entregaria onde o material da casa fica guardado.
+// > "abrir imagem" entregaria onde o material da PD fica guardado.
 //
 // Aqui ela sai como  sd.sergioduh.com/arte.php?i=...  e o Drive some
 // de vista. O endereço é ASSINADO: sem a assinatura não abre, e ninguém

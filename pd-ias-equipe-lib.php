@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // Pontodot — IAs COMO RESPONSÁVEIS DE TAREFA
-// Toda IA que trabalha na casa pode receber tarefa pelo mesmo campo "responsável" dos humanos:
+// Toda IA que trabalha na PD pode receber tarefa pelo mesmo campo "responsável" dos humanos:
 //   · agêntica EXTERNA que o admin colocou na equipe (Conectar IAs › Colocar na equipe): usa a chave de responsável do perfil dela (Dot Duh → DOTDUH);
 //     a tarefa chega na caixa de eventos dela (eventos_ler) na checagem seguinte.
 //   · IA DA CASA (as de Catum com função no elenco): a chave é o nome dela (TUMI, SUMI…);
@@ -33,8 +33,8 @@ function pdIasEquipe() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue;
         $dono = $perfis[$c['user_id']] ?? null; if (!$dono || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;   // IA de cliente não entra na equipe
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
-        if (pdIaEhMotor($c)) continue;   // motor da casa não recebe tarefa
-        // Só entra na equipe a IA que o admin COLOCOU na equipe (tem perfil de pessoa, SQL v203). Conexão técnica (o ChatGPT da casa, a professora, uma chave de teste) não vira gente.
+        if (pdIaEhMotor($c)) continue;   // motor da PD não recebe tarefa
+        // Só entra na equipe a IA que o admin COLOCOU na equipe (tem perfil de pessoa, SQL v203). Conexão técnica (o ChatGPT da PD, a professora, uma chave de teste) não vira gente.
         if (!$pf || ($pf['active'] ?? true) === false || empty($pf['team_key'])) continue;
         $k = strtoupper((string)$pf['team_key']);
         $usadas[$k] = $c['id'];
@@ -68,9 +68,9 @@ function pdIaTarefasParaEventos($chaveId, $userId) {
     return ($r['code'] ?? 500) < 300 ? count($linhas) : 0;
 }
 
-/** RELÓGIO: tarefa aberta com responsável = IA da casa vira pedido de trabalho para ela (um por tarefa). */
+/** RELÓGIO: tarefa aberta com responsável = IA de Catum vira pedido de trabalho para ela (um por tarefa). */
 function pdIasTarefasVigia() {
-    $casa = []; foreach (pdIasEquipe() as $i) if ($i['tipo'] === 'casa' && !empty($i['pronta'])) $casa[$i['chave']] = $i['id'];   // só as que já existem como responsável no banco if (!$casa) return 'sem IAs da casa';
+    $casa = []; foreach (pdIasEquipe() as $i) if ($i['tipo'] === 'casa' && !empty($i['pronta'])) $casa[$i['chave']] = $i['id'];   // só as que já existem como responsável no banco if (!$casa) return 'sem IAs de Catum';
     $ts = (array)(sd_supabase('/rest/v1/tasks?resp=in.(' . implode(',', array_keys($casa)) . ')&status=neq.ENTREGUE&select=id,action,obs,project,resp,created_by,client_id,clients(name)&order=created_at.desc&limit=30')['body'] ?? []);
     $n = 0;
     foreach ($ts as $t) { if (!is_array($t) || empty($t['id'])) continue; $ia = $casa[strtoupper((string)$t['resp'])] ?? null; if (!$ia) continue;
@@ -81,7 +81,7 @@ function pdIasTarefasVigia() {
             'contexto' => ['cliente' => (string)($t['clients']['name'] ?? ''), 'quantos' => 0, 'task_id' => $t['id'], 'origem' => 'responsavel']]);
         if (($r['code'] ?? 500) < 300) { $n++; try { pdEvento($t['id'], 'ia_recebeu', pdElencoPapeis()[$ia]['nome'] . ' recebeu a tarefa', 'Entrou na fila de trabalho dela.', pdElencoPapeis()[$ia]['nome'], 'produtor'); } catch (Throwable $e) {} }
     }
-    return $n . ' tarefa(s) entregue(s) a IAs da casa';
+    return $n . ' tarefa(s) entregue(s) a IAs de Catum';
 }
 
 /** Cria o PERFIL DE PESSOA de uma IA (usuário técnico sem login + linha em profiles). Devolve [id, chave de responsável]. */
@@ -102,7 +102,7 @@ function pdIaPerfilCriar($nome, $papel, $iaChave, $avatar = null) {
 }
 
 /** TODA IA DE TRABALHO TEM PERFIL DE PESSOA, sem o admin precisar pedir: é o que dá a ela as mesmas regras de um humano
- *  (ligar e desligar, funções, papel, permissões). Cria os que faltam, poucos por vez. Motor da casa e IA de cliente ficam de fora.
+ *  (ligar e desligar, funções, papel, permissões). Cria os que faltam, poucos por vez. Motor da PD e IA de cliente ficam de fora.
  *  Convenção de profiles.ia_chave: id da conexão (pd_chaves_ia) para IA conectada; id da pessoa dona para a IA de Catum dela. */
 /** Uma IA = UM perfil. Se por corrida de dois pedidos nasceram dois perfis para a mesma IA, fica o que a conexão aponta (ou o mais antigo) e os outros saem. */
 function pdIasSemRepetir() {
@@ -140,7 +140,7 @@ function pdIasProvisionarDentro($max = 5) {
 }
 
 /** QUEM É QUEM, para os cartões e listas: cada IA com o tipo, de que lado está e de quem é. perfil_id = o cartão de pessoa dela (quando já existe).
- *  pessoas = gente trabalhando (IAs de trabalho); tecnicas = motores da casa (não são gente: painel Inteligências da casa). */
+ *  pessoas = gente trabalhando (IAs de trabalho); tecnicas = motores da PD (não são gente: painel Inteligências de Catum). */
 function pdIasRoster() {
     $rp = sd_supabase('/rest/v1/profiles?select=id,name,role,active,client_id,team_key,eh_ia,ia_chave&limit=400'); if (($rp['code'] ?? 500) >= 300) $rp = sd_supabase('/rest/v1/profiles?select=id,name,role,active,client_id,team_key&limit=400');
     $perfis = []; $pfCatum = []; foreach ((array)($rp['body'] ?? []) as $p) { if (!is_array($p)) continue; $perfis[$p['id']] = $p; if (!empty($p['eh_ia']) && !empty($p['ia_chave'])) $pfCatum[$p['ia_chave']] = $p; }
@@ -151,7 +151,7 @@ function pdIasRoster() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue; $dono = $perfis[$c['user_id']] ?? null; if (!$dono || ($dono['active'] ?? true) === false) continue;
         $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (!empty($c['professora']) && !in_array('professora', $pap, true)) $pap[] = 'professora';
         if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'papeis' => [], 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
-        if (pdIaEhMotor($c)) { $tecnicas[] = ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão interna da casa · ligada por ' . $prim($dono['name'])];
+        if (pdIaEhMotor($c)) { $tecnicas[] = ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão interna da PD · ligada por ' . $prim($dono['name'])];
             if (!empty($c['perfil_id']) && (($perfis[$c['perfil_id']]['active'] ?? false) !== false) && isset($perfis[$c['perfil_id']])) { try { sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['active' => false]); } catch (Throwable $e) {} }   // motor não tem cartão de pessoa
             continue; }
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null; $naEq = $pf && ($pf['active'] ?? true) !== false;

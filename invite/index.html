@@ -313,7 +313,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   <div class="w cabe">
     <div class="fx">
       <h2>Uma operação inteira para suas demandas criativas.</h2>
-      <p class="lead">Você, sua equipe e as IAs, sejam externas, sejam da casa. Tudo fácil, com um clique.</p>
+      <p class="lead">Você, sua equipe e as IAs, sejam externas, sejam da PD. Tudo fácil, com um clique.</p>
       <div class="num"><b>150+</b><span>funções num lugar só, para criar, organizar, aprovar, publicar e vender.</span></div>
     </div>
     <div class="itens" id="itens"></div>
@@ -462,7 +462,7 @@ $('#itens').innerHTML=[
  ['Tarefas','Pedidos, prazos, checklists, kanban e Gantt, do briefing à entrega.'],
  ['Clientes','Cada cliente tem a sua casa: pede, acompanha e aprova por link.'],
  ['Conversas','Chat, grupos com pessoas e IAs, avisos e WhatsApp oficial.'],
- ['IAs da casa','Os 16 de Catum trabalham junto, com memória constantemente atualizada de cada cliente, usuário e IA.'],
+ ['IAs de Catum','Os 16 de Catum trabalham junto, com memória constantemente atualizada de cada cliente, usuário e IA.'],
  ['Suas IAs','Dot, Muse, Claude e outras entram e trabalham com permissão sua.'],
  ['Estúdio','Feed, carrossel, stories, papelaria e vídeo, com o kit de marca.'],
  ['Texto e estratégia','Copy, narrativas e planos de campanha e de social.'],
@@ -479,7 +479,7 @@ const COL=[
  ['Marketing com IA',['m2.png'],'','US$ 20,33','ao mês, no plano inicial, com limite de criações','Por plano e volume'],
  ['Assistentes de IA',['m3.svg'],'','US$ 15,60','ao mês no anual; US$ 48,50 no mensal','Por plano e créditos'],
  ['Kit de ferramentas',['m4.svg','m5.svg','m6.svg','m7.svg'],'k','US$ 5 a 20','por usuário, ao mês, em cada ferramenta','Por usuário, em cada uma']];
-const PD=['US$ 78','ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs da casa. Dá US$ 15,60 por usuário.','Pela operação, com usuários incluídos'];
+const PD=['US$ 78','ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs de Catum. Dá US$ 15,60 por usuário.','Pela operação, com usuários incluídos'];
 const INV={'m2.png':1,'m7.svg':1};
 const LIN=[
  ['Tarefas, prazos e equipe',1,0,0,1],
@@ -542,7 +542,7 @@ var box=el('div','wa zap'),hist=[],sent=[];
 var Q={oque:t('O que é esse convite especial?'),ganho:t('O que eu ganho?'),preco:t('Quanto custa?'),obra:t('Quero ver a obra da Vila'),termo:t('Quero assinar o termo')};
 var KB=[
  {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello)\b/,r:['Oi! Eu sou a Gigi, anfitriã de Catum. Os 16 de Catum abriram 100 lugares para quem cria, e eu estou aqui para te contar tudo. Você é creator, estúdio ou agência?',['oque','ganho','preco']]},
- {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor ainda é provisório: a partir de US$ 78 por mês para até 5 usuários, 2 IAs externas e as 16 IAs da casa, antes do desconto de lançamento. E para os 16 Fundadores, o mês em que participam da experiência sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
+ {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor ainda é provisório: a partir de US$ 78 por mês para até 5 usuários, 2 IAs externas e as 16 IAs de Catum, antes do desconto de lançamento. E para os 16 Fundadores, o mês em que participam da experiência sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
  {k:/(ganho|beneficio|vantagem|fundador|residente|casa|sala|edificio)/,r:['Os 16 Fundadores ganham uma Casa Sede em Catum, mês grátis quando participam da experiência e um laboratório vitalício na Escola. Os 84 Residentes ganham uma sala no Edifício Creators e o desconto de lançamento. Quer ver a obra?',['obra','preco','termo'],0,['lotes']]},
  {k:/(obra|vila|foto|imagem|ver|mostra|catum)/,r:['Olha a ilha onde a Vila dos Criadores está nascendo, do outro lado de Catum. As Casas Sede ficam à beira-mar e o Edifício Creators já está subindo. Quer garantir o seu lugar?',['ganho','termo'],0,['vila','edificio']]},
  {k:/(termo|assinar|aderir|entrar|participar|inscri|vaga|lugar)/,r:['É só assinar o termo de compromisso, no fim da página. Depois disso eu mesma te chamo no WhatsApp para os próximos passos.',['ganho','preco'],0,[],1]},
@@ -595,7 +595,7 @@ setTimeout(pulsa,3500);setTimeout(pulsa,26000);
 var ac=document.getElementById('acordo');if(ac&&'IntersectionObserver' in window){var ro=new IntersectionObserver(function(e){if(e[0].isIntersecting){ni=2;pulsa();ro.disconnect()}},{threshold:.3});ro.observe(ac)}
 })();
 
-/* padrão de texto da casa: nunca uma palavra sozinha na última linha (as duas últimas palavras descem juntas) */
+/* padrão de texto da PD: nunca uma palavra sozinha na última linha (as duas últimas palavras descem juntas) */
 function semViuva(){document.querySelectorAll('h1,h2,h3,p,li,.itens span,.num span,tbody th,figcaption,.pi').forEach(e=>{
   const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,u=null;while(n=w.nextNode())if(n.nodeValue.trim())u=n;
   if(!u||u.parentElement.closest('button,a.btn,.gz'))return;const s=u.nodeValue.replace(/\s+$/,''),i=s.lastIndexOf(' ');

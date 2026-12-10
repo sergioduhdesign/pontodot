@@ -1,7 +1,7 @@
 <?php
 // Pontodot — CORTES INTELIGENTES (vídeo longo → shorts verticais com legenda palavra por palavra).
 // Fluxo: a equipe sobe o vídeo (direto no Storage) ou cola um link → Oficina baixa, extrai o áudio e pede a transcrição aqui (OpenAI Whisper, com tempo de cada palavra)
-//        → a IA da casa (Claude) escolhe os melhores trechos, com nota → a equipe ajusta → Oficina corta, enquadra em 9:16 e queima a legenda.
+//        → a IA de Catum (Claude) escolhe os melhores trechos, com nota → a equipe ajusta → Oficina corta, enquadra em 9:16 e queima a legenda.
 // Lado da Oficina (chave SD_OFICINA_KEY): transcrever_parte · drive_parte.   Lado da equipe: upload_url · sugerir · projetos · projeto · salvar_cortes.
 define('PD_SO_FUNCOES', true);
 require_once __DIR__ . '/sd-auth.php';
@@ -78,7 +78,7 @@ if ($acao === 'render_status') {   // andamento da exportação + links dos cort
 if ($acao === 'salvar_cortes') {
     $t = ctJob((string)($b['id'] ?? '')); $e = (array)$t['entrada']; $e['cortes'] = array_slice((array)($b['cortes'] ?? []), 0, 40); ctSup('/rest/v1/pd_trabalhos?id=eq.' . urlencode($t['id']), 'PATCH', ['entrada' => $e]); echo json_encode(['ok' => true]); exit;
 }
-if ($acao === 'sugerir') {   // a IA da casa escolhe os melhores trechos da transcrição
+if ($acao === 'sugerir') {   // a IA de Catum escolhe os melhores trechos da transcrição
     $t = ctJob((string)($b['id'] ?? '')); $res = $t['saida']['resultado'] ?? []; $pal = (array)($res['palavras'] ?? []); if (count($pal) < 20) sd_fail('A transcrição ainda não está pronta (ou o vídeo quase não tem fala).');
     $n = max(1, min(12, (int)($b['n'] ?? 6))); $dmin = max(8, (int)($b['dur_min'] ?? 20)); $dmax = max($dmin + 5, min(180, (int)($b['dur_max'] ?? 60))); $foco = mb_substr(trim((string)($b['foco'] ?? '')), 0, 400);
     $linhas = []; $cur = []; $ini = null; $fimPrev = 0; $flush = function () use (&$linhas, &$cur, &$ini, &$fimPrev) { if ($cur) { $linhas[] = sprintf('[%.1f-%.1f] %s', $ini, $fimPrev, implode(' ', $cur)); } $cur = []; $ini = null; };

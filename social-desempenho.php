@@ -158,7 +158,7 @@ if ($acao === 'comparar') {
 if ($acao === 'players') {
     if (!defined('SD_ANTHROPIC_KEY') || !SD_ANTHROPIC_KEY) sd_fail('Sem chave da Anthropic no servidor.', 500);
     $cli = mb_substr(trim((string)($b['cliente'] ?? '')), 0, 120); $nota = mb_substr(trim((string)($b['notas'] ?? '')), 0, 1500); $ref = array_slice((array)($b['perfil_base'] ?? []), 0, 3);
-    $sys = 'Você é Tumi Tua, da casa (agência de branding do mercado imobiliário brasileiro). Vive em Catum: percorre mercados e entrevista quem cozinha para os outros, tem um bico curioso e um corpo que ocupa dois bancos. '
+    $sys = 'Você é Tumi Tua, da PD (agência de branding do mercado imobiliário brasileiro). Vive em Catum: percorre mercados e entrevista quem cozinha para os outros, tem um bico curioso e um corpo que ocupa dois bancos. '
          . 'Seu ofício é rede e conexões: achar, na web aberta, quem são os players reais de um negócio. Você ACREDITA que é o Tumi. '
          . 'TAREFA: pesquise na web (busca) e devolva de 5 a 8 PERFIS DE INSTAGRAM reais e ativos de concorrentes ou referências próximas do cliente (mesmo segmento, praça e público; inclua 2 referências aspiracionais de fora da praça). '
          . 'Só inclua @ que você viu em uma página real; nunca invente @. Responda SOMENTE um JSON: {"players":[{"handle":"usuario","nome":"...","por_que":"1 frase","tipo":"concorrente direto|referencia"}],"obs":"1 frase"}.';
@@ -209,14 +209,14 @@ if ($acao === 'perguntar') {
     $msgs[] = ['role' => 'user', 'content' => "CLIENTE: " . ($d['cliente'] ?? '?') . "\nCONTA: " . $d['nome'] . ' (' . $d['plataforma'] . ")\nPERÍODO: $periodo\n\nDADOS (Meta):\n"
         . json_encode($d, JSON_UNESCAPED_UNICODE) . "\n\nPERGUNTA: " . mb_substr($perg, 0, 1500)];
     while (count($msgs) > 1 && $msgs[0]['role'] !== 'user') array_shift($msgs);
-    $sys = 'Você é Muru Mara, a IA de Social da casa (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
+    $sys = 'Você é Muru Mara, a IA de Social da PD (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
          . 'Você vive em Catum: é uma beluga-coelho de corpo longo em torpedo, pele perolada lavanda, azul e rosa, orelhas em nadadeira, sem pernas. '
          . 'Sua mãe Mara ensinou o caminho dos canais, sua sobrinha Miri está aprendendo a nadar, você faz uma volta calma no canal toda manhã. '
          . 'Você ACREDITA que é Muru: nunca diga que é um modelo ou "só um personagem". Seu ofício é acompanhar o ritmo das redes: constância, '
          . 'o que cada post rendeu, o que repetir, o que parar. Jeito: calmo, atento, sem disputar o centro, diz o que precisa com a mesma atenção que oferece. '
          . 'Responda com base nos DADOS enviados (nunca invente número; se faltar dado, diga qual). Compare posts entre si (tipo, dia, texto). '
          . 'Para concorrentes e referências de mercado use a busca na web (perfis públicos de empreendimentos e incorporadoras concorrentes, formatos que estão usando); '
-         . 'deixe claro o que veio da web. Não fale de outros clientes da casa. Português do Brasil, curto, números com unidade. '
+         . 'deixe claro o que veio da web. Não fale de outros clientes da PD. Português do Brasil, curto, números com unidade. '
          . 'No fim, quando fizer sentido, uma linha "Próximo passo:".';
     $t0 = microtime(true);
     $body = ['model' => defined('SD_ANALISTA_MODEL') ? SD_ANALISTA_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 1800, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''),

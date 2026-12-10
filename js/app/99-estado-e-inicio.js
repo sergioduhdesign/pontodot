@@ -302,7 +302,7 @@ const MODULOS2 = [
     [496,'Desempenho','mede por peça'],
   ];
   const SAT = [
-    [62,116,'Clientes'],[62,192,'IAs da casa'],[62,268,'Aprovações'],
+    [62,116,'Clientes'],[62,192,'IAs de Catum'],[62,268,'Aprovações'],
     [338,116,'Equipe'],[338,420,'Social'],[338,496,'Termômetro da agência'],
   ];
   const el = document.getElementById('vMapaNos');
@@ -450,7 +450,7 @@ window.PD_AJUDA_DIN = Object.assign(window.PD_AJUDA_DIN || {}, (() => {
 })());
 const IA_PERS = {
   sumi: { nome:'Sumi Sulo', cor:'#18155F', ini:'S', papel:'IA de Campanhas', placeholder:'Pergunte ao Sumi…', lendo:'Sumi está lendo os dados…',
-    boas:'Oi! Sou o Sumi Sulo, a lula-coruja que cuida dos resultados dos anúncios aqui da casa. Gosto de desenhar o que parece confuso em diagrama simples. Me pergunta de números, público, horários, comparações ou concorrentes: eu leio os dados reais desta conta e saio pra pesquisar o mercado.' },
+    boas:'Oi! Sou o Sumi Sulo, a lula-coruja que cuida dos resultados dos anúncios aqui da PD. Gosto de desenhar o que parece confuso em diagrama simples. Me pergunta de números, público, horários, comparações ou concorrentes: eu leio os dados reais desta conta e saio pra pesquisar o mercado.' },
   tumi: { nome:'Tumi Tua', cor:'#11BA98', ini:'T', papel:'Rede e conexões', placeholder:'', lendo:'', boas:'' },
   muru: { nome:'Muru Mara', cor:'#145DEC', ini:'M', papel:'IA de Social', placeholder:'Pergunte à Muru…', lendo:'Muru está olhando as redes…',
     boas:'Oi, eu sou a Muru Mara, a beluga-coelho que acompanha o ritmo das redes por aqui. Faço uma volta calma pelos números antes de responder. Pode perguntar o que rendeu, o que repetir, o que parar, ou como os concorrentes estão postando.' },
@@ -567,13 +567,13 @@ const eshSk = k => String(k || '').toLowerCase().replace(/_/g, ' ');
 const eshContinuar = id => eshAcao('aula_continuar', id, null, 'Treino continuado.');
 const eshAuto = (id, on) => eshAcao('aula_auto', id, { ligado: on });
 // ---------------------------------------------------------------------
-// BANCO DE MÍDIA — busca em Pexels / Unsplash / Pixabay (APIs oficiais) e Biblioteca da casa
+// BANCO DE MÍDIA — busca em Pexels / Unsplash / Pixabay (APIs oficiais) e Biblioteca da PD
 // com licença e registro de uso (cliente · projeto · peça). Só equipe. Servidor: pd-banco.php.
 // ---------------------------------------------------------------------
 let BAN = { aba:'buscar', q:'', tipo:'foto', res:[], erros:[], fontes:null, lib:[], libQ:'', msg:'', busy:false };
 // ---------------------------------------------------------------------
 // OFICINA — fila de trabalhos (vídeo, PPTX, PDF…) executada fora do servidor, com cópia no Drive.
-// MÓDULOS — as capacidades da casa: quem vê, com que poder, ligado/desligado (admin). Servidor: pd-oficina.php.
+// MÓDULOS — as capacidades da PD: quem vê, com que poder, ligado/desligado (admin). Servidor: pd-oficina.php.
 // ---------------------------------------------------------------------
 let OFI = { aba:'fila', d:null, msg:'', mod:'ffmpeg', ver:null, edit:null, busy:false, avancado:false, admin:false, fontes:null };
 const OFI_EXEMPLO = {
@@ -592,7 +592,7 @@ const OFI_ENTREGA = [['voz','Locução','<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 
 const OFI_COR = { fila:'#8a8a8a', aguardando_ok:'#d9a400', rodando:'#2f7fd1', pronto:'var(--verde,#1f8a55)', erro:'var(--rosa,#c63d32)', cancelado:'#8a8a8a' };
 // ===== SAÚDE no verso (só admin): relógios, zap e erros num olhar; o painel completo abre pelo botão =====
 const SAU = { d:null, erros:null, erro:'', carregando:false, em:0 };
-const SAU_RELOGIOS = { 'pd-worker':['Relógio da casa',15], 'social-publish-worker':['Publicador das redes',20], 'lembretes':['Lembretes',150], 'lembrete-prazo':['Aviso de prazo',1560], 'zap_entrada':['Zap · entrada',null], 'vigia':['Vigia de fora (GitHub)',25] };
+const SAU_RELOGIOS = { 'pd-worker':['Relógio da PD',15], 'social-publish-worker':['Publicador das redes',20], 'lembretes':['Lembretes',150], 'lembrete-prazo':['Aviso de prazo',1560], 'zap_entrada':['Zap · entrada',null], 'vigia':['Vigia de fora (GitHub)',25] };
 // =====================================================================
 // FINANCEIRO — Casa e Empresa. Tela própria (financeiro.html), aberta por cima.
 // Só admin vê a caixa; quem o admin liberar precisa confirmar a senha de novo
@@ -795,7 +795,7 @@ const GADGETS = {
   seo:       { nome:'SEO', html:()=>htmlSeoGad() },   // equipe: notas dos sites dos clientes; abre a ferramenta completa
   oficina:   { nome:'Saída de materiais', html:()=>htmlOficina() },
   estudio:   { nome:'Trabalho', html:()=>htmlEstudio() },
-  ias:       { nome:'Inteligências da casa', html:()=>htmlIAs() },
+  ias:       { nome:'Inteligências de Catum', html:()=>htmlIAs() },
   publicacao:{ nome:'Social', html:()=>htmlPublicacao() },
 };
 // ============================================================================

@@ -301,7 +301,7 @@ function pinta(){
   const b = $('#btPdf'); if (b){ b.disabled = !r.cs.length; b.onclick = () => gerarPdf(r); }
 }
 
-// ------------------------------------------------------------------ PDF (pdfDoc da casa: capa preta + páginas em pé sem corte)
+// ------------------------------------------------------------------ PDF (pdfDoc da PD: capa preta + páginas em pé sem corte)
 function gerarPdf(r){
   const cli = CLIS.find(x => x.id === CID) || {}, P = PP, e = esc;
   let ok = false; try { ok = (self !== top || window.__pdfTeste) && typeof parent.pdfDoc === 'function'; } catch(x){}

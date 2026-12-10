@@ -40,7 +40,7 @@ h3{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gr
     <input id="dirP" placeholder="Ênfases e pronúncia: destaque o nome do empreendimento; leia R$ por extenso" style="width:100%;margin-top:4px">
     <input id="tom" placeholder="Direção livre: como quem apresenta pessoalmente um lugar que conhece bem" style="width:100%;margin-top:4px"><div class="vazio" style="line-height:1.4">Premium (OpenAI): voz natural em pt-BR, pronta em segundos. Oficina: motor livre (Kokoro), leva alguns minutos. Pausa = linha em branco. Ênfase = MAIÚSCULAS. Números por extenso.</div>
     <div id="pdRefs"></div><div id="repDir" class="vazio" style="line-height:1.4;white-space:pre-wrap"></div>
-    <h3>Trilhas <small class="vazio" style="display:inline;text-transform:none;letter-spacing:0">· da casa e do cliente</small></h3>
+    <h3>Trilhas <small class="vazio" style="display:inline;text-transform:none;letter-spacing:0">· da PD e do cliente</small></h3>
     <div class="row" style="margin-bottom:6px"><input id="bkLink" placeholder="link de uma pasta do Drive com músicas" style="flex:1;min-width:120px"><button class="btn s" onclick="bancoVer()">ver</button></div>
     <div id="bkChips" class="row" style="gap:4px"></div><div id="trilhas"></div>
   </div>
@@ -118,7 +118,7 @@ async function bancosUI(){try{const r=await api('pd-estudio.php',{acao:'banco_li
 function trilhaLista(itens){$('#trilhas').innerHTML=itens.length?itens.map(x=>`<div class="voz"><span style="width:30px;height:30px;border-radius:50%;background:#333;color:#fff;display:grid;place-items:center">♪</span><div style="min-width:0;flex:1"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.nome)}</b><audio controls preload="none" src="${esc(x.src)}" style="height:28px;width:100%"></audio></div></div>`).join(''):'<div class="vazio">Nenhum áudio nesta pasta.</div>';}
 async function trilhasCliente(){if(!CID){msg('Escolha o cliente.');return;}BK.atual='cli';bancosUI();try{const r=await api('pd-estudio.php',{acao:'galeria',client_id:CID});trilhaLista((r.itens||[]).filter(x=>x.tipo==='audio').map(x=>({nome:x.nome,src:location.origin+x.arquivo})));}catch(e){msg(e.message);}}
 async function bancoVer(id){const link=($('#bkLink').value||'').trim();if(!id&&!link)return;try{const r=await api('pd-estudio.php',id?{acao:'banco_ver',id}:{acao:'banco_ver',link});BK.atual=id||null;bancosUI();const itens=(r.itens||[]).filter(x=>/\.(mp3|m4a|wav|aac|ogg)$/i.test(x.nome)||x.tipo==='audio').map(x=>({nome:x.nome,src:location.origin+x.arquivo}));trilhaLista(itens);
-    if(!id&&!r.salvo&&confirm('Salvar esta pasta como banco de trilhas da casa?')){const nome=prompt('Nome do banco:','Trilhas')||'Trilhas';await api('pd-estudio.php',{acao:'banco_salvar',link,nome,client_id:null});bancosUI();}}catch(e){msg(e.message,6000);}}
+    if(!id&&!r.salvo&&confirm('Salvar esta pasta como banco de trilhas da PD?')){const nome=prompt('Nome do banco:','Trilhas')||'Trilhas';await api('pd-estudio.php',{acao:'banco_salvar',link,nome,client_id:null});bancosUI();}}catch(e){msg(e.message,6000);}}
 async function antesDeSair(){return true;}
 boot();
 </script><script src="/js/pd-ajuda.js?v=328"></script><script src="/js/pd-dica.js?v=1" defer></script><script src="/js/pd-leg.js?v=1" defer></script><script src="/js/pd-tour-ferr.js?v=3" defer></script></body></html>

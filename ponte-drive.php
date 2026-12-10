@@ -291,7 +291,7 @@ if (in_array($acao, ['cliente_pasta', 'cliente_subir', 'cliente_instrucoes'], tr
         if (!empty($d['drive_url'])) { $novo = idDaPasta($d['drive_url']); if ($novo) $id = $novo; }
         if (!$id) {
             $raiz = pdDriveClientes();
-            if (!$raiz) throw new Exception('Sem a pasta mestre dos clientes: defina no painel do admin (Drive da casa) ou cole o link da pasta deste cliente.');
+            if (!$raiz) throw new Exception('Sem a pasta mestre dos clientes: defina no painel do admin (Drive da PD) ou cole o link da pasta deste cliente.');
             $p = ponte('pasta_garantir', ['pai_id' => $raiz, 'nome' => $cli['name'], 'criar' => true]);
             $id = $p['id'] ?? null;
             if (!$id) throw new Exception('Não consegui criar a pasta do cliente.');
@@ -338,7 +338,7 @@ if (in_array($acao, ['cliente_pasta', 'cliente_subir', 'cliente_instrucoes'], tr
             break;
         }
 
-        // Lista o que a casa sabe deste cliente (pasta de instruções).
+        // Lista o que a PD sabe deste cliente (pasta de instruções).
         case 'cliente_instrucoes': {
             $p = $garantirPasta();
             $base = $cli['instrucoes_id'] ?: $p['id'];

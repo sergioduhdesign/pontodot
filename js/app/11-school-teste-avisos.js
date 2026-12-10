@@ -37,7 +37,7 @@ async function abrirEscola(){
   escSt.reduzido = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   carregarQuestionario().catch(() => {});   // quando clicar em Matricular, o questionário já chegou
   escSt.pausaManual = false; escSt.pausaHover = false; escSt.pausaFoco = false; escSt.i = 0;
-  // espera a pasta só um instante; se não vier, abre com as cenas da casa
+  // espera a pasta só um instante; se não vier, abre com as cenas da PD
   const lista = await Promise.race([escolaListaDrive(), new Promise(r => setTimeout(() => r(null), 600))]);
   if (!escSt.aberta) return;
   escSt.slides = escolherCenas(lista);
@@ -324,7 +324,7 @@ async function personagensProximos(){
   }).sort((a,b)=> a.dist - b.dist);
   // BALIZADOR DO TIME: duas pessoas com a mesma IA é perda (cada personagem tem um ofício).
   // Se o mais próximo já é de um colega, ele sai da lista e entram os mais próximos LIVRES.
-  const reservados = ['gigi','tumi'];   // papéis da casa, não de uma pessoa
+  const reservados = ['gigi','tumi'];   // papéis da PD, não de uma pessoa
   const tomado = c => iaOcupada(c.id);
   const livres = com.filter(c => !tomado(c));
   const lista = livres.length ? livres : com;
@@ -1018,9 +1018,7 @@ async function entrarReal(session){
     if (n.length) EQUIPE = n;
     const ini = (perfil && perfil.name) ? perfil.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase() : 'SD';
     const b = $('#btnPerfilVerso'); if (b) b.textContent = ini;
-    const av = $('#clAv');
-    if (av) av.innerHTML = perfil && perfil.avatar_url
-      ? `<img src="${perfil.avatar_url}" alt="">` : ini;
+    try { pintaPilha(); carregaMinhasIAs(); } catch(e){ const av = $('#clAv'); if (av) av.innerHTML = perfil && perfil.avatar_url ? `<img src="${perfil.avatar_url}" alt="">` : ini; }
     const u = $('#userTop');
     if (u){
       u.innerHTML = perfil && perfil.avatar_url

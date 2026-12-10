@@ -650,7 +650,7 @@ function melhorGrade(rs, W, H, gap){
 
 AP.gerarPDF = async function(o){
   // o: { set, items, clienteNome, logoClienteUrl, onProgress, nomeArquivo, retornarBlob }
-  // Usa o motor de PDF da casa (js/pd-pdf.js): capa preta, cabeçalho com bolinha do cliente, rodapé com a PD,
+  // Usa o motor de PDF da PD (js/pd-pdf.js): capa preta, cabeçalho com bolinha do cliente, rodapé com a PD,
   // nada cortado entre páginas. Peças de arte (anúncio/material) saem em 16:9; copy e social completo saem em pé (9:16),
   // uma peça por página: criativo principal em cima, sequenciais menores embaixo, depois o texto.
   const set = o.set || {}, items = o.items || [], prog = o.onProgress || (()=>{});
@@ -1233,7 +1233,7 @@ AP.subirMidia = async function(f, clientId, setId, extra){
   }
   // v62: ARQUIVO DE TRABALHO MORA NO SUPABASE (Pro) até o lote fechar.
   // É rápido (sem a volta pela ponte) e a Meta alcança a URL na hora de
-  // publicar. Quando o lote fecha, o relógio da casa faz a CÓPIA pro
+  // publicar. Quando o lote fecha, o relógio da PD faz a CÓPIA pro
   // Drive e, na faxina do mês, o gestor libera a limpeza do que já tem
   // cópia conferida. O Drive vira acervo; o Supabase vira bancada.
   const ext = f.type === 'image/jpeg' ? 'jpg' : ((f.name.split('.').pop() || 'bin').toLowerCase());

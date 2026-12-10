@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/sd-base.php';
-// Wix na PD — só admin. {acao:"sites"} lista os sites da conta (chave da casa); {acao:"testar", client_id} testa o cliente.
+// Wix na PD — só admin. {acao:"sites"} lista os sites da conta (chave da PD); {acao:"testar", client_id} testa o cliente.
 require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/pd-site-lib.php';
 require_once __DIR__ . '/pd-wix-lib.php';

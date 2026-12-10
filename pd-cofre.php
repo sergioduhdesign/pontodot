@@ -22,8 +22,8 @@ if (!in_array($me['role'], ['admin', 'team'], true)) sd_fail('Só a equipe usa o
 $d = sd_body();
 $acao = $d['acao'] ?? 'listar';
 $clientId = (string)($d['client_id'] ?? '');
-$casa = ($clientId === '' || $clientId === 'casa');   // credencial da casa: sem cliente (só admin)
-if ($casa && $me['role'] !== 'admin') sd_fail('Só admin mexe no acesso da casa.', 403);
+$casa = ($clientId === '' || $clientId === 'casa');   // credencial da PD: sem cliente (só admin)
+if ($casa && $me['role'] !== 'admin') sd_fail('Só admin mexe no acesso da PD.', 403);
 if (!$casa && !preg_match('/^[0-9a-fA-F-]{36}$/', $clientId)) sd_fail('Cliente inválido.', 400);
 $filtro = $casa ? 'client_id=is.null' : 'client_id=eq.' . urlencode($clientId);
 $ok = function ($x) { header('Content-Type: application/json'); echo json_encode(['ok' => true] + $x, JSON_UNESCAPED_UNICODE); exit; };

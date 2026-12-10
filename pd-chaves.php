@@ -56,10 +56,41 @@ if ($acao === 'ias_equipe') {   // para os seletores de responsável: as IAs que
     $prov = ''; if ($adm && !empty($b['provisionar'])) { try { $prov = pdIasProvisionar(); } catch (Throwable $e) { $prov = 'erro: ' . $e->getMessage(); } }   // toda IA de trabalho ganha o perfil de pessoa dela
     echo json_encode(['provisao' => $prov, 'ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe()), 'quem' => pdIasRoster()], JSON_UNESCAPED_UNICODE); exit;
 }
-if ($acao === 'ia_ficha' || $acao === 'ia_matricular') {   // a ficha clicável de cada IA, na Administração (só admin)
-    if (!$adm) sd_fail('Só o admin abre a ficha das IAs.', 403);
+if ($acao === 'minhas_ias') {   // as IAs externas da própria pessoa (pilha de avatares ao lado do dela e abas do perfil)
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . urlencode($me['id']) . '&ativo=is.true&select=id,nome,usos,ultimo_uso,perfil_id&order=criada_em.asc');
+    if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . urlencode($me['id']) . '&ativo=is.true&select=id,nome,usos,ultimo_uso&order=criada_em.asc');
+    $ls = ($r['code'] ?? 500) < 300 ? array_values(array_filter((array)$r['body'], 'is_array')) : [];
+    $ids = array_values(array_filter(array_map(fn($c) => $c['perfil_id'] ?? null, $ls))); $av = [];
+    if ($ids) foreach ((array)(sd_supabase('/rest/v1/profiles?id=in.(' . implode(',', array_map('rawurlencode', $ids)) . ')&select=id,avatar_url')['body'] ?? []) as $x) if (is_array($x)) $av[$x['id']] = $x['avatar_url'] ?? null;
+    echo json_encode(['ok' => true, 'ias' => array_map(fn($c) => ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'usos' => (int)($c['usos'] ?? 0), 'ultimo_uso' => $c['ultimo_uso'] ?? null, 'perfil_id' => $c['perfil_id'] ?? null, 'avatar_url' => $av[$c['perfil_id'] ?? ''] ?? null], $ls)], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'ia_avatar') {   // troca o avatar de uma IA EXTERNA: escolhido na coleção da PD ou imagem já enviada pelo avatares.php. Só a dona da IA (ou o admin).
+    $cid = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) sd_fail('Id inválido.');
+    $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid) . '&select=id,user_id,perfil_id')['body'][0] ?? null;
+    if (!$c || (!$adm && ($c['user_id'] ?? '') !== $me['id'])) sd_fail('IA não encontrada.', 404);
+    if (empty($c['perfil_id'])) sd_fail('Essa IA ainda não tem perfil na PD.');
+    $url = '';
+    if (!empty($b['avatar'])) {
+        $col = json_decode((string)@file_get_contents(__DIR__ . '/assets/ias/avatares.json'), true) ?: [];
+        foreach ($col as $a) if (($a['id'] ?? '') === (string)$b['avatar']) $url = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'pontodot.ai') . $a['src'];
+        if ($url === '') sd_fail('Esse avatar não existe na coleção.');
+    } else {
+        $u = (string)($b['url'] ?? ''); $h = (string)(parse_url($u, PHP_URL_HOST) ?? '');
+        if ($u === '' || $h === '' || strcasecmp($h, (string)($_SERVER['HTTP_HOST'] ?? '')) !== 0) sd_fail('Imagem inválida.');
+        $url = $u;
+    }
+    $r = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']), 'PATCH', ['avatar_url' => $url], ['Prefer: return=representation']);
+    if (($r['code'] ?? 500) >= 300 || empty($r['body'])) sd_fail('Não consegui trocar o avatar.', 500);
+    echo json_encode(['ok' => true, 'avatar_url' => $url]); exit;
+}
+if ($acao === 'ia_ficha' || $acao === 'ia_matricular') {   // a ficha clicável de cada IA: o admin abre qualquer uma; cada pessoa abre só as suas
     require_once __DIR__ . '/pd-ias-equipe-lib.php';
     $tipo = ($b['tipo'] ?? '') === 'catum' ? 'catum' : 'conectada'; $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    if (!$adm) {
+        if ($acao === 'ia_matricular') sd_fail('Só o admin matricula.', 403);
+        $minha = $tipo === 'catum' ? ($id === $me['id']) : (($ck = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($id) . '&select=user_id')['body'][0] ?? null) && ($ck['user_id'] ?? '') === $me['id']);
+        if (!$minha) sd_fail('Essa não é a sua IA.', 403);
+    }
     if ($acao === 'ia_matricular') {   // põe a IA de Catum de uma pessoa num curso da Escola
         $sk = trim((string)($b['curso'] ?? '')); if ($sk === '') sd_fail('Escolha o curso.');
         $j = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($id) . '&select=personagem&limit=1')['body'][0] ?? null; if (!$j || empty($j['personagem'])) sd_fail('Essa pessoa ainda não tem IA de Catum.');
@@ -77,7 +108,7 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v203 no Supabase para colocar IAs na equipe.');
     $c = $r['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
     $dono = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role,name')['body'][0] ?? null;
-    if (($dono['role'] ?? '') === 'client') sd_fail('IA de cliente não entra na equipe da casa.', 403);
+    if (($dono['role'] ?? '') === 'client') sd_fail('IA de cliente não entra na equipe da PD.', 403);
     if (empty($b['ligar'])) {   // sai das listas; o perfil e o histórico ficam
         if (!empty($c['perfil_id'])) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['active' => false]);
         echo json_encode(['ok' => true, 'na_equipe' => false]); exit;
@@ -92,25 +123,25 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
     sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['perfil_id' => $uid]);
     echo json_encode(['ok' => true, 'na_equipe' => true, 'chave' => $tk]); exit;
 }
-if ($acao === 'papeis') {   // papéis da IA dentro da casa: professora, gestora da escola, chefe de IAs (decisão do admin)
+if ($acao === 'papeis') {   // papéis da IA dentro da PD: professora, gestora da escola, chefe de IAs (decisão do admin)
     if (!$adm) sd_fail('Só o admin define os papéis das IAs.', 403);
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
-    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe', 'interna', 'gente'], array_map('strval', (array)($b['papeis'] ?? []))));   // 'interna' = motor da casa (não é gente): sai da Equipe e vai para Inteligências da casa
+    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe', 'interna', 'gente'], array_map('strval', (array)($b['papeis'] ?? []))));   // 'interna' = motor da PD (não é gente): sai da Equipe e vai para Inteligências de Catum
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=user_id')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
     $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role')['body'][0] ?? null;
-    if ($pp && ($pf['role'] ?? '') === 'client') sd_fail('IA de cliente não recebe papel dentro da casa.', 403);
+    if ($pp && ($pf['role'] ?? '') === 'client') sd_fail('IA de cliente não recebe papel dentro da PD.', 403);
     $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['papeis' => $pp, 'professora' => (bool)array_intersect(['professora', 'gestora_professoras'], $pp)]);
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v202 no Supabase para usar os papéis.');
     try { $cx = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=perfil_id')['body'][0]['perfil_id'] ?? null; if ($cx) if (in_array('interna', $pp, true) || in_array('gente', $pp, true)) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($cx) . '&eh_ia=eq.true', 'PATCH', ['active' => !in_array('interna', $pp, true)]); } catch (Throwable $e) {}
     echo json_encode(['ok' => true, 'papeis' => $pp]); exit;
 }
-if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa dela, ou os da casa inteira (decisão do admin)
+if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa dela, ou os da PD inteira (decisão do admin)
     if (!$adm) sd_fail('Só o admin muda a cobertura de avisos.', 403);
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
     $cob = ($b['cobertura'] ?? '') === 'casa' ? 'casa' : 'pessoa';
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=user_id')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
     $pp = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role')['body'][0] ?? null;
-    if ($cob === 'casa' && ($pp['role'] ?? '') === 'client') sd_fail('IA de cliente nunca recebe os avisos da casa.', 403);
+    if ($cob === 'casa' && ($pp['role'] ?? '') === 'client') sd_fail('IA de cliente nunca recebe os avisos da PD.', 403);
     $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['cobertura' => $cob]);
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v201 no Supabase para usar a cobertura de avisos.');
     echo json_encode(['ok' => true, 'cobertura' => $cob]); exit;
@@ -159,7 +190,7 @@ if (in_array($acao, ['convite_criar', 'convite_ver', 'convite_aceitar', 'rechave
     if (!$ch && strtotime((string)$cv['expira_em']) < time()) sd_fail('Este convite venceu. Peça outro a quem te enviou.');
     if ($acao === 'convite_ver') { echo json_encode(['ok' => true, 'estado' => $ch ? 'com_chave' : 'novo', 'chave_id' => $ch['id'] ?? null, 'nome' => $ch['nome'] ?? ''], JSON_UNESCAPED_UNICODE); exit; }
     // convite_aceitar
-    if (empty($b['ciente'])) sd_fail('Falta concordar com as leis da casa.');
+    if (empty($b['ciente'])) sd_fail('Falta concordar com as leis de Catum.');
     $nome = trim(mb_substr((string)($b['nome'] ?? ''), 0, 60)); if ($nome === '') sd_fail('Dê um nome à IA.');
     if ($ch) sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $ch['id'], 'PATCH', ['ativo' => false]);   // refez o caminho antes de a IA entrar: a anterior morre
     $out = $nasce($nome, $me);

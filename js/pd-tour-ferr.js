@@ -1,5 +1,5 @@
 // ============================================================================
-// PD · TOUR DAS FERRAMENTAS — "como usar", passo a passo, com o mesmo brilho do tour da casa.
+// PD · TOUR DAS FERRAMENTAS — "como usar", passo a passo, com o mesmo brilho do tour da PD.
 // Abre sozinho na 1ª vez de cada ferramenta (por pessoa/aparelho) e fica sempre à mão:
 // botão "?" no topo, ou pdTourFerr(true) (ex.: item "Como funciona" no menu de segurar).
 // ============================================================================

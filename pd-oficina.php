@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// Pontodot — OFICINA (fila de trabalhos) + MÓDULOS (capacidades da casa)
+// Pontodot — OFICINA (fila de trabalhos) + MÓDULOS (capacidades da PD)
 //
 // Dois lados chegam aqui:
 //  1) O WORKER (GitHub Actions ou servidor próprio), com a chave SD_OFICINA_KEY:

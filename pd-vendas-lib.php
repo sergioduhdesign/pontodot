@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// PD · VENDAS — a captação de clientes do TUMI (inspirado no agente open-source Harvey) dentro da casa.
+// PD · VENDAS — a captação de clientes do TUMI (inspirado no agente open-source Harvey) dentro da PD.
 // Ideia: sinais públicos → nota de encaixe → um ÂNGULO específico por lead →
 // sequência curta de mensagens → aprovação humana → envio → resposta classificada.
 // Aqui serve pra e-mail E WhatsApp, e cada CLIENTE tem a própria carteira (carteira_id).
@@ -34,7 +34,7 @@ function vdDominio($site) {
     return preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $h) ? $h : '';   // "não verificado", "n/d", "-" etc. não são domínio: sem isso, dois leads sem site colidem no índice único
 }
 
-/** Nome do "dono" da carteira (cliente) ou da casa. */
+/** Nome do "dono" da carteira (cliente) ou da PD. */
 /** A "casa" não é uma carteira à parte: é o cliente SD/STRAT, que já existe. */
 function vdCasaId() {
     static $id = false; if ($id !== false) return $id;
@@ -434,11 +434,11 @@ function vdDescobrir($consulta, $quantos, $carteira, $uid) {
     $hoje = count(vdLinhas(vdSup('/rest/v1/pd_lotes?nome=like.Descoberta*&created_at=gte.' . gmdate('Y-m-d\T00:00:00\Z', strtotime('today')) . '&select=id&limit=50')));
     $tg = vdTetoGeral()['buscas']; if ($hoje >= $tg) return ['erro' => 'teto geral de ' . $tg . ' buscas por dia atingido (cada uma gasta busca na web)'];
     $quantos = max(3, min(20, (int)$quantos)); $cart = $carteira && $carteira !== 'todas' ? $carteira : null;
-    // contexto real da casa: quem são os clientes (para achar SEMELHANTES) e o que já está na carteira (para NÃO repetir)
+    // contexto real da PD: quem são os clientes (para achar SEMELHANTES) e o que já está na carteira (para NÃO repetir)
     $casa = array_column(vdLinhas(vdSup('/rest/v1/clients?select=name&active=is.true&limit=80')), 'name');
     $jaTem = []; foreach (vdLinhas(vdSup('/rest/v1/pd_prospects?select=nome,dominio&order=id.desc&limit=350')) as $pp) $jaTem[] = trim(($pp['dominio'] ?? '') ?: ($pp['nome'] ?? ''));
     $sys = "Você acha EMPRESAS REAIS para prospecção comercial usando a busca na web. Regras: só inclua empresa cujo site apareceu nos resultados que você leu; nunca invente site, nome ou cidade. "
-         . "GARIMPAR = ir atrás de SEMELHANTES aos clientes da casa" . ($casa ? " (" . implode(', ', array_slice($casa, 0, 60)) . ")" : '') . ", que NÃO sejam concorrentes deles nem os próprios clientes. "
+         . "GARIMPAR = ir atrás de SEMELHANTES aos clientes da PD" . ($casa ? " (" . implode(', ', array_slice($casa, 0, 60)) . ")" : '') . ", que NÃO sejam concorrentes deles nem os próprios clientes. "
          . "Siga o CRITÉRIO do pedido ao pé da letra. Quando o pedido falar de erros e defeitos: procure sites e redes sociais com defeitos CLAROS e verificáveis (site quebrado, lento, desatualizado, sem mobile, sem rastreio/CRM, redes paradas, atendimento manual, uso fraco ou inexistente de tecnologia e IA) e escreva em 'motivo' o defeito concreto que você viu. "
          . "NÃO REPITA nada desta lista, que já está na carteira: " . ($jaTem ? implode(', ', array_slice(array_filter($jaTem), 0, 350)) : '(vazia)') . ". "
          . "INSISTA: faça várias buscas; se os primeiros resultados forem repetidos ou famosos demais, mude termos, cidades, segmentos e porte e busque de novo até juntar a quantidade pedida. Prefira empresas médias e pequenas menos óbvias. "
@@ -710,7 +710,7 @@ function vdAuto() {
     return $log;
 }
 
-/** Um tique do relógio da casa: caixa de entrada, fila de sites e (de hora em hora) os follow-ups. */
+/** Um tique do relógio da PD: caixa de entrada, fila de sites e (de hora em hora) os follow-ups. */
 function vdTick() {
     $o = [];
     try { $o['inbox'] = vdInboxLer(25); } catch (Throwable $e) { $o['inbox'] = ['erro' => $e->getMessage()]; }

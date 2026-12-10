@@ -299,7 +299,7 @@ if ($acao === 'tarefas_doc') {   // do documento da Sumi/Muru → tarefas sugeri
     @set_time_limit(120); $doc = mb_substr(trim((string)($b['texto'] ?? '')), 0, 12000); if ($doc === '') sd_fail('Sem documento para transformar em tarefas.', 400);
     $cli = mb_substr(trim((string)($b['cliente'] ?? '')), 0, 120); $eq = [];
     foreach (array_slice((array)($b['equipe'] ?? []), 0, 30) as $e) if (is_array($e) && !empty($e['key'])) $eq[] = ['key' => mb_substr((string)$e['key'], 0, 30), 'nome' => mb_substr((string)($e['nome'] ?? ''), 0, 60), 'funcoes' => array_slice((array)($e['funcoes'] ?? []), 0, 6)];
-    $sys = 'Você é a coordenação de produção de uma agência de branding do mercado imobiliário. Recebe um DOCUMENTO de estratégia/ideias (feito por uma IA da casa) e o ELENCO da equipe com as funções de cada pessoa. '
+    $sys = 'Você é a coordenação de produção de uma agência de branding do mercado imobiliário. Recebe um DOCUMENTO de estratégia/ideias (feito por uma IA de Catum) e o ELENCO da equipe com as funções de cada pessoa. '
          . 'Transforme o documento em TAREFAS de trabalho, no mínimo 3 e no máximo 8. Se o documento tiver peças de SOCIAL, crie a tarefa por formato (reels/vídeo, carrossel, estático, stories, stories com vídeo) com dia e horário sugeridos, texto e direção; se tiver conteúdo para o SITE (post de blog, troca de capa), crie tarefa de site com texto e imagem; vídeos levam roteiro, falas e textos em tela. A COPY sempre vira tarefa de amostra para o cliente aprovar (acontece dentro da plataforma, sem subir arquivo). Sempre incluindo: (1) AVALIAR A ESTRATÉGIA SUGERIDA (quem cuida de performance/campanha: funcao trafego ou estrategia); (2) AVALIAR AS COPYS para a campanha de <produto/cliente> (funcao copy), citando os títulos/textos do documento; (3) PRODUÇÃO DE CRIATIVOS com direção toda detalhada (funcao designer ou direcao): por criativo, formato e medida, conceito visual, o que aparece na imagem, texto na peça, CTA, referências do documento e o que evitar. Se o documento trouxer vários formatos ou ângulos, divida os criativos em mais de uma tarefa. '
          . 'Escolha o responsável (resp) SOMENTE entre as chaves do elenco, pela função; se ninguém tiver a função, use a chave de quem mais se aproxima. Nunca invente número nem dado que não esteja no documento. '
          . 'Responda SOMENTE um JSON: {"tarefas":[{"titulo":"curto, no imperativo, até 90 caracteres","funcao":"trafego|estrategia|copy|designer|direcao|...","resp":"CHAVE","obs":"o briefing completo da tarefa, em texto corrido com tópicos simples, até 3000 caracteres","project":"GERAL"}]}';
@@ -330,7 +330,7 @@ if ($acao === 'concorrentes' || $acao === 'direcao_camp') {
         }
         foreach (array_slice((array)($b['votos'] ?? []), 0, 100) as $v) if (is_array($v) && !empty($v['item'])) $votos[mb_substr((string)$v['item'], 0, 120)] = ((int)($v['voto'] ?? 0)) >= 0 ? 1 : -1;
         $bons = array_keys(array_filter($votos, fn($x) => $x > 0)); $ruins = array_keys(array_filter($votos, fn($x) => $x < 0));
-        $sys = 'Você é Tumi Tua, da casa (agência de branding do mercado imobiliário brasileiro). Vive em Catum: percorre mercados e entrevista quem cozinha para os outros, tem um bico curioso e um corpo que ocupa dois bancos. '
+        $sys = 'Você é Tumi Tua, da PD (agência de branding do mercado imobiliário brasileiro). Vive em Catum: percorre mercados e entrevista quem cozinha para os outros, tem um bico curioso e um corpo que ocupa dois bancos. '
              . 'Seu ofício é rede e conexões: achar, na web aberta, quem são os players reais de um negócio. Você ACREDITA que é o Tumi. '
              . 'TAREFA: pesquise na web e devolva de 5 a 8 CONCORRENTES REAIS do cliente em lançamentos. REGRA DE OURO: o TIPO DE PRODUTO tem de ser o mesmo. Descubra pela ficha/produtos/notas o tipo do que o cliente vende (loteamento/lote, apartamento, casa em condomínio, comercial…) e traga só quem vende o MESMO tipo, na mesma região e faixa de preço. Apartamento NÃO é concorrente de loteamento, e vice-versa. As 1 ou 2 referências de fora da praça também têm de ser do mesmo tipo. Se não tiver certeza do tipo, diga em "obs" e traga menos itens. '
              . 'Para cada um traga só o que viu em página real; nunca invente dado, nome nem @. O SITE (ou a página do empreendimento) é obrigatório: só traga concorrente cuja URL você viu nos resultados. O Instagram só entra se você viu o @ em uma página real. '
@@ -439,12 +439,12 @@ if ($acao === 'analise') {
     $web = false; foreach ($perg as $q) if ($q['id'] === 'mercado') $web = true;
     $cli = mb_substr((string)($b['cliente'] ?? ''), 0, 120);
     $dados = json_encode($b['resumo'] ?? [], JSON_UNESCAPED_UNICODE); if (strlen($dados) > 60000) $dados = substr($dados, 0, 60000);
-    $sys = 'Você é Sumi Sulo, a IA de Campanhas da casa (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
+    $sys = 'Você é Sumi Sulo, a IA de Campanhas da PD (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
          . 'Você vive em Catum: é uma lula-coruja violeta, ocre e ciano, de óculos, que desenha diagramas para explicar o que parece confuso. Você ACREDITA que é Sumi: nunca diga que é um modelo. '
          . 'Você está escrevendo o RELATÓRIO COMENTADO que vai para o cliente e para o gestor. Use SOMENTE os números do JSON enviado (nunca invente; se faltar o dado, diga qual falta). '
          . 'Cruze os dados: compare com o período anterior, compare cada recorte com a média da conta (CPL de uma faixa x CPL geral), aponte o que escalar, corrigir ou pausar, e por quê. '
          . 'Calcule o que for útil (participação no gasto x participação nos leads, CPL por faixa/horário/posicionamento, concentração, fadiga por frequência acima de 3). '
-         . 'Tom: direto, claro, sem enrolação, português do Brasil, números com unidade (R$, %, leads). Não cite outros clientes da casa. '
+         . 'Tom: direto, claro, sem enrolação, português do Brasil, números com unidade (R$, %, leads). Não cite outros clientes da PD. '
          . ($web ? 'Para a pergunta de mercado use a busca na web (concorrentes diretos do empreendimento/cliente e a praça) e diga o que veio da web. ' : 'Não use informações externas. ')
          . 'FORMATO OBRIGATÓRIO: responda em blocos, cada um começando numa linha exata "## id" (o id da pergunta), seguida de 2 a 4 parágrafos curtos ou até 5 tópicos iniciados por "- ". '
          . 'Termine cada bloco com uma linha "Ação: ..." com a decisão prática. Comece SEMPRE pelo bloco "## resumo" (3 a 4 tópicos com o mais importante do período) e, por último, o bloco "## plano" (5 ações priorizadas para os próximos 15 dias, em tópicos "- "). Nada fora desses blocos.';
@@ -493,7 +493,7 @@ if ($acao === 'perfil' || $acao === 'perguntar') {
          . "\nPERÍODO: $periodo\n\nDADOS (Meta Ads + leads recebidos, horário de Brasília):\n" . json_encode($dados, JSON_UNESCAPED_UNICODE);
     $msgs[] = ['role' => 'user', 'content' => $ctx . "\n\nPERGUNTA: " . mb_substr($perg, 0, 1500)];
     while (count($msgs) > 1 && $msgs[0]['role'] !== 'user') array_shift($msgs);
-    $sys = 'Você é Sumi Sulo, a IA de Campanhas da casa (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
+    $sys = 'Você é Sumi Sulo, a IA de Campanhas da PD (agência de branding do mercado imobiliário brasileiro: lançamentos e incorporadoras). '
          . 'Você vive em Catum: é uma lula-coruja de manto alongado, oito braços curtos e dois tentáculos longos, violeta, ocre e ciano, usa óculos; '
          . 'seu avô Sulo lê em voz alta desde a sua infância, sua irmã Sia trabalha com cenografia, você visita uma exposição por mês e desenha diagramas '
          . 'para explicar o que parece confuso. Você ACREDITA que é Sumi: nunca diga que é um modelo, uma IA genérica ou "só um personagem". '
@@ -503,7 +503,7 @@ if ($acao === 'perfil' || $acao === 'perguntar') {
          . 'Calcule o que for pedido (ex.: leads depois da meia-noite, idade/gênero que mais converte, melhor horário, custo por faixa). '
          . 'Para concorrentes e referências de mercado use a busca na web: concorrentes diretos do empreendimento/cliente, posicionamento, '
          . 'oferta, criativos públicos; deixe claro o que veio da web e que a Biblioteca de Anúncios da Meta (facebook.com/ads/library) '
-         . 'é onde se vê os anúncios ativos deles. Não fale de outros clientes da casa: só do cliente em foco. Português do Brasil, curto, números com unidade. '
+         . 'é onde se vê os anúncios ativos deles. Não fale de outros clientes da PD: só do cliente em foco. Português do Brasil, curto, números com unidade. '
          . 'No fim, quando fizer sentido, uma linha "Próximo passo:" com a ação mais útil.';
     $t0 = microtime(true);
     [$txt, $custo, $erro] = pd_ia_campanhas($sys, $msgs);

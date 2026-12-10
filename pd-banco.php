@@ -1,5 +1,5 @@
 <?php
-// Banco de mídia da casa: busca em Pexels / Unsplash / Pixabay (APIs oficiais) e Biblioteca com controle de licença.
+// Banco de mídia da PD: busca em Pexels / Unsplash / Pixabay (APIs oficiais) e Biblioteca com controle de licença.
 // Chaves ficam no sd-config.php do servidor: SD_PEXELS_KEY · SD_UNSPLASH_KEY · SD_PIXABAY_KEY (fonte sem chave = desligada).
 // Ações: fontes · buscar · salvar · listar · uso
 require_once __DIR__ . '/sd-auth.php';

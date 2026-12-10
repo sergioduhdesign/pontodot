@@ -3,7 +3,7 @@
 // Sorteia uma das cenas da pasta das capas (as IAs com Dot e Muse), sempre diferente da capa do dia,
 // enquadra em 1200×630 e aplica o logo da Pontodot. Cada cena montada fica guardada; sem Drive, usa uma cena local.
 $dir = __DIR__ . '/../.cache-capas'; if (!is_dir($dir)) @mkdir($dir, 0755, true);
-$h = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); $base = 'https://' . (in_array($h, ['pontodot.ai', 'www.pontodot.ai', 'sd.sergioduh.com'], true) ? $h : 'pontodot.ai');   // só os endereços da casa: o cabeçalho Host não escolhe de onde a imagem vem
+$h = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); $base = 'https://' . (in_array($h, ['pontodot.ai', 'www.pontodot.ai', 'sd.sergioduh.com'], true) ? $h : 'pontodot.ai');   // só os endereços da PD: o cabeçalho Host não escolhe de onde a imagem vem
 $manda = function ($arq) { header('Content-Type: image/jpeg'); header('Cache-Control: public, max-age=1800'); header('Content-Length: ' . filesize($arq)); readfile($arq); exit; };
 $ctx = stream_context_create(['http' => ['timeout' => 25], 'ssl' => ['verify_peer' => true]]);
 $total = 0; $hoje = 0;

@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // Pontodot — O ELENCO DAS IAs. Uma fonte só: quem cada IA é, o que faz, o que EXECUTA de verdade e como pedir.
-// Toda IA da casa (zap, chat da plataforma, Sumi, Muru, Tumi, Gigi) recebe este texto: ninguém fica sem saber o papel do outro.
+// Toda IA de Catum (zap, chat da plataforma, Sumi, Muru, Tumi, Gigi) recebe este texto: ninguém fica sem saber o papel do outro.
 // Comunicação é de todos para todos: gente → IA, IA → IA, IA → gente. Pedido entre IAs fica registrado em pd_ia_pedidos (v159).
 // =====================================================================
 function pdElencoPapeis() {
@@ -28,15 +28,15 @@ function pdElencoTexto($acoes = true) {
     $t = "ELENCO DAS IAs DA CASA (todas se conhecem e se pedem coisas; comunicação é de todos para todos, de forma leve e rápida; use o papel certo de cada uma):\n";
     foreach (pdElencoPapeis() as $id => $x) $t .= '- ' . $x['nome'] . ' (' . $x['papel'] . '): ' . $x['faz'] . ' Executa: ' . $x['executa'] . '. Fica no ' . $x['onde'] . ".\n";
     $t .= "- Cada pessoa da equipe também tem a IA parceira dela (veja time_e_suas_ias). Pedir algo a essa IA é levar o recado à pessoa, pela IA dela.\n";
-    if ($acoes) $t .= "COMO PEDIR A OUTRA IA: se o trabalho é do papel de outra IA, você encaminha (não diz que não sabe quem é, e não faz de conta que fez). No WhatsApp e no chat escreva a ação delegar: ##ACAO## {\"tipo\":\"delegar\",\"para\":\"tumi\",\"pedido\":\"o que fazer, completo\",\"cliente\":\"opcional\",\"quantos\":5}. REGRA GERAL: qualquer pessoa pode pedir QUALQUER coisa a QUALQUER IA; a IA que recebe executa o que é do seu papel e delega o resto (delegar) na mesma resposta, sem dizer que não consegue. Pedido composto (criar tarefa + passar pro Tumi + perfil pela Sumi) = várias ações de uma vez. SKILL BRIEFING DE DIG (pedido ao Tumi para achar leads/prospectar): NUNCA mande pedido vago. Antes de delegar, confira o que já sabe pela conversa e pelos dados da casa; o que faltar, pergunte numa ÚNICA mensagem curta, numerada, já com sugestão para ele só responder \"ok\" ou ajustar: 1) para quem é (carteira/cliente: SD, Stratesign ou outro) e o que vamos oferecer; 2) quem procurar (tipo de empresa/segmento e porte); 3) onde (cidade/região/país); 4) quem NÃO pode entrar (concorrentes, clientes atuais, segmentos fora); 5) quantos (padrão 10, até 20); 6) ângulo da abordagem (o gancho do primeiro e-mail). Só depois delegue ao Tumi com o briefing completo em texto corrido no campo pedido, com cliente e quantos preenchidos, e diga o que mandou e quando volta. Se a pessoa já deu tudo, não pergunte: delegue. Para CONFIRMAR se um pedido foi recebido/está rodando/terminou, NUNCA diga que não tem retorno: escreva ##ACAO## {\"tipo\":\"status_pedidos\",\"para\":\"tumi\"} e conte o estado real (na fila, rodando, feito, erro). Para saber se a professora (GPT) voltou, se as aulas rolaram ou como está a escola: ##ACAO## {\"tipo\":\"escola_status\"} e responda só com o que vier. "
+    if ($acoes) $t .= "COMO PEDIR A OUTRA IA: se o trabalho é do papel de outra IA, você encaminha (não diz que não sabe quem é, e não faz de conta que fez). No WhatsApp e no chat escreva a ação delegar: ##ACAO## {\"tipo\":\"delegar\",\"para\":\"tumi\",\"pedido\":\"o que fazer, completo\",\"cliente\":\"opcional\",\"quantos\":5}. REGRA GERAL: qualquer pessoa pode pedir QUALQUER coisa a QUALQUER IA; a IA que recebe executa o que é do seu papel e delega o resto (delegar) na mesma resposta, sem dizer que não consegue. Pedido composto (criar tarefa + passar pro Tumi + perfil pela Sumi) = várias ações de uma vez. SKILL BRIEFING DE DIG (pedido ao Tumi para achar leads/prospectar): NUNCA mande pedido vago. Antes de delegar, confira o que já sabe pela conversa e pelos dados da PD; o que faltar, pergunte numa ÚNICA mensagem curta, numerada, já com sugestão para ele só responder \"ok\" ou ajustar: 1) para quem é (carteira/cliente: SD, Stratesign ou outro) e o que vamos oferecer; 2) quem procurar (tipo de empresa/segmento e porte); 3) onde (cidade/região/país); 4) quem NÃO pode entrar (concorrentes, clientes atuais, segmentos fora); 5) quantos (padrão 10, até 20); 6) ângulo da abordagem (o gancho do primeiro e-mail). Só depois delegue ao Tumi com o briefing completo em texto corrido no campo pedido, com cliente e quantos preenchidos, e diga o que mandou e quando volta. Se a pessoa já deu tudo, não pergunte: delegue. Para CONFIRMAR se um pedido foi recebido/está rodando/terminou, NUNCA diga que não tem retorno: escreva ##ACAO## {\"tipo\":\"status_pedidos\",\"para\":\"tumi\"} e conte o estado real (na fila, rodando, feito, erro). Para saber se a professora (GPT) voltou, se as aulas rolaram ou como está a escola: ##ACAO## {\"tipo\":\"escola_status\"} e responda só com o que vier. "
         . "Quando a pessoa disser \"pede pro Tumi...\", \"passa pra Sumi\", \"vê isso com a Muru\" ou der entrada num trabalho que cabe no papel de uma delas, delegue para ela. "
-        . "Se você mesma é a IA do papel, é seu: faça. Nunca diga que alguém \"não está na equipe\": as IAs da casa são parte da equipe. "
-        . "ORIENTAÇÃO PARA TODAS AS IAs: quando a pessoa pedir para avisar/lembrar as IAs de uma regra válida por um tempo (\"a partir de agora não citem o sócio X\", \"em novembro é Novembro Azul\", \"esse mês nada de promessa de valorização\"), guarde com ##ACAO## {\"tipo\":\"orientar\",\"texto\":\"a regra, clara\",\"ate\":\"AAAA-MM-DD ou vazio\",\"cliente\":\"nome do cliente ou vazio\"} — ela passa a valer para todas as IAs da casa (ou só para aquele cliente).";
+        . "Se você mesma é a IA do papel, é seu: faça. Nunca diga que alguém \"não está na equipe\": as IAs de Catum são parte da equipe. "
+        . "ORIENTAÇÃO PARA TODAS AS IAs: quando a pessoa pedir para avisar/lembrar as IAs de uma regra válida por um tempo (\"a partir de agora não citem o sócio X\", \"em novembro é Novembro Azul\", \"esse mês nada de promessa de valorização\"), guarde com ##ACAO## {\"tipo\":\"orientar\",\"texto\":\"a regra, clara\",\"ate\":\"AAAA-MM-DD ou vazio\",\"cliente\":\"nome do cliente ou vazio\"} — ela passa a valer para todas as IAs de Catum (ou só para aquele cliente).";
     else $t .= "Se o pedido cabe no papel de outra IA, diga com naturalidade quem é ela e onde pedir (no painel dela ou pelo WhatsApp da equipe); você conhece todas e fala delas como colegas. Nunca diga que alguém \"não está na equipe\".";
     $t .= pdOrientacoesTexto();
     return $t;
 }
-/** Orientações vigentes da casa (painel › Escola, zap ou chat): valem hoje, para todas as IAs; as de cliente citam o cliente. */
+/** Orientações vigentes da PD (painel › Escola, zap ou chat): valem hoje, para todas as IAs; as de cliente citam o cliente. */
 function pdOrientacoesTexto($clientId = null) {
     if (!function_exists('sd_supabase')) return '';
     static $cache = null; if ($cache === null) {
@@ -59,13 +59,13 @@ function pdOrientar($texto, $porId, $via = 'painel', $ate = null, $clienteNome =
     if (($r['code'] ?? 500) >= 300) return '⚠️ Não consegui guardar a orientação (o SQL v164 já rodou?).';
     return '✅ Orientação guardada para ' . ($cid ? 'o cliente ' . $clienteNome : 'todas as IAs') . ($row['ate'] ? ' até ' . date('d/m', strtotime($row['ate'])) : '') . ': "' . mb_substr($texto, 0, 120) . '". Está no painel › Escola › Configuração.';
 }
-// "tumi", "Tumi Tua", "a Sumi" → id do papel da casa; senão null
+// "tumi", "Tumi Tua", "a Sumi" → id do papel da PD; senão null
 function pdElencoBusca($q) {
     $q = mb_strtolower(trim((string)$q)); $q = preg_replace('/^(a|o|pra|pro|para|à|ao)\s+/u', '', $q);
     foreach (pdElencoPapeis() as $id => $x) { if ($q === $id || strpos($q, $id) === 0 || mb_strtolower($x['nome']) === $q) return $id; }
     return null;
 }
-// ---------- executar um pedido (chamado pelo relógio da casa) ----------
+// ---------- executar um pedido (chamado pelo relógio da PD) ----------
 function pdPedidoTumiProspectar($ped) {
     require_once __DIR__ . '/pd-vendas-lib.php';
     $ctx = is_array($ped['contexto'] ?? null) ? $ped['contexto'] : (json_decode((string)($ped['contexto'] ?? ''), true) ?: []);
@@ -84,7 +84,7 @@ function pdPedidoTumiProspectar($ped) {
 function pdPedidoIaResponder($ped) {
     require_once __DIR__ . '/meta-ads-lib.php'; @set_time_limit(280);
     $ia = (string)($ped['para_ia'] ?? ''); $ctx = is_array($ped['contexto'] ?? null) ? $ped['contexto'] : (json_decode((string)($ped['contexto'] ?? ''), true) ?: []);
-    $sys = $ia === 'muru' && function_exists('sdp_muru_sistema') ? sdp_muru_sistema() : ($ia === 'sumi' && function_exists('pd_sumi_sistema') ? pd_sumi_sistema() : 'Você é ' . ucfirst($ia) . ', IA da casa (agência de branding do mercado imobiliário brasileiro).');
+    $sys = $ia === 'muru' && function_exists('sdp_muru_sistema') ? sdp_muru_sistema() : ($ia === 'sumi' && function_exists('pd_sumi_sistema') ? pd_sumi_sistema() : 'Você é ' . ucfirst($ia) . ', IA de Catum (agência de branding do mercado imobiliário brasileiro).');
     $sys .= "\n\nVocê recebeu um PEDIDO de outra IA ou de alguém da equipe. Entregue o trabalho pronto, em markdown simples, pt-BR, objetivo, com critérios e fontes quando pesquisar. Se faltar dado essencial, entregue o melhor possível e liste no fim o que faltou (sem devolver perguntas vazias).";
     $fich = ''; $cn = trim((string)($ctx['cliente'] ?? ''));
     if ($cn !== '' && function_exists('pd_ctx_cliente')) { try { $c = sd_supabase('/rest/v1/clients?name=ilike.' . rawurlencode('*' . $cn . '*') . '&select=id,name&limit=1')['body'][0] ?? null; if ($c) { $cc = pd_ctx_cliente($c['id']); $fich = "\n\nFICHA DO CLIENTE " . $c['name'] . ":\n" . mb_substr((string)($cc['ficha'] ?? ''), 0, 6000); } } catch (Throwable $e) {} }
@@ -96,7 +96,7 @@ function pdPedidoIaResponder($ped) {
 }
 function pdPedidosRodar($max = 2) {
     // pedido preso em andamento há mais de 20 min (o relógio morreu no meio): fecha com erro explícito e avisa, em vez de ficar pendurado
-    try { $pr = sd_supabase('/rest/v1/pd_ia_pedidos?estado=eq.em_andamento&iniciado_em=lt.' . rawurlencode(gmdate('c', time() - 1200)) . '&select=id'); foreach ((array)($pr['body'] ?? []) as $x) sd_supabase('/rest/v1/pd_ia_pedidos?id=eq.' . $x['id'], 'PATCH', ['estado' => 'erro', 'resposta' => 'A execução foi interrompida (o relógio da casa caiu no meio). Peça de novo.', 'concluido_em' => gmdate('c')]); } catch (Throwable $e) {}
+    try { $pr = sd_supabase('/rest/v1/pd_ia_pedidos?estado=eq.em_andamento&iniciado_em=lt.' . rawurlencode(gmdate('c', time() - 1200)) . '&select=id'); foreach ((array)($pr['body'] ?? []) as $x) sd_supabase('/rest/v1/pd_ia_pedidos?id=eq.' . $x['id'], 'PATCH', ['estado' => 'erro', 'resposta' => 'A execução foi interrompida (o relógio da PD caiu no meio). Peça de novo.', 'concluido_em' => gmdate('c')]); } catch (Throwable $e) {}
     $q = sd_supabase('/rest/v1/pd_ia_pedidos?estado=eq.novo&order=criado_em.asc&limit=10&select=*'); if (($q['code'] ?? 500) >= 300) return 0; $n = 0;
     foreach ((array)$q['body'] as $ped) {
         if (!is_array($ped)) continue; if ($n >= (int)$max) break;

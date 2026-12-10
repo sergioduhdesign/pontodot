@@ -38,7 +38,7 @@ $tempo('WhatsApp chegando (webhook)', function () {
     $min = (int)round((time() - strtotime($q)) / 60); $ok = $min < 1440;
     return [$ok, 'última entrada há ' . ($min < 60 ? $min . ' min' : round($min / 60, 1) . ' h') . ($ok ? '' : ' — faz mais de 1 dia sem chegar nada')]; });
 
-$tempo('Relógio da casa (cron do servidor)', function () {
+$tempo('Relógio da PD (cron do servidor)', function () {
     $r = sd_supabase('/rest/v1/pd_batimento?chave=eq.pd-worker&select=ultima_em&limit=1'); $q = $r['body'][0]['ultima_em'] ?? null;
     if (!$q) return [false, 'nunca bateu — o cron do cPanel não está rodando pd-worker.php'];
     $min = (int)round((time() - strtotime($q)) / 60); return [$min <= 15, 'rodou há ' . $min . ' min' . ($min <= 15 ? '' : ' — PARADO (esperado a cada 5 min)')]; });

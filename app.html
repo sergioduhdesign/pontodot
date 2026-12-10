@@ -885,7 +885,7 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
               </div>
               <div class="entity-card" style="flex-direction:column;align-items:stretch;gap:9px">
                 <div>
-                  <div class="entity-card-name">HostGator e Wix da casa</div>
+                  <div class="entity-card-name">HostGator e Wix da PD</div>
                   <div class="entity-card-meta">Acesso à conta inteira (todos os sites da raiz): guardar o token uma vez e editar arquivos com backup e desfazer</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary btn-sm" onclick="pdCofreAbrir('hostgator','casa')">HostGator</button><button class="btn btn-secondary btn-sm" onclick="pdCofreAbrir('wix','casa')">Wix</button><button class="btn btn-secondary btn-sm" onclick="pdWixSitesVer()">Sites do Wix</button><button class="btn btn-secondary btn-sm" onclick="pdCofreAbrir('apollo','casa')">Contatos B2B (Apollo)</button><button class="btn btn-secondary btn-sm" onclick="pdArquivosAbrir('')">Arquivos do site →</button></div>
@@ -962,7 +962,7 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
 
               <div class="entity-card" id="card-ias-casa" style="flex-direction:column;align-items:stretch;gap:9px">
                 <div>
-                  <div class="entity-card-name">Inteligências da casa</div>
+                  <div class="entity-card-name">Inteligências de Catum</div>
                   <div class="entity-card-meta">O Claude distribui, cobra e revisa. Só te chama quando precisa.</div>
                 </div>
                 <div id="ias-casa-body" style="display:flex;flex-direction:column;gap:6px"><div style="font-size:11px;color:var(--text3)">Carregando…</div></div>
@@ -980,8 +980,8 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
 
               <div class="entity-card" style="flex-direction:column;align-items:stretch;gap:9px">
                 <div>
-                  <div class="entity-card-name">Drive da casa</div>
-                  <div class="entity-card-meta">A pasta mestre onde moram as pastas dos clientes (a PD cria "Nome do cliente › MÍDIA / ESTÚDIO / OFICINA" sozinha) e a pasta das fontes da casa.</div>
+                  <div class="entity-card-name">Drive da PD</div>
+                  <div class="entity-card-meta">A pasta mestre onde moram as pastas dos clientes (a PD cria "Nome do cliente › MÍDIA / ESTÚDIO / OFICINA" sozinha) e a pasta das fontes da PD.</div>
                 </div>
                 <div id="drive-casa-body" style="display:flex;flex-direction:column;gap:6px;font-size:12px"></div>
               </div>
@@ -2448,11 +2448,11 @@ async function loadTeamMembers(){
   const team=(members||[]).filter(m=>m.name&&!m.name.includes('@')&&m.name.length>1);
   window.teamMembers=team;
   buildRespCfg(team);
-  try {   // IAs que recebem tarefa (externas conectadas e as da casa) entram no mesmo seletor de responsável
+  try {   // IAs que recebem tarefa (externas conectadas e as da PD) entram no mesmo seletor de responsável
     const rI = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + (await sb.auth.getSession()).data.session.access_token }, body: JSON.stringify({ acao:'ias_equipe' }) });
     const jI = await rI.json().catch(() => ({}));
     if (rI.ok && jI.quem) window.IAS_QUEM = jI.quem;
-    if (rI.ok && Array.isArray(jI.ias)) jI.ias.filter(i => i.pronta).forEach(i => { if (!RESP_CFG[i.chave]) RESP_CFG[i.chave] = { label: i.nome + (i.tipo === 'externa' ? ' (IA conectada)' : ' (IA da casa)'), nome: i.nome, color: i.tipo === 'externa' ? '#0f766e' : '#4338ca', avatar: null, ia: i.tipo }; });
+    if (rI.ok && Array.isArray(jI.ias)) jI.ias.filter(i => i.pronta).forEach(i => { if (!RESP_CFG[i.chave]) RESP_CFG[i.chave] = { label: i.nome + (i.tipo === 'externa' ? ' (IA conectada)' : ' (IA de Catum)'), nome: i.nome, color: i.tipo === 'externa' ? '#0f766e' : '#4338ca', avatar: null, ia: i.tipo }; });
   } catch (e) {}
   populateRespFilter();
   populateTaskRespSelect();
@@ -3411,7 +3411,7 @@ async function escComentar(key, ev){
   if (ev) ev.preventDefault();
   if (ESC.semSql) return showToast('Falta rodar o SQL v93 no Supabase.');
   const inp = document.querySelector(`[data-ck="${CSS.escape(key)}"]`); const t = (inp?.value || '').trim(); if (!t) return;
-  const autor = profile.name || profile.full_name || (profile.email||'').split('@')[0] || 'Alguém da casa';
+  const autor = profile.name || profile.full_name || (profile.email||'').split('@')[0] || 'Alguém da PD';
   const { data, error } = await sb.from('pd_escola_comentarios').insert({ post_key:key, user_id:profile.id, autor, texto:t.slice(0,600) }).select().single();
   if (error) return showToast('Não consegui comentar: ' + error.message);
   (ESC.com[key] = ESC.com[key] || []).push(data); renderEscola();
@@ -3506,14 +3506,14 @@ function escNomes(ids){ return ids.map(i => escChar(i)?.name || i); }
 function escHtmlHumano(h, ult){
   let nome = h.profiles?.name || 'Equipe';
   let av = h.profiles?.avatar_url ? `<img src="${escSafe(h.profiles.avatar_url)}" alt="">` : avatarHTML(nome,'',36);
-  // post automático "Da casa · Fulano": a foto é de um aluno de Catum, então o avatar e o nome são DELE (não de quem a conta publicou)
-  const dc = /^\s*(?:🏠\s*)?Da casa(?:\s*·\s*(.+))?\s*$/.exec(h.body || '');
+  // post automático "Da PD · Fulano": a foto é de um aluno de Catum, então o avatar e o nome são DELE (não de quem a conta publicou)
+  const dc = /^\s*(?:🏠\s*)?Da PD(?:\s*·\s*(.+))?\s*$/.exec(h.body || '');
   if (dc){
     const q = String(dc[1] || '').trim(), qn = q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const id = ESC_IDS.find(i => i === qn || String(escChar(i)?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase() === qn);
     if (id){ nome = escChar(id)?.name || q;
       av = `<img src="${escSafe(escFoto(id,'avatar'))}" alt="" onclick="escPerfil('${id}')" style="cursor:pointer">`; }
-    else { nome = q || 'Da casa'; av = `<img src="assets/logo-pontodot-bolinha.svg" alt="">`; }
+    else { nome = q || 'Da PD'; av = `<img src="assets/logo-pontodot-bolinha.svg" alt="">`; }
   }
   const eu = typeof myLikes !== 'undefined' && myLikes.has(h.id);
   return `<article class="esc-post esc-humano ${ult?'esc-ultimo':''}">
@@ -3606,9 +3606,9 @@ function renderEscola(){
     document.getElementById('esc-cursos').innerHTML = dest.map(c => `<button class="esc-curso" onclick="escCurso('${c.id}')"><b>${escSafe(c.titulo)}</b><small>${escSafe(c.area)} · ${c.semanas} semanas</small></button>`).join('')
       + `<button class="esc-link" onclick="escTodosCursos()">Ver todos os ${ESC_CURSOS.length} cursos…</button>`; }
   // mural
-  const lista0 = escPosts().concat((posts||[]).filter(h=>!/^Da casa/.test(h.body||'')).map(h=>({humano:true,h,data:String(h.created_at||'')})));
-  // ordem: gente de verdade primeiro; depois as histórias da semana em Catum (sempre tem algo acontecendo); por último as fotos soltas "Da casa"
-  const escOrd = p => !p.humano ? 1 : (/^\s*(?:🏠\s*)?Da casa/.test(p.h.body || '') ? 2 : 0);
+  const lista0 = escPosts().concat((posts||[]).filter(h=>!/^Da PD/.test(h.body||'')).map(h=>({humano:true,h,data:String(h.created_at||'')})));
+  // ordem: gente de verdade primeiro; depois as histórias da semana em Catum (sempre tem algo acontecendo); por último as fotos soltas "Da PD"
+  const escOrd = p => !p.humano ? 1 : (/^\s*(?:🏠\s*)?Da PD/.test(p.h.body || '') ? 2 : 0);
   lista0.sort((a,b)=> escOrd(a)-escOrd(b) || (a.humano && b.humano ? String(b.data||'').localeCompare(String(a.data||'')) : 0));
   // peso: o mural mostra só 3 publicações; o resto (e as fotos) só carrega quando a pessoa pede "Ver mais"
   const lista = lista0.slice(0, ESC_VER), resto = lista0.length - lista.length;
@@ -3625,7 +3625,7 @@ function renderEscola(){
           const nCur = conv.total + cu.length;
           return `<div class="esc-curt"><button class="esc-cora ${eu?'on':''}" onclick="escCurtir('${escSafe(k)}')" aria-label="Curtir">${eu?'♥':'♡'}</button> ${nCur} curtidas · ${escSafe(escNomes(conv.curt.slice(0,2)).join(', '))}</div>
           <div class="esc-coms">${conv.coms.map(x => `<div class="${x.resposta?'resp':''}">${escNome(x.id, escSafe(x.nome))} ${escSafe(x.texto)} <small>${escSafe(x.quando)}</small></div>`).join('')}
-          ${reais.map(x => `<div class="real"><b>${escSafe(x.autor||'Alguém da casa')}</b> ${escSafe(x.texto)} <small>${escSafe(escQuando(x.criado_em))}</small>${x.user_id===profile.id?` <button class="esc-x" onclick="escApagarCom('${x.id}','${escSafe(k)}')" aria-label="Apagar">✕</button>`:''}</div>`).join('')}</div>
+          ${reais.map(x => `<div class="real"><b>${escSafe(x.autor||'Alguém da PD')}</b> ${escSafe(x.texto)} <small>${escSafe(escQuando(x.criado_em))}</small>${x.user_id===profile.id?` <button class="esc-x" onclick="escApagarCom('${x.id}','${escSafe(k)}')" aria-label="Apagar">✕</button>`:''}</div>`).join('')}</div>
           <form class="esc-comenta" onsubmit="escComentar('${escSafe(k)}',event)"><input data-ck="${escSafe(k)}" maxlength="600" placeholder="Comente algo…" autocomplete="off"><button>Enviar</button></form>`; })()}
       </div></article>`;
   }).join('') + (resto > 0
@@ -3954,7 +3954,7 @@ const ESC_CURSOS = [
   // Conectores
   { id:'gigi', quem:'gigi', titulo:'Alinhar expectativas', area:'Atendimento', semanas:4, resumo:'Criar espaço para cada participante falar e chegar a um combinado que todos entendem.' },
   { id:'raku', quem:'raku', titulo:'Feedback e acordos com clareza', area:'Atendimento', semanas:4, resumo:'Pedir e dar retorno ao cliente com cuidado e sem ambiguidade.' },
-  { id:'tumi', quem:'tumi', titulo:'Conexões úteis entre pessoas e ideias', area:'Rede', semanas:4, resumo:'Descobrir quem, dentro e fora da casa, resolve cada necessidade.' },
+  { id:'tumi', quem:'tumi', titulo:'Conexões úteis entre pessoas e ideias', area:'Rede', semanas:4, resumo:'Descobrir quem, dentro e fora da PD, resolve cada necessidade.' },
   { id:'muru', quem:'muru', titulo:'Acompanhar no ritmo de cada um', area:'Acompanhamento', semanas:4, resumo:'Lembrar e cobrar com presença discreta, respeitando o ritmo da pessoa.' }
 ];
 async function escMediaRodadas(desdeISO){
@@ -5638,7 +5638,7 @@ async function renderAdmin(){
   const admAtivos = (users||[]).filter(u=>u.active!==false&&!ADM_OCULTOS.has(u.id));
   const admConta = k => admAtivos.filter(u => k === 'todos' || admTipoDe(u) === k).length + admQ.pessoas.filter(i => !i.perfil_id && (k === 'todos' || (i.tipo === 'catum' ? 'catum' : 'conectadas') === k)).length;
   const admAbas = `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">${[['todos','Todos'],['humanos','Humanos'],['catum','IAs de Catum'],['conectadas','IAs conectadas']].map(([k, r]) => `<button class="btn ${window.ADM_EQ_ABA === k ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="window.ADM_EQ_ABA='${k}';admPintaEquipe()">${r} · ${admConta(k)}</button>`).join('')}</div>`;
-  const admTec = '';   // o que não é gente (maestro, GPT, conexões internas) mora no painel Inteligências da casa, não aqui
+  const admTec = '';   // o que não é gente (maestro, GPT, conexões internas) mora no painel Inteligências de Catum, não aqui
   document.getElementById('admin-users').innerHTML=admAbas+admAtivos.filter(u=>admNaAba(admTipoDe(u))).map(u=>{
     const roleBadge=u.role==='admin'?'#dc2626':u.role==='team'?'#2563eb':'#64748b';
     const roleLabel=u.role==='admin'?'Admin':u.role==='team'?'Equipe':'Cliente';
@@ -5647,7 +5647,7 @@ async function renderAdmin(){
   }).join('') + admIAs + admTec + (admQErro ? `<div style="grid-column:1/-1;font-size:11.5px;color:#dc2626">Não consegui carregar as IAs da equipe: ${escSafe(admQErro)}</div>` : '');
   };
   window.admPintaEquipe();
-  try { renderIAsCasa(); } catch (e) {}   // o painel Inteligências da casa é redesenhado uma vez por carga, não a cada troca de aba
+  try { renderIAsCasa(); } catch (e) {}   // o painel Inteligências de Catum é redesenhado uma vez por carga, não a cada troca de aba
   document.getElementById('admin-clients-paused').innerHTML=pausedClients.length?pausedClients.map(c=>`<div class="entity-card" style="opacity:0.65"><div class="entity-card-logo" style="background:${c.color||'#64748b'}">${c.name.substring(0,2).toUpperCase()}</div><div><div class="entity-card-name">${escSafe(c.name)}</div><div class="entity-card-meta">Encerrado</div></div><div style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm" onclick="reactivateClient('${c.id}')">Reativar</button><button class="btn btn-danger btn-sm" onclick="excluirClienteAbrir('${c.id}')">Excluir</button></div></div>`).join(''):'<div class="empty-state"><div class="empty-state-text">Nenhum encerrado</div></div>';
   document.getElementById('admin-users-paused').innerHTML=(users||[]).filter(u=>u.active===false&&!ADM_OCULTOS.has(u.id)).map(u=>`<div class="entity-card" style="opacity:0.65"><div>${avatarHTML(u.name,'',44)}</div><div><div class="entity-card-name">${escSafe(u.name)}</div><div class="entity-card-meta">${escSafe(u.email)}</div></div>${profile.role==='admin'&&u.id!==profile.id?`<div style="display:flex;gap:10px;align-items:center">${acessoToggle(u.id,false)}<button class="btn btn-danger btn-sm" onclick="openDeleteUserModal('${u.id}','${String(u.name).replace(/'/g,'')}','${u.team_key}')">Excluir</button></div>`:''}</div>`).join('')||'<div class="empty-state"><div class="empty-state-text">Nenhum inativo</div></div>';
   renderRedesSociais();
@@ -6028,7 +6028,7 @@ function svgPieChart(dados, tamanho){
 // ================================================================
 
 // BI: "briefing não é atraso". As visões do banco (v_bi_*) não sabiam disso;
-// aqui o painel limpa o que elas devolvem com a regra da casa:
+// aqui o painel limpa o que elas devolvem com a regra da PD:
 // atrasada = tem prazo vencido e NÃO está em BRIEFING nem ENTREGUE.
 function biTaskAtrasada(t){
   if (!t || t.status === 'BRIEFING' || t.status === 'ENTREGUE') return false;
@@ -8029,18 +8029,18 @@ function pdCofreAbrir(servico, escopo){
     <div class="cfF" style="max-width:600px;margin:0 auto;background:#fff;color:#15161A;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden;font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif">
     <div class="cfH" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E4E3DE;background:#fff">
       <button id="cf-v" title="Voltar" style="width:36px;height:36px;border:1px solid #D9D8D2;border-radius:10px;background:#fff;cursor:pointer;font-size:18px;color:#15161A">‹</button>
-      <b style="font-size:16px">Cofre — ${servico==='wordpress'?'WordPress do cliente':servico==='wix'?(casa?'Wix da casa — a chave vale p/ todos os sites':'Wix do cliente (ID do site)'):servico==='hostgator'?'HostGator (cPanel) '+(casa?'da casa — vale p/ todos os sites':'do cliente')+'':servico==='apollo'?'Fornecedor de contatos B2B (Apollo) — chave da casa':esc(servico)}</b></div>
+      <b style="font-size:16px">Cofre — ${servico==='wordpress'?'WordPress do cliente':servico==='wix'?(casa?'Wix da PD — a chave vale p/ todos os sites':'Wix do cliente (ID do site)'):servico==='hostgator'?'HostGator (cPanel) '+(casa?'da PD — vale p/ todos os sites':'do cliente')+'':servico==='apollo'?'Fornecedor de contatos B2B (Apollo) — chave da PD':esc(servico)}</b></div>
     <div style="padding:18px 20px 22px">
     <div style="font-size:13px;color:#6B6D75;line-height:1.55;margin-bottom:16px">A chave vai direto pro cofre do servidor. Ninguém — nem admin — lê depois.
       ${servico==='wordpress' ? 'No WP do cliente: Usuários → Perfil → <b>Senhas de aplicativo</b> → crie uma chamada "pontodot" e cole aqui.' : ''}
       ${servico==='hostgator' ? 'No cPanel: <b>Segurança → Gerenciar tokens de API</b> → criar "pontodot" (sem validade). Usuário = o usuário do cPanel; servidor = o endereço que aparece ao entrar no cPanel (ex.: br123.hostgator.com.br); chave = o token. Com ele a PD instala o plugin de SEO e mexe em robots.txt/.htaccess sozinha.' : ''}
       ${servico==='apollo' ? 'Em app.apollo.io: Settings → Integrations → API → criar chave. Cole só a chave (usuário pode ficar vazio). A Tumi usa para achar contatos profissionais licenciados e jogar no funil de pessoas.' : ''}
       ${servico==='wix' && casa ? 'Uma vez só: chave em manage.wix.com/account/api-keys (permissões de todos os sites, blog e SEO). Usuário = o <b>ID da conta</b> Wix. Depois, em cada cliente, só o ID do site.' : ''}
-      ${servico==='wix' && !casa ? 'Só o <b>ID do site</b> (trecho longo da URL do painel). A chave vem da casa; cole uma aqui só se este site for de outra conta Wix.' : ''}
+      ${servico==='wix' && !casa ? 'Só o <b>ID do site</b> (trecho longo da URL do painel). A chave vem da PD; cole uma aqui só se este site for de outra conta Wix.' : ''}
       ${false ? 'Chave: manage.wix.com/account/api-keys → gerar chave "pontodot". O <b>ID do site</b> é o trecho longo da URL do painel (manage.wix.com/dashboard/<b>ID</b>/home). A mesma chave serve para vários sites da conta; o ID muda por site.' : ''}</div></div>
     <input id="cf-user" placeholder="${servico==='wix'?(casa?'ID da conta Wix':'ID do site (da URL do painel Wix)'):servico==='hostgator'?'usuário do cPanel':'usuário (ex.: pontodot)'}" style="width:100%;height:40px;margin-bottom:10px;border:1px solid #D9D8D2;border-radius:10px;padding:0 12px;background:#fff;color:#15161A;font:14px -apple-system,Helvetica,Arial,sans-serif">
     ${servico==='hostgator' ? '<input id="cf-host" placeholder="servidor do cPanel (ex.: br123.hostgator.com.br)" style="width:100%;height:40px;margin-bottom:10px;border:1px solid #D9D8D2;border-radius:10px;padding:0 12px;background:#fff;color:#15161A;font:14px -apple-system,Helvetica,Arial,sans-serif">' : ''}
-    <input id="cf-pass" type="password" placeholder="${servico==='wix'?(casa?'chave de API do Wix':'chave própria (vazio = usa a da casa)'):servico==='hostgator'?'token da API do cPanel':'senha de aplicativo'}" autocomplete="new-password" style="width:100%;height:40px;margin-bottom:10px;border:1px solid #D9D8D2;border-radius:10px;padding:0 12px;background:#fff;color:#15161A;font:14px -apple-system,Helvetica,Arial,sans-serif">
+    <input id="cf-pass" type="password" placeholder="${servico==='wix'?(casa?'chave de API do Wix':'chave própria (vazio = usa a da PD)'):servico==='hostgator'?'token da API do cPanel':'senha de aplicativo'}" autocomplete="new-password" style="width:100%;height:40px;margin-bottom:10px;border:1px solid #D9D8D2;border-radius:10px;padding:0 12px;background:#fff;color:#15161A;font:14px -apple-system,Helvetica,Arial,sans-serif">
     <button class="btn btn-primary" style="width:100%;height:42px;margin-top:6px" id="cf-ok">Guardar no cofre</button></div></div>`;
   document.body.appendChild(ov);
   const cfFecha = () => { ov.remove(); document.removeEventListener('keydown', cfEsc); };
@@ -8048,7 +8048,7 @@ function pdCofreAbrir(servico, escopo){
   ov.querySelector('#cf-v').onclick = cfFecha;
   ov.querySelector('#cf-ok').onclick = async () => {
     let seg = ov.querySelector('#cf-pass').value.trim();
-    if (!seg && servico === 'wix' && !casa) seg = '@casa';   // cliente sem chave própria: usa a da casa
+    if (!seg && servico === 'wix' && !casa) seg = '@casa';   // cliente sem chave própria: usa a da PD
     if (!seg) { showToast('Cola a senha primeiro.', 'warn'); return; }
     try {
       await sdFetch('/pd-cofre.php', { acao:'guardar', client_id: casa ? 'casa' : currentClientId, servico,
@@ -8191,7 +8191,7 @@ async function mcDriveRender(){const box=document.getElementById('mc-drive');if(
   box.innerHTML=`<div style="font-size:12.5px;line-height:1.5"><b>Pasta do cliente no Drive</b><br>${c.drive_url?`<a href="${saudeEsc(c.drive_url)}" target="_blank" rel="noopener">${saudeEsc(c.drive_url)}</a>`:'<span style="color:#dc2626">ainda não ligada</span>'}</div>
     <div style="font-size:11px;color:var(--text3);margin:4px 0 10px">Dentro dela a PD cria sozinha: <b>MÍDIA</b> (galeria do cliente, uploads em lote), <b>ESTÚDIO</b> (peças e recortes), <b>OFICINA</b> (vídeos, PDFs, apresentações), ENTRADA e SAÍDA das tarefas.</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="mc-drive-url" placeholder="cole o link de uma pasta do Drive para ligar" style="flex:1;min-width:220px;height:34px"><button class="btn btn-secondary btn-sm" onclick="mcDriveLigar(true)">Ligar esta pasta</button>${mestre?`<button class="btn btn-primary btn-sm" onclick="mcDriveLigar(false)">Criar na pasta mestre</button>`:''}</div>
-    ${mestre?'':'<div style="font-size:11.5px;color:#b45309;margin-top:6px">Sem pasta mestre dos clientes: o admin define em Painel › Drive da casa. Até lá, cole o link da pasta deste cliente acima.</div>'}
+    ${mestre?'':'<div style="font-size:11.5px;color:#b45309;margin-top:6px">Sem pasta mestre dos clientes: o admin define em Painel › Drive da PD. Até lá, cole o link da pasta deste cliente acima.</div>'}
     <h4 style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:16px 0 6px">Links de conteúdo habilitados</h4>
     ${links.map(l=>`<div style="font-size:12.5px;display:flex;gap:8px;align-items:center;padding:3px 0"><a href="${saudeEsc(l.url)}" target="_blank" rel="noopener" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${saudeEsc(l.nome||l.url)}</a><span style="color:var(--text3);font-size:11px">${saudeEsc(ACERVO_CAT[l.categoria]||l.categoria||'')}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text3)">Nenhum ainda (bancos de fotos, elementos, vídeos, marca…).</div>'}
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:14px;background:var(--surface2);border-radius:10px">
@@ -11380,7 +11380,7 @@ async function admAbrirCartao(uid, tipoIA, idIA){   // cartão de Equipe & usuá
   catch (e) { showToast('Não consegui abrir: ' + (e && e.message || e), 'error'); console.error('admAbrirCartao', e); }
 }
 // ---- FICHA DA IA (Administração › Equipe & usuários): cada cartão de IA abre aqui. Papéis, cursos, Horas de Catum, estado. ----
-const ADM_PAPEIS_IA = { professora:'Professora', gestora_professoras:'Gestora da Escola', chefe:'Chefe de IAs' };   // 'interna' não é papel de gente: é o interruptor "motor da casa", tratado à parte
+const ADM_PAPEIS_IA = { professora:'Professora', gestora_professoras:'Gestora da Escola', chefe:'Chefe de IAs' };   // 'interna' não é papel de gente: é o interruptor "motor da PD", tratado à parte
 let IA_FICHA = null;
 async function iaFichaApi(corpo){ return saudePost('/pd-chaves.php', corpo); }
 function iaFichaData(d){ return d ? new Date(d).toLocaleDateString('pt-BR') + ' ' + new Date(d).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : 'nunca'; }
@@ -11401,7 +11401,7 @@ function iaFichaPintar(){
       <div id="ia-ficha-av" style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--surface2);display:grid;place-items:center;font-weight:700">${f.avatar_url ? `<img src="${E(f.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : (f.personagem ? `<img src="/icone-ia.php?p=${encodeURIComponent(f.personagem)}&s=128" alt="" style="width:100%;height:100%;object-fit:cover">` : E(String(f.nome || '?').slice(0, 2).toUpperCase()))}</div>
       <div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text3)">${E(f.rotulo)}${f.titulo ? ' · ' + E(f.titulo) : ''}</div>
         ${pidAv ? `<input type="file" id="ia-ficha-av-file" accept="image/*" style="display:none" onchange="iaFichaAvatar(this)"><button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="document.getElementById('ia-ficha-av-file').click()">${f.tipo === 'conectada' ? 'Subir uma imagem' : 'Trocar avatar'}</button>` : `<div style="font-size:11px;color:var(--text3);margin-top:4px">O avatar pode ser trocado assim que o perfil dela existir (SQL v203).</div>`}</div></div>`;
-  // SÓ IA EXTERNA (conectada): além de subir imagem, escolhe um avatar da coleção da casa. Catuns e humanos não têm esse seletor.
+  // SÓ IA EXTERNA (conectada): além de subir imagem, escolhe um avatar da coleção da PD. Catuns e humanos não têm esse seletor.
   if (f.tipo === 'conectada' && pidAv) h += `<div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:10px 0 6px">Escolher um avatar</div><div id="ia-ficha-avs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--text3);grid-column:1/-1">Carregando…</span></div>`;
   if (f.tipo === 'catum') {
     h += (f.descricao ? `<div style="font-size:13px;line-height:1.55;margin:6px 0">${E(f.descricao)}</div>` : '')
@@ -11416,17 +11416,17 @@ function iaFichaPintar(){
   } else {
     const eq = f.lado === 'equipe';
     h += sec('Conexão') + lin('Conectada por', E(f.dona)) + lin('Nível de acesso', E(f.nivel)) + lin('Criada em', iaFichaData(f.criada_em)) + lin('Último uso', iaFichaData(f.ultimo_uso) + ' · ' + f.usos + ' chamadas')
-      + ('termo_aceito_em' in f ? lin('Termo da casa', f.termo_aceito_em ? 'aceito em ' + iaFichaData(f.termo_aceito_em) : 'ainda não aceitou') : '')
+      + ('termo_aceito_em' in f ? lin('Termo de Catum', f.termo_aceito_em ? 'aceito em ' + iaFichaData(f.termo_aceito_em) : 'ainda não aceitou') : '')
       + (f.pendentes ? lin('Avisos sem resposta', f.pendentes.length ? f.pendentes.map(p => E((p.tarefa ? p.tarefa + ' ' : '') + (p.titulo || ''))).join('<br>') : 'nenhum') : '');
     if (eq) {
-      h += sec('O que ela é') + (f.tem_papeis ? `<div>${bt('Gente: trabalha na equipe', "iaFichaInterna(false)", !f.motor)}${bt('Motor da casa: não é gente', "iaFichaInterna(true)", !!f.motor)}</div><div style="font-size:11.5px;color:var(--text3)">Gente aparece na Equipe, recebe tarefa e conversa. Motor da casa é ferramenta por baixo (um GPT de transporte, um serviço de voz): fica só no painel Inteligências da casa.</div>` : '')
-        + sec('Papéis na casa') + (f.tem_papeis ? `<div>${Object.keys(ADM_PAPEIS_IA).map(k => bt(ADM_PAPEIS_IA[k], `iaFichaPapel('${k}')`, f.papeis.includes(k))).join('')}</div><div style="font-size:11.5px;color:var(--text3)">Professora corrige aulas e cria cursos. Gestora também matricula as IAs. Chefe distribui trabalho às IAs da casa. Vale na próxima sessão dela.</div>` : '<div style="font-size:12px;color:#dc2626">Rode o SQL v202 para ligar os papéis.</div>')
+      h += sec('O que ela é') + (f.tem_papeis ? `<div>${bt('Gente: trabalha na equipe', "iaFichaInterna(false)", !f.motor)}${bt('Motor da PD: não é gente', "iaFichaInterna(true)", !!f.motor)}</div><div style="font-size:11.5px;color:var(--text3)">Gente aparece na Equipe, recebe tarefa e conversa. Motor da PD é ferramenta por baixo (um GPT de transporte, um serviço de voz): fica só no painel Inteligências de Catum.</div>` : '')
+        + sec('Papéis na PD') + (f.tem_papeis ? `<div>${Object.keys(ADM_PAPEIS_IA).map(k => bt(ADM_PAPEIS_IA[k], `iaFichaPapel('${k}')`, f.papeis.includes(k))).join('')}</div><div style="font-size:11.5px;color:var(--text3)">Professora corrige aulas e cria cursos. Gestora também matricula as IAs. Chefe distribui trabalho às IAs de Catum. Vale na próxima sessão dela.</div>` : '<div style="font-size:12px;color:#dc2626">Rode o SQL v202 para ligar os papéis.</div>')
         + sec('Pessoa da equipe') + (f.tem_pessoa ? (f.na_equipe
             ? lin('Estado', `na equipe · responsável <b>${E(f.chave_resp || '')}</b> · papel ${E(f.papel_casa === 'admin' ? 'Admin' : 'Equipe')}`) + `<div style="margin-top:8px">${bt('Abrir o perfil dela (funções e permissões)', `closeModal('modal-ia-ficha');openUserProfile('${E(f.perfil_id)}')`)}${bt('Tirar da equipe', 'iaFichaPessoa(false)')}</div>`
             : `<div style="font-size:12.5px;margin:6px 0">Ainda não é pessoa da equipe: não recebe tarefa nem conversa pelo chat.</div>${bt('Colocar na equipe', 'iaFichaPessoa(true)', true)}`)
           : '<div style="font-size:12px;color:#dc2626">Rode o SQL v203 para colocar IAs na equipe.</div>')
-        + (f.cobertura ? sec('Avisos que ela recebe') + `<div>${bt('Só os da pessoa dela', "iaFichaCobertura('pessoa')", f.cobertura !== 'casa')}${bt('Os da casa toda', "iaFichaCobertura('casa')", f.cobertura === 'casa')}</div>` : '');
-    } else h += `<div style="font-size:12px;color:var(--text3);margin-top:12px">IA de cliente enxerga só o que é do cliente dela e não recebe papel dentro da casa.</div>`;
+        + (f.cobertura ? sec('Avisos que ela recebe') + `<div>${bt('Só os da pessoa dela', "iaFichaCobertura('pessoa')", f.cobertura !== 'casa')}${bt('Os da PD toda', "iaFichaCobertura('casa')", f.cobertura === 'casa')}</div>` : '');
+    } else h += `<div style="font-size:12px;color:var(--text3);margin-top:12px">IA de cliente enxerga só o que é do cliente dela e não recebe papel dentro da PD.</div>`;
   }
   document.getElementById('ia-ficha-corpo').innerHTML = h; iaFichaAvsPinta();
 }
@@ -11457,7 +11457,7 @@ function iaFichaAvatar(input){   // escolhe a imagem, recorta em círculo, o ser
     } catch (e) { showToast('Não consegui trocar o avatar: ' + (e.message || e), 'error'); }
   });
 }
-async function iaFichaInterna(sim){ const f = IA_FICHA, s = new Set(f.papeis); s.delete('interna'); s.delete('gente'); s.add(sim ? 'interna' : 'gente'); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast(sim ? 'Virou motor da casa: saiu da Equipe.' : 'Voltou a ser gente da equipe.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
+async function iaFichaInterna(sim){ const f = IA_FICHA, s = new Set(f.papeis); s.delete('interna'); s.delete('gente'); s.add(sim ? 'interna' : 'gente'); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast(sim ? 'Virou motor da PD: saiu da Equipe.' : 'Voltou a ser gente da equipe.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPessoa(ligar){ try { const r = await iaFichaApi({ acao:'pessoa', id:IA_FICHA.chave_id, ligar }); showToast(ligar ? 'Agora ela é da equipe' + (r.chave ? ' (responsável ' + r.chave + ').' : '.') : 'Saiu da equipe. O histórico ficou.'); await iaFichaRefaz(); try { await loadTeamMembers(); } catch (e) {} } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaCobertura(c){ try { await iaFichaApi({ acao:'cobertura', id:IA_FICHA.chave_id, cobertura:c }); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaMatricular(){ const s = document.getElementById('ia-ficha-curso'); if (!s || !s.value) return; try { const j = await iaFichaApi({ acao:'ia_matricular', id:IA_FICHA.dona_id, curso:s.value }); IA_FICHA = j.ficha; iaFichaPintar(); showToast('Matriculada.'); } catch (e) { showToast(e.message, 'warn'); } }
@@ -11515,7 +11515,7 @@ async function saudeFaxinaLiberar(pasta, n){
 }
 function saudeEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const SAUDE_CRONS = {
-  'pd-worker':             { nome:'Relógio da casa (Zap, esteiras, cópias)', cada:5,    tolera:15 },
+  'pd-worker':             { nome:'Relógio da PD (Zap, esteiras, cópias)', cada:5,    tolera:15 },
   'social-publish-worker': { nome:'Publicador das redes',                     cada:5,    tolera:20 },
   'lembretes':             { nome:'Lembretes (de hora em hora)',              cada:60,   tolera:150 },
   'lembrete-prazo':        { nome:'Aviso de prazo (1x por dia)',              cada:1440, tolera:1560 },
@@ -12357,7 +12357,7 @@ const IP_TIPOS = [
   { id:'legenda',   nome:'Legenda e voz de Instagram',   desc:'Legendas, ganchos e tom de voz do cliente.',            rodadas:3, custo:0.05, min:3, max:12 },
   { id:'roteiro',   nome:'Roteiro de reel e carrossel',  desc:'Roteiro, texto de tela e sequência de slides.',          rodadas:3, custo:0.08, min:3, max:10 },
   { id:'email',     nome:'E-mail marketing',             desc:'Assunto, corpo e chamada para ação.',                    rodadas:3, custo:0.08, min:3, max:10 },
-  { id:'ata',       nome:'Ata de reunião',               desc:'Ata no modelo da casa a partir da transcrição.',         rodadas:2, custo:0.10, min:3, max:10 },
+  { id:'ata',       nome:'Ata de reunião',               desc:'Ata no modelo da PD a partir da transcrição.',         rodadas:2, custo:0.10, min:3, max:10 },
   { id:'briefing',  nome:'Leitura de briefing e plano',  desc:'Briefing grande vira plano de peças e tarefas.',         rodadas:3, custo:0.15, min:2, max:8  },
   { id:'campanha',  nome:'Leitura de campanha',          desc:'Números da Meta viram apontamentos estratégicos.',       rodadas:3, custo:0.18, min:2, max:6  },
   { id:'lp',        nome:'Estrutura de landing page',    desc:'Seções, copy e prova social de uma LP.',                 rodadas:4, custo:0.20, min:2, max:8  },
@@ -12593,7 +12593,7 @@ async function renderDriveCasa(){const box=document.getElementById('drive-casa-b
   let st={};try{const {data}=await sb.from('app_settings').select('drive_clientes_id,drive_fontes_id').eq('id',1).maybeSingle();st=data||{};}catch(e){}
   const link=id=>id?`<a href="https://drive.google.com/drive/folders/${saudeEsc(id)}" target="_blank" rel="noopener">abrir ↗</a>`:'<span style="color:#dc2626">não definida</span>';
   box.innerHTML=`<div><b>Pasta mestre dos clientes</b> · ${link(st.drive_clientes_id)}</div><div style="display:flex;gap:6px"><input id="dc-clientes" placeholder="cole o link da pasta mestre" style="flex:1;height:32px" value="${st.drive_clientes_id?'https://drive.google.com/drive/folders/'+saudeEsc(st.drive_clientes_id):''}"><button class="btn btn-secondary btn-sm" onclick="driveCasaSalvar('drive_clientes_id','dc-clientes')">Salvar</button></div>
-    <div style="margin-top:6px"><b>Fontes da casa</b> · ${link(st.drive_fontes_id||'186AScxaZHJqIdAuOQLjH7hVeusoC5kBB')}</div><div style="display:flex;gap:6px"><input id="dc-fontes" placeholder="link da pasta de fontes" style="flex:1;height:32px" value="${st.drive_fontes_id?'https://drive.google.com/drive/folders/'+saudeEsc(st.drive_fontes_id):''}"><button class="btn btn-secondary btn-sm" onclick="driveCasaSalvar('drive_fontes_id','dc-fontes')">Salvar</button></div>
+    <div style="margin-top:6px"><b>Fontes da PD</b> · ${link(st.drive_fontes_id||'186AScxaZHJqIdAuOQLjH7hVeusoC5kBB')}</div><div style="display:flex;gap:6px"><input id="dc-fontes" placeholder="link da pasta de fontes" style="flex:1;height:32px" value="${st.drive_fontes_id?'https://drive.google.com/drive/folders/'+saudeEsc(st.drive_fontes_id):''}"><button class="btn btn-secondary btn-sm" onclick="driveCasaSalvar('drive_fontes_id','dc-fontes')">Salvar</button></div>
     <div style="font-size:10.5px;color:var(--text3)">A conta do Drive que a PD usa (a ponte) precisa ter acesso a essas pastas.</div>`;}
 async function driveCasaSalvar(campo,inputId){const v=(document.getElementById(inputId)||{}).value||'';const m=v.match(/folders\/([\w-]+)/);const id=m?m[1]:v.trim();
   const {error}=await sb.from('app_settings').update({[campo]:id||null}).eq('id',1);if(error){showToast('Não consegui salvar: '+error.message+(/column/.test(error.message)?' — rode o SQL v119.':''),'error');return;}showToast('Salvo.');renderDriveCasa();}

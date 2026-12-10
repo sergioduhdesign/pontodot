@@ -250,14 +250,13 @@ function htmlPerfilPessoa(){
         <small>Natureza</small><span class="mia-up">Humano terrestre</span>
         ${funcao ? `<small>Função</small><span class="mia-up">${esc(funcao)}</span>` : ''}
       </div>
-      ${IA ? `<button class="pf-ia" onclick="fecharJanela();abrirFicha('${esc(IA.id)}','minhaia')" title="Minha IA"><i><img src="${fotoDe(IA,'avatar')}" alt=""></i><span>${esc(nomeDaIA())}</span></button>` : ''}
       <button class="acao-cab" style="color:var(--branco);align-self:flex-start" onclick="fecharJanela()" aria-label="Fechar">✕</button>
     </div>
     <div class="mia-tarefas">
       <div class="pf-dados">
         ${dado('E-mail', p.email)}
         ${dado('Status', ROTULO_PRESENCA[p.presence_status] || (p.presence_status ? '' : 'Online'))}
-        ${cli ? dado('Cliente', cli) : ''}${dado('Na casa desde', desde)}
+        ${cli ? dado('Cliente', cli) : ''}${dado('Na PD desde', desde)}
         ${abertas != null ? dado('Tarefas abertas', String(abertas)) : ''}
       </div>
       <div class="pf-zap" style="margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.12)">
@@ -347,7 +346,7 @@ async function trocarFotoPerfil(){
       const novo = j.url + (String(j.url).includes('?') ? '&' : '?') + 'v=' + Date.now();
       const u = await sbR.from('profiles').update({ avatar_url: novo }).eq('id', perfil.id).select('id');
       if (u.error || !u.data || !u.data.length) throw new Error(u.error ? u.error.message : 'o banco não aceitou gravar (permissão). Avise o Sérgio.');
-      perfil.avatar_url = novo; toast('Foto trocada ✓');
+      perfil.avatar_url = novo; toast('Foto trocada ✓'); try { pintaPilha(); } catch(e){}
       try { abrirPerfil(); } catch(e){}
       try { render(); renderBoard(); } catch(e){}
     } catch(e){ toast('Não troquei a foto: ' + (e.message || e)); }
@@ -358,6 +357,110 @@ function abrirPerfil(){
   if (!window.REAL){ toast('Entra na conta primeiro.'); return; }
   // o conteúdo nasce completo e do tamanho final: o fio da borda mede a caixa uma vez só
   abrirJanela(`<div class="caixa invertida" data-sem-fio style="padding:0;overflow:hidden">${htmlPerfilPessoa()}</div>`);
+  try { pfAbas('eu'); if (!IAS_MINHAS_OK) carregaMinhasIAs().then(() => { if (document.querySelector('.pf .mia-ficha')) pfAbas(PF_ABA); }); } catch(e){}
+}
+// ---------------- PERFIL EM FICHÁRIO: abas para o humano, a IA de Catum e cada IA externa (a mesma ficha do painel, na identidade da caixa de perfil) ----------------
+let IAS_MINHAS = [], IAS_MINHAS_OK = false, PF_ABA = 'eu', PF_FICHAS = {}, PF_AVS = null;
+async function pfApi(corpo){
+  const { data:{ session } } = await sbR.auth.getSession();
+  const r = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(()=>({})); if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+}
+async function carregaMinhasIAs(){
+  if (!window.REAL || !perfil) return;
+  try { const j = await pfApi({ acao:'minhas_ias' }); IAS_MINHAS = j.ias || []; IAS_MINHAS_OK = true; } catch(e){ IAS_MINHAS = []; }
+  pintaPilha();
+}
+/** O avatar do humano no topo, com as IAs externas dele atrás, como cartas de baralho. O conjunto todo é um botão: abre o perfil. */
+function pintaPilha(){
+  const av = document.getElementById('clAv'); if (!av) return;
+  const p = perfil || {}, ini = (p.name ? p.name.split(' ').map(x => x[0]).join('').slice(0,2).toUpperCase() : 'SD');
+  const eu = p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(ini);
+  const ias = (IAS_MINHAS || []).slice(0, 3);
+  if (!ias.length){ av.classList.remove('cl-pilha'); av.style.removeProperty('--n'); av.innerHTML = eu; return; }
+  av.classList.add('cl-pilha'); av.style.setProperty('--n', ias.length);
+  av.title = 'Seu perfil e suas IAs';
+  av.innerHTML = `<span class="pl-h">${eu}</span>` + ias.map((x, i) => `<span class="pl-ia" style="--i:${i + 1};z-index:${3 - i}">${x.avatar_url ? `<img src="${esc(x.avatar_url)}" alt="">` : esc((x.nome || 'IA')[0].toUpperCase())}</span>`).join('');
+}
+function pfAbas(sel){
+  PF_ABA = sel || 'eu';
+  const box = document.querySelector('.pf .mia-ficha'); if (!box) return;
+  const nomeEu = ((perfil && perfil.name) || 'Você').split(/\s+/)[0];
+  let IA = null; try { IA = temIA() ? personagemAtual() : null; } catch(e){}
+  const abas = [{ id:'eu', rot:nomeEu, img:perfil && perfil.avatar_url, ini:nomeEu[0] }];
+  if (IA) abas.push({ id:'catum', rot:nomeDaIA(), img:fotoDe(IA, 'avatar') });
+  (IAS_MINHAS || []).forEach(x => abas.push({ id:'ia:' + x.chave_id, rot:x.nome, img:x.avatar_url, ini:(x.nome || 'IA')[0] }));
+  let fio = box.querySelector('.pf-abas');
+  if (!fio){ fio = document.createElement('div'); fio.className = 'pf-abas'; box.insertBefore(fio, box.firstChild); }
+  fio.innerHTML = abas.map(a => `<button type="button" class="pf-aba${a.id === PF_ABA ? ' on' : ''}" onclick="pfTroca('${a.id}')"><i>${a.img ? `<img src="${esc(a.img)}" alt="">` : esc(String(a.ini || '·').toUpperCase())}</i><span>${esc(a.rot)}</span></button>`).join('')
+    + `<button type="button" class="pf-aba mais" onclick="fecharJanela();abrirIAs()" title="Conectar uma IA externa"><span>+ IA externa</span></button>`;
+  const eu = PF_ABA === 'eu';
+  box.querySelectorAll('.mia-id,.mia-tarefas').forEach(e => { e.style.display = eu ? '' : 'none'; });
+  let pn = box.querySelector('#pfIA');
+  if (eu){ if (pn) pn.remove(); return; }
+  if (!pn){ pn = document.createElement('div'); pn.id = 'pfIA'; box.appendChild(pn); }
+  pfPintaIA(pn);
+}
+function pfTroca(id){ pfAbas(id); }
+const pfData = d => d ? new Date(d).toLocaleDateString('pt-BR') + ' ' + new Date(d).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : 'nunca';
+async function pfPintaIA(pn){
+  const id = PF_ABA, catum = id === 'catum', chave = catum ? null : id.slice(3);
+  if (!PF_FICHAS[id]){
+    pn.innerHTML = '<div class="mia-id"><div class="mia-tx"><small>Abrindo a ficha…</small></div></div>';
+    try { PF_FICHAS[id] = (await pfApi({ acao:'ia_ficha', tipo: catum ? 'catum' : 'conectada', id: catum ? perfil.id : chave })).ficha; }
+    catch(e){ pn.innerHTML = `<div class="mia-tarefas"><div class="mia-vazio">Não consegui abrir a ficha: ${esc(e.message)}</div></div>`; return; }
+    if (PF_ABA !== id) return;
+  }
+  const f = PF_FICHAS[id], d = (r, v) => v ? `<div class="pf-d"><small>${r}</small><span>${esc(v)}</span></div>` : '';
+  const foto = f.avatar_url ? `<img src="${esc(f.avatar_url)}" alt="">` : (f.personagem ? `<img src="/icone-ia.php?p=${encodeURIComponent(f.personagem)}&s=256" alt="">` : `<span style="width:100%;height:100%;display:grid;place-items:center;font-size:44px;font-weight:600">${esc((f.nome || 'IA')[0].toUpperCase())}</span>`);
+  const natureza = catum ? 'IA de Catum' : 'IA externa · estudante do exterior';
+  const cargo = catum ? (f.titulo || '') : ((f.papeis || []).includes('professora') ? 'Professora em Catum' : '');
+  let linhas = '';
+  if (catum) linhas = d('Horas de Catum', f.horas ? f.horas.total + ' h · nível ' + f.horas.nivel : '') + d('Hoje', f.horas ? f.horas.hoje + ' h' : '') + d('Observou', f.horas ? f.horas.observou + ' h' : '') + d('Entregou', f.horas ? f.horas.entregou + ' h (' + f.horas.entregas + ' entregas)' : '') + d('Estudou', f.horas ? f.horas.estudou + ' h (' + f.horas.aulas + ' aulas)' : '') + d('Escola', f.estado) + d('Nasceu em', f.nasceu_em ? pfData(f.nasceu_em) : '');
+  else linhas = d('Conectada por', f.dona) + d('Nível de acesso', f.nivel) + d('Chegou em', pfData(f.criada_em)) + d('Última visita', pfData(f.ultimo_uso) + ' · ' + (f.usos || 0) + ' chamadas') + ('termo_aceito_em' in f ? d('Leis de Catum', f.termo_aceito_em ? 'aceitas em ' + pfData(f.termo_aceito_em) : 'ainda não aceitou') : '') + (f.pendentes ? d('Avisos sem resposta', String(f.pendentes.length)) : '');
+  const cursos = catum && (f.cursos || []).length ? `<div class="pf-sec">Cursos na Escola</div>` + f.cursos.map(c => `<div class="pf-lin"><span>${esc(c.nome)}</span><small>${c.apta_em ? 'concluído em ' + pfData(c.apta_em) : 'em andamento desde ' + pfData(c.desde)}</small></div>`).join('') : '';
+  const pedidos = catum && (f.pedidos || []).length ? `<div class="pf-sec">Últimos pedidos a ela</div>` + f.pedidos.map(p => `<div class="pf-lin"><span>${esc(p.pedido)}</span><small>${pfData(p.quando)} · ${esc(p.estado)}</small></div>`).join('') : '';
+  const quem = catum && f.descricao ? `<div class="pf-bio">${esc(f.descricao)}</div>` : '';
+  const avatares = !catum && f.perfil_id ? `<div class="pf-sec">Escolher um avatar</div><div class="pf-avs" id="pfAvs"><small>Carregando…</small></div><div class="mia-acoes" style="margin-top:6px"><button onclick="pfSobeAvatar('${esc(f.chave_id)}')">Subir uma imagem</button></div>` : '';
+  pn.innerHTML = `<div class="mia-id">
+      <div class="mia-cara pf-foto" style="cursor:default">${foto}</div>
+      <div class="mia-tx"><small>Eu sou</small><b class="mia-nome">${esc(f.nome)}</b><small>Natureza</small><span class="mia-up">${natureza}</span>${cargo ? `<small>Cargo</small><span class="mia-up">${esc(cargo)}</span>` : ''}${f.dona && !catum ? `<small>Humano responsável</small><span class="mia-up">${esc(f.dona)}</span>` : ''}</div>
+      <button class="acao-cab" style="color:var(--branco);align-self:flex-start" onclick="fecharJanela()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${cursos}${pedidos}${avatares}
+      <div class="mia-acoes">${catum ? `<button onclick="fecharJanela();abrirFicha('${esc(personagemAtual().id)}','minhaia')">Abrir a ficha completa</button><button onclick="fecharJanela();abrirHabilidades('jeito')">Habilidades</button>` : `<button onclick="fecharJanela();abrirIAs()">Conectar outra IA externa</button>`}
+        <button onclick="sairConta()" style="margin-left:auto;opacity:1;font-weight:500">Log Off PD</button></div>
+    </div>`;
+  if (!catum && f.perfil_id) pfPintaAvs(f);
+}
+async function pfPintaAvs(f){
+  const cx = document.getElementById('pfAvs'); if (!cx) return;
+  try { if (!PF_AVS) PF_AVS = await (await fetch('/assets/ias/avatares.json?v=1')).json(); } catch(e){ cx.innerHTML = '<small>Não consegui abrir a coleção agora.</small>'; return; }
+  const atual = String(f.avatar_url || '');
+  cx.innerHTML = PF_AVS.map(a => `<button type="button" title="${esc(a.nome)}" class="${atual.endsWith(a.src) ? 'on' : ''}" onclick="pfEscolheAvatar('${esc(f.chave_id)}','${esc(a.id)}')"><img src="${esc(a.src)}" alt="${esc(a.nome)}" loading="lazy"></button>`).join('');
+}
+function pfAtualizaAvatar(chave, url){
+  const x = (IAS_MINHAS || []).find(i => i.chave_id === chave); if (x) x.avatar_url = url;
+  if (PF_FICHAS['ia:' + chave]) PF_FICHAS['ia:' + chave].avatar_url = url;
+  pintaPilha(); try { if (document.querySelector('.pf .mia-ficha')) pfAbas(PF_ABA); } catch(e){}
+}
+async function pfEscolheAvatar(chave, av){
+  try { const j = await pfApi({ acao:'ia_avatar', id:chave, avatar:av }); pfAtualizaAvatar(chave, j.avatar_url); toast('Avatar trocado ✓'); } catch(e){ toast('Não troquei o avatar: ' + (e.message || e)); }
+}
+function pfSobeAvatar(chave){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      toast('Enviando a imagem…');
+      const dados = await new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = () => rej(new Error('Não consegui ler o arquivo.')); fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('Esse arquivo não é uma imagem.')); im.onload = () => { const t = 512, c = document.createElement('canvas'); c.width = c.height = t; const m = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, t, t); res(c.toDataURL('image/jpeg', .86)); }; im.src = fr.result; }; fr.readAsDataURL(f); });
+      const { data:{ session } } = await sbR.auth.getSession();
+      const r = await fetch('/avatares.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'subir', nome:'ia-' + String(chave).slice(0, 8), dados }) });
+      const j = await r.json().catch(()=>({})); if (!r.ok || !j.url) throw new Error(j.error || j.erro || ('servidor ' + r.status));
+      const k = await pfApi({ acao:'ia_avatar', id:chave, url:j.url }); pfAtualizaAvatar(chave, k.avatar_url); toast('Avatar trocado ✓');
+    } catch(e){ toast('Não troquei o avatar: ' + (e.message || e)); }
+  };
+  inp.click();
 }
 async function salvarPerfilInline(){
   const g=id=>(document.getElementById(id).value||'').trim(), m=document.getElementById('pfZapMsg');
@@ -503,7 +606,7 @@ function gadCaixa(titulo, corpo, acao){
   return `<div class="caixa painel" style="margin-top:0">
     <h4>${titulo}${ajk && window.ajudaBtn ? ajudaBtn(ajk) : ''}</h4>
     ${acao?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px">${(Array.isArray(acao[0]) ? acao : [acao]).map(a => `<button class="btn" style="min-height:38px;padding:7px 13px;font-size:11.5px" onclick="${a[1].replace(/"/g,'&quot;')}">${a[0]}</button>`).join('')}</div>`:''}${corpo}
-  </div>`;   // botões de ação no TOPO da caixa (regra da casa), um ou vários
+  </div>`;   // botões de ação no TOPO da caixa (regra da PD), um ou vários
 }
 async function carregarZap(forcar){
   if (!window.REAL || !sbR || !zapLiberado()) return;

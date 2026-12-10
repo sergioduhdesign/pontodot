@@ -39,7 +39,7 @@ if (!hash_equals((string)SD_CRON_KEY, (string)($_GET['key'] ?? ''))) { http_resp
 @set_time_limit(280);
 require_once __DIR__ . '/pd-saude-lib.php'; pdBatimento('pd-worker');
 header('Content-Type: text/plain; charset=utf-8');
-echo "Pontodot — relógio da casa — " . date('c') . "\n" . str_repeat('-', 60) . "\n";
+echo "Pontodot — relógio da PD — " . date('c') . "\n" . str_repeat('-', 60) . "\n";
 
 function agoraSP() { return new DateTime('now', new DateTimeZone('America/Sao_Paulo')); }
 
@@ -286,7 +286,7 @@ function w_zap() {
 // =====================================================================
 function w_feed_casa() {
     if (!defined('PD_PASTA_PERSONAGENS') || PD_PASTA_PERSONAGENS === '' || !defined('SD_PONTE_URL') || !defined('SD_PONTE_KEY')) return 'sem pasta/ponte';
-    $u = sd_supabase('/rest/v1/posts?body=like.' . rawurlencode('🏠 Da casa%') . '&select=created_at&order=created_at.desc&limit=1');
+    $u = sd_supabase('/rest/v1/posts?body=like.' . rawurlencode('🏠 Da PD%') . '&select=created_at&order=created_at.desc&limit=1');
     if ($u['code'] >= 300) return 'erro posts';
     $ult = $u['body'][0]['created_at'] ?? null;
     if ($ult && (time() - strtotime($ult)) < 2 * 86400 - 600) return 'cedo';
@@ -315,7 +315,7 @@ function w_feed_casa() {
     $adm = sd_supabase('/rest/v1/profiles?role=eq.admin&active=eq.true&select=id&order=created_at.asc&limit=1');
     $uid = $adm['body'][0]['id'] ?? null; if (!$uid) return 'sem admin';
     $url = '/arte.php?i=' . $id . '&k=' . w_assina($id) . '&w=1200';
-    $r = sd_supabase('/rest/v1/posts', 'POST', ['user_id' => $uid, 'body' => '🏠 Da casa' . ($quem !== '' ? ' · ' . $quem : ''), 'image_url' => $url, 'pinned' => false]);
+    $r = sd_supabase('/rest/v1/posts', 'POST', ['user_id' => $uid, 'body' => '🏠 Da PD' . ($quem !== '' ? ' · ' . $quem : ''), 'image_url' => $url, 'pinned' => false]);
     return $r['code'] < 300 ? 'publicado' : 'erro ' . $r['code'];
 }
 
@@ -328,7 +328,7 @@ function w_alunos() {
     $chars = []; foreach ((array)($u['characters'] ?? []) as $c) if (!empty($c['id'])) $chars[$c['id']] = $c;
     if (!$chars) return 'sem universo';
     $desde = gmdate('c', time() - 7 * 86400);
-    $p = sd_supabase('/rest/v1/posts?created_at=gte.' . rawurlencode($desde) . '&body=not.like.' . rawurlencode('🏠 Da casa%') . '&select=id,body,created_at&order=created_at.desc&limit=15');
+    $p = sd_supabase('/rest/v1/posts?created_at=gte.' . rawurlencode($desde) . '&body=not.like.' . rawurlencode('🏠 Da PD%') . '&select=id,body,created_at&order=created_at.desc&limit=15');
     if ($p['code'] >= 300) return 'erro posts';
     $feitas = 0; $chamadas = 0;
     foreach ((array)$p['body'] as $post) {
@@ -679,7 +679,7 @@ $z  = w_zap();                       echo "Zap: " . ($z['enviados'] ?? 0) . " en
 $n6 = w_relatorios();                echo "Relatórios de campanha: $n6\n";
 $n7 = w_sites();                     echo "Posts publicados em site de cliente: $n7\n";
 try { require_once __DIR__ . '/pd-lib.php'; require_once __DIR__ . '/pd-site-lib.php'; require_once __DIR__ . '/pd-seo-lib.php'; $ns = pdSeoTick(); echo "SEO agendado: $ns auditoria(s)\n"; } catch (Throwable $e) { echo "SEO agendado: erro " . $e->getMessage() . "\n"; }
-$n8 = w_feed_casa();                 echo "Feed da casa: $n8\n";
+$n8 = w_feed_casa();                 echo "Feed da PD: $n8\n";
 $n9 = w_alunos();                    echo "Alunos reagem: $n9\n";
 $n10 = w_rotina_zap();               echo "Rotina da equipe: $n10\n";
 $n11 = w_skills();                   echo "Skills anunciadas: $n11\n";
@@ -695,5 +695,5 @@ try { require_once __DIR__ . '/pd-dig-lib.php'; echo "Digs programadas: " . digA
 $n16 = 0; try { $n16 = pdPedidosRodar(2); } catch (Throwable $e) { echo "Pedidos entre IAs: erro " . $e->getMessage() . "\n"; }
 echo "Pedidos entre IAs: $n16\n";
 try { require_once __DIR__ . '/pd-chaves-lib.php'; echo "Avisos das IAs externas: " . pdIaEventosVigia() . "\n"; } catch (Throwable $e) { echo "Avisos das IAs externas: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
-try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; echo "Tarefas para IAs da casa: " . pdIasTarefasVigia() . "\n"; } catch (Throwable $e) { echo "Tarefas para IAs da casa: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
+try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; echo "Tarefas para IAs de Catum: " . pdIasTarefasVigia() . "\n"; } catch (Throwable $e) { echo "Tarefas para IAs de Catum: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
 echo "\nConcluido.\n";
