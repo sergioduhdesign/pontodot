@@ -91,6 +91,8 @@ body{background:var(--bg);color:var(--text);padding-bottom:80px}
   font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;
   background:var(--surface2);color:var(--text3)
 }
+.ap-badge.pub{background:rgba(127,127,127,.18);color:var(--text3)}
+.ap-card.pub{filter:grayscale(1);opacity:.5;transition:opacity .2s,filter .2s}.ap-card.pub:hover,.ap-card.pub:focus-within{opacity:.85}
 .ap-badge.aprovado{background:rgba(22,163,74,.12);color:#16a34a}
 .ap-badge.ajustar{background:#db2777;color:#fff}
 
@@ -391,6 +393,13 @@ async function load(){
   apSet = data.set;
   // Apontamento interno (equipe → IA) nunca aparece no link do cliente
   items = (data.items || []).map(i => ({ ...i, _talk: (i.talk || []).filter(c => !AP.ehInterno(c.body)) }));
+  // AGENDA: com data de publicação, as peças aparecem na ordem em que vão ao ar (as sem data ficam no fim, na ordem original).
+  // A que foi aprovada e já passou da data aparece como "Publicado", com o card apagado.
+  if (items.some(i => i.publish_at)) {
+    const t = i => { const d = AP.quando(i.publish_at); return d ? d.getTime() : Infinity; };
+    items = items.map((i, n) => [i, n]).sort((a, b) => (t(a[0]) - t(b[0])) || (a[1] - b[1])).map(x => x[0]);
+    const agora = Date.now(); items.forEach(i => { i._pub = i.status === 'aprovado' && t(i) < agora; });
+  }
 
   document.getElementById('apEyebrow').textContent = (data.client_name || 'Pontodot') + ' · Aprovação';
   document.getElementById('apTitle').textContent   = apSet.title;
@@ -513,8 +522,9 @@ function render(){
       </div>`).join('')}</div>`;
   }
 
-  bind();
+  marcaPublicados(); bind();
 }
+function marcaPublicados(){ items.forEach(i => { if (!i._pub) return; document.querySelectorAll('.ap-card[data-id="' + i.id + '"]').forEach(c => { c.classList.add('pub'); const b = c.querySelector('.ap-badge'); if (b) { b.textContent = 'Publicado'; b.className = 'ap-badge pub'; } }); }); }
 
 function ehCopy(){ return items.length > 0 && items.every(i => !(Array.isArray(i.media) && i.media.length) && ['feed','carrossel','stories','reels','blog','capa_site','generico','material'].includes(i.kind)); }
 
