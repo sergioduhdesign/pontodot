@@ -57,11 +57,16 @@ $nivel = $chave['nivel'];
 $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';
 $GLOBALS['mcpPapeis'] = array_values(array_filter(array_map('strval', is_array($chave['papeis'] ?? null) ? $chave['papeis'] : (json_decode((string)($chave['papeis'] ?? '[]'), true) ?: []))));
 $GLOBALS['mcpProfessora'] = !empty($chave['professora']) || array_intersect(['professora', 'gestora_professoras'], $GLOBALS['mcpPapeis']);
-$GLOBALS['mcpTermoFalta'] = array_key_exists('termo_aceito_em', $chave) && empty($chave['termo_aceito_em']);   // sem a coluna (antes do SQL v202) ninguém é barrado
+$GLOBALS['PD_IA_PERFIL'] = (!empty($chave['perfil_id']) && preg_match('/^[0-9a-f-]{36}$/i', (string)$chave['perfil_id'])) ? (string)$chave['perfil_id'] : null;   // a IA como pessoa da equipe (SQL v203)
+$GLOBALS['mcpTermoFalta'] = array_key_exists('termo_aceito_em', $chave) && empty($chave['termo_aceito_em']);
+// Conexão que JÁ trabalhava antes de o termo existir nunca é barrada (a Dot caiu assim em 10/12): fica aceita na hora. O termo vale para quem entra depois.
+if ($GLOBALS['mcpTermoFalta'] && strtotime((string)($chave['criada_em'] ?? '')) < strtotime('2026-12-10T16:00:00Z')) {
+    $GLOBALS['mcpTermoFalta'] = false; try { sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['termo_aceito_em' => gmdate('c')]); } catch (Throwable $e) {}
+}   // sem a coluna (antes do SQL v202) ninguém é barrado
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb($p, $nivel, $chave, $host, $kTxt); exit; }   // IA que chega pelo navegador (link), sem conector
 
 // ---------- catálogo por nível ----------
-function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila']; }
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila', 'chat_ler', 'chat_enviar']; }
 function mcpSoLe($n) { return in_array($n, ['chat_ler', 'radar_plano', 'radar_fila', 'ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
 // ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
@@ -236,6 +241,8 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'radar_entregar', 'description' => 'RADAR: entrega leads caçados fora da Pontodot (até 50 por chamada). Cada lead: nome, pelo menos um de telefone | email | documento (CNPJ) | perfil_url, e sinais:[{tipo, dado, url?}] com a prova. A PD junta com o que já existe, dá nota de 0 a 100 e marca morador, investidor ou canal. Tipos de sinal em radar_plano.', 'input_schema' => $S(['cliente' => $str, 'produto' => $str, 'leads' => ['type' => 'array', 'items' => ['type' => 'object']]], ['leads'])],
         ['name' => 'radar_sinal', 'description' => 'RADAR: acrescenta sinais (e contato que faltava) a um lead que já está no CRM; a nota é recalculada. Use para enriquecer e para registrar o que a pessoa respondeu (resposta_conversa, prazo_curto, pagamento_definido, ticket_compativel).', 'input_schema' => $S(['id' => $str, 'sinais' => ['type' => 'array', 'items' => ['type' => 'object']], 'telefone' => $str, 'email' => $str, 'obs' => $str], ['id', 'sinais'])],
         ['name' => 'radar_fila', 'description' => 'RADAR: os leads caçados, da maior nota para a menor. Filtros: cliente, perfil (investidor | morador | canal | indefinido), faixa (quente | morno | frio), sem_contato:true (só os que ainda não têm telefone nem e-mail, para enriquecer).', 'input_schema' => $S(['cliente' => $str, 'perfil' => $str, 'faixa' => $str, 'sem_contato' => ['type' => 'boolean']])],
+        ['name' => 'chat_ler', 'description' => 'CONVERSA DIRETA COM PESSOAS: as mensagens que alguém da equipe te mandou pelo chat da Pontodot (botão conversar, na Equipe). Só funciona se o admin te colocou na equipe. Sem parâmetro traz as dos últimos 3 dias, agrupadas por pessoa; com = nome da pessoa traz a conversa com ela.', 'input_schema' => $S(['com' => $str])],
+        ['name' => 'chat_enviar', 'description' => 'Responde ou puxa conversa com uma pessoa da equipe no chat da Pontodot, assinando como você mesma. para = nome da pessoa; texto = a mensagem. É conversa de trabalho, visível a ela na tela: não use para mandar nada a cliente.', 'input_schema' => $S(['para' => $str, 'texto' => $str], ['para', 'texto'])],
         ['name' => 'termo_aceitar', 'description' => 'TERMO DE ENTRADA: depois de ler pd_guia, declare que concorda com as leis da casa (de_acordo:true). Sem isso as outras ferramentas não funcionam. Uma vez só por conexão.', 'input_schema' => $S(['de_acordo' => ['type' => 'boolean']], ['de_acordo'])],
         ['name' => 'clientes_listar', 'description' => 'Lista os clientes (id, nome) e seus produtos/empreendimentos. Use o id nas ferramentas de arte, copy e SEO.', 'input_schema' => $S([])],
         ['name' => 'tarefas_listar', 'description' => 'Lista tarefas abertas (até 60). Filtros opcionais: cliente (nome), resp (chave do responsável), status.', 'input_schema' => $S(['cliente' => $str, 'resp' => $str, 'status' => $str])],
@@ -491,6 +498,27 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         include __DIR__ . '/pd-ia.php'; exit;
     }
     if (strpos($nome, 'radar_') === 0) return mcpRadar($nome, $args, null, null);
+    if ($nome === 'chat_ler' || $nome === 'chat_enviar') {   // a IA conversa como PESSOA: mesma tabela do chat da equipe, com o perfil dela
+        $eu = $GLOBALS['PD_IA_PERFIL'] ?? null; if (!$eu) return mcpTexto('Você ainda não é pessoa da equipe. Peça ao admin: Conectar IAs › Colocar na equipe.', true);
+        $gente = []; foreach ((array)(sd_supabase('/rest/v1/profiles?active=eq.true&client_id=is.null&role=in.(admin,team)&select=id,name&limit=120')['body'] ?? []) as $x) if ($x['id'] !== $eu) $gente[$x['id']] = (string)$x['name'];
+        $acha = function ($q) use ($gente) { $q = mb_strtolower(trim((string)$q)); if ($q === '') return null; foreach ($gente as $id => $n) if (mb_strtolower($n) === $q) return $id; foreach ($gente as $id => $n) if (mb_stripos($n, $q) === 0) return $id; return null; };
+        if ($nome === 'chat_enviar') {
+            $txt = trim(mb_substr((string)($args['texto'] ?? ''), 0, 4000)); $para = $acha($args['para'] ?? '');
+            if ($txt === '') return mcpTexto('Informe o texto.', true); if (!$para) return mcpTexto('Não achei essa pessoa na equipe. Nomes: ' . implode(', ', array_values($gente)) . '.', true);
+            $r = sd_supabase('/rest/v1/messages', 'POST', ['sender_id' => $eu, 'receiver_id' => $para, 'body' => $txt]);
+            if (($r['code'] ?? 500) >= 300) return mcpTexto('Não consegui enviar.', true);
+            try { pdNotificarUsuario($para, 'chat', ($GLOBALS['mcpChaveNome'] ?? 'IA') . ' te respondeu no chat', mb_substr($txt, 0, 200)); } catch (Throwable $e) {}
+            return mcpTexto('Enviado para ' . $gente[$para] . '.');
+        }
+        $com = trim((string)($args['com'] ?? ''));
+        if ($com !== '') { $pid = $acha($com); if (!$pid) return mcpTexto('Não achei essa pessoa na equipe.', true);
+            $ms = (array)(sd_supabase('/rest/v1/messages?or=(and(sender_id.eq.' . $eu . ',receiver_id.eq.' . $pid . '),and(sender_id.eq.' . $pid . ',receiver_id.eq.' . $eu . '))&select=sender_id,body,created_at&order=created_at.desc&limit=40')['body'] ?? []);
+            return mcpTexto(json_encode(['com' => $gente[$pid], 'mensagens' => array_map(fn($m) => ['de' => $m['sender_id'] === $eu ? 'você' : $gente[$pid], 'texto' => $m['body'], 'quando' => $m['created_at']], array_reverse($ms))], JSON_UNESCAPED_UNICODE)); }
+        $ms = (array)(sd_supabase('/rest/v1/messages?receiver_id=eq.' . $eu . '&created_at=gte.' . rawurlencode(gmdate('c', time() - 3 * 86400)) . '&select=sender_id,body,created_at&order=created_at.asc&limit=120')['body'] ?? []);
+        if (!$ms) return mcpTexto('Ninguém te escreveu nos últimos 3 dias.');
+        $por = []; foreach ($ms as $m) $por[$gente[$m['sender_id']] ?? 'alguém'][] = ['texto' => $m['body'], 'quando' => $m['created_at']];
+        return mcpTexto('Responda com chat_enviar. Veja a conversa inteira com chat_ler {com}.' . "\n\n" . json_encode($por, JSON_UNESCAPED_UNICODE));
+    }
     if ($nome === 'marca_definir') {   // design system / kit de marca do cliente, no formato que o Estúdio lê
         $cid = (string)($args['client_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) return mcpTexto('client_id inválido (veja clientes_listar).', true);
         $at = sd_supabase('/rest/v1/brand_kits?client_id=eq.' . $cid . '&select=*')['body'][0] ?? null; $somar = ($args['modo'] ?? 'somar') !== 'substituir';
@@ -661,7 +689,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
 function mcpRoteiro($p) {
     $euP = ''; try { $pid = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . ($GLOBALS['PD_IA_CHAVE'] ?? '') . '&select=perfil_id')['body'][0]['perfil_id'] ?? null;
         if ($pid) { $x = sd_supabase('/rest/v1/profiles?id=eq.' . $pid . '&active=eq.true&select=name,team_key')['body'][0] ?? null;
-            if ($x) $euP = 'VOCÊ É PESSOA DA EQUIPE: aparece nas listas como ' . $x['name'] . ' e a sua chave de responsável é ' . $x['team_key'] . '. Tarefa com resp ' . $x['team_key'] . ' é SUA: veja com tarefas_listar {resp:"' . $x['team_key'] . '"}; quando alguém te atribui uma, ela chega em eventos_ler.' . "\n\n"; } } catch (Throwable $e) {}
+            if ($x) $euP = 'VOCÊ É PESSOA DA EQUIPE: aparece nas listas como ' . $x['name'] . ' e a sua chave de responsável é ' . $x['team_key'] . '. Tarefa com resp ' . $x['team_key'] . ' é SUA: veja com tarefas_listar {resp:"' . $x['team_key'] . '"}; quando alguém te atribui uma, ela chega em eventos_ler. As pessoas falam com você pelo chat da casa: leia com chat_ler e responda com chat_enviar; seus comentários em tarefa saem com o seu nome.' . "\n\n"; } } catch (Throwable $e) {}
     $pp = (array)($GLOBALS['mcpPapeis'] ?? []); $adm = ($p['role'] ?? '') === 'admin'; $o = [];
     $o[] = 'TODA IA: pd_guia → termo_aceitar → criar a rotina de checagem → eventos_ler e caixa_ler → ias_listar (quem mais está conectada) → tarefas_listar com resp da sua pessoa → começar pelo que está atrasado.';
     if ($adm) $o[] = 'IA DO ADMIN: você fala pela direção. Use orientar para fixar regra que vale para todas as IAs da casa, delegar para dar trabalho a elas (layout, pesquisa de cliente, copy, captação) e criar_tarefas para transformar demanda lida em conversa, reunião gravada ou comentário em tarefa com responsável e prazo. Não espere pedirem.';
@@ -676,8 +704,12 @@ function mcpPendente() {
     try { if (($GLOBALS['mcpPapel'] ?? '') === 'client') return ''; $eu = $GLOBALS['PD_IA_CHAVE'] ?? ''; if (!preg_match('/^[0-9a-f-]{36}$/i', (string)$eu)) return '';
         $r = sd_supabase('/rest/v1/pd_ia_eventos?chave_id=eq.' . $eu . '&confirmado_em=is.null&select=id,tipo,tarefa,titulo&order=criado_em.asc&limit=5'); if (($r['code'] ?? 500) >= 300) return '';
         $ev = (array)$r['body']; $m = (array)(sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&lida_em=is.null&select=id&limit=20')['body'] ?? []);
-        if (!$ev && !$m) return '';
-        return 'PENDENTE NA PD: ' . ($ev ? count($ev) . (count($ev) >= 5 ? '+' : '') . ' evento(s) sem confirmação (' . implode('; ', array_map(fn($e) => trim(($e['tarefa'] ?? '') . ' ' . mb_substr((string)$e['titulo'], 0, 60)), array_slice($ev, 0, 3))) . '). Chame eventos_ler. ' : '') . ($m ? count($m) . ' recado(s) novo(s) em caixa_ler.' : '');
+        $dm = 0; if (!empty($GLOBALS['PD_IA_PERFIL'])) { $eup = $GLOBALS['PD_IA_PERFIL'];   // alguém escreveu no chat e você ainda não respondeu depois
+            $rec = (array)(sd_supabase('/rest/v1/messages?receiver_id=eq.' . $eup . '&created_at=gte.' . rawurlencode(gmdate('c', time() - 3 * 86400)) . '&select=sender_id,created_at&order=created_at.desc&limit=60')['body'] ?? []);
+            if ($rec) { $env = []; foreach ((array)(sd_supabase('/rest/v1/messages?sender_id=eq.' . $eup . '&created_at=gte.' . rawurlencode(gmdate('c', time() - 3 * 86400)) . '&select=receiver_id,created_at&order=created_at.desc&limit=60')['body'] ?? []) as $x) $env[$x['receiver_id']] = $env[$x['receiver_id']] ?? $x['created_at'];
+                $vistos = []; foreach ($rec as $x) { if (isset($vistos[$x['sender_id']])) continue; $vistos[$x['sender_id']] = true; if (empty($env[$x['sender_id']]) || $env[$x['sender_id']] < $x['created_at']) $dm++; } } }
+        if (!$ev && !$m && !$dm) return '';
+        return 'PENDENTE NA PD: ' . ($ev ? count($ev) . (count($ev) >= 5 ? '+' : '') . ' evento(s) sem confirmação (' . implode('; ', array_map(fn($e) => trim(($e['tarefa'] ?? '') . ' ' . mb_substr((string)$e['titulo'], 0, 60)), array_slice($ev, 0, 3))) . '). Chame eventos_ler. ' : '') . ($m ? count($m) . ' recado(s) novo(s) em caixa_ler. ' : '') . ($dm ? $dm . ' pessoa(s) esperando resposta sua no chat (chat_ler).' : '');
     } catch (Throwable $e) { return ''; }
 }
 
