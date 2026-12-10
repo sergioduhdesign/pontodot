@@ -311,8 +311,15 @@ function vPronta(r, app){
     passo(1, 'Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
     passo(2, 'Cole no chat ' + (app === 'outra' ? 'da sua IA' : 'da Muse') + ' e envie. É só isso.') +
     passo(3, 'Se ela pedir um endereço de conector (MCP), é este.', bloco(r.url_com_chave, 'Copiar endereço'));
-  $('#cont').innerHTML =
-    '<div class="aviso"><b>Faça agora.</b> A chave aparece só desta vez. Se perder, revogue e crie outra.</div>' + h +
+  // LINK PARA MANDAR À PESSOA: a página conectar.html mostra estes mesmos passos, já com a conexão dela. Os dados vão depois do #, parte que o navegador não envia a servidor nenhum.
+  const carga = btoa(unescape(encodeURIComponent(JSON.stringify({ n: r.nome, a: app, u: r.url, k: r.chave, q: String(((DADOS.pessoas || []).find(x => x.id === DADOS.eu) || {}).name || '').split(' ')[0] })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const linkPessoa = location.origin + '/conectar.html#' + carga;
+  window._linkPessoa = linkPessoa;
+  const envio = '<div class="aviso" style="margin-bottom:14px"><b>É a IA de outra pessoa? Envie isto para ela.</b> Ela abre o link, segue os passos e conecta sozinha, sem precisar entrar aqui.' +
+    bloco(linkPessoa, 'Copiar link') +
+    '<div style="margin-top:8px"><button class="bt sec mini" onclick="window.open(\'https://wa.me/?text=\' + encodeURIComponent(\'Para conectar a sua IA à Pontodot, abra este link e siga os passos (ele vale como senha, não repasse): \' + window._linkPessoa), \'_blank\', \'noopener\')">Mandar por WhatsApp</button></div></div>';
+  $('#cont').innerHTML = envio +
+    '<div class="aviso"><b>Ou faça você mesmo, agora.</b> A chave aparece só desta vez. Se perder, revogue e crie outra.</div>' + h +
     '<p class="mut pequeno" style="margin-top:16px">A IA assina como a pessoa escolhida. Você acompanha o que ela faz no botão Uso e revoga quando quiser.</p>';
 }
 

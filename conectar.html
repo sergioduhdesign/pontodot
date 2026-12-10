@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Conecte a sua IA à Pontodot</title>
+<link rel="icon" href="/assets/logo-pontodot-bolinha.svg">
+<style>
+/* Página que o admin MANDA para a pessoa conectar a IA dela. Não pede login: o que identifica a conexão vem depois do # do endereço,
+   parte que o navegador não envia a servidor nenhum (não fica em registro de acesso). O link vale como senha. */
+:root{--fundo:#f4f3f0;--tinta:#141416;--mut:#6b6b70;--lin:rgba(20,20,22,.14);--caixa:#fff;--verde:#1f8a55}
+@media (prefers-color-scheme:dark){:root{--fundo:#0e0e10;--tinta:#f1f0ec;--mut:#a3a3a8;--lin:rgba(255,255,255,.16);--caixa:#18181b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fundo);color:var(--tinta);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 16px 64px}
+main{max-width:640px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;font-weight:600;letter-spacing:-.01em}
+.logo img{width:34px;height:34px}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.15;font-weight:500;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;text-wrap:pretty}
+.sub{color:var(--mut)}
+.caixa{background:var(--caixa);border:1px solid var(--lin);border-radius:16px;padding:8px 20px 18px;margin-top:22px}
+.passo{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--lin)}
+.passo:last-of-type{border-bottom:0}
+.passo>i{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid var(--lin);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+.passo>div{flex:1;min-width:0}
+.passo b{display:block;font-weight:500;line-height:1.45;margin:3px 0 0;text-wrap:pretty}
+.cop{margin-top:10px;border:1px solid var(--lin);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.cop code{flex:1;min-width:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;white-space:pre-wrap;max-height:120px;overflow:auto}
+button{font:inherit;font-size:13.5px;cursor:pointer;border-radius:9px;border:1px solid var(--tinta);background:var(--tinta);color:var(--fundo);padding:8px 14px;min-height:38px;white-space:nowrap}
+button.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.aviso{font-size:13.5px;color:var(--mut);margin-top:16px}
+.erro{border:1px solid var(--lin);border-radius:14px;padding:18px 20px;margin-top:22px}
+img.ia{height:44px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="/assets/logo-pontodot-bolinha.svg" alt=""><span>Pontodot</span></div>
+  <div id="pg"></div>
+</main>
+<script>
+(function(){
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pg = document.getElementById('pg');
+  let d = null;
+  try { const b = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'); d = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) {}
+  // só aceita o que tem cara de conexão da própria Pontodot: nada de endereço de fora escrito no link
+  const mesmoSite = u => { try { return new URL(u).origin === location.origin; } catch (e) { return false; } };
+  if (!d || !d.k || !/^pdk_[A-Za-z0-9_\-]{10,}$/.test(String(d.k)) || !mesmoSite(d.u)) {
+    pg.innerHTML = '<h1>Este link não está completo.</h1><div class="erro"><p>Peça a quem te enviou para copiar o link de novo, inteiro, e mandar outra vez.</p></div>'; return;
+  }
+  const app = ['muse', 'dot', 'claude'].includes(d.a) ? d.a : 'outra', nome = String(d.n || 'a sua IA').slice(0, 60), quem = String(d.q || '').slice(0, 60);
+  const url = d.u, urlChave = d.u + (d.u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(d.k);
+  let seq = 0; const blocos = [];
+  const bloco = (txt, rot) => { blocos.push(txt); return '<div class="cop"><code>' + esc(txt) + '</code><button data-c="' + (blocos.length - 1) + '">' + esc(rot) + '</button></div>'; };
+  const passo = (t, h) => '<div class="passo"><i>' + (++seq) + '</i><div><b>' + t + '</b>' + (h || '') + '</div></div>';
+  const msg = 'Abra este endereço no seu navegador e siga o que está escrito na página. Ele é a sua porta de entrada na Pontodot (trate o endereço como senha):\n' + urlChave + '\nA página lista tudo que você pode fazer e como. Comece por pd_guia, aceite o termo da casa e me diga o que você consegue fazer.';
+  let h;
+  if (app === 'claude') h =
+    passo('No Claude, abra Personalizar e entre em Conectores.') +
+    passo('Clique em Adicionar e depois em Adicionar conector personalizado.') +
+    passo('Cole este endereço e continue.', bloco(url, 'Copiar endereço')) +
+    passo('Em método de entrada, escolha Chave de API, cole a chave abaixo e deixe o envio como Authorization: Bearer.', bloco(d.k, 'Copiar chave')) +
+    passo('Clique em Adicionar. Numa conversa, ligue o conector Pontodot e peça: "chame pd_guia".');
+  else if (app === 'dot') h =
+    passo('A Dot mora no ChatGPT. Nele, abra Configurações, entre em Integrações e depois em Plugins.') +
+    passo('Clique em Explorar catálogo, depois em Adicionar e escolha Adicionar servidor MCP personalizado.') +
+    passo('Em Nome, escreva Pontodot. Em Conexão, cole este endereço (a chave já está nele).', bloco(urlChave, 'Copiar endereço')) +
+    passo('Em Autenticação, troque de OAuth para Sem autenticação.') +
+    passo('Marque "Entendo e quero continuar" e crie o plugin.') +
+    passo('Numa conversa nova, digite @, escolha Pontodot e peça: "chame pd_guia".');
+  else h =
+    passo('Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
+    passo('Cole no chat ' + (app === 'muse' ? 'da Muse' : 'da sua IA') + ' e envie. É só isso.') +
+    passo('Se ela pedir um endereço de conector (MCP), é este.', bloco(urlChave, 'Copiar endereço'));
+  pg.innerHTML =
+    (app === 'outra' ? '' : '<img class="ia" src="/assets/ias/' + app + '.webp" alt="">') +
+    '<h1>Conecte ' + esc(nome) + ' à Pontodot.</h1>' +
+    '<p class="sub">' + (quem ? esc(quem) + ' preparou esta conexão para você. ' : '') + 'São poucos passos, e você faz uma vez só.</p>' +
+    '<div class="caixa">' + h + '</div>' +
+    '<p class="aviso">Este link vale como senha: quem abrir consegue conectar uma IA no seu nome. Não repasse. Se ele cair em mãos erradas, avise quem te enviou para cancelar a conexão.</p>';
+  pg.addEventListener('click', async ev => { const b = ev.target.closest('button[data-c]'); if (!b) return; const t = blocos[+b.dataset.c];
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); }
+    const r = b.textContent; b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(() => { b.textContent = r; b.classList.remove('ok'); }, 1600); });
+  // padrão de texto da casa: nunca uma palavra sozinha na última linha
+  document.querySelectorAll('h1,p,.passo b').forEach(e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, u = null; while (n = w.nextNode()) if (n.nodeValue.trim()) u = n;
+    if (!u) return; const s = u.nodeValue.replace(/\s+$/, ''), i = s.lastIndexOf(' '); if (i > 0 && e.textContent.trim().split(/\s+/).length > 3 && s.length - i <= 16) u.nodeValue = s.slice(0, i) + ' ' + s.slice(i + 1); });
+})();
+</script>
+</body>
+</html>
