@@ -26,7 +26,9 @@ if ($acao === 'listar') {
     echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis(), 'adm' => $adm, 'papel' => $me['role']], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'pessoas') {
-    $r = sd_supabase('/rest/v1/profiles?active=is.true&role=in.(admin,team,client)' . ($adm ? '' : '&id=eq.' . urlencode($me['id'])) . '&select=id,name,role,client_id,clients(name)&order=role,name');
+    $q = '/rest/v1/profiles?active=is.true&role=in.(admin,team,client)' . ($adm ? '' : '&id=eq.' . urlencode($me['id'])) . '&select=id,name,role,client_id,clients(name)&order=role,name';
+    $r = sd_supabase($q . '&eh_ia=not.is.true');   // SÓ HUMANOS: uma IA não tem IA. (perfil de IA existe para ela receber tarefa, não para conectar outra)
+    if (($r['code'] ?? 500) >= 300) $r = sd_supabase($q);
     $ps = array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'role' => $x['role'], 'tipo' => $x['role'] === 'client' ? 'cliente' : 'equipe', 'cliente' => $x['clients']['name'] ?? ''], (array)($r['body'] ?? []));
     echo json_encode(['ok' => true, 'pessoas' => $ps, 'eu' => $me['id']], JSON_UNESCAPED_UNICODE); exit;
 }

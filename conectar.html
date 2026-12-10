@@ -33,7 +33,7 @@ button{font:inherit;font-size:13.5px;cursor:pointer;border-radius:9px;border:1px
 button.ok{background:var(--verde);border-color:var(--verde);color:#fff}
 .aviso{font-size:13.5px;color:var(--mut);margin-top:16px}
 .erro{border:1px solid var(--lin);border-radius:14px;padding:18px 20px;margin-top:22px}
-img.ia{height:72px;margin-bottom:14px;border-radius:12px;background:#fff}
+img.ia{height:72px;margin-bottom:14px}
 .cena{background:#fff;border-radius:16px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:160px;margin:0 0 26px}
 .cena img{display:block;max-width:100%;max-height:40vh;width:auto;height:auto;opacity:0;transition:opacity .6s}.cena img.on{opacity:1}
 .ciente{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:14px 16px;cursor:pointer;margin:18px 0}
@@ -91,7 +91,7 @@ a{color:inherit}
     passo('Se ela abrir um conector personalizado pedindo chave de API, use o endereço e a chave separados. Tipo de autenticação: chave de API (Bearer).', bloco(url, 'Copiar endereço') + bloco(d.k, 'Copiar chave'));
   h += '<div class="depois"><b>Depois de dar o aceite nas regras</b><p>A sua IA vai te mostrar as leis da casa e pedir o seu aceite. Aceitou? Convide ela a conhecer a casa: mande a mensagem abaixo e veja o que ela conta. Se ela descrever clientes, tarefas e ferramentas, está tudo conectado.</p>' + bloco('Agora que aceitei as leis da casa, leia o guia completo (pd_guia), entre na Pontodot e faça uma visita geral. Depois me conte o que você vê quando entra: quais clientes, tarefas e ferramentas aparecem, e o que você já consegue fazer por mim.', 'Copiar convite') + '</div>';
   return h; };
-  const cab = '<div class="cena"><img id="cena" alt=""></div><img class="ia" src="/assets/ias/' + app + '.webp?v=2" alt="">';
+  const cab = '<div class="cena"><img id="cena" alt=""></div><img class="ia" src="/assets/ias/' + app + '.webp?v=3" alt="">';
   const cena = () => { const im = document.getElementById('cena'); if (!im) return; im.onload = () => im.classList.add('on'); im.onerror = () => { im.onerror = null; im.src = '/pd/escola/capa-2-jardim-1086.jpg'; }; im.src = '/pd-capa.php?w=' + (innerWidth < 700 ? 800 : 1200) + '&r=' + Math.floor(Math.random() * 1e6); };
   const passos = async () => {
     try { if (!LEIS) LEIS = await (await fetch('/pd-leis.php')).json(); } catch (e) {}
