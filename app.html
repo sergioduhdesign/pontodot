@@ -11386,7 +11386,11 @@ function iaFichaPintar(){
   const sec = t => `<div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:16px 0 4px">${t}</div>`;
   const bt = (rot, js, on) => `<button class="btn ${on ? 'btn-primary' : 'btn-secondary'} btn-sm" style="margin:0 6px 6px 0" onclick="${js}">${rot}</button>`;
   document.getElementById('ia-ficha-titulo').textContent = f.nome;
-  let h = `<div style="font-size:12px;color:var(--text3);margin-bottom:4px">${E(f.rotulo)}${f.titulo ? ' · ' + E(f.titulo) : ''}</div>`;
+  const pidAv = f.perfil_id || null;
+  let h = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
+      <div id="ia-ficha-av" style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--surface2);display:grid;place-items:center;font-weight:700">${f.avatar_url ? `<img src="${E(f.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : (f.personagem ? `<img src="/icone-ia.php?p=${encodeURIComponent(f.personagem)}&s=128" alt="" style="width:100%;height:100%;object-fit:cover">` : E(String(f.nome || '?').slice(0, 2).toUpperCase()))}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text3)">${E(f.rotulo)}${f.titulo ? ' · ' + E(f.titulo) : ''}</div>
+        ${pidAv ? `<input type="file" id="ia-ficha-av-file" accept="image/*" style="display:none" onchange="iaFichaAvatar(this)"><button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="document.getElementById('ia-ficha-av-file').click()">Trocar avatar</button>` : `<div style="font-size:11px;color:var(--text3);margin-top:4px">O avatar pode ser trocado assim que o perfil dela existir (SQL v203).</div>`}</div></div>`;
   if (f.tipo === 'catum') {
     h += (f.descricao ? `<div style="font-size:13px;line-height:1.55;margin:6px 0">${E(f.descricao)}</div>` : '')
       + sec('Horas de Catum') + lin('Total', `<b>${f.horas.total} h</b> · nível ${E(f.horas.nivel)}`) + lin('Hoje', f.horas.hoje + ' h')
@@ -11416,6 +11420,18 @@ function iaFichaPintar(){
 }
 async function iaFichaRefaz(){ const f = IA_FICHA; try { const j = await iaFichaApi({ acao:'ia_ficha', tipo:f.tipo, id: f.tipo === 'catum' ? f.dona_id : f.chave_id }); IA_FICHA = j.ficha; iaFichaPintar(); renderAdmin(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPapel(k){ const f = IA_FICHA, s = new Set(f.papeis); s.has(k) ? s.delete(k) : s.add(k); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast('Papéis atualizados.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
+function iaFichaAvatar(input){   // escolhe a imagem, recorta em círculo, o servidor recodifica e guarda; o avatar vale em toda a plataforma
+  const arq = input.files && input.files[0]; input.value = ''; if (!arq || !IA_FICHA || !IA_FICHA.perfil_id) return;
+  openCropModal(arq, true, async blob => {
+    try {
+      const dados = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+      const j = await saudePost('/avatares.php', { acao:'subir', nome:'ia-' + String(IA_FICHA.nome || 'ia').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24), dados });
+      if (!j.url) throw new Error('o servidor não devolveu a imagem');
+      const { error } = await sb.from('profiles').update({ avatar_url: j.url }).eq('id', IA_FICHA.perfil_id); if (error) throw error;
+      IA_FICHA.avatar_url = j.url; iaFichaPintar(); showToast('Avatar trocado.', 'success'); renderAdmin(); try { await loadTeamMembers(); } catch (e) {}
+    } catch (e) { showToast('Não consegui trocar o avatar: ' + (e.message || e), 'error'); }
+  });
+}
 async function iaFichaInterna(sim){ const f = IA_FICHA, s = new Set(f.papeis); sim ? s.add('interna') : s.delete('interna'); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast(sim ? 'Virou motor da casa: saiu da Equipe.' : 'Voltou a ser gente da equipe.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPessoa(ligar){ try { const r = await iaFichaApi({ acao:'pessoa', id:IA_FICHA.chave_id, ligar }); showToast(ligar ? 'Agora ela é da equipe' + (r.chave ? ' (responsável ' + r.chave + ').' : '.') : 'Saiu da equipe. O histórico ficou.'); await iaFichaRefaz(); try { await loadTeamMembers(); } catch (e) {} } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaCobertura(c){ try { await iaFichaApi({ acao:'cobertura', id:IA_FICHA.chave_id, cobertura:c }); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
