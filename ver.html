@@ -316,7 +316,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
 <script src="/js/ui.js"></script>
-<script src="/js/aprovacao-comum.js?v=816"></script>
+<script src="/js/aprovacao-comum.js?v=817"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script>
 // ==================================================================
@@ -441,7 +441,8 @@ function tiposUI(){
 function render(){
   const board = document.getElementById('apBoard');
   tiposUI();
-  const base = items.filter(i => kindF === 'all' || kk(i) === kindF);
+  AP.projetos.ui(items, render);
+  const base = items.filter(i => (kindF === 'all' || kk(i) === kindF) && AP.projetos.passa(i));
 
   if (!items.length) {
     showEmpty('Nada por aqui ainda', 'A equipe ainda não enviou material neste lote.');

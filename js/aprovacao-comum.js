@@ -1654,5 +1654,28 @@ AP.agenda = {
   }
 };
 
+// =====================================================================
+// PROJETOS NO LOTE (cliente e equipe): quando o lote junta peças de mais de um produto do mesmo cliente,
+// o título vem como "Produto · título". Daí sai um filtro "Todos os projetos / só este".
+// =====================================================================
+AP.projetos = {
+  sel: 'all', lista: [],
+  de(i){ const m = /^(.{2,60}?)\s+·\s+/.exec(String((i && i.title) || '')); return m ? m[1].trim() : ''; },
+  passa(i){ return this.sel === 'all' || this.de(i) === this.sel; },
+  ui(items, redesenha){
+    const cont = {}; (items || []).forEach(i => { const k = this.de(i); if (k) cont[k] = (cont[k] || 0) + 1; });
+    const ks = Object.keys(cont).sort((a, b) => a.localeCompare(b, 'pt-BR')), comNome = ks.reduce((n, k) => n + cont[k], 0);
+    const vale = ks.length >= 2 && ks.length <= 12 && comNome >= (items || []).length * 0.8;   // só quando o lote é mesmo dividido por projeto
+    let el = document.getElementById('apProj');
+    if (!vale) { this.sel = 'all'; this.lista = []; if (el) el.style.display = 'none'; return; }
+    if (this.sel !== 'all' && !cont[this.sel]) this.sel = 'all'; this.lista = ks;
+    if (!el) { const tipo = document.getElementById('apTipo'); if (!tipo) return; el = document.createElement('select'); el.id = 'apProj'; el.className = 'ap-tiposel'; el.setAttribute('aria-label', 'Filtrar por projeto'); el.style.cssText = 'margin-left:0;max-width:240px'; tipo.insertAdjacentElement('afterend', el); }
+    const e = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    el.innerHTML = '<option value="all">Todos os projetos (' + (items || []).length + ')</option>' + ks.map(k => '<option value="' + e(k) + '">' + e(k) + ' (' + cont[k] + ')</option>').join('');
+    el.value = this.sel; el.style.display = ''; el.classList.toggle('on', this.sel !== 'all');
+    el.onchange = () => { this.sel = el.value; redesenha(); };
+  }
+};
+
 window.AP = AP;
 })();

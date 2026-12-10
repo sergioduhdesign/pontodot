@@ -32,7 +32,7 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: no-referrer');
 
 $token = $_GET['t'] ?? '';
-$destino = '/ver.html?t=' . urlencode($token) . '&v=816';   // o v= força o navegador a buscar o visualizador novo (subir quando o ver.html mudar)
+$destino = '/ver.html?t=' . urlencode($token) . '&v=817';   // o v= força o navegador a buscar o visualizador novo (subir quando o ver.html mudar)
 
 function h($s) {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
