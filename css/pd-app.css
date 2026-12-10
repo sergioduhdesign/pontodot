@@ -38,11 +38,16 @@ html.dia .frente .selo{border-color:rgba(26,27,30,.35)}
 html.dia .frente .arte-view{background:rgba(244,243,239,.3)}
 
 /* ================= o mundo gira: frente escura / verso branco ====== */
-.cena{height:100dvh;perspective:1600px;overflow:hidden}
-.mundo{height:100%;position:relative;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.65,0,.3,1)}
-.mundo.virado{transform:rotateY(180deg)}
-.lado{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.verso{transform:rotateY(180deg)}
+.cena{height:100dvh;overflow:hidden}
+/* v811: a troca frente/verso é um fade curto (o giro 3D pesava na placa de vídeo). As classes seguem as mesmas. */
+.mundo{height:100%;position:relative}
+.lado{position:absolute;inset:0;isolation:isolate;transition:opacity .28s ease,visibility 0s linear .28s}
+.verso{opacity:0;visibility:hidden}
+.mundo.virado .verso{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
+.mundo.virado .frente{opacity:0;visibility:hidden}
+.mundo:not(.virado) .frente{transition:opacity .28s ease,visibility 0s}
+.mundo.sem-giro .lado{transition:none!important}
+@media(prefers-reduced-motion:reduce){.lado{transition:none!important}}
 /* a face escondida não pode engolir o toque da face visível */
 .mundo:not(.virado) .verso{pointer-events:none}
 .mundo.virado .frente{pointer-events:none}

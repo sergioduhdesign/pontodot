@@ -11,6 +11,7 @@ echo json_encode([
         'Tudo que a IA faz fica registrado e pode ser desfeito. A Pontodot pode pausar ou desligar a conexão a qualquer momento.',
         'Você pode desconectar a sua IA quando quiser, em Conectar IAs.',
     ],
+    'resumo' => pdLeisCasaResumo(),
     'leis'   => pdLeisCasa(),
     'texto_ia' => pdLeisCasaTexto(),
 ], JSON_UNESCAPED_UNICODE);

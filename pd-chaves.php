@@ -43,7 +43,9 @@ if ($acao === 'criar') {
     $k = pdkNova();
     $d = ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
     $prof = !empty($b['professora']) && $p['role'] !== 'client' && in_array($me['role'] ?? '', ['admin', 'team'], true);   // toda IA da equipe entra como professora (v806)
-    $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + ($prof ? ['professora' => true] : []), ['Prefer: return=representation']);
+    $ciente = !empty($b['ciente']);   // o humano leu e concordou com as leis na tela: vale como aceite do termo (a IA não precisa pedir de novo)
+    $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + ($prof ? ['professora' => true] : []) + ($ciente ? ['termo_aceito_em' => gmdate('c')] : []), ['Prefer: return=representation']);
+    if ($ciente && ($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + ($prof ? ['professora' => true] : []), ['Prefer: return=representation']);   // antes do SQL v202
     if ($prof && ($r['code'] ?? 500) >= 300) sd_fail('Para marcar a IA como professora, rode antes o SQL v199 no Supabase.');
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
     echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel, 'professora' => $prof], JSON_UNESCAPED_UNICODE); exit;
@@ -112,6 +114,57 @@ if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa del
     $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['cobertura' => $cob]);
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v201 no Supabase para usar a cobertura de avisos.');
     echo json_encode(['ok' => true, 'cobertura' => $cob]); exit;
+}
+// ---------- CONVITES (SQL v204): o admin escolhe a pessoa e manda o link; a chave só nasce depois do aceite dela ----------
+if (in_array($acao, ['convite_criar', 'convite_ver', 'convite_aceitar', 'rechavear'], true)) {
+    $nasce = function ($nome, $pessoa) use ($me, $url) {   // cria a conexão já com o termo aceito pelo humano
+        $nivel = ($pessoa['role'] ?? '') === 'admin' ? 'total' : 'trabalho'; $k = pdkNova();
+        $d = ['nome' => $nome, 'user_id' => $pessoa['id'], 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
+        $ex = (($pessoa['role'] ?? '') !== 'client' ? ['professora' => true] : []);
+        $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + $ex + ['termo_aceito_em' => gmdate('c')], ['Prefer: return=representation']);
+        if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + $ex, ['Prefer: return=representation']);
+        if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d, ['Prefer: return=representation']);
+        if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a conexão.', 500);
+        return ['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome];
+    };
+    if ($acao === 'rechavear') {   // "perdi a chave": enquanto a IA ainda não entrou, o dono gera outra para a mesma conexão (a anterior morre)
+        $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+        $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&ativo=is.true&select=id,nome,user_id,usos')['body'][0] ?? null;
+        if (!$c || $c['user_id'] !== $me['id']) sd_fail('Essa IA não é sua.', 403);
+        if ((int)($c['usos'] ?? 0) > 0) sd_fail('Esta IA já está conectada. Para trocar a chave, desconecte e conecte de novo.');
+        $k = pdkNova(); $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10)]);
+        if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui gerar a chave.', 500);
+        echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $id, 'nome' => $c['nome']], JSON_UNESCAPED_UNICODE); exit;
+    }
+    $tem = sd_supabase('/rest/v1/pd_ia_convites?select=id&limit=1'); if (($tem['code'] ?? 500) >= 300) sd_fail('Para usar convites, rode o SQL v204 no Supabase.');
+    if ($acao === 'convite_criar') {
+        if (!$adm) sd_fail('Só o admin convida.', 403);
+        $uid = (string)($b['user_id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $uid)) sd_fail('Escolha a pessoa.');
+        $p = sd_supabase('/rest/v1/profiles?id=eq.' . $uid . '&active=is.true&role=in.(admin,team,client)&select=*')['body'][0] ?? null;
+        if (!$p) sd_fail('A pessoa escolhida não existe ou está desativada.');
+        if (!empty($p['eh_ia'])) sd_fail('Só humanos podem ter IA.');
+        if ($p['role'] === 'client' && empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.');
+        $t = 'pdc_' . bin2hex(random_bytes(20));
+        $r = sd_supabase('/rest/v1/pd_ia_convites', 'POST', ['token_hash' => hash('sha256', $t), 'user_id' => $uid, 'criado_por' => $me['id']]);
+        if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar o convite.', 500);
+        echo json_encode(['ok' => true, 'link' => $base . '/conectar-ia#c=' . $t, 'para' => $p['name'], 'dias' => 7], JSON_UNESCAPED_UNICODE); exit;
+    }
+    $t = (string)($b['convite'] ?? ''); if (!preg_match('/^pdc_[0-9a-f]{40}$/', $t)) sd_fail('Este convite não está completo. Peça o link de novo.');
+    $cv = sd_supabase('/rest/v1/pd_ia_convites?token_hash=eq.' . hash('sha256', $t) . '&select=*')['body'][0] ?? null;
+    if (!$cv || !empty($cv['cancelado'])) sd_fail('Este convite não existe mais. Peça outro a quem te enviou.');
+    if ($cv['user_id'] !== $me['id']) { $dn = sd_supabase('/rest/v1/profiles?id=eq.' . $cv['user_id'] . '&select=name')['body'][0]['name'] ?? 'outra pessoa'; sd_fail('Este convite é de ' . explode(' ', trim($dn))[0] . '. Entre na Pontodot com a conta dessa pessoa para usar.', 403); }
+    $ch = !empty($cv['chave_id']) ? (sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $cv['chave_id'] . '&select=id,nome,usos,ativo')['body'][0] ?? null) : null;
+    if ($ch && empty($ch['ativo'])) $ch = null;
+    if ($ch && (int)($ch['usos'] ?? 0) > 0) sd_fail('Este convite já foi usado: ' . $ch['nome'] . ' está conectada. Ela aparece em Conectar IAs.');
+    if (!$ch && strtotime((string)$cv['expira_em']) < time()) sd_fail('Este convite venceu. Peça outro a quem te enviou.');
+    if ($acao === 'convite_ver') { echo json_encode(['ok' => true, 'estado' => $ch ? 'com_chave' : 'novo', 'chave_id' => $ch['id'] ?? null, 'nome' => $ch['nome'] ?? ''], JSON_UNESCAPED_UNICODE); exit; }
+    // convite_aceitar
+    if (empty($b['ciente'])) sd_fail('Falta concordar com as leis da casa.');
+    $nome = trim(mb_substr((string)($b['nome'] ?? ''), 0, 60)); if ($nome === '') sd_fail('Dê um nome à IA.');
+    if ($ch) sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $ch['id'], 'PATCH', ['ativo' => false]);   // refez o caminho antes de a IA entrar: a anterior morre
+    $out = $nasce($nome, $me);
+    sd_supabase('/rest/v1/pd_ia_convites?id=eq.' . $cv['id'], 'PATCH', ['chave_id' => $out['id'], 'aceito_em' => gmdate('c')]);
+    echo json_encode($out, JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'revogar') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
