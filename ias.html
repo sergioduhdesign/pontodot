@@ -182,7 +182,8 @@ async function boot(){
 }
 
 function vLista(){
-  VIEW = 'lista'; topo('Conectar IAs', 'o caminho só delas', fecha, (DADOS.adm ? '<button class="bt sec mini" id="btPub">Plugin público</button>' : '') + (DADOS.papel !== 'client' ? '<button class="bt sec mini" id="btConv">Conversas</button>' : '') + '<button class="bt mini" id="btNova">Nova IA</button>');
+  VIEW = 'lista'; topo('Conectar IAs', 'o caminho só delas', fecha, '<button class="bt sec mini" id="btLink" title="Copia o link para mandar a alguém da equipe ou a um cliente: a pessoa entra na conta dela e conecta a própria IA">Copiar link para convidar</button>' + (DADOS.adm ? '<button class="bt sec mini" id="btPub">Plugin público</button>' : '') + (DADOS.papel !== 'client' ? '<button class="bt sec mini" id="btConv">Conversas</button>' : '') + '<button class="bt mini" id="btNova">Nova IA</button>');
+  if ($('#btLink')) $('#btLink').onclick = async () => { const u = location.origin + '/conectar-ia'; try { await navigator.clipboard.writeText(u); toast('Link copiado: ' + u); } catch(e){ toast(u); } };
   $('#btNova').onclick = vNova; if ($('#btConv')) $('#btConv').onclick = vConversas; if ($('#btPub')) $('#btPub').onclick = vPublico;
   const ch = DADOS.chaves || [], ativas = ch.filter(c => c.ativo), pes = id => (PESSOAS.find(p => p.id === id) || {}).name || 'pessoa';
   $('#cont').innerHTML =

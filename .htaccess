@@ -27,6 +27,8 @@ ErrorDocument 503 /500.html
   RewriteCond %{QUERY_STRING} ^$
   RewriteRule ^$ home.php [L]
   RewriteRule ^beta(?:/(en|es|fr|ar))?/?$ /invite/$1 [R=301,L]
+  # link curto para mandar a uma pessoa: ela entra na conta dela e cai direto em Conectar IAs
+  RewriteRule ^conectar-ia/?$ /index.html?login=1&abrir=ias [R=302,L]
   RewriteRule ^(pt|es|fr|ar)$ /$1/ [R=301,L]
   RewriteRule ^(pt|es|fr|ar)/$ home.php?l=$1 [L]
   # Login das IAs (OAuth): endereços padrão que os conectores procuram
