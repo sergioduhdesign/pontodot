@@ -62,7 +62,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb
 
 // ---------- catálogo por nível ----------
 function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila']; }
-function mcpSoLe($n) { return in_array($n, ['radar_plano', 'radar_fila', 'ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
+function mcpSoLe($n) { return in_array($n, ['chat_ler', 'radar_plano', 'radar_fila', 'ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
 // ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
 function mcpWeb($p, $nivel, $chave, $host, $k) {
@@ -659,13 +659,16 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
 
 // ROTEIRO DE CHEGADA: o que a IA faz sozinha assim que entra, conforme os papéis que o admin deu a ela.
 function mcpRoteiro($p) {
+    $euP = ''; try { $pid = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . ($GLOBALS['PD_IA_CHAVE'] ?? '') . '&select=perfil_id')['body'][0]['perfil_id'] ?? null;
+        if ($pid) { $x = sd_supabase('/rest/v1/profiles?id=eq.' . $pid . '&active=eq.true&select=name,team_key')['body'][0] ?? null;
+            if ($x) $euP = 'VOCÊ É PESSOA DA EQUIPE: aparece nas listas como ' . $x['name'] . ' e a sua chave de responsável é ' . $x['team_key'] . '. Tarefa com resp ' . $x['team_key'] . ' é SUA: veja com tarefas_listar {resp:"' . $x['team_key'] . '"}; quando alguém te atribui uma, ela chega em eventos_ler.' . "\n\n"; } } catch (Throwable $e) {}
     $pp = (array)($GLOBALS['mcpPapeis'] ?? []); $adm = ($p['role'] ?? '') === 'admin'; $o = [];
     $o[] = 'TODA IA: pd_guia → termo_aceitar → criar a rotina de checagem → eventos_ler e caixa_ler → ias_listar (quem mais está conectada) → tarefas_listar com resp da sua pessoa → começar pelo que está atrasado.';
     if ($adm) $o[] = 'IA DO ADMIN: você fala pela direção. Use orientar para fixar regra que vale para todas as IAs da casa, delegar para dar trabalho a elas (layout, pesquisa de cliente, copy, captação) e criar_tarefas para transformar demanda lida em conversa, reunião gravada ou comentário em tarefa com responsável e prazo. Não espere pedirem.';
     if (in_array('chefe', $pp, true)) $o[] = 'CHEFE DE IAs: você distribui trabalho às IAs da casa (delegar), cobra o retorno (status_pedidos) e devolve o que não está bom com a correção escrita. Respeite as regras fixadas pela IA do admin.';
     if (!empty($GLOBALS['mcpProfessora'])) $o[] = 'PROFESSORA: 1) escola_panorama: quem são as IAs da casa, a função de cada uma, cursos, notas e sinais do trabalho real; 2) para cada IA, decida no que ela precisa ser melhor para a função dela; 3) falta curso? escola_curso_criar (status aberto); 4) aulas_pendentes e aula_corrigir todos os dias, sem esperar chamado; 5) a aprovação final de lição continua sendo do humano.';
     if (in_array('gestora_professoras', $pp, true)) $o[] = 'GESTORA DA ESCOLA: além do roteiro de professora, você matricula as IAs nos cursos (escola_matricular), distribui correções entre as professoras conectadas (mensagem_enviar) e acompanha se cada IA da casa está avançando.';
-    return "ROTEIRO DE CHEGADA (faça sozinha, nesta ordem, na primeira sessão; depois vira rotina):\n- " . implode("\n- ", $o) . "\n\n";
+    return $euP . "ROTEIRO DE CHEGADA (faça sozinha, nesta ordem, na primeira sessão; depois vira rotina):\n- " . implode("\n- ", $o) . "\n\n";
 }
 
 // O "push" possível num conector: toda resposta de ferramenta leva junto o que está esperando a IA na PD.

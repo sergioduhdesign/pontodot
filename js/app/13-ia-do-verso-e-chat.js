@@ -1119,7 +1119,7 @@ async function responder(txt){
       de: m.eu ? 'equipe' : 'sd', t: (String(m.t).replace(/<[^>]+>/g,' ') + (m.memo ? '\n' + m.memo : '')).slice(0,1800) }));
     const ctl0 = new AbortController(); setTimeout(()=>ctl0.abort(), 300000);
     const r0 = await fetch('/pd-ia.php', { method:'POST', signal: ctl0.signal, headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+session.access_token },
-      body: JSON.stringify({ mensagem: txt, historico: hist, jeito_de_trabalhar: (typeof jeitoParaIA === 'function' ? jeitoParaIA() : undefined),
+      body: JSON.stringify({ mensagem: txt, historico: hist, persona: (window.IA_PERSONA_CONVERSA || undefined), jeito_de_trabalhar: (typeof jeitoParaIA === 'function' ? jeitoParaIA() : undefined),
         comentarios: (window.comentsReais||[]).slice(0,16), reunioes: window.reunioesReais||[], whatsapp_recebidos: (window._zapRecebidos||[]), anexos: (window._anexosParaIA||undefined) }) });
     if (r0.status !== 404 && r0.status < 500){
       window._anexosParaIA = null;

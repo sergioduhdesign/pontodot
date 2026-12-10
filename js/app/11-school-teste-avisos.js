@@ -1005,12 +1005,13 @@ async function entrarReal(session){
   $('#cluster')?.classList.add('on');
   if (perfil.role === 'client'){ const cf = $('#cfgArea'); if (cf) cf.style.display = 'none'; }
   { const ad = $('#clAdmin'); if (ad) ad.style.display = ''; }   // o menu é de todo mundo: Conectar IAs e Painel são de qualquer usuário; os itens de admin continuam só para admin
-  sbR.from('profiles').select('id,name,avatar_url,client_id,team_key,verso_mobile,presence_status,presence_at,funcoes')
+  sbR.from('profiles').select('id,name,avatar_url,client_id,team_key,verso_mobile,presence_status,presence_at,funcoes,eh_ia,active')
+    .then(r => r.error ? sbR.from('profiles').select('id,name,avatar_url,client_id,team_key,verso_mobile,presence_status,presence_at,funcoes') : r)   // antes do SQL v203
     .then(r => r.error ? sbR.from('profiles').select('id,name,avatar_url,client_id,team_key,verso_mobile,presence_status,presence_at') : r)
     .then(r => r.error ? sbR.from('profiles').select('id,name,avatar_url,client_id,team_key,verso_mobile') : r)
     .then(r => r.error ? sbR.from('profiles').select('id,name,avatar_url,client_id') : r)
     .then(({data}) => {
-    PERFIS = data || [];
+    PERFIS = (data || []).filter(x => !(x.eh_ia && x.active === false));   // IA que saiu da equipe some das listas
     const n = [...new Set(PERFIS.map(x=>(x.name||'').split(' ')[0].toUpperCase()).filter(Boolean))];
     if (n.length) EQUIPE = n;
     const ini = (perfil && perfil.name) ? perfil.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase() : 'SD';

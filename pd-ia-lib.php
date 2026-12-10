@@ -143,7 +143,7 @@ function iaComentar($args, $u, $lote) {
     $tid = strtoupper(trim((string)($args['id'] ?? ''))); $txt = trim((string)($args['texto'] ?? ''));
     if ($tid === '' || $txt === '') return ['texto' => '⚠️ faltou id ou texto', 'ids' => []];
     $t = sd_supabase('/rest/v1/tasks?id=eq.' . urlencode($tid) . '&select=id&limit=1')['body'][0] ?? null; if (!$t) return ['texto' => "⚠️ $tid não existe", 'ids' => []];
-    $r = sd_supabase('/rest/v1/comments', 'POST', ['task_id' => $tid, 'user_id' => $u['id'] ?? null, 'body' => mb_substr($txt, 0, 2000)], ['Prefer: return=representation']);
+    $r = sd_supabase('/rest/v1/comments', 'POST', ['task_id' => $tid, 'user_id' => ($GLOBALS['PD_IA_PERFIL'] ?? null) ?: ($u['id'] ?? null), 'body' => mb_substr($txt, 0, 2000)]   /* IA que é pessoa da equipe assina com o próprio nome */, ['Prefer: return=representation']);
     if (($r['code'] ?? 500) >= 300) return ['texto' => "⚠️ $tid: não consegui comentar", 'ids' => []];
     iaRegistra($lote, $u, 'comentar', (string)($r['body'][0]['id'] ?? ''), null, ['task_id' => $tid], mb_substr($txt, 0, 60));
     return ['texto' => "💬 comentário na $tid", 'ids' => [$tid]];

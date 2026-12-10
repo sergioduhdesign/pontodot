@@ -935,7 +935,7 @@ function layoutChatDesk(aberto, semAnim){
 }
 function modoChat(liga){
   try{ if (arguments[0] && document.documentElement.classList.contains('app-movel')) fecharAppMovel(); }catch(e){}
-  if (!liga){ atual = 'sd'; mostrarSug = false; try { const a = document.activeElement; if (a && /^(TEXTAREA|INPUT)$/.test(a.tagName)) a.blur(); } catch(e){} }   // fechou: o teclado desce e a tela volta inteira
+  if (!liga){ atual = 'sd'; mostrarSug = false; window.IA_PERSONA_CONVERSA = null;   /* fechou a conversa: volta a ser a IA da própria pessoa */ try { const a = document.activeElement; if (a && /^(TEXTAREA|INPUT)$/.test(a.tagName)) a.blur(); } catch(e){} }   // fechou: o teclado desce e a tela volta inteira
   if (chat === liga) return;
   chat = liga; if (liga) window._chatAbriuEm = Date.now();
   document.documentElement.classList.toggle('emChat', liga);

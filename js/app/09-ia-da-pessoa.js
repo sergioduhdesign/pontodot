@@ -102,15 +102,34 @@ async function recomendacaoSemanal(){
 }
 function iaChip(p, t){ const ia = iaDe(p); if (!ia) return ''; return `<span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=48" alt="" style="width:${t||16}px;height:${t||16}px;border-radius:50%;object-fit:cover"><span>IA ${esc(ia.nome)}</span></span>`; }
 function iaGarante(){ if (window.REAL && !IACASA.d && !IACASA.msg && !IACASA.indo){ IACASA.indo = true; iasCarrega(); } }
+// Conversar com QUALQUER IA da casa (a sua, a de um colega ou uma das fixas): a mesma conversa da casa, respondida por ela.
+function abrirChatIAcasa(persona, nome, minha){
+  window.IA_PERSONA_CONVERSA = minha ? null : String(persona || '').toLowerCase();
+  try { fecharJanela(); } catch(e){}
+  abrirChatComSaudacao();
+  window.IA_PERSONA_CONVERSA = minha ? null : String(persona || '').toLowerCase();   // abrir a conversa pode ter zerado
+  if (!minha) toast('Você está falando com ' + nome + '. Ao fechar a conversa, volta a ser a sua IA.');
+}
+// EQUIPE = todo mundo que trabalha na casa, numa lista só: humanos, a IA da casa de cada um, as IAs fixas e as agênticas externas conectadas.
+function equipeLinhaIA(ia, minha){
+  const dona = ia.dona ? 'trabalha com ' + esc(String(ia.dona).split(' ')[0]) : 'atende a casa toda';
+  return `<div class="t-linha" style="cursor:default">
+    <img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 32px">
+    <div class="t-main"><span class="nome" style="flex:none">${esc(ia.nome)} <small style="opacity:.55">IA da casa</small></span>
+      <small>${esc(ia.titulo || '')}${ia.titulo ? ' · ' : ''}${dona}</small></div>
+    <button class="btn" style="min-height:34px" title="Conversar com ${esc(ia.nome)}" onclick="abrirChatIAcasa('${esc(ia.personagem)}','${esc(String(ia.nome).replace(/'/g, '’'))}',${minha ? 'true' : 'false'})">${icoMini('balao',14)} conversar</button>
+  </div>`;
+}
 function abrirEquipe(){
   iaGarante();
   const meu = (perfil?.name||'');
+  const iasCasa = (!ehCliente() && IACASA.d) ? (IACASA.d.ias || []) : [];
   abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
     <div style="display:flex;align-items:center;gap:12px">
       <h3 style="margin:0;flex:1;font-size:25px;font-weight:400;letter-spacing:-.01em">Equipe</h3>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharComFio('#janela .caixa',fecharJanela)" aria-label="Fechar">✕</button>
     </div>
-    <div class="nota" style="margin:2px 0 10px">toque em falar e a mensagem fica registrada na tarefa da pessoa</div>
+    <div class="nota" style="margin:2px 0 10px">humanos e IAs, todo mundo que trabalha na casa: passe tarefa ou converse com qualquer um</div>
     <div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none">
       ${equipeParaMim().map(p=>{
         const pn = p.name.split(' ')[0];
@@ -119,12 +138,12 @@ function abrirEquipe(){
         const nome = p.name.replace(/'/g,'’');
         return `<div class="t-linha" style="cursor:default">
           ${avatarImg(p.name, p.avatar_url, 32)}
-          <div class="t-main"><span class="nome" style="flex:none">${p.name}${p.name===meu?' <small style="opacity:.5">(você)</small>':''}</span>
+          <div class="t-main"><span class="nome" style="flex:none">${p.name}${p.name===meu?' <small style="opacity:.5">(você)</small>':''}${p.eh_ia?' <small style="opacity:.55">IA conectada</small>':''}</span>
             ${ehCliente() ? '' : `<small>${minhas.length} tarefa${minhas.length===1?'':'s'} aberta${minhas.length===1?'':'s'}${atr?` · ${atr} atrasada${atr===1?'':'s'}`:''}</small>
-            ${iaChip(p, 15) ? `<small style="opacity:.8">${iaChip(p, 15)}</small>` : ''}`}</div>
+`}</div>
           ${ehCliente() ? '' : `<button class="btn" style="min-height:34px" onclick="fecharJanela();abrirTodasResp('${esc(chaveDe(p))}')">tarefas</button>`}
           ${p.name===meu?'':`<button class="btn" style="min-height:34px" title="Conversar com ${pn}" onclick="fecharJanela();abrirChatCom('${nome}')">${icoMini('balao',14)} conversar</button>`}
-        </div>`;
+        </div>` + (iasCasa.filter(i => i.id === p.id).map(i => equipeLinhaIA(i, perfil && p.id === perfil.id)).join(''));
       }).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
     </div>
   </div>`, true);

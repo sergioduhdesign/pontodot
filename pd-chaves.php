@@ -11,12 +11,16 @@ if (($teste['code'] ?? 500) >= 300) sd_fail('Rode o SQL v196 (chaves de IA) no S
 $base = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'sd.sergioduh.com');
 $url = $base . '/mcp.php';
 if ($acao === 'listar') {
-    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora,cobertura,papeis,termo_aceito_em' . $meu . '&order=criada_em.desc');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora,cobertura,papeis,termo_aceito_em,perfil_id' . $meu . '&order=criada_em.desc');
+    if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora,cobertura,papeis,termo_aceito_em' . $meu . '&order=criada_em.desc');   // antes do SQL v203
     if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora,cobertura' . $meu . '&order=criada_em.desc');   // antes do SQL v202
     if (($r['code'] ?? 500) < 300) {   // quantos avisos cada IA ainda não confirmou (SQL v201)
         $pe = sd_supabase('/rest/v1/pd_ia_eventos?confirmado_em=is.null&select=chave_id,criado_em&order=criado_em.asc&limit=1000'); $cont = []; $velho = [];
         foreach ((array)(($pe['code'] ?? 500) < 300 ? $pe['body'] : []) as $e) { $cont[$e['chave_id']] = ($cont[$e['chave_id']] ?? 0) + 1; $velho[$e['chave_id']] = $velho[$e['chave_id']] ?? $e['criado_em']; }
         foreach ($r['body'] as &$c) { $c['pendentes'] = $cont[$c['id']] ?? 0; $c['pendente_desde'] = $velho[$c['id']] ?? null; } unset($c);
+        $pfs = []; $ids = array_values(array_filter(array_map(fn($c) => $c['perfil_id'] ?? null, $r['body'])));
+        if ($ids) foreach ((array)(sd_supabase('/rest/v1/profiles?id=in.(' . implode(',', $ids) . ')&select=id,team_key,active')['body'] ?? []) as $x) $pfs[$x['id']] = $x;
+        foreach ($r['body'] as &$c) if (array_key_exists('perfil_id', $c)) { $x = $pfs[$c['perfil_id'] ?? ''] ?? null; $c['na_equipe'] = $x && !empty($x['active']); $c['chave_resp'] = $x['team_key'] ?? null; } unset($c);
     } else $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo,professora' . $meu . '&order=criada_em.desc');   // antes do SQL v201
     if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/pd_chaves_ia?select=id,nome,user_id,nivel,prefixo,criada_em,ultimo_uso,usos,ativo' . $meu . '&order=criada_em.desc');   // antes do SQL v199
     echo json_encode(['ok' => true, 'chaves' => $r['body'] ?? [], 'url' => $url, 'niveis' => pdkNiveis(), 'adm' => $adm, 'papel' => $me['role']], JSON_UNESCAPED_UNICODE); exit;
@@ -41,6 +45,39 @@ if ($acao === 'criar') {
     if ($prof && ($r['code'] ?? 500) >= 300) sd_fail('Para marcar a IA como professora, rode antes o SQL v199 no Supabase.');
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
     echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel, 'professora' => $prof], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chave de responsável, aparece nas listas e recebe tarefa (decisão do admin)
+    if (!$adm) sd_fail('Só o admin coloca uma IA na equipe.', 403); require_once __DIR__ . '/pd-lib.php';
+    $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=id,nome,user_id,ativo,perfil_id');
+    if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v203 no Supabase para colocar IAs na equipe.');
+    $c = $r['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
+    $dono = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role,name')['body'][0] ?? null;
+    if (($dono['role'] ?? '') === 'client') sd_fail('IA de cliente não entra na equipe da casa.', 403);
+    if (empty($b['ligar'])) {   // sai das listas; o perfil e o histórico ficam
+        if (!empty($c['perfil_id'])) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['active' => false]);
+        echo json_encode(['ok' => true, 'na_equipe' => false]); exit;
+    }
+    if (!empty($c['perfil_id'])) {   // já teve perfil: só reativa
+        sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['active' => true, 'name' => $c['nome']]);
+        $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&select=team_key')['body'][0] ?? [];
+        echo json_encode(['ok' => true, 'na_equipe' => true, 'chave' => $pf['team_key'] ?? null]); exit;
+    }
+    // chave de responsável: o nome em maiúsculas, só letras e números, sem repetir a de ninguém
+    $base = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$c['nome']) ?: '')); if (!preg_match('/^[A-Z]/', $base)) $base = 'IA' . $base; $base = substr($base, 0, 16);
+    $usadas = array_map(fn($x) => strtoupper((string)$x['team_key']), (array)(sd_supabase('/rest/v1/profiles?team_key=not.is.null&select=team_key&limit=500')['body'] ?? []));
+    $tk = $base; for ($i = 2; in_array($tk, $usadas, true) && $i < 60; $i++) $tk = $base . $i;
+    if (!pdTeamMemberGarante($tk)) sd_fail('Não consegui criar a chave de responsável ' . $tk . ' (SQL v136).');
+    // usuário técnico só para existir como pessoa: endereço que não recebe e-mail, senha aleatória que ninguém conhece, login bloqueado
+    $au = sd_supabase('/auth/v1/admin/users', 'POST', ['email' => 'ia-' . bin2hex(random_bytes(6)) . '@ia.pontodot.invalid', 'password' => bin2hex(random_bytes(24)), 'email_confirm' => true, 'ban_duration' => '876000h', 'user_metadata' => ['name' => $c['nome'], 'eh_ia' => true]]);
+    $uid = $au['body']['id'] ?? ($au['body']['user']['id'] ?? null);
+    if (($au['code'] ?? 500) >= 300 || !$uid) sd_fail('Não consegui criar a pessoa da IA: ' . mb_substr((string)($au['raw'] ?? ''), 0, 160), 500);
+    $dados = ['name' => $c['nome'], 'role' => 'team', 'team_key' => $tk, 'active' => true, 'eh_ia' => true, 'ia_chave' => $id];
+    $pr = sd_supabase('/rest/v1/profiles?id=eq.' . $uid, 'PATCH', $dados, ['Prefer: return=representation']);
+    if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid] + $dados, ['Prefer: return=representation']);
+    if (($pr['code'] ?? 500) >= 300) { sd_supabase('/auth/v1/admin/users/' . $uid, 'DELETE'); sd_fail('Não consegui gravar o perfil da IA (rode o SQL v203): ' . mb_substr((string)($pr['raw'] ?? ''), 0, 160), 500); }
+    sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['perfil_id' => $uid]);
+    echo json_encode(['ok' => true, 'na_equipe' => true, 'chave' => $tk]); exit;
 }
 if ($acao === 'papeis') {   // papéis da IA dentro da casa: professora, gestora da escola, chefe de IAs (decisão do admin)
     if (!$adm) sd_fail('Só o admin define os papéis das IAs.', 403);
