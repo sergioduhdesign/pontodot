@@ -93,7 +93,7 @@ function abrirSeo(cid){
     const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'seoVeu';
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); if (cid) q.set('cid', cid);
     const f = document.createElement('iframe'); f.id = 'seoFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'seo.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
@@ -117,7 +117,7 @@ function abrirIAs(){
     const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'iasVeu';
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); 
     const f = document.createElement('iframe'); f.id = 'iasFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'ias.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
@@ -141,7 +141,7 @@ function abrirPainelCliente(cid){
     const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'cpnVeu';
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); if (cid) q.set('cliente', cid);
     const f = document.createElement('iframe'); f.id = 'cpnFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'cliente-painel.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
@@ -165,7 +165,7 @@ function abrirSocialBI(cid){
     const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'sbiVeu';
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); if (cid) q.set('cid', cid);
     const f = document.createElement('iframe'); f.id = 'sbiFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'social-bi.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
@@ -190,7 +190,7 @@ function abrirCampBI(esc0){
     const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'cbiVeu';
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); window.CBI_ESCOPO = esc0 || {};
     const f = document.createElement('iframe'); f.id = 'cbiFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'campanha-bi.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
@@ -216,7 +216,7 @@ function abrirFinanceiro(amb, mes, aba){
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'finVeu';
     // z 40: ABAIXO do menu do topo (z 41/400), que continua à vista e funcionando; clicar nele fecha a Wallet e segue para onde foi
-    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (cel ? 'rgba(6,7,6,.84)' : 'rgba(255,255,255,.97)');
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
     const q = new URLSearchParams({ v: String(window.SD_VERSAO || Date.now()), safe: String(safe) }); if (amb) q.set('amb', amb); if (mes) q.set('mes', mes); if (aba) q.set('aba', aba);
     const f = document.createElement('iframe'); f.id = 'finFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'financeiro.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v); document.documentElement.classList.add('comWallet');

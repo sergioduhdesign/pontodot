@@ -179,7 +179,15 @@ try{
   const sf = new URLSearchParams(location.search).get('safe'); if (sf) R.style.setProperty('--safe', Number(sf) + 'px');
 }catch(e){}
 // desktop: caixa branca; celular (app): escuro. A PRIMEIRA tela é branca nos dois, por causa da cena de Catum na cabeça.
-function tema(branca){ R.setAttribute('data-theme', branca || !CEL ? 'light' : 'dark'); try { scrollTo(0, 0); } catch(e){} }
+const LUZ = { '--bg':'#fff', '--card':'#fff', '--tx':'#1A1B1E', '--mut':'rgba(26,27,30,.58)', '--lin':'rgba(26,27,30,.14)', '--acc':'#1A1B1E', '--acc-tx':'#fff', '--ok':'#16a34a', '--veu':'rgba(255,255,255,.8)', '--in':'rgba(26,27,30,.04)' };
+function tema(branca){
+  const luz = branca || !CEL;
+  R.setAttribute('data-theme', luz ? 'light' : 'dark');
+  // as cores entram direto na página: a caixa interna fica branca (o desenho da entrada tem fundo branco), não importa o cache nem a ordem do CSS
+  Object.keys(LUZ).forEach(k => luz ? R.style.setProperty(k, LUZ[k]) : R.style.removeProperty(k));
+  const f = document.querySelector('.folha'); if (f) f.style.background = luz ? '#fff' : '';
+  try { scrollTo(0, 0); } catch(e){}
+}
 tema(false);
 const $ = s => document.querySelector(s);
 const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
