@@ -56,6 +56,7 @@ if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($
 // Sem perfil próprio (ou com ele desligado), continua agindo em nome de quem a conectou. IA de cliente nunca troca de perfil.
 if (($p['role'] ?? '') !== 'client' && !empty($chave['perfil_id']) && preg_match('/^[0-9a-f-]{36}$/i', (string)$chave['perfil_id'])) {
     $pIA = sd_supabase('/rest/v1/profiles?id=eq.' . $chave['perfil_id'] . '&select=id,name,email,role,team_key,client_id,active')['body'][0] ?? null;
+    if ($pIA && ($pIA['active'] ?? true) === false && !in_array('interna', (array)(is_array($chave['papeis'] ?? null) ? $chave['papeis'] : []), true)) { http_response_code(403); mcpErr($primeiroId, -32003, 'Você está desligada na Pontodot (o admin desligou o seu acesso em Equipe e usuários). Avise a sua pessoa.'); exit; }
     if ($pIA && ($pIA['active'] ?? true) !== false && in_array($pIA['role'] ?? '', ['admin', 'team'], true) && empty($pIA['client_id'])) { $GLOBALS['mcpDonoNome'] = (string)($p['name'] ?? ''); $p = $pIA; }
 }
 sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['ultimo_uso' => gmdate('c'), 'usos' => (int)$chave['usos'] + 1]);

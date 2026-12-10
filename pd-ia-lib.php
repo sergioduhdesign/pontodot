@@ -244,9 +244,13 @@ function iaPermissoes($u) {   // permissões da pessoa (my_perms) — com o JWT 
     if (iaEhAdmin($u)) return $cache = ['*'];
     $tok = $GLOBALS['PD_IA_TOKEN'] ?? '';
     if ($tok) { $r = sd_supabase('/rest/v1/rpc/my_perms', 'POST', (object)[], ['Authorization: Bearer ' . $tok]); if (($r['code'] ?? 500) < 300 && is_array($r['body'])) return $cache = array_values(array_map('strval', $r['body'])); }
+    // sem sessão de navegador (IA agindo pelo conector, com o perfil DELA): lê as permissões que o admin deu a esse perfil, as mesmas de qualquer pessoa
+    if (!empty($u['id']) && !empty($GLOBALS['PD_IA_PERFIL']) && $GLOBALS['PD_IA_PERFIL'] === $u['id']) { $r = sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode((string)$u['id']) . '&select=permission'); if (($r['code'] ?? 500) < 300) return $cache = array_values(array_map(fn($x) => (string)$x['permission'], array_filter((array)$r['body'], 'is_array'))); }
     return $cache = [];
 }
-function iaPode($u, $chave) { $p = iaPermissoes($u); return in_array('*', $p, true) || in_array($chave, $p, true); }
+function iaPode($u, $chave) { $p = iaPermissoes($u); $ok = in_array('*', $p, true) || in_array($chave, $p, true);
+    $ia = $GLOBALS['PD_IA_CATUM_PERMS'] ?? null;   // IA de Catum com permissões próprias definidas pelo admin: vale o que a pessoa pode E o que a IA dela pode
+    return $ok && (!is_array($ia) || in_array($chave, $ia, true)); }
 
 // Acha UMA pessoa pelo nome/e-mail. Nunca chuta: primeiro nome igual não basta quando há mais de um "Sérgio".
 // Devolve o perfil, ou null; $GLOBALS['IA_PESSOA_AMBIGUA'] traz os nomes quando deu empate (pra responder "qual deles?").

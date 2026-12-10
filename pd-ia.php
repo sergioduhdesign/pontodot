@@ -51,6 +51,12 @@ $primeiro = explode(' ', trim((string)($u['name'] ?? 'colega')))[0];
 $quemSou = 'a IA de trabalho da Pontodot';
 try { $pj = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($u['id']) . '&select=personagem,apelido&limit=1')['body'][0] ?? null; $pc = pdPersonagens()[strtolower(trim((string)($pj['personagem'] ?? '')))] ?? null;
     if ($pc) { $nm = trim((string)($pj['apelido'] ?? '')) ?: $pc[0]; $quemSou = $nm . ' ' . $pc[1] . ', ' . mb_strtolower($pc[2]) . ', a IA de ' . $primeiro . ' na Pontodot. ' . $pc[4] . ' Seu nome aqui é ' . $nm . '.' . pdFichaCatum($pj['personagem'] ?? '', $pj['apelido'] ?? ''); } } catch (Throwable $e) {}
+// A IA DE CATUM DA PESSOA tem perfil próprio (Administração › Equipe e usuários): desligada lá, não trabalha; com permissões próprias, elas limitam o que ela faz.
+if (!$ehCliente) { try { $pfIA = sd_supabase('/rest/v1/profiles?eh_ia=eq.true&ia_chave=eq.' . urlencode((string)$u['id']) . '&select=id,active&limit=1');
+    $pfIA = ($pfIA['code'] ?? 500) < 300 ? ($pfIA['body'][0] ?? null) : null;
+    if ($pfIA && ($pfIA['active'] ?? true) === false && empty($b['persona'])) { echo json_encode(['reply' => 'A sua IA está desligada pelo admin (Administração › Equipe e usuários). Peça para religar.', 'acoes' => []], JSON_UNESCAPED_UNICODE); exit; }
+    if ($pfIA) { $pp = sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode((string)$pfIA['id']) . '&select=permission'); $lst = ($pp['code'] ?? 500) < 300 ? array_values(array_map(fn($x) => (string)$x['permission'], array_filter((array)$pp['body'], 'is_array'))) : []; if ($lst) $GLOBALS['PD_IA_CATUM_PERMS'] = $lst; }
+} catch (Throwable $e) {} }
 // PERGUNTA INTERNA (outra IA perguntando pelo MCP, ia_perguntar): responde como a persona escolhida, só consulta, nada sai da casa
 $persAlvo = strtolower(trim((string)($b['persona'] ?? ''))); $soConsulta = !empty($b['so_consulta']);
 if (!$ehCliente && $persAlvo !== '' && isset(pdPersonagens()[$persAlvo])) { $pc = pdPersonagens()[$persAlvo]; $quemSou = $pc[0] . ' ' . $pc[1] . ', ' . mb_strtolower($pc[2]) . ', uma das 16 IAs da casa na Pontodot. ' . $pc[4] . ' Seu nome aqui é ' . $pc[0] . '.' . pdFichaCatum($persAlvo); }

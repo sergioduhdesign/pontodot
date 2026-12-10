@@ -49,7 +49,8 @@ if ($acao === 'criar') {
 if ($acao === 'ias_equipe') {   // para os seletores de responsável: as IAs que podem receber tarefa (qualquer pessoa da equipe lê; sem segredo nenhum)
     if (!in_array($me['role'] ?? '', ['admin', 'team'], true)) { echo json_encode(['ias' => []]); exit; }
     require_once __DIR__ . '/pd-ias-equipe-lib.php';
-    echo json_encode(['ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe()), 'quem' => pdIasRoster()], JSON_UNESCAPED_UNICODE); exit;
+    $prov = ''; if ($adm) { try { $prov = pdIasProvisionar(); } catch (Throwable $e) { $prov = 'erro: ' . $e->getMessage(); } }   // toda IA de trabalho ganha o perfil de pessoa dela
+    echo json_encode(['provisao' => $prov, 'ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe()), 'quem' => pdIasRoster()], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'ia_ficha' || $acao === 'ia_matricular') {   // a ficha clicável de cada IA, na Administração (só admin)
     if (!$adm) sd_fail('Só o admin abre a ficha das IAs.', 403);
@@ -82,20 +83,8 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
         $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&select=team_key')['body'][0] ?? [];
         echo json_encode(['ok' => true, 'na_equipe' => true, 'chave' => $pf['team_key'] ?? null]); exit;
     }
-    // chave de responsável: o nome em maiúsculas, só letras e números, sem repetir a de ninguém
-    $base = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$c['nome']) ?: '')); if (!preg_match('/^[A-Z]/', $base)) $base = 'IA' . $base; $base = substr($base, 0, 16);
-    $usadas = array_map(fn($x) => strtoupper((string)$x['team_key']), (array)(sd_supabase('/rest/v1/profiles?team_key=not.is.null&select=team_key&limit=500')['body'] ?? []));
-    $tk = $base; for ($i = 2; in_array($tk, $usadas, true) && $i < 60; $i++) $tk = $base . $i;
-    if (!pdTeamMemberGarante($tk)) sd_fail('Não consegui criar a chave de responsável ' . $tk . ' (SQL v136).');
-    // usuário técnico só para existir como pessoa: endereço que não recebe e-mail, senha aleatória que ninguém conhece, login bloqueado
-    $au = sd_supabase('/auth/v1/admin/users', 'POST', ['email' => 'ia-' . bin2hex(random_bytes(6)) . '@ia.pontodot.invalid', 'password' => bin2hex(random_bytes(24)), 'email_confirm' => true, 'ban_duration' => '876000h', 'user_metadata' => ['name' => $c['nome'], 'eh_ia' => true]]);
-    $uid = $au['body']['id'] ?? ($au['body']['user']['id'] ?? null);
-    if (($au['code'] ?? 500) >= 300 || !$uid) sd_fail('Não consegui criar a pessoa da IA: ' . mb_substr((string)($au['raw'] ?? ''), 0, 160), 500);
-    // nasce com o mesmo papel de quem a conectou (a IA do admin entra como admin); daí em diante o admin ajusta papel, funções e permissões no cartão dela, como faz com qualquer pessoa
-    $dados = ['name' => $c['nome'], 'role' => in_array($dono['role'] ?? '', ['admin', 'team'], true) ? $dono['role'] : 'team', 'team_key' => $tk, 'active' => true, 'eh_ia' => true, 'ia_chave' => $id];
-    $pr = sd_supabase('/rest/v1/profiles?id=eq.' . $uid, 'PATCH', $dados, ['Prefer: return=representation']);
-    if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid] + $dados, ['Prefer: return=representation']);
-    if (($pr['code'] ?? 500) >= 300) { sd_supabase('/auth/v1/admin/users/' . $uid, 'DELETE'); sd_fail('Não consegui gravar o perfil da IA (rode o SQL v203): ' . mb_substr((string)($pr['raw'] ?? ''), 0, 160), 500); }
+    require_once __DIR__ . '/pd-ias-equipe-lib.php';
+    try { [$uid, $tk] = pdIaPerfilCriar((string)$c['nome'], (string)($dono['role'] ?? 'team'), $id); } catch (Throwable $e) { sd_fail(ucfirst($e->getMessage()), 500); }
     sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['perfil_id' => $uid]);
     echo json_encode(['ok' => true, 'na_equipe' => true, 'chave' => $tk]); exit;
 }
@@ -108,6 +97,7 @@ if ($acao === 'papeis') {   // papéis da IA dentro da casa: professora, gestora
     if ($pp && ($pf['role'] ?? '') === 'client') sd_fail('IA de cliente não recebe papel dentro da casa.', 403);
     $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['papeis' => $pp, 'professora' => (bool)array_intersect(['professora', 'gestora_professoras'], $pp)]);
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v202 no Supabase para usar os papéis.');
+    try { $cx = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=perfil_id')['body'][0]['perfil_id'] ?? null; if ($cx) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($cx) . '&eh_ia=eq.true', 'PATCH', ['active' => !in_array('interna', $pp, true)]); } catch (Throwable $e) {}
     echo json_encode(['ok' => true, 'papeis' => $pp]); exit;
 }
 if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa dela, ou os da casa inteira (decisão do admin)

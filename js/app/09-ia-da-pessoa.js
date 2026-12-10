@@ -127,6 +127,7 @@ function abrirEquipe(){
   const Q = (!ehCliente() && window.IAS_QUEM) || { pessoas:[], tecnicas:[] };
   const catum = Q.pessoas.filter(i => i.tipo === 'catum'), conect = {}; Q.pessoas.filter(i => i.tipo === 'conectada' && i.perfil_id).forEach(i => conect[i.perfil_id] = i);
   const deCliente = Q.pessoas.filter(i => i.tipo === 'conectada' && i.lado === 'cliente');
+  const catumPerfis = new Set(catum.map(i => i.perfil_id).filter(Boolean));
   const semPessoa = Q.pessoas.filter(i => i.tipo === 'conectada' && i.lado === 'equipe' && !i.perfil_id);   // conectadas que o admin ainda não colocou na equipe
   const linhaSimples = (nome, rot) => `<div class="t-linha" style="cursor:default">${avatarImg(nome, null, 32)}<div class="t-main"><span class="nome" style="flex:none">${esc(nome)}</span><small style="opacity:.7">${esc(rot)}</small></div></div>`;
   abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
@@ -136,7 +137,7 @@ function abrirEquipe(){
     </div>
     <div class="nota" style="margin:2px 0 10px">humanos e IAs, todo mundo que trabalha na casa: passe tarefa ou converse com qualquer um</div>
     <div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none">
-      ${equipeParaMim().map(p=>{
+      ${equipeParaMim().filter(p => !catumPerfis.has(p.id)).map(p=>{   // a IA de Catum que já tem perfil aparece logo abaixo da dona, não solta na lista
         const pn = p.name.split(' ')[0];
         const minhas = tasksReais.filter(t=>ehDe(t,p));
         const atr = minhas.filter(ehAtrasada).length;

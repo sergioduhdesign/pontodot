@@ -1013,7 +1013,7 @@ async function entrarReal(session){
     .then(({data}) => {
     PERFIS = (data || []).filter(x => !(x.eh_ia && x.active === false));
     iasRespCarrega();   // IA que saiu da equipe some das listas
-    const n = [...new Set(PERFIS.map(x=>(x.name||'').split(' ')[0].toUpperCase()).filter(Boolean))];
+    const n = [...new Set(PERFIS.filter(x => !x.eh_ia).map(x=>(x.name||'').split(' ')[0].toUpperCase()).filter(Boolean))];   // IA entra no seletor pela chave dela (IAS_RESP), não pelo primeiro nome
     if (n.length) EQUIPE = n;
     const ini = (perfil && perfil.name) ? perfil.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase() : 'SD';
     const b = $('#btnPerfilVerso'); if (b) b.textContent = ini;
