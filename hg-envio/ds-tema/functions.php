@@ -1147,3 +1147,15 @@ add_action( 'wp_ajax_nopriv_dts_contato', 'dts_contato_handler' );
 require_once __DIR__ . '/dts-monitor-access.php';
 // Perfil Datastore — cadastro com nível de confiança (barra gamificada).
 require_once __DIR__ . '/dts-perfil.php';
+
+/* ------------------------------------------------------------------
+ * "Artigos" -> "News" nos rotulos que vem do banco (categoria e titulo da pagina)
+ * ------------------------------------------------------------------ */
+function dts_news_nome( $n ) { return ( is_string( $n ) && 0 === strcasecmp( trim( $n ), 'Artigos' ) ) ? 'News' : $n; }
+add_filter( 'get_term', function ( $t ) { if ( $t instanceof WP_Term && 'category' === $t->taxonomy ) { $t->name = dts_news_nome( $t->name ); } return $t; } );
+add_filter( 'get_terms', function ( $ts ) { if ( is_array( $ts ) ) { foreach ( $ts as $t ) { if ( $t instanceof WP_Term && 'category' === $t->taxonomy ) { $t->name = dts_news_nome( $t->name ); } } } return $ts; } );
+add_filter( 'document_title_parts', function ( $p ) { if ( isset( $p['title'] ) ) { $p['title'] = dts_news_nome( $p['title'] ); } return $p; }, 99 );
+add_filter( 'wpseo_title', function ( $t ) { return is_string( $t ) ? preg_replace( '/^Artigos\b/u', 'News', $t ) : $t; }, 99 );
+add_filter( 'wpseo_opengraph_title', function ( $t ) { return is_string( $t ) ? preg_replace( '/^Artigos\b/u', 'News', $t ) : $t; }, 99 );
+add_filter( 'the_title', function ( $t, $id = 0 ) { return ( ! is_admin() && 'page' === get_post_type( $id ) ) ? dts_news_nome( $t ) : $t; }, 99, 2 );
+
