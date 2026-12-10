@@ -277,7 +277,7 @@ function htmlPerfilPessoa(){
         <button onclick="fecharJanela();verTodasMinhas()">Minhas tarefas</button>
         <button onclick="fecharJanela();abrirFundos()">Fundos</button>
         <button onclick="fecharJanela();abrirLembretes()" title="Lembretes" aria-label="Lembretes"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Lembretes</button>
-        <button onclick="sairConta()" style="margin-left:auto;opacity:1;font-weight:500">Log Off PD</button>
+
       </div>
       <div class="pf-cancelar"><button onclick="abrirCancelarConta()">Cancelar minha conta</button></div>
     </div>
@@ -383,7 +383,9 @@ async function pfPreload(){
       if (!PF_FICHAS[k]) tarefas.push(pfApi({ acao:'ia_ficha', tipo:'conectada', id:x.chave_id }).then(j => { PF_FICHAS[k] = j.ficha; }).catch(() => {}));
       if (!PF_PERMS[x.chave_id]) tarefas.push(pfApi({ acao:'ia_perm_ver', id:x.chave_id }).then(j => { PF_PERMS[x.chave_id] = j; }).catch(() => {}));
     });
-    await Promise.all(tarefas);
+    try { tarefas.push(carregarEscolaH(false)); } catch(e){}
+    try { if (typeof QUEST !== 'undefined' && !QUEST) tarefas.push(carregarQuestionario()); } catch(e){}
+    await Promise.all(tarefas.map(t => Promise.resolve(t).catch(() => {})));
   } catch(e){}
 }
 /** O avatar do humano no topo, com as IAs externas dele atrás, como cartas de baralho. O conjunto todo é um botão: abre o perfil. */
@@ -408,7 +410,8 @@ function pfAbas(sel){
   let fio = box.querySelector('.pf-abas');
   if (!fio){ fio = document.createElement('div'); fio.className = 'pf-abas'; box.insertBefore(fio, box.firstChild); }
   fio.innerHTML = abas.map(a => `<button type="button" class="pf-aba${a.id === PF_ABA ? ' on' : ''}" onclick="pfTroca('${a.id}')"><i>${a.img ? `<img src="${esc(a.img)}" alt="">` : esc(String(a.ini || '·').toUpperCase())}</i><span>${esc(a.rot)}</span></button>`).join('')
-    + `<button type="button" class="pf-aba mais" onclick="fecharJanela();abrirIAs()" title="Conectar uma IA externa"><span>+ IA externa</span></button>`;
+    + `<button type="button" class="pf-ext" onclick="fecharJanela();abrirIAs()" title="Conectar uma IA externa">IA externa</button>`;
+  pfRodape();
   const eu = PF_ABA === 'eu';
   box.querySelectorAll('.mia-id,.mia-tarefas').forEach(e => { e.style.display = eu ? '' : 'none'; });
   let pn = box.querySelector('#pfIA');
@@ -433,20 +436,77 @@ async function pfPintaIA(pn){
   let linhas = '';
   if (catum) linhas = d('Horas de Catum', f.horas ? f.horas.total + ' h · nível ' + f.horas.nivel : '') + d('Hoje', f.horas ? f.horas.hoje + ' h' : '') + d('Observou', f.horas ? f.horas.observou + ' h' : '') + d('Entregou', f.horas ? f.horas.entregou + ' h (' + f.horas.entregas + ' entregas)' : '') + d('Estudou', f.horas ? f.horas.estudou + ' h (' + f.horas.aulas + ' aulas)' : '') + d('Escola', f.estado) + d('Nasceu em', f.nasceu_em ? pfData(f.nasceu_em) : '');
   else linhas = d('Conectada por', f.dona) + d('Nível de acesso', f.nivel) + d('Chegou em', pfData(f.criada_em)) + d('Última visita', pfData(f.ultimo_uso) + ' · ' + (f.usos || 0) + ' chamadas') + ('termo_aceito_em' in f ? d('Leis de Catum', f.termo_aceito_em ? 'aceitas em ' + pfData(f.termo_aceito_em) : 'ainda não aceitou') : '') + (f.pendentes ? d('Avisos sem resposta', String(f.pendentes.length)) : '');
-  const cursos = catum && (f.cursos || []).length ? `<div class="pf-sec">Cursos na Escola</div>` + f.cursos.map(c => `<div class="pf-lin"><span>${esc(c.nome)}</span><small>${c.apta_em ? 'concluído em ' + pfData(c.apta_em) : 'em andamento desde ' + pfData(c.desde)}</small></div>`).join('') : '';
   const pedidos = catum && (f.pedidos || []).length ? `<div class="pf-sec">Últimos pedidos a ela</div>` + f.pedidos.map(p => `<div class="pf-lin"><span>${esc(p.pedido)}</span><small>${pfData(p.quando)} · ${esc(p.estado)}</small></div>`).join('') : '';
   const quem = catum && f.descricao ? `<div class="pf-bio">${esc(f.descricao)}</div>` : '';
-  const avatares = !catum && f.perfil_id ? `<div class="pf-sec">Escolher um avatar</div><div class="pf-avs" id="pfAvs"><small>Carregando…</small></div><div class="mia-acoes" style="margin-top:6px"><button onclick="pfSobeAvatar('${esc(f.chave_id)}')">Subir uma imagem</button></div>` : '';
+  const clicavel = !catum && f.perfil_id;
   pn.innerHTML = `<div class="mia-id">
-      <div class="mia-cara pf-foto" style="cursor:default">${foto}</div>
+      <div class="mia-cara pf-foto" ${clicavel ? `style="cursor:pointer" onclick="pfMenuAvatar('${esc(f.chave_id)}')" title="Trocar o avatar" role="button" tabindex="0"` : 'style="cursor:default"'}>${foto}${clicavel ? '<span class="pf-trocar">Trocar avatar</span>' : ''}</div>
       <div class="mia-tx"><small>Eu sou</small><b class="mia-nome">${esc(f.nome)}</b><small>Natureza</small><span class="mia-up">${natureza}</span>${cargo ? `<small>Cargo</small><span class="mia-up">${esc(cargo)}</span>` : ''}${f.dona && !catum ? `<small>Humano responsável</small><span class="mia-up">${esc(f.dona)}</span>` : ''}</div>
     </div>
-    <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${cursos}${pedidos}${avatares}${!catum ? '<div class="pf-sec">Permissões e funções</div><div id="pfPerm"><small>Carregando…</small></div>' : ''}
-      <div class="mia-acoes">${catum ? `<button onclick="fecharJanela();abrirFicha('${esc(personagemAtual().id)}','minhaia')">Abrir a ficha completa</button><button onclick="fecharJanela();abrirHabilidades('jeito')">Habilidades</button>` : `<button onclick="fecharJanela();abrirIAs()">Conectar outra IA externa</button>`}
-        <button onclick="sairConta()" style="margin-left:auto;opacity:1;font-weight:500">Log Off PD</button></div>
-    </div>`;
-  if (!catum && f.perfil_id) pfPintaAvs(f);
+    <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${catum ? pfCatumExtra(f) : ''}${pedidos}${!catum ? '<div class="pf-sec">Permissões e funções</div><div id="pfPerm"><small>Carregando…</small></div>' : ''}</div>`;
+  pfRodape();
   if (!catum) pfPermPinta(f.chave_id);
+}
+
+// Barra fixa embaixo da caixa de perfil: Fechar, Salvar (nas IAs externas) e Log Off. Fica por cima do que rola.
+function pfRodape(){
+  const box = document.querySelector('.pfbox'); if (!box) return;
+  let r = box.querySelector('#pfRod'); if (!r){ r = document.createElement('div'); r.id = 'pfRod'; r.className = 'pf-rod'; box.appendChild(r); }
+  const ia = PF_ABA && PF_ABA.startsWith('ia:'), pode = ia && PF_PERM && PF_PERM.chave === PF_ABA.slice(3) && (PF_PERM.eu_sou_dona || PF_PERM.adm);
+  r.innerHTML = `<button type="button" onclick="fecharJanela()">Fechar</button>${pode ? '<button type="button" class="pf-sv" onclick="pfPermSalva()">Salvar permissões</button>' : ''}<span style="flex:1"></span>${PF_ABA === 'eu' ? '<button type="button" class="pf-canc" onclick="abrirCancelarConta()">Cancelar minha conta</button>' : ''}<button type="button" onclick="sairConta()">Log Off PD</button>`;
+}
+// Menu do avatar: clicou na imagem, abre a coleção para escolher (e subir uma própria).
+async function pfMenuAvatar(chave){
+  const box = document.querySelector('.pfbox'); if (!box) return;
+  let m = box.querySelector('#pfAvMenu'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'pfAvMenu'; m.className = 'pf-avmenu'; m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="pf-avcx"><div class="pf-avtit">Escolher o avatar</div><div class="pf-avs" id="pfAvs"><small>Abrindo…</small></div><div class="pf-avrod"><button type="button" onclick="pfSobeAvatar(\'' + esc(chave) + '\')">Subir uma imagem</button><button type="button" onclick="document.getElementById(\'pfAvMenu\').remove()">Cancelar</button></div></div>';
+  box.appendChild(m);
+  try { if (!PF_AVS) PF_AVS = await (await fetch('/assets/ias/avatares.json?v=1')).json(); } catch(e){ const c = document.getElementById('pfAvs'); if (c) c.innerHTML = '<small>Não consegui abrir a coleção agora.</small>'; return; }
+  const f = PF_FICHAS['ia:' + chave] || {}, atual = String(f.avatar_url || ''), c = document.getElementById('pfAvs'); if (!c) return;
+  c.innerHTML = PF_AVS.map(a => `<button type="button" title="${esc(a.nome)}" class="${atual.endsWith(a.src) ? 'on' : ''}" onclick="pfEscolheAvatar('${esc(chave)}','${esc(a.id)}');document.getElementById('pfAvMenu')?.remove()"><img src="${esc(a.src)}" alt="${esc(a.nome)}"></button>`).join('');
+}
+// A IA de Catum dentro da caixa: ficha, jeito de trabalhar e Escola com evolução e ação (tudo aqui, nada abre outra janela).
+function pfCatumExtra(f){
+  let h = '', esq = '', dir = '';
+  const adm = (() => { try { return ehAdmin(); } catch(e){ return false; } })();
+  let c = null; try { c = (UNIVERSO && UNIVERSO.characters || []).find(x => x.id === personagemAtual().id); } catch(e){}
+  if (c){
+    const b = c.biography || {}, fato = (r, t) => t ? `<div class="pf-d"><small>${r}</small><span style="white-space:normal">${esc(t)}</span></div>` : '';
+    const fs = fato('Quem é', c.bio) + fato('Família', b.family) + fato('Hábito', b.habit) + fato('Curte', (b.likes || []).join(' · ')) + fato('Agora', c.current_arc_first_person || b.current_arc);
+    if (fs) esq += `<div class="pf-sec">Ficha</div><div class="pf-dados pf-fic">${fs}</div>`;
+  }
+  try {
+    if (typeof QUEST !== 'undefined' && QUEST && QUEST.questions){
+      esq += '<div class="pf-sec">Nosso jeito de trabalhar</div><div class="pf-pil">' + Object.keys(PILAR).map(e => {
+        const n = notaDoEixo(e), pos = n === null ? 50 : n, P = PILAR[e];
+        return `<div class="pf-p"><b>${esc(P.nome)}</b><div class="pf-pl"><button type="button" onclick="moverPilar('${e}',${Math.max(0, pos - 10)});pfAbas('catum')">−</button><div class="pf-tri"><i class="${n === null ? 'vazio' : ''}" style="left:${pos}%"></i></div><button type="button" onclick="moverPilar('${e}',${Math.min(100, pos + 10)});pfAbas('catum')">+</button></div><small><span>${esc(P.esq)}</span><span>${esc(P.dir)}</span></small></div>`;
+      }).join('') + '</div>';
+    }
+  } catch(e){}
+  const M = (typeof ESH !== 'undefined' && ESH.d && ESH.d.minha) || null;
+  if (M && (M.formacoes || []).length){
+    dir += '<div class="pf-sec">Escola · cursos e evolução</div>' + M.formacoes.map(f => {
+      const pct = f.apta_em ? 100 : (f.meta ? Math.min(100, Math.round((f.feitas || 0) / f.meta * 100)) : 0);
+      const parada = !f.ativa && !f.apta_em;
+      const estado = f.apta_em ? '<em class="pf-ok">Apta</em>' : (f.ativa ? '<em class="pf-on">Estudando</em>' : '<em class="pf-pa">Parada</em>');
+      const nota = f.apta_em ? 'Apta desde ' + pfData(f.apta_em) : (f.ativa ? `${f.feitas || 0} de ${f.meta} provas feitas · ${f.boas || 0} boas · sequência ${f.seguidas || 0} de ${f.para_apto} para ficar apta` : 'Parada: não avança e nenhuma aula nova nasce até retomar.');
+      const acao = adm && !f.apta_em ? `<button type="button" class="pf-bt" onclick="pfEscAcao('${esc(f.skill_id)}','${f.ativa ? 'parar' : 'retomar'}')">${f.ativa ? 'Parar' : 'Retomar'}</button>` : '';
+      return `<div class="pf-curso${parada ? ' parado' : ''}"><div class="pf-cabc"><b>${esc(f.nome)}</b>${estado}${acao}</div><div class="pf-prog"><i style="width:${pct}%"></i></div><small>${esc(nota)}</small></div>`;
+    }).join('');
+    if ((M.marcos || []).length) dir += '<div class="pf-sec">Últimos passos</div>' + M.marcos.slice(0, 6).map(m => `<div class="pf-lin"><span>${esc(m.texto || '')}</span><small>${m.quando ? new Date(m.quando).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) : ''}</small></div>`).join('');
+  } else if ((f.cursos || []).length){
+    dir += '<div class="pf-sec">Escola · cursos</div>' + f.cursos.map(c => `<div class="pf-curso${c.apta_em ? '' : ' parado'}"><div class="pf-cabc"><b>${esc(c.nome)}</b>${c.apta_em ? '<em class="pf-ok">Apta</em>' : '<em class="pf-pa">Sem andamento registrado</em>'}</div><small>${c.apta_em ? 'concluído em ' + pfData(c.apta_em) : 'matriculada em ' + pfData(c.desde) + ' · sem provas registradas'}</small></div>`).join('');
+  }
+  return `<div class="pf-cols"><div>${esq}</div><div>${dir}</div></div>`;
+}
+async function pfEscAcao(skill, fazer){
+  try { await pfApi2({ acao:'esc_aluno', skill_id:skill, ia_user_id:perfil.id, fazer }); toast(fazer === 'parar' ? 'Curso parado.' : 'Curso retomado.'); await carregarEscolaH(true); delete PF_FICHAS.catum; pfAbas('catum'); } catch(e){ toast('Não consegui: ' + (e.message || e)); }
+}
+async function pfApi2(corpo){
+  const { data:{ session } } = await sbR.auth.getSession();
+  const r = await fetch('/pd-escola.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status)); return j;
 }
 // Permissões da IA externa: nível, funções e permissões do perfil dela. Só o admin e a dona mudam; a dona só dá o que ela mesma tem.
 let PF_PERM = null;
@@ -467,7 +527,8 @@ function pfPermHtml(){
     const gr = []; P.perm_cat.forEach(p => { let g = gr.find(x => x.n === p.grupo); if (!g) gr.push(g = { n:p.grupo, it:[] }); g.it.push(p); });
     h += `<div class="pf-sub">Permissões</div>` + gr.map(g => `<div class="pf-grp">${esc(g.n)}</div><div class="pf-chips">${g.it.map(p => { const ok = P.perm_teto.includes(p.key); return chip(S.p.has(p.key), ok, p.nome, `pfPermP('${esc(p.key)}')`, ok ? (p.descricao || '') : 'Esta permissão você não tem: não dá para passar'); }).join('')}</div>`).join('');
   }
-  cx.innerHTML = h + `<div class="mia-acoes" style="margin-top:8px"><button onclick="pfPermSalva()" style="opacity:1;font-weight:600">Salvar permissões</button></div>`;
+  cx.innerHTML = h;
+  pfRodape();
 }
 function pfPermNivel(k){ PF_PERM.sel.nivel = k; pfPermHtml(); }
 function pfPermF(k){ const s = PF_PERM.sel.f; s.has(k) ? s.delete(k) : s.add(k); pfPermHtml(); }

@@ -1993,3 +1993,39 @@ button[style*="height:"][style*="width:"]:not([style*="display"]){display:inline
 .pfbox .mia-ficha{flex:1 1 auto;min-height:0;overflow-y:auto;display:block}
 .pfbox .pf-abas{position:sticky;top:0;z-index:3;background:#0b0c0b}
 @media(min-width:1000px){#janela .j-caixa.grande:has(.pfbox){width:74vw;max-width:1120px;height:76vh;overflow:hidden}}
+
+/* perfil em fichário: uma cor só para o painel e para a aba escolhida */
+.pfbox{position:relative;background:#0b0c0b}
+.pfbox .mia-id,.pfbox .mia-tarefas{background:#232428!important}
+.pfbox .pf-abas{background:#0b0c0b;border-radius:0;padding:10px 12px 0;align-items:flex-end}
+.pfbox .pf-aba{background:rgba(255,255,255,.07);opacity:.8}
+.pfbox .pf-aba.on{background:#232428;opacity:1}
+.pf-ext{margin:0 0 6px auto;flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:12.5px;font-weight:700;padding:7px 16px;cursor:pointer;align-self:center}
+.pf-rod{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0b0c0b;border-top:1px solid rgba(255,255,255,.1)}
+.pf-rod button{font:inherit;font-size:12.5px;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F2F2EE;cursor:pointer}
+.pf-rod .pf-sv{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.pf-avmenu{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.55);border-radius:inherit}
+.pf-avcx{width:min(520px,90%);background:#1a1b1e;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pf-avtit{font-size:13px;font-weight:700;margin-bottom:12px}
+.pf-avrod{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.pf-avrod button{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F2F2EE;cursor:pointer}
+.pf-curso{padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)}.pf-curso small{display:block;opacity:.65;font-size:11.5px;margin-top:5px}
+.pf-curso.parado{border-left:3px solid #D97706;padding-left:10px}
+.pf-cabc{display:flex;align-items:center;gap:10px}.pf-cabc b{flex:1;font-size:13px;font-weight:600}
+.pf-cabc em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;border:1px solid currentColor}
+.pf-ok{color:#2fb36d}.pf-on{color:#60a5fa}.pf-pa{color:#D97706}
+.pf-bt{font:inherit;font-size:11.5px;padding:3px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;cursor:pointer}
+.pf-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.pf-prog i{display:block;height:100%;background:#2fb36d}
+.pf-curso.parado .pf-prog i{background:#D97706}
+.pf-fic{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 18px!important}.pf-fic .pf-d span{overflow:visible}
+.pf-pil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+.pf-p b{font-size:12.5px;font-weight:600}.pf-pl{display:flex;align-items:center;gap:8px;margin:5px 0 2px}
+.pf-pl button{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;cursor:pointer;line-height:1}
+.pf-tri{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}.pf-tri i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff}.pf-tri i.vazio{opacity:.4}
+.pf-p small{display:flex;justify-content:space-between;opacity:.6;font-size:10.5px;gap:8px}
+.pfbox .pf-chips{margin-bottom:10px}
+.pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}.pf-cols .pf-pil{grid-template-columns:1fr}.pf-cols .pf-fic{grid-template-columns:1fr!important}
+@media(max-width:999px){.pf-cols{grid-template-columns:1fr}}
+@media(min-width:1000px){.pfbox .pf-zap{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:6px 10px 8px!important}.pfbox .pf-zap label:has(textarea){grid-column:1/-1}.pfbox .pf-zap textarea{height:44px;min-height:0}.pfbox .pf-zap label{margin-top:3px!important}}
+@media(min-width:1000px){.pfbox .mia-id{padding:8px 14px 6px!important}.pfbox .mia-cara{width:64px!important;height:64px!important}.pfbox .pf-zap input,.pfbox .pf-zap textarea{padding:3px 8px!important}.pfbox .pf-zap{margin:2px 0!important}.pfbox .mia-tarefas{padding:4px 14px 6px!important}.pfbox .pf-zap .faixa-fixa{margin-top:3px!important;padding:3px 0 0!important}}
+.pfbox .pf-cancelar{display:none}.pf-rod .pf-canc{border-color:transparent;opacity:.55;font-size:11.5px}

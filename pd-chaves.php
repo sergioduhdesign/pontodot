@@ -97,7 +97,9 @@ if ($acao === 'ia_perm_ver') {
     $niv = pdkNiveis(); if (!$adm) unset($niv['total']);
     $ia = ['funcoes' => [], 'permissoes' => []];
     if ($x['pf']) { $ia['funcoes'] = array_values((array)($x['pf']['funcoes'] ?? [])); $ia['permissoes'] = array_map(fn($r) => $r['permission'] ?? '', (array)(sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode($x['pf']['id']) . '&select=permission')['body'] ?? [])); }
-    echo json_encode(['ok' => true, 'nivel' => $x['c']['nivel'], 'niveis' => $niv, 'cliente' => $x['cli'], 'tem_perfil' => (bool)$x['pf'], 'funcoes_cat' => $x['catF'], 'funcoes_teto' => $adm ? array_keys($x['catF']) : $x['dF'], 'funcoes' => $ia['funcoes'],
+    $padrao = false;   // a IA nasce espelhando a pessoa dela: sem nada salvo, já vem marcado o que a dona tem (a dona/admin tira ou põe)
+    if (!$x['cli'] && !$ia['funcoes'] && !$ia['permissoes']) { $ia['funcoes'] = array_values((array)$x['dF']); $ia['permissoes'] = array_values((array)$x['dP']); $padrao = true; }
+    echo json_encode(['ok' => true, 'padrao' => $padrao, 'adm' => (bool)$adm, 'nivel' => $x['c']['nivel'], 'niveis' => $niv, 'cliente' => $x['cli'], 'tem_perfil' => (bool)$x['pf'], 'funcoes_cat' => $x['catF'], 'funcoes_teto' => $adm ? array_keys($x['catF']) : $x['dF'], 'funcoes' => $ia['funcoes'],
         'perm_cat' => $x['catP'], 'perm_teto' => $adm ? array_map(fn($p) => $p['key'], $x['catP']) : $x['dP'], 'permissoes' => $ia['permissoes'], 'dono' => $x['dono']['name'] ?? '', 'eu_sou_dona' => $x['dono']['id'] === $me['id']], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'ia_perm_salvar') {

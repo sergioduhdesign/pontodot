@@ -204,7 +204,7 @@ function menuCheio(prep){
       ${liberado ? tl('<path d="M12 5v14M5 12h14"/>','Nova tarefa','menuNovaTarefa()') : ''}
       ${ehAdmin() ? tl('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>','Escola das IAs','abrirEscolaGad()') : ''}
       ${ehAdmin() ? tl('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>','PD Wallet','abrirFinanceiro()') : ''}
-      ${tl('<circle cx="8" cy="15" r="4"/><path d="M11 12.5 20 4M16 8l3 3M14 10l2 2"/>','Conectar IAs','abrirIAs()')}
+      ${ehAdmin() ? tl('<circle cx="8" cy="15" r="4"/><path d="M11 12.5 20 4M16 8l3 3M14 10l2 2"/>','Conectar IAs','abrirIAs()') : ''}
       ${tl('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/>', ehCliente() ? 'Meu painel' : 'Painel do cliente','abrirPainelCliente()')}
       ${seoEquipe() ? tl('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.4 11.6l2 2 3.6-4.2"/>','SEO','abrirSeo()') : ''}
       ${tl('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>','Claro / escuro','alternarTema()')}
@@ -257,7 +257,7 @@ function clAdmin(ev){
   $('#clRes').classList.remove('on');
   const btn = ([v,n]) => `<button class="cl-it" onclick="irAdmin('${v}')"><b>${n}</b></button>`;
   const adm = ehAdmin() ? ITENS_ADMIN.map(btn).join('') + `<button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirEscolaGad()"><b>Escola das IAs</b></button><button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirFinanceiro()"><b>PD Wallet</b></button>` : '';
-  const pcn = `<button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirIAs()"><b>Conectar IAs</b></button><button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirPainelCliente()"><b>${ehCliente() ? 'Meu painel' : 'Painel do cliente'}</b></button>`;
+  const pcn = `${ehAdmin() ? `<button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirIAs()"><b>Conectar IAs</b></button>` : ''}<button class="cl-it" onclick="$('#clMenu')?.classList.remove('on');abrirPainelCliente()"><b>${ehCliente() ? 'Meu painel' : 'Painel do cliente'}</b></button>`;
   m.innerHTML = ehDesk() ? adm + pcn
     : `<div class="cl-sec">Pontodot completa</div>${ITENS_TOPO.map(btn).join('')}${adm ? `<div class="cl-sec">Admin</div>${adm}` : ''}`;
   m.classList.add('on');
