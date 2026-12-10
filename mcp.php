@@ -52,6 +52,12 @@ if (!$chave) { http_response_code(401); header('WWW-Authenticate: Bearer realm="
 if (!pdkLimite($chave['id'])) { http_response_code(429); mcpErr($primeiroId, -32002, 'Muitas chamadas por minuto. Espere um pouco.'); exit; }
 $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($chave['user_id']) . '&select=id,name,email,role,team_key,client_id,active')['body'][0] ?? null;
 if (!$p || ($p['active'] ?? true) === false) { http_response_code(403); mcpErr($primeiroId, -32003, 'A pessoa ligada a esta chave está desativada.'); exit; }
+// A IA QUE É PESSOA DA EQUIPE age como ELA MESMA: o papel, as funções e as permissões são os do perfil dela (o admin configura no cartão dela, em Administração).
+// Sem perfil próprio (ou com ele desligado), continua agindo em nome de quem a conectou. IA de cliente nunca troca de perfil.
+if (($p['role'] ?? '') !== 'client' && !empty($chave['perfil_id']) && preg_match('/^[0-9a-f-]{36}$/i', (string)$chave['perfil_id'])) {
+    $pIA = sd_supabase('/rest/v1/profiles?id=eq.' . $chave['perfil_id'] . '&select=id,name,email,role,team_key,client_id,active')['body'][0] ?? null;
+    if ($pIA && ($pIA['active'] ?? true) !== false && in_array($pIA['role'] ?? '', ['admin', 'team'], true) && empty($pIA['client_id'])) { $GLOBALS['mcpDonoNome'] = (string)($p['name'] ?? ''); $p = $pIA; }
+}
 sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['ultimo_uso' => gmdate('c'), 'usos' => (int)$chave['usos'] + 1]);
 $nivel = $chave['nivel'];
 $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';

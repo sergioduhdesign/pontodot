@@ -2,7 +2,7 @@
 // =====================================================================
 // Pontodot — IAs COMO RESPONSÁVEIS DE TAREFA
 // Toda IA que trabalha na casa pode receber tarefa pelo mesmo campo "responsável" dos humanos:
-//   · agêntica EXTERNA conectada (Dot, Muse, Claude…): a chave de responsável sai do nome (Dot Duh → DOTDUH);
+//   · agêntica EXTERNA que o admin colocou na equipe (Conectar IAs › Colocar na equipe): usa a chave de responsável do perfil dela (Dot Duh → DOTDUH);
 //     a tarefa chega na caixa de eventos dela (eventos_ler) na checagem seguinte.
 //   · IA DA CASA (as de Catum com função no elenco): a chave é o nome dela (TUMI, SUMI…);
 //     o relógio transforma a tarefa em pedido de trabalho, e a resposta entra na própria tarefa.
@@ -26,8 +26,9 @@ function pdIasEquipe() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue;
         $dono = $perfis[$c['user_id']] ?? null; if (!$dono || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;   // IA de cliente não entra na equipe
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
-        if ($pf && ($pf['active'] ?? true) !== false && !empty($pf['team_key'])) { $k = strtoupper((string)$pf['team_key']); }   // já é pessoa (SQL v203): usa a chave do perfil
-        else { $base = pdIaRespDoNome($c['nome']); $k = $base; for ($i = 2; isset($usadas[$k]) && $i < 40; $i++) $k = substr($base, 0, 14) . $i; }
+        // Só entra na equipe a IA que o admin COLOCOU na equipe (tem perfil de pessoa, SQL v203). Conexão técnica (o ChatGPT da casa, a professora, uma chave de teste) não vira gente.
+        if (!$pf || ($pf['active'] ?? true) === false || empty($pf['team_key'])) continue;
+        $k = strtoupper((string)$pf['team_key']);
         $usadas[$k] = $c['id'];
         $o[] = ['chave' => $k, 'nome' => (string)$c['nome'], 'tipo' => 'externa', 'id' => $c['id'], 'dona' => (string)($dono['name'] ?? ''), 'pessoa' => (bool)$pf]; }
     foreach (pdElencoPapeis() as $id => $x) { $k = strtoupper(preg_replace('/[^a-z0-9]/', '', (string)$id)); if ($k === '' || isset($usadas[$k])) continue; $usadas[$k] = $id;

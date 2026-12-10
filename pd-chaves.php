@@ -77,7 +77,8 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
     $au = sd_supabase('/auth/v1/admin/users', 'POST', ['email' => 'ia-' . bin2hex(random_bytes(6)) . '@ia.pontodot.invalid', 'password' => bin2hex(random_bytes(24)), 'email_confirm' => true, 'ban_duration' => '876000h', 'user_metadata' => ['name' => $c['nome'], 'eh_ia' => true]]);
     $uid = $au['body']['id'] ?? ($au['body']['user']['id'] ?? null);
     if (($au['code'] ?? 500) >= 300 || !$uid) sd_fail('Não consegui criar a pessoa da IA: ' . mb_substr((string)($au['raw'] ?? ''), 0, 160), 500);
-    $dados = ['name' => $c['nome'], 'role' => 'team', 'team_key' => $tk, 'active' => true, 'eh_ia' => true, 'ia_chave' => $id];
+    // nasce com o mesmo papel de quem a conectou (a IA do admin entra como admin); daí em diante o admin ajusta papel, funções e permissões no cartão dela, como faz com qualquer pessoa
+    $dados = ['name' => $c['nome'], 'role' => in_array($dono['role'] ?? '', ['admin', 'team'], true) ? $dono['role'] : 'team', 'team_key' => $tk, 'active' => true, 'eh_ia' => true, 'ia_chave' => $id];
     $pr = sd_supabase('/rest/v1/profiles?id=eq.' . $uid, 'PATCH', $dados, ['Prefer: return=representation']);
     if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid] + $dados, ['Prefer: return=representation']);
     if (($pr['code'] ?? 500) >= 300) { sd_supabase('/auth/v1/admin/users/' . $uid, 'DELETE'); sd_fail('Não consegui gravar o perfil da IA (rode o SQL v203): ' . mb_substr((string)($pr['raw'] ?? ''), 0, 160), 500); }
