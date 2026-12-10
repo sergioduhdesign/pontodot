@@ -1980,3 +1980,7 @@ button[style*="height:"][style*="width:"]:not([style*="display"]){display:inline
 .pf-sec{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:12px 0 4px}
 .pf-lin{display:flex;gap:10px;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:12.5px}.pf-lin small{opacity:.6;text-align:right}
 .pf-avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}.pf-avs button{padding:0;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;aspect-ratio:1;overflow:hidden}.pf-avs button.on{border-color:currentColor}.pf-avs img{width:100%;height:100%;object-fit:cover;display:block}
+
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.pf-chip{font:inherit;font-size:12px;padding:4px 11px;border-radius:14px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;cursor:pointer}
+.pf-chip.on{background:currentColor}.pf-chip.on{color:inherit}.pf-chip.on{position:relative;background:rgba(127,127,127,.28);border-color:currentColor;font-weight:600}.pf-chip:disabled{opacity:.38;cursor:default}
+.pf-sub{font-size:12px;font-weight:600;margin:10px 0 4px}.pf-grp{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:8px 0 3px}.pf-nota{font-size:11.5px;opacity:.65;margin:2px 0 6px;line-height:1.45}

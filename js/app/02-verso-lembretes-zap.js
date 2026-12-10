@@ -427,11 +427,39 @@ async function pfPintaIA(pn){
       <div class="mia-tx"><small>Eu sou</small><b class="mia-nome">${esc(f.nome)}</b><small>Natureza</small><span class="mia-up">${natureza}</span>${cargo ? `<small>Cargo</small><span class="mia-up">${esc(cargo)}</span>` : ''}${f.dona && !catum ? `<small>Humano responsável</small><span class="mia-up">${esc(f.dona)}</span>` : ''}</div>
       <button class="acao-cab" style="color:var(--branco);align-self:flex-start" onclick="fecharJanela()" aria-label="Fechar">✕</button>
     </div>
-    <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${cursos}${pedidos}${avatares}
+    <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${cursos}${pedidos}${avatares}${!catum ? '<div class="pf-sec">Permissões e funções</div><div id="pfPerm"><small>Carregando…</small></div>' : ''}
       <div class="mia-acoes">${catum ? `<button onclick="fecharJanela();abrirFicha('${esc(personagemAtual().id)}','minhaia')">Abrir a ficha completa</button><button onclick="fecharJanela();abrirHabilidades('jeito')">Habilidades</button>` : `<button onclick="fecharJanela();abrirIAs()">Conectar outra IA externa</button>`}
         <button onclick="sairConta()" style="margin-left:auto;opacity:1;font-weight:500">Log Off PD</button></div>
     </div>`;
   if (!catum && f.perfil_id) pfPintaAvs(f);
+  if (!catum) pfPermPinta(f.chave_id);
+}
+// Permissões da IA externa: nível, funções e permissões do perfil dela. Só o admin e a dona mudam; a dona só dá o que ela mesma tem.
+let PF_PERM = null;
+async function pfPermPinta(chave){
+  const cx = document.getElementById('pfPerm'); if (!cx) return;
+  try { PF_PERM = await pfApi({ acao:'ia_perm_ver', id:chave }); } catch(e){ cx.innerHTML = `<small>Não consegui abrir as permissões: ${esc(e.message)}</small>`; return; }
+  PF_PERM.chave = chave; PF_PERM.sel = { nivel:PF_PERM.nivel, f:new Set(PF_PERM.funcoes), p:new Set(PF_PERM.permissoes) }; pfPermHtml();
+}
+function pfPermHtml(){
+  const cx = document.getElementById('pfPerm'); if (!cx || !PF_PERM) return; const P = PF_PERM, S = P.sel;
+  const chip = (on, ok, rot, js, tip) => `<button type="button" class="pf-chip${on ? ' on' : ''}" ${ok ? `onclick="${js}"` : 'disabled'} title="${esc(tip || '')}">${esc(rot)}</button>`;
+  let h = `<div class="pf-nota">${P.eu_sou_dona ? 'Você libera para ela só o que você mesma tem.' : 'Só o admin e a dona da IA (' + esc(P.dono) + ') mudam isto.'}</div>`
+    + `<div class="pf-sub">Nível de acesso</div><div class="pf-chips">${Object.keys(P.niveis).map(k => chip(S.nivel === k, true, P.niveis[k], `pfPermNivel('${k}')`)).join('')}</div>`;
+  if (P.cliente) h += '<div class="pf-nota">IA de cliente enxerga só o que é do cliente dela; não tem funções.</div>';
+  else if (!P.tem_perfil) h += '<div class="pf-nota">Funções e permissões aparecem quando a IA virar pessoa da equipe.</div>';
+  else {
+    h += `<div class="pf-sub">Funções</div><div class="pf-chips">${Object.keys(P.funcoes_cat).map(k => { const ok = P.funcoes_teto.includes(k); return chip(S.f.has(k), ok, P.funcoes_cat[k], `pfPermF('${k}')`, ok ? '' : 'Esta função você não tem: não dá para passar'); }).join('')}</div>`;
+    const gr = []; P.perm_cat.forEach(p => { let g = gr.find(x => x.n === p.grupo); if (!g) gr.push(g = { n:p.grupo, it:[] }); g.it.push(p); });
+    h += `<div class="pf-sub">Permissões</div>` + gr.map(g => `<div class="pf-grp">${esc(g.n)}</div><div class="pf-chips">${g.it.map(p => { const ok = P.perm_teto.includes(p.key); return chip(S.p.has(p.key), ok, p.nome, `pfPermP('${esc(p.key)}')`, ok ? (p.descricao || '') : 'Esta permissão você não tem: não dá para passar'); }).join('')}</div>`).join('');
+  }
+  cx.innerHTML = h + `<div class="mia-acoes" style="margin-top:8px"><button onclick="pfPermSalva()" style="opacity:1;font-weight:600">Salvar permissões</button></div>`;
+}
+function pfPermNivel(k){ PF_PERM.sel.nivel = k; pfPermHtml(); }
+function pfPermF(k){ const s = PF_PERM.sel.f; s.has(k) ? s.delete(k) : s.add(k); pfPermHtml(); }
+function pfPermP(k){ const s = PF_PERM.sel.p; s.has(k) ? s.delete(k) : s.add(k); pfPermHtml(); }
+async function pfPermSalva(){
+  try { await pfApi({ acao:'ia_perm_salvar', id:PF_PERM.chave, nivel:PF_PERM.sel.nivel, funcoes:[...PF_PERM.sel.f], permissoes:[...PF_PERM.sel.p] }); toast('Permissões salvas ✓'); delete PF_FICHAS['ia:' + PF_PERM.chave]; } catch(e){ toast('Não salvei: ' + (e.message || e)); }
 }
 async function pfPintaAvs(f){
   const cx = document.getElementById('pfAvs'); if (!cx) return;

@@ -11415,6 +11415,7 @@ function iaFichaPintar(){
       + (f.ficha ? sec('Quem ela é em Catum') + `<div style="font-size:12px;line-height:1.55;color:var(--text3)">${E(f.ficha)}</div>` : '');
   } else {
     const eq = f.lado === 'equipe';
+    h += sec('Permissões e funções') + '<div id="ia-ficha-perm" style="font-size:12.5px;color:var(--text3)">Carregando…</div>';
     h += sec('Conexão') + lin('Conectada por', E(f.dona)) + lin('Nível de acesso', E(f.nivel)) + lin('Criada em', iaFichaData(f.criada_em)) + lin('Último uso', iaFichaData(f.ultimo_uso) + ' · ' + f.usos + ' chamadas')
       + ('termo_aceito_em' in f ? lin('Termo de Catum', f.termo_aceito_em ? 'aceito em ' + iaFichaData(f.termo_aceito_em) : 'ainda não aceitou') : '')
       + (f.pendentes ? lin('Avisos sem resposta', f.pendentes.length ? f.pendentes.map(p => E((p.tarefa ? p.tarefa + ' ' : '') + (p.titulo || ''))).join('<br>') : 'nenhum') : '');
@@ -11428,10 +11429,38 @@ function iaFichaPintar(){
         + (f.cobertura ? sec('Avisos que ela recebe') + `<div>${bt('Só os da pessoa dela', "iaFichaCobertura('pessoa')", f.cobertura !== 'casa')}${bt('Os da PD toda', "iaFichaCobertura('casa')", f.cobertura === 'casa')}</div>` : '');
     } else h += `<div style="font-size:12px;color:var(--text3);margin-top:12px">IA de cliente enxerga só o que é do cliente dela e não recebe papel dentro da PD.</div>`;
   }
-  document.getElementById('ia-ficha-corpo').innerHTML = h; iaFichaAvsPinta();
+  document.getElementById('ia-ficha-corpo').innerHTML = h; iaFichaAvsPinta(); iaFichaPermPinta();
 }
 async function iaFichaRefaz(){ const f = IA_FICHA; try { const j = await iaFichaApi({ acao:'ia_ficha', tipo:f.tipo, id: f.tipo === 'catum' ? f.dona_id : f.chave_id }); IA_FICHA = j.ficha; iaFichaPintar(); renderAdmin(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPapel(k){ const f = IA_FICHA, s = new Set(f.papeis); s.has(k) ? s.delete(k) : s.add(k); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast('Papéis atualizados.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
+// PERMISSÕES da IA externa: nível, funções e permissões do perfil dela. Quem muda: o admin ou a própria dona. A dona só dá o que ela mesma tem (teto).
+let IA_PERM = null;
+async function iaFichaPermPinta(){
+  const cx = document.getElementById('ia-ficha-perm'); if (!cx || !IA_FICHA || IA_FICHA.tipo !== 'conectada') return;
+  try { IA_PERM = await iaFichaApi({ acao:'ia_perm_ver', id: IA_FICHA.chave_id }); } catch (e) { cx.innerHTML = '<span style="color:#dc2626">Não consegui abrir as permissões: ' + saudeEsc(e.message) + '</span>'; return; }
+  IA_PERM.sel = { nivel: IA_PERM.nivel, f: new Set(IA_PERM.funcoes), p: new Set(IA_PERM.permissoes) }; iaFichaPermHtml();
+}
+function iaFichaPermHtml(){
+  const cx = document.getElementById('ia-ficha-perm'); if (!cx || !IA_PERM) return; const E = saudeEsc, P = IA_PERM, S = P.sel;
+  const chip = (on, ok, rot, js, tip) => `<button type="button" ${ok ? `onclick="${js}"` : 'disabled'} title="${E(tip || '')}" style="font:inherit;font-size:12px;padding:4px 10px;border-radius:14px;border:1px solid var(--border);margin:0 6px 6px 0;cursor:${ok ? 'pointer' : 'default'};opacity:${ok ? 1 : .4};background:${on ? 'var(--text)' : 'transparent'};color:${on ? 'var(--bg,#fff)' : 'inherit'}">${E(rot)}</button>`;
+  let h = `<div style="font-size:11.5px;color:var(--text3);margin-bottom:8px">${P.eu_sou_dona ? 'Você libera para ela o que você mesma tem.' : 'Só o admin e a dona da IA (' + E(P.dono) + ') mudam isto.'}</div>`
+    + `<div style="font-size:12px;margin:4px 0">Nível de acesso</div><div>${Object.keys(P.niveis).map(k => chip(S.nivel === k, true, P.niveis[k], `iaPermNivel('${k}')`)).join('')}</div>`;
+  if (P.cliente) h += '<div style="font-size:12px;color:var(--text3);margin-top:6px">IA de cliente enxerga só o que é do cliente dela; não tem funções.</div>';
+  else if (!P.tem_perfil) h += '<div style="font-size:12px;color:var(--text3);margin-top:6px">Funções e permissões aparecem assim que a IA virar pessoa da equipe.</div>';
+  else {
+    h += `<div style="font-size:12px;margin:8px 0 4px">Funções</div><div>${Object.keys(P.funcoes_cat).map(k => { const ok = P.funcoes_teto.includes(k); return chip(S.f.has(k), ok, P.funcoes_cat[k], `iaPermFuncao('${k}')`, ok ? '' : 'Esta função a dona não tem: não dá para passar'); }).join('')}</div>`;
+    const grupos = []; P.perm_cat.forEach(p => { let g = grupos.find(x => x.n === p.grupo); if (!g) grupos.push(g = { n: p.grupo, it: [] }); g.it.push(p); });
+    h += `<div style="font-size:12px;margin:8px 0 4px">Permissões</div>` + grupos.map(g => `<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px">${E(g.n)}</div><div>${g.it.map(p => { const ok = P.perm_teto.includes(p.key); return chip(S.p.has(p.key), ok, p.nome, `iaPermItem('${E(p.key)}')`, ok ? (p.descricao || '') : 'Esta permissão a dona não tem: não dá para passar'); }).join('')}</div>`).join('');
+  }
+  h += `<div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="iaPermSalva()">Salvar permissões</button></div>`;
+  cx.innerHTML = h;
+}
+function iaPermNivel(k){ IA_PERM.sel.nivel = k; iaFichaPermHtml(); }
+function iaPermFuncao(k){ const s = IA_PERM.sel.f; s.has(k) ? s.delete(k) : s.add(k); iaFichaPermHtml(); }
+function iaPermItem(k){ const s = IA_PERM.sel.p; s.has(k) ? s.delete(k) : s.add(k); iaFichaPermHtml(); }
+async function iaPermSalva(){
+  try { await iaFichaApi({ acao:'ia_perm_salvar', id: IA_FICHA.chave_id, nivel: IA_PERM.sel.nivel, funcoes: [...IA_PERM.sel.f], permissoes: [...IA_PERM.sel.p] }); showToast('Permissões salvas.', 'success'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); }
+}
 let IA_AVS = null;
 async function iaFichaAvsPinta(){   // a coleção mora em /assets/ias/avatares.json (imagens leves, 256 px)
   const cx = document.getElementById('ia-ficha-avs'); if (!cx) return;

@@ -64,6 +64,49 @@ if ($acao === 'minhas_ias') {   // as IAs externas da própria pessoa (pilha de 
     if ($ids) foreach ((array)(sd_supabase('/rest/v1/profiles?id=in.(' . implode(',', array_map('rawurlencode', $ids)) . ')&select=id,avatar_url')['body'] ?? []) as $x) if (is_array($x)) $av[$x['id']] = $x['avatar_url'] ?? null;
     echo json_encode(['ok' => true, 'ias' => array_map(fn($c) => ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'usos' => (int)($c['usos'] ?? 0), 'ultimo_uso' => $c['ultimo_uso'] ?? null, 'perfil_id' => $c['perfil_id'] ?? null, 'avatar_url' => $av[$c['perfil_id'] ?? ''] ?? null], $ls)], JSON_UNESCAPED_UNICODE); exit;
 }
+// PERMISSÕES DA IA EXTERNA: nível de acesso, funções e permissões do perfil dela. Quem muda: o admin (autoridade) ou a PRÓPRIA dona da IA. Humano nenhum muda a IA de outro.
+// A dona só consegue dar à IA o que ela mesma tem (as funções e permissões dela são o teto). IA de cliente não tem funções: enxerga só o que é do cliente.
+function pdIaPermContexto($cid, $me, $adm) {
+    require_once __DIR__ . '/pd-lib.php';
+    if (!preg_match('/^[0-9a-f-]{36}$/i', (string)$cid)) sd_fail('Id inválido.');
+    $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid) . '&select=id,nome,user_id,nivel,perfil_id')['body'][0] ?? null;
+    if (!$c || (!$adm && ($c['user_id'] ?? '') !== $me['id'])) sd_fail('Essa não é a sua IA.', 403);
+    $dono = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=id,name,role,funcoes')['body'][0] ?? null; if (!$dono) sd_fail('Dona da IA não encontrada.', 404);
+    $cli = ($dono['role'] ?? '') === 'client';
+    $pf = !empty($c['perfil_id']) ? (sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&select=id,role,funcoes,eh_ia')['body'][0] ?? null) : null;
+    $catF = pdFuncoesCatalogo(); unset($catF['gestao_equipe']);
+    $catP = (array)(sd_supabase('/rest/v1/permissions?select=key,nome,descricao,grupo,papeis,disponivel,motivo&order=ordem')['body'] ?? []);
+    $catP = array_values(array_filter($catP, fn($x) => is_array($x) && !empty($x['disponivel']) && in_array('team', (array)($x['papeis'] ?? []), true)));
+    $donoAdmin = ($dono['role'] ?? '') === 'admin';
+    $dF = $donoAdmin ? array_keys($catF) : array_values(array_intersect((array)($dono['funcoes'] ?? []), array_keys($catF)));
+    $dP = array_map(fn($x) => $x['key'], $catP);
+    if (!$donoAdmin) { $mine = array_map(fn($r) => $r['permission'] ?? '', (array)(sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode($dono['id']) . '&select=permission')['body'] ?? [])); $dP = array_values(array_intersect($dP, $mine)); }
+    return compact('c', 'dono', 'cli', 'pf', 'catF', 'catP', 'dF', 'dP', 'donoAdmin');
+}
+if ($acao === 'ia_perm_ver') {
+    $x = pdIaPermContexto((string)($b['id'] ?? ''), $me, $adm);
+    $niv = pdkNiveis(); if (!$adm) unset($niv['total']);
+    $ia = ['funcoes' => [], 'permissoes' => []];
+    if ($x['pf']) { $ia['funcoes'] = array_values((array)($x['pf']['funcoes'] ?? [])); $ia['permissoes'] = array_map(fn($r) => $r['permission'] ?? '', (array)(sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode($x['pf']['id']) . '&select=permission')['body'] ?? [])); }
+    echo json_encode(['ok' => true, 'nivel' => $x['c']['nivel'], 'niveis' => $niv, 'cliente' => $x['cli'], 'tem_perfil' => (bool)$x['pf'], 'funcoes_cat' => $x['catF'], 'funcoes_teto' => $adm ? array_keys($x['catF']) : $x['dF'], 'funcoes' => $ia['funcoes'],
+        'perm_cat' => $x['catP'], 'perm_teto' => $adm ? array_map(fn($p) => $p['key'], $x['catP']) : $x['dP'], 'permissoes' => $ia['permissoes'], 'dono' => $x['dono']['name'] ?? '', 'eu_sou_dona' => $x['dono']['id'] === $me['id']], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($acao === 'ia_perm_salvar') {
+    $x = pdIaPermContexto((string)($b['id'] ?? ''), $me, $adm);
+    $niv = (string)($b['nivel'] ?? $x['c']['nivel']); if (!isset(pdkNiveis()[$niv])) sd_fail('Nível inválido.');
+    if (!$adm && $niv === 'total') sd_fail('O nível Total é só do admin.', 403);
+    if ($x['cli'] && $niv === 'total') $niv = 'trabalho';
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($x['c']['id']), 'PATCH', ['nivel' => $niv]); if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui salvar o nível.', 500);
+    if (!$x['cli'] && $x['pf']) {
+        $tetoF = $adm ? array_keys($x['catF']) : $x['dF']; $tetoP = $adm ? array_map(fn($p) => $p['key'], $x['catP']) : $x['dP'];
+        $f = array_values(array_unique(array_intersect(array_map('strval', (array)($b['funcoes'] ?? [])), $tetoF)));
+        $pm = array_values(array_unique(array_intersect(array_map('strval', (array)($b['permissoes'] ?? [])), $tetoP)));
+        $r = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($x['pf']['id']) . '&eh_ia=eq.true', 'PATCH', ['funcoes' => '{' . implode(',', $f) . '}']); if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui salvar as funções.', 500);
+        sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode($x['pf']['id']), 'DELETE');
+        if ($pm) sd_supabase('/rest/v1/profile_permissions', 'POST', array_map(fn($k) => ['profile_id' => $x['pf']['id'], 'permission' => $k], $pm));
+    }
+    echo json_encode(['ok' => true]); exit;
+}
 if ($acao === 'ia_avatar') {   // troca o avatar de uma IA EXTERNA: escolhido na coleção da PD ou imagem já enviada pelo avatares.php. Só a dona da IA (ou o admin).
     $cid = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) sd_fail('Id inválido.');
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid) . '&select=id,user_id,perfil_id')['body'][0] ?? null;
