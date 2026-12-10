@@ -160,6 +160,17 @@ html.emb .folha .top{position:static;flex:0 0 auto}
 html.emb .folha .corpo{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent}
 html.emb .folha .corpo::-webkit-scrollbar{width:6px}html.emb .folha .corpo::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}
 }
+
+/* telas de passos: usar a largura da caixa (sem coluna estreita) e texto menor */
+@media(min-width:1000px){
+html.emb .txt,html.emb .doc,html.emb .ciente,html.emb .depois p,html.emb .lead{max-width:none}
+html.emb .txt{font-size:14px;line-height:1.55;margin-bottom:9px}
+html.emb .intro{max-width:none}
+html.emb .ptit{margin:24px 0 10px;padding-top:18px}
+html.emb .ptit>i{flex-basis:40px;height:40px;font-size:19px}
+html.emb .acordo{max-height:none}
+html.emb .acordo p,html.emb .acordo li{font-size:13.5px}
+}
 </style>
 </head>
 <body>
