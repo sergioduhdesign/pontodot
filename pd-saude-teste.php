@@ -47,6 +47,17 @@ $tempo('Ponte do Drive', function () use ($http) {
     if (!defined('SD_PONTE_URL') || SD_PONTE_URL === '') return [false, 'sem SD_PONTE_URL no servidor'];
     [$c, , , $e] = $http(SD_PONTE_URL, [], null, 8); return [$c > 0 && $c < 500, $c ? 'responde (HTTP ' . $c . ')' : ('não alcança: ' . $e)]; });
 
+$tempo('Esta cópia da plataforma', function () {
+    $d = function_exists('pdDormente') && pdDormente();
+    return [!$d, ($d ? 'DORMENTE: relógios parados e nada age neste servidor' : 'ativa: é esta que age') . ' · ' . (string)($_SERVER['HTTP_HOST'] ?? '') . ' em ' . (string)(gethostname() ?: 'servidor')]; });
+
+$tempo('IAs externas conectadas', function () {
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?ativo=eq.true&select=id,nome,ultimo_uso'); if (($r['code'] ?? 0) !== 200) return [false, 'não consegui ler as chaves'];
+    $c = (array)$r['body']; $dia = array_filter($c, fn($x) => !empty($x['ultimo_uso']) && strtotime($x['ultimo_uso']) > time() - 86400);
+    $pe = sd_supabase('/rest/v1/pd_ia_eventos?confirmado_em=is.null&criado_em=lt.' . rawurlencode(gmdate('c', time() - 2700)) . '&select=id&limit=200');
+    $par = ($pe['code'] ?? 0) === 200 ? count((array)$pe['body']) : null;
+    return [$par === null || $par === 0, count($c) . ' ativa(s), ' . count($dia) . ' usaram nas últimas 24 h' . ($par === null ? ' · caixa de eventos ainda sem o SQL v201' : ($par ? ' · ' . $par . ' aviso(s) parado(s) há mais de 45 min' : ' · nenhum aviso parado'))]; });
+
 $tempo('Servidor (PHP e disco)', function () {
     $liv = @disk_free_space(__DIR__); $tot = @disk_total_space(__DIR__); $pct = ($liv && $tot) ? round($liv / $tot * 100) : null;
     return [$pct === null || $pct > 8, 'PHP ' . PHP_VERSION . ' · memória ' . ini_get('memory_limit') . ($pct !== null ? ' · disco livre ' . $pct . '% (' . round($liv / 1073741824, 1) . ' GB)' : '')]; });

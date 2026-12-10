@@ -20,6 +20,7 @@ if (!hash_equals((string)SD_CRON_KEY, (string)($_GET['key'] ?? ''))) {
 }
 
 header('Content-Type: text/plain; charset=utf-8');
+require_once __DIR__ . '/sd-base.php'; if (pdDormente()) { echo 'DORMENTE: esta copia nao age (interruptor em Saude).'; exit; }
 require_once __DIR__ . '/pd-saude-lib.php'; pdBatimento('social-publish-worker');
 
 echo "Pontodot — publicador — " . date('c') . "\n";

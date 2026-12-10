@@ -27,6 +27,7 @@
 
 require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/push-lib.php';
+require_once __DIR__ . '/sd-base.php'; if (pdDormente()) { echo 'DORMENTE: esta copia nao age (interruptor em Saude).'; exit; }
 require_once __DIR__ . '/pd-lib.php';
 require_once __DIR__ . '/pd-site-lib.php';
 require_once __DIR__ . '/retro-lib.php';

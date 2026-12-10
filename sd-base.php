@@ -71,3 +71,16 @@ if (!function_exists('pdModelo')) {
         return $b;
     }
 }
+
+if (!function_exists('pdDormente')) {
+    // CÓPIA DORMENTE: quando a PD existe em dois servidores ligados ao MESMO banco (migração, volta de emergência), só um pode agir.
+    // O interruptor é um arquivo DESTE servidor (fora da pasta pública), nunca o banco, que é compartilhado pelos dois.
+    // Dormente = os relógios (crons) não rodam e nenhum endpoint age; o admin ainda entra na Saúde para acordar a cópia.
+    function pdDormenteArquivo() { return dirname(__DIR__) . '/sd-private/pd-dormente'; }
+    function pdDormente() { return @is_file(pdDormenteArquivo()); }
+    if (PHP_SAPI !== 'cli' && pdDormente() && !in_array(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')), ['pd-dormente.php', 'pd-saude-teste.php', 'pd-faxina.php', 'pd-ping.php', 'pd-worker.php', 'social-publish-worker.php', 'lembretes.php', 'lembrete-prazo.php'], true)) {
+        http_response_code(503); header('Content-Type: application/json; charset=utf-8'); header('Retry-After: 3600');
+        echo json_encode(['error' => 'Esta cópia da Pontodot está dormente (a plataforma está rodando em outro servidor). Use pontodot.ai.', 'dormente' => true], JSON_UNESCAPED_UNICODE); exit;
+    }
+}
+

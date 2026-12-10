@@ -31,6 +31,7 @@ if (!$esperada || !hash_equals((string)$esperada, (string)$chave)) {
     echo json_encode(['ok' => false, 'erro' => 'chave inválida']); exit;
 }
 $seco = !empty($_GET['seco']);
+require_once __DIR__ . '/sd-base.php'; if (pdDormente()) { echo 'DORMENTE: esta copia nao age (interruptor em Saude).'; exit; }
 if (!$seco) { require_once __DIR__ . '/pd-saude-lib.php'; pdBatimento('lembretes'); }
 
 // --------------------------------------------------------------- relógio

@@ -11337,6 +11337,57 @@ async function saudeTestar(){
   } catch (e) { out.innerHTML = `<div style="color:#dc2626;font-size:12.5px;padding:8px 0">Não consegui rodar o teste: ${saudeEsc(e.message)}</div>`; }
   if (btn) { btn.disabled = false; btn.textContent = 'Testar tudo agora'; }
 }
+// ---- Saúde: interruptor da cópia (dormir/acordar este servidor) e faxina dos arquivos temporários ----
+async function saudePost(url, corpo, cru){
+  const r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token }, body: JSON.stringify(corpo || {}) });
+  if (cru) { if (!r.ok) throw new Error('HTTP ' + r.status); return r; }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+}
+const saudeTam = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB');
+async function saudeCopia(acao){
+  const el = document.getElementById('saude-copia'); if (!el) return;
+  if (acao === 'dormir' && !confirm('Pôr ESTA cópia para dormir?\n\nNeste servidor os relógios param, nada é publicado nem enviado e as telas deixam de agir. Use só quando a Pontodot já estiver rodando no outro servidor.')) return;
+  try {
+    const j = await saudePost('/pd-dormente.php', { acao: acao || 'estado' });
+    el.innerHTML = `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span style="width:9px;height:9px;border-radius:50%;flex-shrink:0;background:${j.dormente ? '#dc2626' : '#16a34a'}"></span>
+      <div style="flex:1;min-width:200px;color:var(--text)"><b>${j.dormente ? 'Dormente' : 'Ativa'}</b> · ${saudeEsc(j.endereco)}${j.servidor ? ' em ' + saudeEsc(j.servidor) : ''}
+        <div style="font-size:11.5px;color:var(--text3);margin-top:2px">${j.dormente ? 'Relógios parados e nada age aqui' + (j.por ? ' (por ' + saudeEsc(j.por) + ')' : '') + '. A plataforma deve estar ativa no outro servidor.' : 'É esta cópia que publica, envia e roda os relógios. Com duas cópias no ar, só uma pode ficar ativa.'}</div></div>
+      <button class="btn btn-secondary" style="height:40px;padding:0 14px" onclick="saudeCopia('${j.dormente ? 'acordar' : 'dormir'}')">${j.dormente ? 'Acordar esta cópia' : 'Pôr esta cópia para dormir'}</button></div>`;
+  } catch (e) { el.innerHTML = '<span style="color:#dc2626">Não consegui ler o interruptor: ' + saudeEsc(e.message) + '</span>'; }
+}
+async function saudeFaxina(){
+  const el = document.getElementById('saude-faxina'); if (!el) return;
+  try {
+    const j = await saudePost('/pd-faxina.php', { acao:'listar' });
+    el.innerHTML = `<div style="font-size:11.5px;color:var(--text3);margin-bottom:6px">Cópias de trabalho que a plataforma refaz sozinha (capas, miniaturas, prévias). Nada de cliente mora aqui.${j.disco_livre ? ' Disco livre: ' + saudeTam(j.disco_livre) + '.' : ''}</div>`
+      + (j.pastas.length ? j.pastas.map(p => `<div style="padding:9px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1;min-width:180px"><div style="font-size:13px;font-weight:600;color:var(--text)">${saudeEsc(p.rotulo)}</div>
+            <div style="font-size:11.5px;color:var(--text3);margin-top:2px">${p.arquivos} arquivo(s) · ${saudeTam(p.bytes)}${p.mais_antigo ? ' · o mais antigo é de ' + new Date(p.mais_antigo).toLocaleDateString('pt-BR') : ''} · ${p.com_30_dias} com mais de 30 dias</div></div>
+          <button class="btn btn-secondary" style="height:36px;padding:0 12px" ${p.com_30_dias ? '' : 'disabled'} onclick="saudeFaxinaVer('${saudeEsc(p.pasta)}')">Ver os antigos</button>
+          <button class="btn btn-secondary" style="height:36px;padding:0 12px" ${p.com_30_dias ? '' : 'disabled'} onclick="saudeFaxinaLiberar('${saudeEsc(p.pasta)}', ${p.com_30_dias})">Liberar os antigos</button></div>
+          <div id="fax-${saudeEsc(p.pasta).replace(/[^a-z0-9]/gi, '')}"></div></div>`).join('') : '<div>Nenhuma pasta temporária neste servidor.</div>');
+  } catch (e) { el.innerHTML = '<span style="color:#dc2626">Não consegui ler as pastas: ' + saudeEsc(e.message) + '</span>'; }
+}
+async function saudeFaxinaVer(pasta){
+  const el = document.getElementById('fax-' + pasta.replace(/[^a-z0-9]/gi, '')); if (!el) return;
+  if (el.dataset.aberto) { el.innerHTML = ''; delete el.dataset.aberto; return; }
+  el.dataset.aberto = '1'; el.innerHTML = '<div style="padding:8px 0;font-size:11.5px;color:var(--text3)">Buscando…</div>';
+  try {
+    const j = await saudePost('/pd-faxina.php', { acao:'ver', pasta, dias:30 });
+    el.innerHTML = `<div style="font-size:11.5px;color:var(--text3);padding:8px 0">${j.total} arquivo(s) com mais de 30 dias, ${saudeTam(j.bytes)}${j.total > j.arquivos.length ? ' (mostrando os ' + j.arquivos.length + ' mais antigos)' : ''}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px">${j.arquivos.map((f, i) => `<div title="${saudeEsc(f.nome)}" style="font-size:10.5px;color:var(--text3);min-width:0">
+        <div data-fx="${i}" style="aspect-ratio:1;border:1px solid var(--border);border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--bg2,transparent)">${f.imagem ? '' : saudeEsc((f.nome.split('.').pop() || 'arquivo').slice(0, 5))}</div>
+        <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px">${new Date(f.quando).toLocaleDateString('pt-BR')} · ${saudeTam(f.bytes)}</div></div>`).join('')}</div>`;
+    for (let i = 0; i < j.arquivos.length && i < 48; i++) { const f = j.arquivos[i]; if (!f.imagem) continue;   // miniaturas das imagens, uma a uma
+      try { const r = await saudePost('/pd-faxina.php', { acao:'arquivo', pasta, nome:f.nome }, true); const u = URL.createObjectURL(await r.blob());
+        const c = el.querySelector('[data-fx="' + i + '"]'); if (!c) break; c.innerHTML = '<img alt="" style="width:100%;height:100%;object-fit:contain">'; c.firstChild.src = u; } catch (e) {} }
+  } catch (e) { el.innerHTML = '<span style="color:#dc2626;font-size:11.5px">' + saudeEsc(e.message) + '</span>'; }
+}
+async function saudeFaxinaLiberar(pasta, n){
+  if (!confirm('Apagar ' + n + ' arquivo(s) temporário(s) com mais de 30 dias?\n\nNão tem volta, mas a plataforma refaz cada um quando for preciso.')) return;
+  try { const j = await saudePost('/pd-faxina.php', { acao:'liberar', pasta, dias:30 }); alert(j.apagados + ' arquivo(s) apagado(s), ' + saudeTam(j.bytes) + ' liberados.'); saudeFaxina(); } catch (e) { alert('Não consegui liberar: ' + e.message); }
+}
 function saudeEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const SAUDE_CRONS = {
   'pd-worker':             { nome:'Relógio da casa (Zap, esteiras, cópias)', cada:5,    tolera:15 },
@@ -11469,11 +11520,14 @@ async function renderSaudeInner(){
 
   box.innerHTML = resumo
     + bloco('Testar agora', testeHTML)
+    + bloco('Esta cópia da plataforma', '<div id="saude-copia" style="padding:10px 0;font-size:12.5px;color:var(--text3)">Conferindo…</div>')
+    + bloco('Faxina de arquivos temporários', '<div id="saude-faxina" style="padding:10px 0;font-size:12.5px;color:var(--text3)">Conferindo…</div>')
     + bloco('Erros recentes', errosHTML)
     + bloco('Relógios (crons)', relogios)
     + bloco('Filas', zapHTML + zapEntHTML + pubHTML + lotesHTML)
     + bloco('Conexões', metaHTML)
     + bloco('Equipe e versão', alHTML + verHTML);
+  saudeCopia(); saudeFaxina();
   const sub = document.getElementById('saude-sub');
   if(sub) sub.textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + ' — ao vivo';
 }
