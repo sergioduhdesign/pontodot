@@ -1986,3 +1986,10 @@ button[style*="height:"][style*="width:"]:not([style*="display"]){display:inline
 .pf-sub{font-size:12px;font-weight:600;margin:10px 0 4px}.pf-grp{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:8px 0 3px}.pf-nota{font-size:11.5px;opacity:.65;margin:2px 0 6px;line-height:1.45}
 
 @media(max-width:999px){.cl-av.cl-pilha{--s:42px}}
+
+/* caixa de perfil: UMA caixa, UMA medida (a mesma das outras janelas grandes); o conteúdo rola por dentro e o fichário fica fixo no topo */
+.pfbox{height:100%;display:flex;flex-direction:column}
+.pfbox>.pf{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.pfbox .mia-ficha{flex:1 1 auto;min-height:0;overflow-y:auto;display:block}
+.pfbox .pf-abas{position:sticky;top:0;z-index:3;background:#0b0c0b}
+@media(min-width:1000px){#janela .j-caixa.grande:has(.pfbox){width:74vw;max-width:1120px;height:76vh;overflow:hidden}}

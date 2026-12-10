@@ -250,7 +250,6 @@ function htmlPerfilPessoa(){
         <small>Natureza</small><span class="mia-up">Humano terrestre</span>
         ${funcao ? `<small>Função</small><span class="mia-up">${esc(funcao)}</span>` : ''}
       </div>
-      <button class="acao-cab" style="color:var(--branco);align-self:flex-start" onclick="fecharJanela()" aria-label="Fechar">✕</button>
     </div>
     <div class="mia-tarefas">
       <div class="pf-dados">
@@ -356,11 +355,11 @@ async function trocarFotoPerfil(){
 function abrirPerfil(){
   if (!window.REAL){ toast('Entra na conta primeiro.'); return; }
   // o conteúdo nasce completo e do tamanho final: o fio da borda mede a caixa uma vez só
-  abrirJanela(`<div class="caixa invertida" data-sem-fio style="padding:0;overflow:hidden">${htmlPerfilPessoa()}</div>`);
+  abrirJanela(`<div class="caixa invertida pfbox" data-sem-fio style="padding:0;overflow:hidden">${htmlPerfilPessoa()}</div>`, true);
   try { pfAbas('eu'); if (!IAS_MINHAS_OK) carregaMinhasIAs().then(() => { if (document.querySelector('.pf .mia-ficha')) pfAbas(PF_ABA); }); } catch(e){}
 }
 // ---------------- PERFIL EM FICHÁRIO: abas para o humano, a IA de Catum e cada IA externa (a mesma ficha do painel, na identidade da caixa de perfil) ----------------
-let IAS_MINHAS = [], IAS_MINHAS_OK = false, PF_ABA = 'eu', PF_FICHAS = {}, PF_AVS = null;
+let IAS_MINHAS = [], IAS_MINHAS_OK = false, PF_ABA = 'eu', PF_FICHAS = {}, PF_AVS = null, PF_PERMS = {};
 async function pfApi(corpo){
   const { data:{ session } } = await sbR.auth.getSession();
   const r = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify(corpo) });
@@ -370,6 +369,22 @@ async function carregaMinhasIAs(){
   if (!window.REAL || !perfil) return;
   try { const j = await pfApi({ acao:'minhas_ias' }); IAS_MINHAS = j.ias || []; IAS_MINHAS_OK = true; } catch(e){ IAS_MINHAS = []; }
   pintaPilha();
+  pfPreload();
+}
+/** Carrega por baixo, junto com a conta: ficha e permissões de todas as IAs e a coleção de avatares. Ao abrir a caixa de perfil, tudo já está pronto. */
+async function pfPreload(){
+  try {
+    const tarefas = [];
+    if (!PF_AVS) tarefas.push(fetch('/assets/ias/avatares.json?v=1').then(r => r.json()).then(j => { PF_AVS = j; }).catch(() => {}));
+    let IA = null; try { IA = temIA() ? personagemAtual() : null; } catch(e){}
+    if (IA && !PF_FICHAS.catum) tarefas.push(pfApi({ acao:'ia_ficha', tipo:'catum', id:perfil.id }).then(j => { PF_FICHAS.catum = j.ficha; }).catch(() => {}));
+    (IAS_MINHAS || []).forEach(x => {
+      const k = 'ia:' + x.chave_id;
+      if (!PF_FICHAS[k]) tarefas.push(pfApi({ acao:'ia_ficha', tipo:'conectada', id:x.chave_id }).then(j => { PF_FICHAS[k] = j.ficha; }).catch(() => {}));
+      if (!PF_PERMS[x.chave_id]) tarefas.push(pfApi({ acao:'ia_perm_ver', id:x.chave_id }).then(j => { PF_PERMS[x.chave_id] = j; }).catch(() => {}));
+    });
+    await Promise.all(tarefas);
+  } catch(e){}
 }
 /** O avatar do humano no topo, com as IAs externas dele atrás, como cartas de baralho. O conjunto todo é um botão: abre o perfil. */
 function pintaPilha(){
@@ -425,7 +440,6 @@ async function pfPintaIA(pn){
   pn.innerHTML = `<div class="mia-id">
       <div class="mia-cara pf-foto" style="cursor:default">${foto}</div>
       <div class="mia-tx"><small>Eu sou</small><b class="mia-nome">${esc(f.nome)}</b><small>Natureza</small><span class="mia-up">${natureza}</span>${cargo ? `<small>Cargo</small><span class="mia-up">${esc(cargo)}</span>` : ''}${f.dona && !catum ? `<small>Humano responsável</small><span class="mia-up">${esc(f.dona)}</span>` : ''}</div>
-      <button class="acao-cab" style="color:var(--branco);align-self:flex-start" onclick="fecharJanela()" aria-label="Fechar">✕</button>
     </div>
     <div class="mia-tarefas">${quem}<div class="pf-dados">${linhas}</div>${cursos}${pedidos}${avatares}${!catum ? '<div class="pf-sec">Permissões e funções</div><div id="pfPerm"><small>Carregando…</small></div>' : ''}
       <div class="mia-acoes">${catum ? `<button onclick="fecharJanela();abrirFicha('${esc(personagemAtual().id)}','minhaia')">Abrir a ficha completa</button><button onclick="fecharJanela();abrirHabilidades('jeito')">Habilidades</button>` : `<button onclick="fecharJanela();abrirIAs()">Conectar outra IA externa</button>`}
@@ -438,7 +452,7 @@ async function pfPintaIA(pn){
 let PF_PERM = null;
 async function pfPermPinta(chave){
   const cx = document.getElementById('pfPerm'); if (!cx) return;
-  try { PF_PERM = await pfApi({ acao:'ia_perm_ver', id:chave }); } catch(e){ cx.innerHTML = `<small>Não consegui abrir as permissões: ${esc(e.message)}</small>`; return; }
+  try { PF_PERM = PF_PERMS[chave] || (PF_PERMS[chave] = await pfApi({ acao:'ia_perm_ver', id:chave })); PF_PERM = Object.assign({}, PF_PERM); } catch(e){ cx.innerHTML = `<small>Não consegui abrir as permissões: ${esc(e.message)}</small>`; return; }
   PF_PERM.chave = chave; PF_PERM.sel = { nivel:PF_PERM.nivel, f:new Set(PF_PERM.funcoes), p:new Set(PF_PERM.permissoes) }; pfPermHtml();
 }
 function pfPermHtml(){
@@ -459,7 +473,7 @@ function pfPermNivel(k){ PF_PERM.sel.nivel = k; pfPermHtml(); }
 function pfPermF(k){ const s = PF_PERM.sel.f; s.has(k) ? s.delete(k) : s.add(k); pfPermHtml(); }
 function pfPermP(k){ const s = PF_PERM.sel.p; s.has(k) ? s.delete(k) : s.add(k); pfPermHtml(); }
 async function pfPermSalva(){
-  try { await pfApi({ acao:'ia_perm_salvar', id:PF_PERM.chave, nivel:PF_PERM.sel.nivel, funcoes:[...PF_PERM.sel.f], permissoes:[...PF_PERM.sel.p] }); toast('Permissões salvas ✓'); delete PF_FICHAS['ia:' + PF_PERM.chave]; } catch(e){ toast('Não salvei: ' + (e.message || e)); }
+  try { await pfApi({ acao:'ia_perm_salvar', id:PF_PERM.chave, nivel:PF_PERM.sel.nivel, funcoes:[...PF_PERM.sel.f], permissoes:[...PF_PERM.sel.p] }); toast('Permissões salvas ✓'); delete PF_FICHAS['ia:' + PF_PERM.chave]; delete PF_PERMS[PF_PERM.chave]; pfPreload(); } catch(e){ toast('Não salvei: ' + (e.message || e)); }
 }
 async function pfPintaAvs(f){
   const cx = document.getElementById('pfAvs'); if (!cx) return;
