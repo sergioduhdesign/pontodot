@@ -414,7 +414,7 @@ async function leadsCarregar(){
 function leadsFiltrados(){
   const q = semAcento(LP.q || '');
   return (LP.rows || []).filter(l => { const pr = lpProduto(l);
-    return (!LP.cli || lpCliente(l) === LP.cli) && (!LP.prod || (pr ? pr.nome : 'Sem produto') === LP.prod) && (!LP.st || l.status === LP.st) &&
+    return (!LP.cli || lpCliente(l) === LP.cli) && (!LP.prod || (pr ? pr.nome : 'Sem produto') === LP.prod) && (!LP.st || l.status === LP.st) && (!LP.pf || (LP.pf === 'radar' ? !!lpRadar(l) : (lpRadar(l) || {}).perfil === LP.pf)) &&
     (!LP.de  || String(l.recebido_em || '').slice(0, 10) >= LP.de) && (!LP.ate || String(l.recebido_em || '').slice(0, 10) <= LP.ate) &&
     (!q || semAcento([l.nome, l.email, l.telefone, l.campanha_nome, l.ad_nome, pr && pr.nome].join(' ')).includes(q)); });
 }
@@ -442,6 +442,7 @@ function leadsPintar(){
   const tot = document.getElementById('lpTot');
   if (tot) tot.innerHTML = `<b>${fil.length}</b> de ${todos.length} leads${semC ? ` · <span style="opacity:.85">${semC} sem cliente: ligue a Página do Facebook ao cliente em Redes sociais</span>` : ''}`;
   const vb = document.getElementById('lpVista'); if (vb) vb.innerHTML = ['grupo', 'lista'].map(v => `<button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px;${LP.vista === v ? 'border-color:var(--verde,#1f8a55);box-shadow:0 0 0 1px var(--verde,#1f8a55) inset' : 'opacity:.7'}" onclick="lpVista('${v}')">${v === 'grupo' ? 'Por cliente › produto' : 'Lista'}</button>`).join('');
+  if (LP.pf) fil.sort((a, b) => (Number((lpRadar(b) || {}).nota) || 0) - (Number((lpRadar(a) || {}).nota) || 0));   // com filtro de perfil, a maior nota vem primeiro
   const lim = fil.slice(0, 300);
   let html = '';
   if (LP.vista === 'lista') html = lim.map(adsLinhaLead).join('');
@@ -458,10 +459,10 @@ function leadsPintar(){
 function leadsBaixar(){
   const fil = leadsFiltrados(); if (!fil.length){ toast('Nenhum lead para baixar.'); return; }
   const cel = v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
-  const extras = [...new Set(fil.flatMap(l => Object.keys(l.campos || {}).filter(k => !/^(full_name|email|phone_number|nome|telefone|e-mail)$/i.test(k))))];
-  const cab = ['Data', 'Hora', 'Cliente', 'Produto', 'Campanha', 'Anúncio', 'Nome', 'Telefone', 'E-mail', 'Status', ...extras.map(k => k.replace(/_/g, ' '))];
+  const extras = [...new Set(fil.flatMap(l => Object.keys(l.campos || {}).filter(k => !/^(full_name|email|phone_number|nome|telefone|e-mail|radar|notas)$/i.test(k))))];
+  const cab = ['Data', 'Hora', 'Cliente', 'Produto', 'Campanha', 'Anúncio', 'Nome', 'Telefone', 'E-mail', 'Status', 'Perfil (radar)', 'Nota (radar)', ...extras.map(k => k.replace(/_/g, ' '))];
   const linhas = fil.map(l => { const d = new Date(l.recebido_em);
-    return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), (lpCliente(l) === 'Sem cliente' ? '' : lpCliente(l)), (lpProduto(l) || {}).nome || '', l.campanha_nome || '', l.ad_nome || '', l.nome || '', l.telefone || '', l.email || '', l.status || '',
+    return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), (lpCliente(l) === 'Sem cliente' ? '' : lpCliente(l)), (lpProduto(l) || {}).nome || '', l.campanha_nome || '', l.ad_nome || '', l.nome || '', l.telefone || '', l.email || '', l.status || '', (lpRadar(l) || {}).perfil || '', lpRadar(l) ? (lpRadar(l).nota || 0) : '',
       ...extras.map(k => (l.campos || {})[k] ?? '')].map(cel).join(';'); });
   const csv = '﻿' + cab.map(cel).join(';') + '\r\n' + linhas.join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
@@ -480,6 +481,7 @@ function abrirLeads(){
       <select id="lpCli" style="${campo}" onchange="lpMudaCli(this.value)"><option value="">todos os clientes</option></select>
       <select id="lpProd" style="${campo};display:none" onchange="LP.prod=this.value;leadsPintar()"><option value="">todos os produtos</option></select>
       <select style="${campo}" onchange="LP.st=this.value;leadsPintar()"><option value="">todos os status</option>${['novo','em contato','convertido','descartado'].map(st => `<option${LP.st===st?' selected':''}>${st}</option>`).join('')}</select>
+      <select style="${campo}" onchange="LP.pf=this.value;leadsPintar()" aria-label="Perfil do radar"><option value="">todos os perfis</option>${[['radar','só os do radar'],['investidor','investidor'],['morador','morador'],['canal','canal (corretor)'],['indefinido','perfil indefinido']].map(([v, r]) => `<option value="${v}"${LP.pf===v?' selected':''}>${r}</option>`).join('')}</select>
       <input type="date" style="${campo}" value="${LP.de}" onchange="LP.de=this.value;leadsPintar()" aria-label="De">
       <input type="date" style="${campo}" value="${LP.ate}" onchange="LP.ate=this.value;leadsPintar()" aria-label="Até">
       <input placeholder="buscar nome, telefone, campanha…" style="${campo};flex:1;min-width:140px" value="${esc(LP.q)}" oninput="LP.q=this.value;leadsPintar()">
@@ -493,7 +495,16 @@ function abrirLead(id){
   const l = (ADS.leads || []).find(x => x.id === id) || (LP.rows || []).find(x => x.id === id); if (!l) return;
   marcarVisto('anuncios', String(l.id));
   const fone = String(l.telefone || '').replace(/\D/g, '');
-  const extras = Object.entries(l.campos || {}).filter(([k]) => !/^(full_name|email|phone_number|nome|telefone|e-mail)$/i.test(k));
+  const extras = Object.entries(l.campos || {}).filter(([k, v]) => !/^(full_name|email|phone_number|nome|telefone|e-mail|radar|notas)$/i.test(k) && (v == null || typeof v !== 'object'));
+  const rd = lpRadar(l), notas = Array.isArray((l.campos || {}).notas) ? l.campos.notas : [];
+  const radarHtml = !rd ? '' : `<div style="margin:0 0 12px;padding:12px 14px;border:1px solid rgba(127,127,127,.3);border-radius:12px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:30px;font-weight:400;line-height:1">${Number(rd.nota) || 0}</b><span>${esc(RADAR_PERFIL[rd.perfil] || 'Radar')} · ${esc(rd.faixa || '')}</span>
+        <span class="nota" style="margin:0;flex:1;text-align:right">intenção ${(rd.eixos || {}).intencao || 0}/45 · capacidade ${(rd.eixos || {}).capacidade || 0}/35 · momento ${(rd.eixos || {}).momento || 0}/20</span></div>
+      ${[['empresa','Empresa'],['documento','CNPJ'],['cidade','Cidade'],['ticket','Faixa de valor']].map(([k, r]) => rd[k] ? `<div class="lead-campo"><span>${r}</span><b>${esc(rd[k])}</b></div>` : '').join('')}
+      ${rd.perfil_url && /^https?:\/\//i.test(rd.perfil_url) ? `<div class="lead-campo"><span>Perfil</span><b><a href="${esc(rd.perfil_url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">abrir</a></b></div>` : ''}
+      <div class="nota" style="margin:10px 0 4px">Sinais (de onde veio cada dado)</div>
+      ${(rd.sinais || []).map(s => `<div class="lead-campo"><span>${esc(String(s.tipo || '').replace(/_/g, ' '))}${s.por ? ' · ' + esc(s.por) : ''}</span><b>${esc(s.dado || '')}${s.url && /^https?:\/\//i.test(s.url) ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">fonte</a>` : ''}</b></div>`).join('')}
+    </div>`;
   abrirJanela(`<div class="caixa invertida" style="padding:20px 18px 16px">
     <div style="display:flex;align-items:center;gap:12px"><h3 style="margin:0;flex:1;font-size:23px;font-weight:400">${esc(l.nome || 'Sem nome')}</h3>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
@@ -504,9 +515,11 @@ function abrirLead(id){
       <select class="btn" onchange="mudarStatusLead('${esc(l.id)}', this.value)" aria-label="Status do lead">
         ${['novo','em contato','convertido','descartado'].map(st => `<option ${l.status===st?'selected':''}>${st}</option>`).join('')}</select>
     </div>
+    ${radarHtml}
     ${l.telefone ? `<div class="lead-campo"><span>Telefone</span><b>${esc(l.telefone)}</b></div>` : ''}
     ${l.email ? `<div class="lead-campo"><span>E-mail</span><b>${esc(l.email)}</b></div>` : ''}
     ${extras.map(([k, v]) => `<div class="lead-campo"><span>${esc(k.replace(/_/g, ' '))}</span><b>${esc(v)}</b></div>`).join('')}
+    ${notas.map(n => `<div class="lead-campo"><span>${esc(n.por || 'nota')}${n.quando ? ' · ' + quando(n.quando) : ''}</span><b>${esc(n.texto || '')}</b></div>`).join('')}
 </div>`, false);
 }
 async function mudarStatusLead(id, status){

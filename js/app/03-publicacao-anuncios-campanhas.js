@@ -165,6 +165,12 @@ async function adsAvatares(){
     ADS.avs = {}; (data || []).forEach(a => { if (a.external_account_id && a.account_avatar_url) ADS.avs[a.external_account_id] = a.account_avatar_url; });
   } catch(e){ ADS.avs = {}; }
 }
+// RADAR DE DEMANDA: lead caçado fora e qualificado pela PD (campos.radar: nota, faixa, perfil, sinais)
+function lpRadar(l){ const r = l && l.campos && l.campos.radar; return r && typeof r === 'object' ? r : null; }
+const RADAR_PERFIL = { investidor:'Investidor', morador:'Morador', canal:'Canal', indefinido:'Perfil indefinido' };
+function radarSelo(l){ const r = lpRadar(l); if (!r) return '';
+  const cor = r.faixa === 'quente' ? 'var(--verde,#1f8a55)' : (r.faixa === 'morno' ? 'rgba(127,127,127,.75)' : 'rgba(127,127,127,.4)');
+  return `<span title="Nota do radar: ${esc(r.faixa || '')}" style="flex:0 0 auto;font-size:11px;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid ${cor};white-space:nowrap">${esc(RADAR_PERFIL[r.perfil] || 'Radar')} · ${Number(r.nota) || 0}</span>`; }
 function adsLinhaLead(l){
   const av = (ADS.avs || {})[l.page_id], cli = (lpCliente(l) === 'Sem cliente' ? '' : lpCliente(l)), prN = (lpProduto(l) || {}).nome || '';
   const fonte = `<span style="position:relative;display:block;width:34px;height:34px;flex:0 0 34px">${logoCliente(cli, 34)}${av ? `<img src="${esc(av)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}</span>`;
@@ -172,7 +178,7 @@ function adsLinhaLead(l){
     <span title="Lead de anúncio" style="flex:0 0 18px;display:grid;place-items:center;opacity:.65">${adsSvg(ICO_MEGA, 16)}</span>${fonte}
     <div class="c"><div class="n">${esc(l.nome || 'Sem nome')}</div>
       <div class="d">${esc(cli || 'Sem cliente')}${prN ? ' › ' + esc(prN) : ''}${l.campanha_nome ? ' · ' + esc(l.campanha_nome) : ''} · ${quando(l.recebido_em)}</div></div>
-    <div class="v">${esc(l.status)}</div></button>`;
+    ${radarSelo(l)}<div class="v">${esc(l.status)}</div></button>`;
 }
 function abasHtml(lista, ativa){
   return `<div class="cp-abas" role="tablist">${lista.map(([id, ico, rot, fn]) => `<button role="tab" aria-selected="${id===ativa}" class="${id===ativa?'on':''}" onclick="${fn}">${adsSvg(ico, 18)}<span>${rot}</span></button>`).join('')}</div>`;

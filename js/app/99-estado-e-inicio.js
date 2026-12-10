@@ -531,7 +531,7 @@ const mdHtml = t => esc(t).split('\n').map(l => /^##\s/.test(l) ? `<h4>${l.slice
 const cmpH = h => (String(h || '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').split('?')[0].replace(/^[@\/\s]+|[\/\s]+$/g, '').split('/')[0] || '').toLowerCase();
 let PROG_T = null;
 // PAINEL DE LEADS: todos os leads que chegaram pelos formulários da Meta, com filtro (cliente, status, datas, busca) e download em planilha
-const LP = { rows:null, prods:[], carregando:false, cli:'', prod:'', st:'', de:'', ate:'', q:'', vista:'grupo' };
+const LP = { rows:null, prods:[], carregando:false, cli:'', prod:'', st:'', pf:'', de:'', ate:'', q:'', vista:'grupo' };
 // PRODUTO do lead: o que está salvo; senão, a etiqueta da campanha — "[LEADS] [SANTA MARIA] [SET 2026]" → Santa Maria — casada com os produtos dos clientes
 const lpTitulo = t => String(t).toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
 // =====================================================================
