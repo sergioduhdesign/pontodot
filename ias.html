@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="pd-noite-nao">
 <head><script src="/pd-tema.js?v=650"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -155,7 +155,7 @@ html{scrollbar-width:thin}
 @media(min-width:1000px){
 html.emb,html.emb body{height:100%;overflow:hidden}
 html.emb body{padding:68px 20px 28px;display:flex;align-items:center;justify-content:center}
-html.emb .folha{width:100%;display:flex;flex-direction:column;max-height:calc(100vh - 96px);min-height:0}
+html.emb .folha{width:74vw;max-width:1120px;height:min(76vh,calc(100vh - 96px));display:flex;flex-direction:column;min-height:0}
 html.emb .folha .top{position:static;flex:0 0 auto}
 html.emb .folha .corpo{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent}
 html.emb .folha .corpo::-webkit-scrollbar{width:6px}html.emb .folha .corpo::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:3px}
@@ -183,7 +183,7 @@ html.emb .folha .corpo::-webkit-scrollbar{width:6px}html.emb .folha .corpo::-web
 'use strict';
 const R = document.documentElement, CEL = (() => { try { return matchMedia('(max-width:999px)').matches; } catch(e){ return false; } })();
 try{
-  if (self !== top) R.classList.add('emb');
+  R.classList.add('pd-noite-nao'); R.classList.remove('pd-noite'); if (self !== top) R.classList.add('emb');
   const sf = new URLSearchParams(location.search).get('safe'); if (sf) R.style.setProperty('--safe', Number(sf) + 'px');
 }catch(e){}
 // desktop: caixa branca; celular (app): escuro. A PRIMEIRA tela é branca nos dois, por causa da cena de Catum na cabeça.
