@@ -422,6 +422,7 @@ details.ap-cap[open] summary::before{content:"▾"}
   <select id="apSel" class="ap-sel" aria-label="Filtrar peças"></select>
   <button class="ap-chip on" data-f="all">Tudo <span class="n" id="nAll"></span></button>
   <button class="ap-chip" data-f="pendente">Pendentes <span class="n" id="nPend"></span></button>
+  <button class="ap-chip" data-f="apublicar" id="chPub" style="display:none" title="Só as peças que ainda não passaram da data de publicação">A publicar <span class="n" id="nPub"></span></button>
   <button class="ap-chip" data-f="aprovado">Aprovados <span class="n" id="nOk"></span></button>
   <button class="ap-chip" data-f="ajustar">Com ajustes <span class="n" id="nFix"></span></button>
   <select id="apTipo" class="ap-tiposel" aria-label="Filtrar por tipo" style="display:none"></select>
@@ -448,7 +449,7 @@ details.ap-cap[open] summary::before{content:"▾"}
   const sel = document.getElementById('apSel'), pop = document.getElementById('apMaisPop'), mais = document.getElementById('apMaisBtn');
   if (!sel || !pop || !mais) return;
   const mq = window.matchMedia('(max-width:700px)');
-  const rot = { all:['Tudo','nAll'], pendente:['Pendentes','nPend'], aprovado:['Aprovados','nOk'], ajustar:['Com ajustes','nFix'] };
+  const rot = { all:['Tudo','nAll'], pendente:['Pendentes','nPend'], apublicar:['A publicar','nPub'], aprovado:['Aprovados','nOk'], ajustar:['Com ajustes','nFix'] };
   sel.innerHTML = Object.entries(rot).map(([k,[t]]) => `<option value="${k}">${t}</option>`).join('');
   sel.onchange = () => document.querySelector('.ap-chip[data-f="' + sel.value + '"]')?.click();
   function sync(){
@@ -494,7 +495,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
-<script src="/js/aprovacao-comum.js?v=753"></script>
+<script src="/js/aprovacao-comum.js?v=816"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script src="/js/briefing-ia.js?v=1"></script>
 <script src="/js/ui.js"></script>
@@ -634,6 +635,7 @@ async function load(){
   const { data: it } = await sb.from('approval_items')
     .select('*').eq('set_id', SET_ID).order('position');
   items = it || [];
+  items = AP.agenda.ordenar(items, SET_ID); AP.agenda.botao(load);   // mesma ordem e mesma marca de publicado do link do cliente
 
   const ids = items.map(i => i.id);
   let talk = [];
@@ -724,6 +726,7 @@ function render(){
     ok + ' de ' + total + (ok === total ? ' — tudo aprovado' : ' aprovadas');
   document.getElementById('nAll').textContent  = base.length;
   document.getElementById('nPend').textContent = base.filter(i => i.status === 'pendente').length;
+  { const ch = document.getElementById('chPub'); if (ch) { ch.style.display = AP.agenda.tem ? '' : 'none'; document.getElementById('nPub').textContent = base.filter(i => !i._pub).length; } }
   document.getElementById('nOk').textContent   = base.filter(i => i.status === 'aprovado').length;
   document.getElementById('nFix').textContent  = base.filter(i => i.status === 'ajustar').length;
 
@@ -825,7 +828,7 @@ function render(){
     if (ba.style.display === 'block') atualizarBotaoAgendar();
   }
 
-  const vis = base.filter(i => filter === 'all' || i.status === filter);
+  const vis = base.filter(i => filter === 'all' || (filter === 'apublicar' ? !i._pub : i.status === filter));
 
   if (!vis.length) {
     board.innerHTML = `<div class="ap-empty">
@@ -856,7 +859,7 @@ function render(){
       </div>`).join('')}</div>`;
   }
 
-  bind();
+  AP.agenda.marcar(items); bind();
 }
 
 function ehCopy(){ return !!apSet && (apSet.modo==='copy' || (items.length && items.every(i=>!(Array.isArray(i.media)&&i.media.length) && ['feed','carrossel','stories','reels','blog','capa_site','generico','material'].includes(i.kind)))); }

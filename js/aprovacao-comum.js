@@ -1602,5 +1602,57 @@ AP.criativoHTML = function(sec, kind){
   return '';
 };
 
+// =====================================================================
+// AGENDA NO VISUALIZADOR (o MESMO no link do cliente, ver.html, e no da equipe, aprovacao.html)
+// - as peças aparecem na ordem do calendário proposto (publish_at); as sem data ficam no fim
+// - a peça cuja data já passou aparece como "Publicado": capa em cinza e card apagado (sem filtro no card inteiro, que pesava)
+// - passar o mouse numa publicada mostra "Reativar": ela volta ao normal neste navegador
+// - um botão na barra inverte a ordem
+// =====================================================================
+AP.agenda = {
+  desc: (() => { try { return localStorage.getItem('pd_ap_ordem') === 'desc'; } catch(e){ return false; } })(),
+  tem: false, chave: '',
+  reat(){ try { return JSON.parse(localStorage.getItem('pd_ap_reat_' + this.chave) || '[]'); } catch(e){ return []; } },
+  ordenar(items, chave){
+    this.chave = String(chave || ''); this.tem = (items || []).some(i => i.publish_at);
+    if (!this.tem) return items || [];
+    const t = i => { const d = AP.quando(i.publish_at); return d ? d.getTime() : Infinity; }, fim = x => x === Infinity, sinal = this.desc ? -1 : 1;
+    const out = items.map((i, n) => [i, n]).sort((a, b) => { const x = t(a[0]), y = t(b[0]); if (fim(x) || fim(y)) return (fim(x) - fim(y)) || (a[1] - b[1]); return sinal * (x - y) || (a[1] - b[1]); }).map(x => x[0]);
+    const agora = Date.now(), re = this.reat(); out.forEach(i => { i._pub = t(i) < agora && !re.includes(i.id); });
+    return out;
+  },
+  css(){
+    if (document.getElementById('apAgendaCss')) return;
+    const st = document.createElement('style'); st.id = 'apAgendaCss';
+    st.textContent = '.ap-card.pub{position:relative}' +
+      '.ap-card.pub img,.ap-card.pub video{filter:grayscale(1)}' +
+      '.ap-card.pub::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:var(--surface,#fff);opacity:.5}' +
+      '.ap-badge.pub{background:rgba(127,127,127,.18)!important;color:var(--text3,#888)!important}' +
+      '.ap-reat{position:absolute;top:10px;right:10px;z-index:4;display:none;border:0;border-radius:20px;padding:7px 14px;font:700 12px inherit;font-family:inherit;cursor:pointer;background:var(--text,#111);color:var(--surface,#fff)}' +
+      '.ap-card.pub:hover .ap-reat,.ap-card.pub:focus-within .ap-reat{display:block}' +
+      '@media(hover:none){.ap-card.pub .ap-reat{display:block}}' +
+      '#apOrdem{margin-left:0;max-width:none;white-space:nowrap;flex:0 0 auto}';
+    document.head.appendChild(st);
+  },
+  marcar(items){
+    if (!this.tem) return; this.css();
+    (items || []).forEach(i => { if (!i._pub) return;
+      document.querySelectorAll('.ap-card[data-id="' + i.id + '"]').forEach(c => {
+        if (c.classList.contains('pub')) return; c.classList.add('pub');
+        const b = c.querySelector('.ap-badge'); if (b) { b.dataset.antes = b.textContent; b.dataset.cls = b.className; b.textContent = 'Publicado'; b.className = 'ap-badge pub'; }
+        const r = document.createElement('button'); r.type = 'button'; r.className = 'ap-reat'; r.textContent = 'Reativar'; r.title = 'Tirar a marca de publicado desta peça';
+        r.onclick = ev => { ev.stopPropagation(); i._pub = false; const l = this.reat(); if (!l.includes(i.id)) l.push(i.id); try { localStorage.setItem('pd_ap_reat_' + this.chave, JSON.stringify(l)); } catch(e){}
+          c.classList.remove('pub'); r.remove(); if (b) { b.textContent = b.dataset.antes || b.textContent; b.className = b.dataset.cls || b.className; } const n = document.getElementById('nPub'); if (n) n.textContent = (items || []).filter(x => !x._pub).length; };
+        c.appendChild(r);
+      }); });
+  },
+  botao(recarrega){   // o botão de ordem mora na barra, ao lado do filtro de tipos
+    this.css(); let bo = document.getElementById('apOrdem');
+    if (!bo) { const tipo = document.getElementById('apTipo'); if (!tipo) return; bo = document.createElement('button'); bo.id = 'apOrdem'; bo.type = 'button'; bo.className = 'ap-tiposel'; bo.style.cursor = 'pointer'; bo.title = 'Inverter a ordem das peças pela data de publicação'; tipo.insertAdjacentElement('afterend', bo); }
+    bo.style.display = this.tem ? '' : 'none'; bo.textContent = this.desc ? 'Ordem: últimas primeiro' : 'Ordem: primeiras primeiro';
+    bo.onclick = () => { this.desc = !this.desc; try { localStorage.setItem('pd_ap_ordem', this.desc ? 'desc' : 'asc'); } catch(e){} recarrega(); };
+  }
+};
+
 window.AP = AP;
 })();

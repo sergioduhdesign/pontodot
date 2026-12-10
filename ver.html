@@ -51,7 +51,6 @@ body{background:var(--bg);color:var(--text);padding-bottom:80px}
   cursor:pointer;transition:var(--transition);font-family:inherit
 }
 .ap-tiposel{margin-left:auto;font:600 12.5px inherit;font-family:inherit;padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;max-width:200px}
-#apOrdem{margin-left:0;max-width:none;white-space:nowrap;flex:0 0 auto}
 /* a faixa do topo é CLARA no tema escuro: o logo branco da PD sumia nela */
 :root[data-theme=dark] .ap-top .cpn-marca img.pd{filter:invert(1)}
 .ap-tiposel.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -94,11 +93,6 @@ body{background:var(--bg);color:var(--text);padding-bottom:80px}
   font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;
   background:var(--surface2);color:var(--text3)
 }
-.ap-badge.pub{background:rgba(127,127,127,.18);color:var(--text3)}
-.ap-card.pub{position:relative;filter:grayscale(1);opacity:.55}
-.ap-card.pub::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(to top right,transparent calc(50% - .8px),rgba(127,127,127,.75) calc(50% - .8px),rgba(127,127,127,.75) calc(50% + .8px),transparent calc(50% + .8px)),
-             linear-gradient(to bottom right,transparent calc(50% - .8px),rgba(127,127,127,.75) calc(50% - .8px),rgba(127,127,127,.75) calc(50% + .8px),transparent calc(50% + .8px))}
 .ap-badge.aprovado{background:rgba(22,163,74,.12);color:#16a34a}
 .ap-badge.ajustar{background:#db2777;color:#fff}
 
@@ -287,10 +281,10 @@ details.ap-cap[open] summary::before{content:"▾"}
 <div class="ap-bar">
   <button class="ap-chip on" data-f="all">Tudo <span class="n" id="nAll"></span></button>
   <button class="ap-chip" data-f="pendente">Pendentes <span class="n" id="nPend"></span></button>
+  <button class="ap-chip" data-f="apublicar" id="chPub" style="display:none" title="Só as peças que ainda não passaram da data de publicação">A publicar <span class="n" id="nPub"></span></button>
   <button class="ap-chip" data-f="aprovado">Aprovados <span class="n" id="nOk"></span></button>
   <button class="ap-chip" data-f="ajustar">Com ajustes <span class="n" id="nFix"></span></button>
   <select id="apTipo" class="ap-tiposel" aria-label="Filtrar por tipo" style="display:none"></select>
-  <button id="apOrdem" class="ap-tiposel" type="button" style="display:none;cursor:pointer" title="Inverter a ordem das peças pela data de publicação"></button>
   <button id="btnTudo" style="display:none;margin-left:auto;background:#16a34a;color:#fff;border:none;padding:9px 20px;
     border-radius:7px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(22,163,74,.35)">✓ Aprovar tudo</button>
   <button id="btnPdf" style="background:transparent;color:var(--text2);
@@ -322,7 +316,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
 <script src="/js/ui.js"></script>
-<script src="/js/aprovacao-comum.js?v=753"></script>
+<script src="/js/aprovacao-comum.js?v=816"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script>
 // ==================================================================
@@ -333,7 +327,6 @@ details.ap-cap[open] summary::before{content:"▾"}
 // enxergar outro cliente.
 // ==================================================================
 let apSet = null, items = [], filter = 'all', guest = '';
-let temAgenda = false, ordemDesc = false; try { ordemDesc = localStorage.getItem('pd_ap_ordem') === 'desc'; } catch(e){}
 let lb = { list: [], i: 0 };
 
 const qs = new URLSearchParams(location.search);
@@ -401,17 +394,8 @@ async function load(){
   apSet = data.set;
   // Apontamento interno (equipe → IA) nunca aparece no link do cliente
   items = (data.items || []).map(i => ({ ...i, _talk: (i.talk || []).filter(c => !AP.ehInterno(c.body)) }));
-  // AGENDA: com data de publicação, as peças aparecem na ordem em que vão ao ar (as sem data ficam no fim, na ordem original).
-  // A que já passou da data aparece como "Publicado": card inteiro cinza (imagem junto) com um X por cima.
-  temAgenda = items.some(i => i.publish_at);
-  if (temAgenda) {
-    const t = i => { const d = AP.quando(i.publish_at); return d ? d.getTime() : Infinity; };
-    const sinal = ordemDesc ? -1 : 1, fim = x => x === Infinity;
-    items = items.map((i, n) => [i, n]).sort((a, b) => { const x = t(a[0]), y = t(b[0]); if (fim(x) || fim(y)) return (fim(x) - fim(y)) || (a[1] - b[1]); return sinal * (x - y) || (a[1] - b[1]); }).map(x => x[0]);
-    const agora = Date.now(); items.forEach(i => { i._pub = t(i) < agora; });   // pela agenda: data passou, conta como publicado
-  }
-  { const bo = document.getElementById('apOrdem'); if (bo) { bo.style.display = temAgenda ? '' : 'none'; bo.textContent = ordemDesc ? 'Ordem: últimas primeiro' : 'Ordem: primeiras primeiro';
-      bo.onclick = () => { ordemDesc = !ordemDesc; try { localStorage.setItem('pd_ap_ordem', ordemDesc ? 'desc' : 'asc'); } catch(e){} load(); }; } }
+  // AGENDA (js/aprovacao-comum.js): ordem do calendário proposto, publicadas apagadas, botão de ordem. O mesmo vale na tela da equipe.
+  items = AP.agenda.ordenar(items, apSet.id || TOKEN); AP.agenda.botao(load);
 
   document.getElementById('apEyebrow').textContent = (data.client_name || 'Pontodot') + ' · Aprovação';
   document.getElementById('apTitle').textContent   = apSet.title;
@@ -474,6 +458,7 @@ function render(){
     ok + ' de ' + total + (ok === total ? ' — tudo aprovado' : ' aprovadas');
   document.getElementById('nAll').textContent  = base.length;
   document.getElementById('nPend').textContent = base.filter(i => i.status === 'pendente').length;
+  { const ch = document.getElementById('chPub'); if (ch) { ch.style.display = AP.agenda.tem ? '' : 'none'; document.getElementById('nPub').textContent = base.filter(i => !i._pub).length; } }
   document.getElementById('nOk').textContent   = base.filter(i => i.status === 'aprovado').length;
   document.getElementById('nFix').textContent  = base.filter(i => i.status === 'ajustar').length;
 
@@ -503,7 +488,7 @@ function render(){
   if (bz) { const pronto = total > 0 && ok === total;
     bz.style.display = pronto ? 'block' : 'none'; bz.onclick = baixarZip; }
 
-  const vis = base.filter(i => filter === 'all' || i.status === filter);
+  const vis = base.filter(i => filter === 'all' || (filter === 'apublicar' ? !i._pub : i.status === filter));
 
   if (!vis.length) {
     board.innerHTML = `<div class="ap-empty">
@@ -536,7 +521,7 @@ function render(){
 
   marcaPublicados(); bind();
 }
-function marcaPublicados(){ items.forEach(i => { if (!i._pub) return; document.querySelectorAll('.ap-card[data-id="' + i.id + '"]').forEach(c => { c.classList.add('pub'); const b = c.querySelector('.ap-badge'); if (b) { b.textContent = 'Publicado'; b.className = 'ap-badge pub'; } }); }); }
+function marcaPublicados(){ AP.agenda.marcar(items); }
 
 function ehCopy(){ return items.length > 0 && items.every(i => !(Array.isArray(i.media) && i.media.length) && ['feed','carrossel','stories','reels','blog','capa_site','generico','material'].includes(i.kind)); }
 
