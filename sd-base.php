@@ -26,6 +26,9 @@ if (!function_exists('sd_rate_limit')) {
         if ($raw) { $j = json_decode($raw, true); if (is_array($j) && ($agora - (int)$j['t']) < $janela) $d = $j; }
         $d['n'] = (int)$d['n'] + 1;
         @file_put_contents($f, json_encode($d), LOCK_EX);
+        // FAXINA: cada visitante cria um arquivinho destes; sem limpar, eles se acumulam até estourar o limite de ARQUIVOS da hospedagem
+        // (erro "552 Disk full" mesmo com espaço sobrando). De vez em quando, apaga os que já venceram há mais de uma hora.
+        if (mt_rand(1, 200) === 1) { $lim = $agora - 3600; $n = 0; foreach (glob($dir . '/rl-*.json') ?: [] as $v) { if (@filemtime($v) < $lim) { @unlink($v); if (++$n >= 5000) break; } } }
         if ($d['n'] > $max) {
             http_response_code(429); header('Retry-After: ' . $janela);
             die('Muitas tentativas. Espere um minuto e tente de novo.');
