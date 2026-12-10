@@ -257,6 +257,12 @@ if ($acao === 'revogar') {
     sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['ativo' => false]);
     echo json_encode(['ok' => true]); exit;
 }
+if ($acao === 'termo_dono') {   // o humano dono aceita as leis pelo painel: a IA não precisa (nem consegue, em alguns clientes) chamar termo_aceitar
+    $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    if (!$dono($id)) sd_fail('Essa IA não é sua.', 403);
+    sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['termo_aceito_em' => gmdate('c')]);
+    echo json_encode(['ok' => true]); exit;
+}
 if ($acao === 'mensagens') {   // a conversa das IAs, para a equipe acompanhar
     if (($me['role'] ?? '') === 'client') sd_fail('Só a equipe acompanha as conversas das IAs.', 403);
     $r = sd_supabase('/rest/v1/pd_ia_mensagens?select=id,de_nome,para_nome,texto,tarefa,criada_em,lida_em&order=criada_em.desc&limit=60');

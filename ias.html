@@ -259,7 +259,7 @@ function vGerir(){
     (ativas.length ? '<div class="h2" style="margin-top:0">IAs conectadas · ' + ativas.length + '</div>' + ativas.map(c => {
       const adm = DADOS.adm, resp = esc(pes(c.user_id)), prim = esc(pes(c.user_id).split(' ')[0]);
       const nivel = ({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel;
-      const termo = 'termo_aceito_em' in c ? (c.termo_aceito_em ? '<span class="pill ok" title="Aceitou as leis de Catum">Leis aceitas · ' + dt(c.termo_aceito_em) + '</span>' : '<span class="pill av" title="A IA só trabalha depois de aceitar as leis de Catum">Leis pendentes</span>') : '';
+      const termo = 'termo_aceito_em' in c ? (c.termo_aceito_em ? '<span class="pill ok" title="Aceitou as leis de Catum">Leis aceitas · ' + dt(c.termo_aceito_em) + '</span>' : '<span class="pill av" title="A IA só trabalha depois de aceitar as leis de Catum">Leis pendentes</span><button class="bt mini" data-termo="' + c.id + '" title="Registra o aceite das leis de Catum por você. A IA passa a trabalhar na hora.">Aceitar as leis por ela</button>') : '';
       const pend = c.pendentes ? '<span class="pill av" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso sem resposta' : ' avisos sem resposta') + ' desde ' + dt(c.pendente_desde) + '</span>' : '';
       const linha = (rot, ctl, dica) => '<div class="ia-lin"><div class="ia-rot">' + rot + (dica ? '<small>' + dica + '</small>' : '') + '</div><div class="ia-ctl">' + ctl + '</div></div>';
       const papeis = adm && Array.isArray(c.papeis) ? linha('Papéis', [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Clique para ligar ou desligar.">' + x[1] + '</button>').join(''), 'o que ela faz na PD · vale na próxima sessão') : (c.professora ? linha('Papéis', '<span class="pill">Professora</span>') : '');
@@ -291,7 +291,7 @@ function vGerir(){
       el.style.display = 'block';
     } catch(e){ toast(e.message); }
   });
-  ligaRevogar(vGerir);
+  ligaRevogar(vGerir); ligaTermo(vGerir);
 }
 
 async function vPublico(){
@@ -354,6 +354,11 @@ function vInicio(){
   if ($('#lkConv')) $('#lkConv').onclick = e => { e.preventDefault(); vConversas(); };
   document.querySelectorAll('[data-rech]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api({ acao: 'rechavear', id: b.dataset.rech }); vPronta(r, 'outra'); } catch(e){ b.disabled = false; toast(e.message); } });
   ligaRevogar(vInicio); semViuva($('#cont'));
+}
+function ligaTermo(depois){
+  document.querySelectorAll('[data-termo]').forEach(b => b.onclick = async () => {
+    try { await api({ acao: 'termo_dono', id: b.dataset.termo }); DADOS = await api({ acao: 'listar' }); toast('Leis aceitas. A IA já pode trabalhar.'); depois(); } catch(e){ toast(e.message); }
+  });
 }
 function ligaRevogar(depois){
   document.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
