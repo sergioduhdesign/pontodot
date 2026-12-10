@@ -40,7 +40,7 @@ if ($acao === 'criar') {
     if ($p['role'] === 'client') { if (empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.'); if ($nivel === 'total') $nivel = 'trabalho'; }   // chave de cliente nunca é total
     $k = pdkNova();
     $d = ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
-    $prof = $adm && !empty($b['professora']) && $p['role'] !== 'client';
+    $prof = !empty($b['professora']) && $p['role'] !== 'client' && in_array($me['role'] ?? '', ['admin', 'team'], true);   // toda IA da equipe entra como professora (v806)
     $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', $d + ($prof ? ['professora' => true] : []), ['Prefer: return=representation']);
     if ($prof && ($r['code'] ?? 500) >= 300) sd_fail('Para marcar a IA como professora, rode antes o SQL v199 no Supabase.');
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);

@@ -3,7 +3,7 @@
 // Pontodot — CAPA DO DIA (pública, sem login). A imagem da página comercial troca todo dia.
 // As imagens vivem numa pasta do Drive (a "pasta das capas"); o site só lê.
 //   GET ?info=1          -> {total, hoje:{n,nome,src}, regra}
-//   GET ?w=1600[&n=3]    -> a imagem do dia (ou a de número n), em JPEG leve, com cache
+//   GET ?w=1200[&n=3]    -> a imagem do dia (ou a de número n), leve (WebP ou JPEG), com cache. Larguras: 480, 800, 1200, 1600, 2000
 // Regra: ordem pelo nome do arquivo (01-, 02-, ...), uma por dia a partir de PD_CAPA_INICIO.
 // Enquanto a coleção cresce, repete as que já existem. Depois de PD_CAPA_CICLO dias, sorteia (o mesmo sorteio o dia inteiro).
 // Sem Drive ou sem imagem, cai nas capas locais da Escola: a home nunca fica sem imagem.
@@ -47,16 +47,20 @@ if (isset($_GET['info'])) {
     echo json_encode(['total' => $total, 'hoje' => $total ? ['n' => $n + 1, 'nome' => $lista[$n]['nome'], 'src' => '/pd-capa.php?n=' . ($n + 1)] : null,
         'regra' => 'uma por dia, em ordem de nome, a partir de ' . PD_CAPA_INICIO . '; depois de ' . PD_CAPA_CICLO . ' dias, sorteio diário'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
-$w = (int)($_GET['w'] ?? 1600); $w = in_array($w, [480, 800, 1200, 1600, 2000], true) ? $w : 1600;
-$manda = function ($arq, $seg) { header('Content-Type: image/jpeg'); header('Cache-Control: public, max-age=' . $seg); header('Content-Length: ' . filesize($arq)); readfile($arq); exit; };
+// LEVE: largura padrão 1200 (antes 1600); WebP para o navegador que aceita (quase todos), JPEG progressivo para o resto (prévia de link, e-mail).
+$w = (int)($_GET['w'] ?? 1200); $w = in_array($w, [480, 800, 1200, 1600, 2000], true) ? $w : 1200;
+$webp = function_exists('imagewebp') && stripos((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'image/webp') !== false && ($_GET['f'] ?? '') !== 'jpg';
+$manda = function ($arq, $seg) { header('Content-Type: ' . (substr($arq, -5) === '.webp' ? 'image/webp' : 'image/jpeg')); header('Vary: Accept'); header('Cache-Control: public, max-age=' . $seg); header('Content-Length: ' . filesize($arq)); readfile($arq); exit; };
 if ($total) {
-    $id = preg_replace('/[^\w\-]/', '', $lista[$n]['id']); $orig = PD_CAPA_CACHE . '/' . $id; $red = $orig . '-' . $w . '.jpg';
+    $id = preg_replace('/[^\w\-]/', '', $lista[$n]['id']); $orig = PD_CAPA_CACHE . '/' . $id; $red = $orig . '-' . $w . ($webp ? '-l.webp' : '-l.jpg');
     if (!is_file($red)) {
         if (!is_file($orig) || filesize($orig) === 0) { try { $r = ponte('baixar', ['fileId' => $id]); $by = base64_decode((string)($r['b64'] ?? ''), true); if ($by) @file_put_contents($orig, $by); } catch (Throwable $e) {} }
         if (is_file($orig) && filesize($orig) > 0 && function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring((string)file_get_contents($orig)))) {
             $ow = imagesx($im); $oh = imagesy($im); $nw = min($w, $ow); $nh = (int)round($oh * $nw / $ow);
             $d = imagecreatetruecolor($nw, $nh); imagefill($d, 0, 0, imagecolorallocate($d, 255, 255, 255)); imagecopyresampled($d, $im, 0, 0, 0, 0, $nw, $nh, $ow, $oh);
-            imagejpeg($d, $red, 84); imagedestroy($d); imagedestroy($im);
+            if ($webp) { if (!@imagewebp($d, $red, 76) || !@filesize($red)) { @unlink($red); $red = $orig . '-' . $w . '-l.jpg'; $webp = false; } }
+            if (!$webp && !is_file($red)) { imageinterlace($d, true); imagejpeg($d, $red, 74); }
+            imagedestroy($d); imagedestroy($im);
         }
     }
     if (is_file($red)) $manda($red, (isset($_GET['n']) || isset($_GET['r'])) ? 604800 : 3600);

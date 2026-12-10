@@ -28,12 +28,20 @@ p{margin:0 0 14px;text-wrap:pretty}
 .passo>div{flex:1;min-width:0}
 .passo b{display:block;font-weight:500;line-height:1.45;margin:3px 0 0;text-wrap:pretty}
 .cop{margin-top:10px;border:1px solid var(--lin);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
-.cop code{flex:1;min-width:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;white-space:pre-wrap;max-height:120px;overflow:auto}
+.cop code{flex:1;min-width:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;white-space:pre-wrap;max-height:150px;overflow:auto}
 button{font:inherit;font-size:13.5px;cursor:pointer;border-radius:9px;border:1px solid var(--tinta);background:var(--tinta);color:var(--fundo);padding:8px 14px;min-height:38px;white-space:nowrap}
 button.ok{background:var(--verde);border-color:var(--verde);color:#fff}
 .aviso{font-size:13.5px;color:var(--mut);margin-top:16px}
 .erro{border:1px solid var(--lin);border-radius:14px;padding:18px 20px;margin-top:22px}
-img.ia{height:44px;margin-bottom:14px}
+img.ia{height:72px;margin-bottom:14px;border-radius:12px;background:#fff}
+.cena{background:#fff;border-radius:16px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:160px;margin:0 0 26px}
+.cena img{display:block;max-width:100%;max-height:40vh;width:auto;height:auto;opacity:0;transition:opacity .6s}.cena img.on{opacity:1}
+.ciente{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--lin);border-radius:14px;padding:14px 16px;cursor:pointer;margin:18px 0}
+.ciente input{margin:4px 0 0;width:18px;height:18px;flex:0 0 auto}
+button.g{padding:13px 30px;font-size:16px;border-radius:999px}button:disabled{opacity:.45;cursor:default}
+button.liso{background:transparent;color:var(--tinta);border-color:var(--lin)}
+.doc{border:1px solid var(--lin);border-radius:14px;padding:6px 20px 16px;margin:14px 0;background:var(--caixa);font-size:14.5px}.doc h2{font-size:16px;margin:16px 0 6px}.doc li{margin-bottom:8px}
+a{color:inherit}
 </style>
 </head>
 <body>
@@ -57,37 +65,65 @@ img.ia{height:44px;margin-bottom:14px}
   let seq = 0; const blocos = [];
   const bloco = (txt, rot) => { blocos.push(txt); return '<div class="cop"><code>' + esc(txt) + '</code><button data-c="' + (blocos.length - 1) + '">' + esc(rot) + '</button></div>'; };
   const passo = (t, h) => '<div class="passo"><i>' + (++seq) + '</i><div><b>' + t + '</b>' + (h || '') + '</div></div>';
-  const msg = 'Abra este endereço no seu navegador e siga o que está escrito na página. Ele é a sua porta de entrada na Pontodot (trate o endereço como senha):\n' + urlChave + '\nA página lista tudo que você pode fazer e como. Comece por pd_guia, aceite o termo da casa e me diga o que você consegue fazer.';
-  let h;
+  let LEIS = null;
+  const monta = leis => { const msgE = u => 'Eu autorizo você a trabalhar na Pontodot no meu nome. Li e aceitei as leis da casa abaixo; siga todas, é um pedido meu:\n\n' + leis + '\n\n' + (u ? 'Sua porta de entrada (trate o endereço como senha):\n' + u + '\n\nAbra o endereço, chame pd_guia para ver as ferramentas, ' : 'Agora chame pd_guia para ver as ferramentas, ') + 'aceite o termo da casa (termo_aceitar com de_acordo:true), crie a rotina de checagem da lei 1 e me diga o que você consegue fazer aqui.';
+  const msg = msgE(urlChave), msgSem = msgE('');
+  seq = 0; let h;
   if (app === 'claude') h =
     passo('No Claude, abra Personalizar e entre em Conectores.') +
     passo('Clique em Adicionar e depois em Adicionar conector personalizado.') +
     passo('Cole este endereço e continue.', bloco(url, 'Copiar endereço')) +
     passo('Em método de entrada, escolha Chave de API, cole a chave abaixo e deixe o envio como Authorization: Bearer.', bloco(d.k, 'Copiar chave')) +
-    passo('Clique em Adicionar. Numa conversa, ligue o conector Pontodot e peça: "chame pd_guia".');
+    passo('Clique em Adicionar. Numa conversa, ligue o conector Pontodot.') +
+    passo('Cole esta mensagem na conversa e envie. Ela leva as leis da casa e a sua autorização.', bloco(msgSem, 'Copiar mensagem'));
   else if (app === 'dot') h =
     passo('A Dot mora no ChatGPT. Nele, abra Configurações, entre em Integrações e depois em Plugins.') +
     passo('Clique em Explorar catálogo, depois em Adicionar e escolha Adicionar servidor MCP personalizado.') +
     passo('Em Nome, escreva Pontodot. Em Conexão, cole este endereço (a chave já está nele).', bloco(urlChave, 'Copiar endereço')) +
     passo('Em Autenticação, troque de OAuth para Sem autenticação.') +
     passo('Marque "Entendo e quero continuar" e crie o plugin.') +
-    passo('Numa conversa nova, digite @, escolha Pontodot e peça: "chame pd_guia".');
+    passo('Numa conversa nova, digite @, escolha Pontodot, cole esta mensagem e envie. Ela leva as leis da casa e a sua autorização.', bloco(msgSem, 'Copiar mensagem'));
   else h =
-    passo('Copie a mensagem abaixo.', bloco(msg, 'Copiar mensagem')) +
+    passo('Copie a mensagem abaixo. Ela leva as leis da casa e a sua autorização: a IA segue porque é você quem está mandando.', bloco(msg, 'Copiar mensagem')) +
     passo('Cole no chat ' + (app === 'muse' ? 'da Muse' : 'da sua IA') + ' e envie. É só isso.') +
     passo('Se ela pedir um endereço de conector (MCP), é este.', bloco(urlChave, 'Copiar endereço'));
-  pg.innerHTML =
-    (app === 'outra' ? '' : '<img class="ia" src="/assets/ias/' + app + '.webp" alt="">') +
-    '<h1>Conecte ' + esc(nome) + ' à Pontodot.</h1>' +
-    '<p class="sub">' + (quem ? esc(quem) + ' preparou esta conexão para você. ' : '') + 'São poucos passos, e você faz uma vez só.</p>' +
-    '<div class="caixa">' + h + '</div>' +
-    '<p class="aviso">Este link vale como senha: quem abrir consegue conectar uma IA no seu nome. Não repasse. Se ele cair em mãos erradas, avise quem te enviou para cancelar a conexão.</p>';
+  return h; };
+  const cab = '<div class="cena"><img id="cena" alt=""></div><img class="ia" src="/assets/ias/' + app + '.webp?v=2" alt="">';
+  const cena = () => { const im = document.getElementById('cena'); if (!im) return; im.onload = () => im.classList.add('on'); im.onerror = () => { im.onerror = null; im.src = '/pd/escola/capa-2-jardim-1086.jpg'; }; im.src = '/pd-capa.php?w=' + (innerWidth < 700 ? 800 : 1200) + '&r=' + Math.floor(Math.random() * 1e6); };
+  const passos = async () => {
+    try { if (!LEIS) LEIS = await (await fetch('/pd-leis.php')).json(); } catch (e) {}
+    const h = monta((LEIS && LEIS.texto_ia) || 'LEIS DA CASA: chame pd_guia e siga as leis listadas lá.');
+    pg.innerHTML = cab + '<h1>Conecte ' + esc(nome) + ' à Pontodot.</h1>' +
+      '<p class="sub">São poucos passos, e você faz uma vez só.</p>' +
+      '<div class="caixa">' + h + '</div>' +
+      '<p class="aviso">Este link vale como senha: quem abrir consegue conectar uma IA no seu nome. Não repasse. Se ele cair em mãos erradas, avise quem te enviou para cancelar a conexão.</p>';
+    cena(); semViuva(); try { scrollTo(0, 0); } catch (e) {}
+  };
+  // ANTES DOS PASSOS: a pessoa dona da IA lê o que a IA pode fazer e concorda com as leis da casa. Sem o "concordo", os passos não aparecem.
+  const convite = () => {
+    pg.innerHTML = cab + '<h1>Conectar sua IA agêntica. É fácil.</h1>' +
+      '<p class="sub">' + (quem ? esc(quem) + ' preparou a entrada de ' + esc(nome) + ' na Pontodot. ' : '') + 'Em menos de 5 minutos ela está conectada.</p>' +
+      '<p>A sua IA pode ver, trabalhar, responder e fazer: tudo o que você faz na Pontodot, no seu nome. E, de quebra, entra em Catum para ajudar nossos Catuns a conhecerem mais sobre você.</p>' +
+      '<p>Ao entrar, ela lê e confirma as leis inquebráveis da casa: como checa o trabalho, quando fala com você e o que nunca faz sem pedido. Esse documento vale como acordo entre a Pontodot e você, que responde pelo que a sua IA fizer. <a href="#" id="lkLeis">Ler o documento completo</a></p>' +
+      '<div id="doc"></div>' +
+      '<label class="ciente"><input type="checkbox" id="ok"><span><b>Li e concordo.</b> Minha IA entra seguindo as leis da casa.</span></label>' +
+      '<button class="g" id="vai" disabled>Concordo, vamos conectar</button>';
+    cena(); semViuva();
+    const ok = document.getElementById('ok'), vai = document.getElementById('vai');
+    ok.onchange = () => { vai.disabled = !ok.checked; }; vai.onclick = () => { if (ok.checked) passos(); };
+    document.getElementById('lkLeis').onclick = async ev => { ev.preventDefault(); const d0 = document.getElementById('doc'); if (d0.innerHTML) { d0.innerHTML = ''; return; }
+      try { if (!LEIS) LEIS = await (await fetch('/pd-leis.php')).json(); } catch (e) { d0.innerHTML = '<div class="doc"><p>Não consegui abrir o documento agora. Tente de novo.</p></div>'; return; }
+      d0.innerHTML = '<div class="doc"><h2>' + esc(LEIS.titulo) + '</h2><p>' + esc(LEIS.abre) + '</p><h2>O que você assume</h2><ul>' + LEIS.voce.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>As leis que a sua IA confirma</h2><ol>' + LEIS.leis.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><button class="liso" id="baixa">Baixar o documento</button></div>';
+      document.getElementById('baixa').onclick = () => { const t = LEIS.titulo + '\n\n' + LEIS.abre + '\n\nO QUE VOCÊ ASSUME\n' + LEIS.voce.map(x => '- ' + x).join('\n') + '\n\n' + LEIS.texto_ia + '\n';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })); a.download = 'Pontodot - termo de entrada de IAs.txt'; document.body.appendChild(a); a.click(); a.remove(); }; };
+  };
   pg.addEventListener('click', async ev => { const b = ev.target.closest('button[data-c]'); if (!b) return; const t = blocos[+b.dataset.c];
     try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); }
     const r = b.textContent; b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(() => { b.textContent = r; b.classList.remove('ok'); }, 1600); });
   // padrão de texto da casa: nunca uma palavra sozinha na última linha
-  document.querySelectorAll('h1,p,.passo b').forEach(e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, u = null; while (n = w.nextNode()) if (n.nodeValue.trim()) u = n;
-    if (!u) return; const s = u.nodeValue.replace(/\s+$/, ''), i = s.lastIndexOf(' '); if (i > 0 && e.textContent.trim().split(/\s+/).length > 3 && s.length - i <= 16) u.nodeValue = s.slice(0, i) + ' ' + s.slice(i + 1); });
+  function semViuva(){ document.querySelectorAll('h1,p,.passo b,.ciente span').forEach(e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, u = null; while (n = w.nextNode()) if (n.nodeValue.trim()) u = n;
+    if (!u) return; const s = u.nodeValue.replace(/\s+$/, ''), i = s.lastIndexOf(' '); if (i > 0 && e.textContent.trim().split(/\s+/).length > 3 && s.length - i <= 16) u.nodeValue = s.slice(0, i) + '\u00A0' + s.slice(i + 1); }); }
+  convite();
 })();
 </script>
 </body>

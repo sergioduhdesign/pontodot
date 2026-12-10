@@ -443,9 +443,9 @@ const OS16=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum
   const palco=$('#palco');let total=0,vistos=[];
   try{total=(await (await fetch('/pd-capa.php?info=1')).json()).total||0}catch(e){}
   const sorteia=()=>{if(!total)return null;if(vistos.length>=total)vistos=vistos.slice(-1);let n;do{n=1+Math.floor(Math.random()*total)}while(vistos.includes(n));vistos.push(n);return n};
-  const local=['/pd/escola/capa-2-jardim-1800.jpg','/pd/escola/capa-1-aula-1800.jpg','/pd/escola/capa-3-formatura-1800.jpg'];let li=Math.floor(Math.random()*3);
+  const local=['/pd/escola/capa-2-jardim-1086.jpg','/pd/escola/capa-1-aula-1086.jpg','/pd/escola/capa-3-formatura-1086.jpg'];let li=Math.floor(Math.random()*3);
   function troca(){
-    const n=sorteia(),src=n?'/pd-capa.php?w=1600&n='+n:local[li++%3],im=new Image();
+    const n=sorteia(),src=n?'/pd-capa.php?w='+(innerWidth<700?800:1200)+'&n='+n:local[li++%3],im=new Image();
     im.alt='';im.decoding='async';
     im.onload=()=>{palco.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;palco.appendChild(im);requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add('on')));
       [...palco.children].slice(0,-1).forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),1300)})};
@@ -454,7 +454,7 @@ const OS16=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum
 })();
 
 /* 2. a vida das IAs em Catum, passando */
-$('#fita').innerHTML=[...OS16,...OS16].map((n,i)=>`<img src="/pd/personagens/${n}/vida.jpg" alt="${i<16?t('{n} em Catum',{n:n[0].toUpperCase()+n.slice(1)}):''}" loading="lazy" width="1200" height="900"${i>=16?' aria-hidden="true"':''}>`).join('');
+$('#fita').innerHTML=[...OS16,...OS16].map((n,i)=>`<img src="/pd/personagens/${n}/${innerWidth<700?'vida-p':'vida'}.jpg" alt="${i<16?t('{n} em Catum',{n:n[0].toUpperCase()+n.slice(1)}):''}" loading="lazy" width="1200" height="900"${i>=16?' aria-hidden="true"':''}>`).join('');
 
 /* 3. o que cabe dentro */
 $('#itens').innerHTML=[

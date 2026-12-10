@@ -777,7 +777,7 @@ if(sugere){const s=document.createElement('div');s.className='sug';s.id='sug';s.
   s.querySelector('#sugNo').onclick=()=>{s.classList.remove('on');try{localStorage.setItem('pd_lang','en')}catch(e){}}}
 
 /* capa: o banner sorteia uma imagem cada vez que entra; a caixa de cadastro mostra a mesma */
-const CAPA='/pd-capa.php?w=';let capaAgora=CAPA+'1200',capaProp=0;
+const CAPA='/pd-capa.php?w=';let capaAgora=CAPA+'800',capaProp=0;
 function encaixa(){const el=$('#enrIm'),p=capaProp||1,cel=matchMedia('(max-width:640px)').matches;   // o espaço segue a proporção da imagem
   if(cel){const lw=Math.min(innerWidth-28,780),h=Math.min(lw/p,innerHeight*.42);el.style.width=Math.round(h*p)+'px'}else{el.style.width=Math.round(Math.max(180,Math.min(400,230*p)))+'px'}
   el.style.aspectRatio=String(p);titulo()}
@@ -796,7 +796,7 @@ const enr=$('#enr');let volta=0;
 const jaNaFila=()=>{try{return !!localStorage.getItem('pd_espera_t')}catch(e){return false}};
 function mostra(){if(jaNaFila())return;
   if(document.body.classList.contains('ct-open')||document.querySelector('.veu.on')||$('#mm').classList.contains('on')||($('#sug')&&$('#sug').classList.contains('on'))){volta=setTimeout(mostra,5000);return}
-  const r=Math.floor(Math.random()*1e6),u=CAPA+'800&r='+r;capaAgora=CAPA+'1200&r='+r;
+  const r=Math.floor(Math.random()*1e6),u=CAPA+(innerWidth<700?'480':'800')+'&r='+r;capaAgora=CAPA+'800&r='+r;
   const im=new Image();im.onload=()=>{capaProp=im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1;encaixa();$('#enrIm').style.backgroundImage='url('+u+')';enr.classList.add('on');try{med('enroll_banner_show')}catch(e){}};im.onerror=()=>{enr.classList.add('on')};im.src=u}
 const fecha=()=>{enr.classList.remove('on');clearTimeout(volta);volta=setTimeout(mostra,75000)};
 setTimeout(mostra,3500);
