@@ -1,0 +1,87 @@
+[
+ {
+  "id": "claude",
+  "nome": "Claude",
+  "src": "/assets/ias/avatares/claude.webp"
+ },
+ {
+  "id": "copilot",
+  "nome": "Copilot",
+  "src": "/assets/ias/avatares/copilot.webp"
+ },
+ {
+  "id": "deepseek",
+  "nome": "DeepSeek",
+  "src": "/assets/ias/avatares/deepseek.webp"
+ },
+ {
+  "id": "dot-boina",
+  "nome": "Dot · Boina",
+  "src": "/assets/ias/avatares/dot-boina.webp"
+ },
+ {
+  "id": "dot-coracao",
+  "nome": "Dot · Coração",
+  "src": "/assets/ias/avatares/dot-coracao.webp"
+ },
+ {
+  "id": "dot-coral",
+  "nome": "Dot · Coral",
+  "src": "/assets/ias/avatares/dot-coral.webp"
+ },
+ {
+  "id": "dot-fones",
+  "nome": "Dot · Fones",
+  "src": "/assets/ias/avatares/dot-fones.webp"
+ },
+ {
+  "id": "dot-lima",
+  "nome": "Dot · Lima",
+  "src": "/assets/ias/avatares/dot-lima.webp"
+ },
+ {
+  "id": "dot-monoculo",
+  "nome": "Dot · Monóculo",
+  "src": "/assets/ias/avatares/dot-monoculo.webp"
+ },
+ {
+  "id": "dot-nuvem",
+  "nome": "Dot · Nuvem",
+  "src": "/assets/ias/avatares/dot-nuvem.webp"
+ },
+ {
+  "id": "dot-oculos",
+  "nome": "Dot · Óculos",
+  "src": "/assets/ias/avatares/dot-oculos.webp"
+ },
+ {
+  "id": "dot-professor",
+  "nome": "Dot · Professor",
+  "src": "/assets/ias/avatares/dot-professor.webp"
+ },
+ {
+  "id": "dot-tod",
+  "nome": "Dot · Tod",
+  "src": "/assets/ias/avatares/dot-tod.webp"
+ },
+ {
+  "id": "gemini",
+  "nome": "Gemini",
+  "src": "/assets/ias/avatares/gemini.webp"
+ },
+ {
+  "id": "grok",
+  "nome": "Grok",
+  "src": "/assets/ias/avatares/grok.webp"
+ },
+ {
+  "id": "muse",
+  "nome": "Muse",
+  "src": "/assets/ias/avatares/muse.webp"
+ },
+ {
+  "id": "perplexity",
+  "nome": "Perplexity",
+  "src": "/assets/ias/avatares/perplexity.webp"
+ }
+]

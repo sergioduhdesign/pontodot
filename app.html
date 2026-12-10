@@ -11400,7 +11400,9 @@ function iaFichaPintar(){
   let h = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
       <div id="ia-ficha-av" style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--surface2);display:grid;place-items:center;font-weight:700">${f.avatar_url ? `<img src="${E(f.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : (f.personagem ? `<img src="/icone-ia.php?p=${encodeURIComponent(f.personagem)}&s=128" alt="" style="width:100%;height:100%;object-fit:cover">` : E(String(f.nome || '?').slice(0, 2).toUpperCase()))}</div>
       <div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text3)">${E(f.rotulo)}${f.titulo ? ' · ' + E(f.titulo) : ''}</div>
-        ${pidAv ? `<input type="file" id="ia-ficha-av-file" accept="image/*" style="display:none" onchange="iaFichaAvatar(this)"><button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="document.getElementById('ia-ficha-av-file').click()">Trocar avatar</button>` : `<div style="font-size:11px;color:var(--text3);margin-top:4px">O avatar pode ser trocado assim que o perfil dela existir (SQL v203).</div>`}</div></div>`;
+        ${pidAv ? `<input type="file" id="ia-ficha-av-file" accept="image/*" style="display:none" onchange="iaFichaAvatar(this)"><button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="document.getElementById('ia-ficha-av-file').click()">${f.tipo === 'conectada' ? 'Subir uma imagem' : 'Trocar avatar'}</button>` : `<div style="font-size:11px;color:var(--text3);margin-top:4px">O avatar pode ser trocado assim que o perfil dela existir (SQL v203).</div>`}</div></div>`;
+  // SÓ IA EXTERNA (conectada): além de subir imagem, escolhe um avatar da coleção da casa. Catuns e humanos não têm esse seletor.
+  if (f.tipo === 'conectada' && pidAv) h += `<div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:10px 0 6px">Escolher um avatar</div><div id="ia-ficha-avs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--text3);grid-column:1/-1">Carregando…</span></div>`;
   if (f.tipo === 'catum') {
     h += (f.descricao ? `<div style="font-size:13px;line-height:1.55;margin:6px 0">${E(f.descricao)}</div>` : '')
       + sec('Horas de Catum') + lin('Total', `<b>${f.horas.total} h</b> · nível ${E(f.horas.nivel)}`) + lin('Hoje', f.horas.hoje + ' h')
@@ -11426,10 +11428,23 @@ function iaFichaPintar(){
         + (f.cobertura ? sec('Avisos que ela recebe') + `<div>${bt('Só os da pessoa dela', "iaFichaCobertura('pessoa')", f.cobertura !== 'casa')}${bt('Os da casa toda', "iaFichaCobertura('casa')", f.cobertura === 'casa')}</div>` : '');
     } else h += `<div style="font-size:12px;color:var(--text3);margin-top:12px">IA de cliente enxerga só o que é do cliente dela e não recebe papel dentro da casa.</div>`;
   }
-  document.getElementById('ia-ficha-corpo').innerHTML = h;
+  document.getElementById('ia-ficha-corpo').innerHTML = h; iaFichaAvsPinta();
 }
 async function iaFichaRefaz(){ const f = IA_FICHA; try { const j = await iaFichaApi({ acao:'ia_ficha', tipo:f.tipo, id: f.tipo === 'catum' ? f.dona_id : f.chave_id }); IA_FICHA = j.ficha; iaFichaPintar(); renderAdmin(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPapel(k){ const f = IA_FICHA, s = new Set(f.papeis); s.has(k) ? s.delete(k) : s.add(k); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast('Papéis atualizados.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
+let IA_AVS = null;
+async function iaFichaAvsPinta(){   // a coleção mora em /assets/ias/avatares.json (imagens leves, 256 px)
+  const cx = document.getElementById('ia-ficha-avs'); if (!cx) return;
+  try { if (!IA_AVS) IA_AVS = await (await fetch('/assets/ias/avatares.json?v=1')).json(); } catch (e) { cx.innerHTML = '<span style="font-size:12px;color:var(--text3);grid-column:1/-1">Não consegui abrir a coleção agora.</span>'; return; }
+  const atual = String((IA_FICHA && IA_FICHA.avatar_url) || '');
+  cx.innerHTML = IA_AVS.map(a => `<button type="button" title="${String(a.nome).replace(/"/g, '&quot;')}" onclick="iaFichaAvEscolhe('${a.id}')" style="padding:0;border:2px solid ${atual.endsWith(a.src) ? 'var(--text)' : 'transparent'};border-radius:50%;background:none;cursor:pointer;aspect-ratio:1;overflow:hidden"><img src="${a.src}" alt="${String(a.nome).replace(/"/g, '&quot;')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%"></button>`).join('');
+}
+async function iaFichaAvEscolhe(id){
+  const a = (IA_AVS || []).find(x => x.id === id); if (!a || !IA_FICHA || !IA_FICHA.perfil_id || IA_FICHA.tipo !== 'conectada') return;
+  try { const url = location.origin + a.src; const { error } = await sb.from('profiles').update({ avatar_url: url }).eq('id', IA_FICHA.perfil_id); if (error) throw error;
+    IA_FICHA.avatar_url = url; iaFichaPintar(); showToast('Avatar trocado.', 'success'); renderAdmin(); try { await loadTeamMembers(); } catch (e) {}
+  } catch (e) { showToast('Não consegui trocar o avatar: ' + (e.message || e), 'error'); }
+}
 function iaFichaAvatar(input){   // escolhe a imagem, recorta em círculo, o servidor recodifica e guarda; o avatar vale em toda a plataforma
   const arq = input.files && input.files[0]; input.value = ''; if (!arq || !IA_FICHA || !IA_FICHA.perfil_id) return;
   openCropModal(arq, true, async blob => {
