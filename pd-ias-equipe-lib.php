@@ -69,3 +69,25 @@ function pdIasTarefasVigia() {
     }
     return $n . ' tarefa(s) entregue(s) a IAs da casa';
 }
+
+/** QUEM É QUEM, para os cartões e listas de equipe: cada IA com o tipo, de que lado está (equipe ou cliente) e de quem é.
+ *  pessoas = IAs de trabalho (aparecem junto das pessoas); tecnicas = conexões que não são gente (ficam na lista pequena, embaixo). */
+function pdIasRoster() {
+    $perfis = []; foreach ((array)(sd_supabase('/rest/v1/profiles?select=id,name,role,active,client_id,team_key&limit=400')['body'] ?? []) as $p) if (is_array($p)) $perfis[$p['id']] = $p;
+    $clientes = []; foreach ((array)(sd_supabase('/rest/v1/clients?select=id,name&limit=300')['body'] ?? []) as $c) if (is_array($c)) $clientes[$c['id']] = (string)$c['name'];
+    $prim = fn($n) => explode(' ', trim((string)$n))[0];
+    $pessoas = []; $tecnicas = [];
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?ativo=eq.true&select=*&order=criada_em.asc');
+    foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue; $dono = $perfis[$c['user_id']] ?? null; if (!$dono || ($dono['active'] ?? true) === false) continue;
+        if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
+        $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
+        if ($pf && ($pf['active'] ?? true) !== false) $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $pf['id'], 'chave' => strtoupper((string)($pf['team_key'] ?? '')), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
+        else $tecnicas[] = ['nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão técnica · ' . $prim($dono['name'])];
+    }
+    $cat = pdPersonagens();
+    foreach ((array)(sd_supabase('/rest/v1/pd_jeito?select=user_id,personagem,apelido&limit=300')['body'] ?? []) as $j) { if (!is_array($j)) continue; $dono = $perfis[$j['user_id']] ?? null; $pers = strtolower(trim((string)($j['personagem'] ?? '')));
+        if (!$dono || $pers === '' || ($dono['active'] ?? true) === false || !empty($dono['eh_ia']) || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;
+        $pessoas[] = ['tipo' => 'catum', 'lado' => 'equipe', 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[$pers][0] ?? ucfirst($pers)), 'personagem' => $pers, 'titulo' => (string)($cat[$pers][2] ?? ''), 'dona' => $prim($dono['name']), 'dona_id' => $dono['id'], 'perfil_id' => null, 'rotulo' => 'IA de Catum · equipe · ' . $prim($dono['name'])]; }
+    foreach ([['Maestro', 'distribui o trabalho por baixo'], ['dot', 'transporte e produção externa']] as [$n, $f]) $tecnicas[] = ['nome' => $n, 'dona' => '', 'rotulo' => 'peça da casa · ' . $f];
+    return ['pessoas' => $pessoas, 'tecnicas' => $tecnicas];
+}

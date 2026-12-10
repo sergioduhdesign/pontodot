@@ -258,6 +258,7 @@ async function iasRespCarrega(){
   try { if (!window.REAL || ehCliente()) return; const { data:{ session } } = await sbR.auth.getSession(); if (!session) return;
     const r = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_equipe' }) });
     const j = await r.json().catch(() => ({})); if (r.ok && Array.isArray(j.ias)) window.IAS_RESP = j.ias.filter(i => i.pronta);
+    if (r.ok && j.quem) window.IAS_QUEM = j.quem;   // quem é quem: IAs de trabalho (junto das pessoas) e conexões técnicas (lista pequena)
   } catch(e){}
 }
 function iaRespRotulo(i){ return i.nome + (i.tipo === 'externa' ? ' · IA conectada' : ' · IA da casa'); }

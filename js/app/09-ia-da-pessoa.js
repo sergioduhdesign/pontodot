@@ -110,20 +110,24 @@ function abrirChatIAcasa(persona, nome, minha){
   window.IA_PERSONA_CONVERSA = minha ? null : String(persona || '').toLowerCase();   // abrir a conversa pode ter zerado
   if (!minha) toast('Você está falando com ' + nome + '. Ao fechar a conversa, volta a ser a sua IA.');
 }
-// EQUIPE = todo mundo que trabalha na casa, numa lista só: humanos, a IA da casa de cada um, as IAs fixas e as agênticas externas conectadas.
+// EQUIPE = todo mundo que trabalha na casa, numa lista só. Embaixo do nome, o que cada um é:
+//   humano | IA conectada · equipe · Fulano | IA conectada · cliente · Fulano | IA de Catum · equipe · Fulano
+// O que não é IA de trabalho (conexão técnica, maestro) fica na lista pequena do fim.
 function equipeLinhaIA(ia, minha){
-  const dona = ia.dona ? 'trabalha com ' + esc(String(ia.dona).split(' ')[0]) : 'atende a casa toda';
   return `<div class="t-linha" style="cursor:default">
     <img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 32px">
-    <div class="t-main"><span class="nome" style="flex:none">${esc(ia.nome)} <small style="opacity:.55">IA da casa</small></span>
-      <small>${esc(ia.titulo || '')}${ia.titulo ? ' · ' : ''}${dona}</small></div>
+    <div class="t-main"><span class="nome" style="flex:none">${esc(ia.nome)}</span>
+      <small style="opacity:.7">${esc(ia.rotulo || ('IA de Catum · equipe · ' + String(ia.dona || '').split(' ')[0]))}${ia.titulo ? ' · ' + esc(ia.titulo) : ''}</small></div>
     <button class="btn" style="min-height:34px" title="Conversar com ${esc(ia.nome)}" onclick="abrirChatIAcasa('${esc(ia.personagem)}','${esc(String(ia.nome).replace(/'/g, '’'))}',${minha ? 'true' : 'false'})">${icoMini('balao',14)} conversar</button>
   </div>`;
 }
 function abrirEquipe(){
   iaGarante();
   const meu = (perfil?.name||'');
-  const iasCasa = (!ehCliente() && IACASA.d) ? (IACASA.d.ias || []) : [];
+  const Q = (!ehCliente() && window.IAS_QUEM) || { pessoas:[], tecnicas:[] };
+  const catum = Q.pessoas.filter(i => i.tipo === 'catum'), conect = {}; Q.pessoas.filter(i => i.tipo === 'conectada' && i.perfil_id).forEach(i => conect[i.perfil_id] = i);
+  const deCliente = Q.pessoas.filter(i => i.tipo === 'conectada' && i.lado === 'cliente');
+  const linhaSimples = (nome, rot) => `<div class="t-linha" style="cursor:default">${avatarImg(nome, null, 32)}<div class="t-main"><span class="nome" style="flex:none">${esc(nome)}</span><small style="opacity:.7">${esc(rot)}</small></div></div>`;
   abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
     <div style="display:flex;align-items:center;gap:12px">
       <h3 style="margin:0;flex:1;font-size:25px;font-weight:400;letter-spacing:-.01em">Equipe</h3>
@@ -136,15 +140,18 @@ function abrirEquipe(){
         const minhas = tasksReais.filter(t=>ehDe(t,p));
         const atr = minhas.filter(ehAtrasada).length;
         const nome = p.name.replace(/'/g,'’');
+        const ci = conect[p.id], tipo = ci ? ci.rotulo : (p.eh_ia ? 'IA conectada · equipe' : 'humano');
         return `<div class="t-linha" style="cursor:default">
           ${avatarImg(p.name, p.avatar_url, 32)}
-          <div class="t-main"><span class="nome" style="flex:none">${p.name}${p.name===meu?' <small style="opacity:.5">(você)</small>':''}${p.eh_ia?' <small style="opacity:.55">IA conectada</small>':''}</span>
-            ${ehCliente() ? '' : `<small>${minhas.length} tarefa${minhas.length===1?'':'s'} aberta${minhas.length===1?'':'s'}${atr?` · ${atr} atrasada${atr===1?'':'s'}`:''}</small>
-`}</div>
+          <div class="t-main"><span class="nome" style="flex:none">${p.name}${p.name===meu?' <small style="opacity:.5">(você)</small>':''}</span>
+            <small style="opacity:.7">${esc(tipo)}</small>
+            ${ehCliente() ? '' : `<small>${minhas.length} tarefa${minhas.length===1?'':'s'} aberta${minhas.length===1?'':'s'}${atr?` · ${atr} atrasada${atr===1?'':'s'}`:''}</small>`}</div>
           ${ehCliente() ? '' : `<button class="btn" style="min-height:34px" onclick="fecharJanela();abrirTodasResp('${esc(chaveDe(p))}')">tarefas</button>`}
           ${p.name===meu?'':`<button class="btn" style="min-height:34px" title="Conversar com ${pn}" onclick="fecharJanela();abrirChatCom('${nome}')">${icoMini('balao',14)} conversar</button>`}
-        </div>` + (iasCasa.filter(i => i.id === p.id).map(i => equipeLinhaIA(i, perfil && p.id === perfil.id)).join(''));
-      }).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
+        </div>` + (catum.filter(i => i.dona_id === p.id).map(i => equipeLinhaIA(i, perfil && p.id === perfil.id)).join(''));
+      }).join('') + deCliente.map(i => linhaSimples(i.nome, i.rotulo + (i.cliente ? ' · ' + i.cliente : ''))).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
+      ${Q.tecnicas.length ? `<div class="nota" style="margin:16px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase">Não são IAs de trabalho</div>
+        ${Q.tecnicas.map(x => `<div style="font-size:12px;opacity:.6;padding:3px 0">${esc(x.nome)} · ${esc(x.rotulo)}</div>`).join('')}` : ''}
     </div>
   </div>`, true);
 }
