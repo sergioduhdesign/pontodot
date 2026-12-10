@@ -172,8 +172,8 @@ function htmlIAs(){
   if (!IACASA.d && !IACASA.msg){ iasCarrega(); return gadCaixa('Inteligências da casa', `<div class="nota">Carregando…</div>`); }
   const linha = ia => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--sep)"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
     <div style="min-width:0"><b style="font-size:12.5px">${esc(ia.nome)}</b> <small class="nota">· ${esc(ia.titulo || '')}${ia.dona ? ' · de ' + esc(ia.dona) : ''}</small><div class="nota" style="font-size:11px;line-height:1.35">${(ia.aptas || []).length ? esc(ia.aptas.join(' · ')) : (ia.fixa ? '' : 'estudando na escola — ainda não assumiu trabalho')}</div></div></div>`;
-  // As IAs de trabalho saíram daqui: moram na Equipe, junto das pessoas. Nesta caixa fica só o maestro, a peça que distribui o trabalho por baixo.
-  const d = IACASA.d; const lista = (d.fixas || []).filter(x => x.personagem === 'maestro').map(linha).join('') + `<div class="nota" style="padding:8px 0 0">As IAs de trabalho estão na <a href="#" onclick="abrirEquipe();return false" style="color:inherit">Equipe</a>, junto das pessoas.</div>`;
+  // As IAs de trabalho saíram daqui: moram na Equipe, junto das pessoas. Nesta caixa fica só o que não é gente: o maestro e o GPT da casa (e os motores que forem conectados).
+  const d = IACASA.d; const lista = (d.fixas || []).map(linha).join('') + `<div class="nota" style="padding:8px 0 0">As IAs de trabalho estão na <a href="#" onclick="abrirEquipe();return false" style="color:inherit">Equipe</a>, junto das pessoas.</div>`;
   return gadCaixa('Inteligências da casa', (IACASA.msg ? `<div class="nota">${esc(IACASA.msg)}</div>` : '') + lista, ['Atualizar', 'IACASA.d=null;renderBoard()']);
 }
 function htmlEscolaAdmin(abas){

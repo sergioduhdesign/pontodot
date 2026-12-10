@@ -26,6 +26,7 @@ function pdIasEquipe() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue;
         $dono = $perfis[$c['user_id']] ?? null; if (!$dono || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;   // IA de cliente não entra na equipe
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
+        $papI = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (in_array('interna', $papI, true)) continue;   // motor da casa não recebe tarefa
         // Só entra na equipe a IA que o admin COLOCOU na equipe (tem perfil de pessoa, SQL v203). Conexão técnica (o ChatGPT da casa, a professora, uma chave de teste) não vira gente.
         if (!$pf || ($pf['active'] ?? true) === false || empty($pf['team_key'])) continue;
         $k = strtoupper((string)$pf['team_key']);
@@ -82,6 +83,7 @@ function pdIasRoster() {
         $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (!empty($c['professora']) && !in_array('professora', $pap, true)) $pap[] = 'professora';
         if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'papeis' => [], 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
+        if (in_array('interna', $pap, true)) { $tecnicas[] = ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão interna da casa · ligada por ' . $prim($dono['name'])]; continue; }   // motor da casa: não é gente
         $naEq = $pf && ($pf['active'] ?? true) !== false;   // toda IA conectada da equipe é cartão; "na equipe" diz se ela já recebe tarefa e conversa como pessoa
         $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $naEq ? $pf['id'] : null, 'na_equipe' => $naEq, 'chave' => $naEq ? strtoupper((string)($pf['team_key'] ?? '')) : '', 'papeis' => array_values($pap), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
     }

@@ -151,8 +151,6 @@ function abrirEquipe(){
           ${p.name===meu?'':`<button class="btn" style="min-height:34px" title="Conversar com ${pn}" onclick="fecharJanela();abrirChatCom('${nome}')">${icoMini('balao',14)} conversar</button>`}
         </div>` + (catum.filter(i => i.dona_id === p.id).map(i => equipeLinhaIA(i, perfil && p.id === perfil.id)).join(''));
       }).join('') + semPessoa.map(i => linhaSimples(i.nome, i.rotulo + ' · ainda não recebe tarefa')).join('') + deCliente.map(i => linhaSimples(i.nome, i.rotulo + (i.cliente ? ' · ' + i.cliente : ''))).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
-      ${Q.tecnicas.length ? `<div class="nota" style="margin:16px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase">Não são IAs de trabalho</div>
-        ${Q.tecnicas.map(x => `<div style="font-size:12px;opacity:.6;padding:3px 0">${esc(x.nome)} · ${esc(x.rotulo)}</div>`).join('')}` : ''}
     </div>
   </div>`, true);
 }

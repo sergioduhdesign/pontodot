@@ -102,7 +102,7 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
 if ($acao === 'papeis') {   // papéis da IA dentro da casa: professora, gestora da escola, chefe de IAs (decisão do admin)
     if (!$adm) sd_fail('Só o admin define os papéis das IAs.', 403);
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
-    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe'], array_map('strval', (array)($b['papeis'] ?? []))));
+    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe', 'interna'], array_map('strval', (array)($b['papeis'] ?? []))));   // 'interna' = motor da casa (não é gente): sai da Equipe e vai para Inteligências da casa
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=user_id')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
     $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role')['body'][0] ?? null;
     if ($pp && ($pf['role'] ?? '') === 'client') sd_fail('IA de cliente não recebe papel dentro da casa.', 403);
