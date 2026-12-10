@@ -695,4 +695,5 @@ try { require_once __DIR__ . '/pd-dig-lib.php'; echo "Digs programadas: " . digA
 $n16 = 0; try { $n16 = pdPedidosRodar(2); } catch (Throwable $e) { echo "Pedidos entre IAs: erro " . $e->getMessage() . "\n"; }
 echo "Pedidos entre IAs: $n16\n";
 try { require_once __DIR__ . '/pd-chaves-lib.php'; echo "Avisos das IAs externas: " . pdIaEventosVigia() . "\n"; } catch (Throwable $e) { echo "Avisos das IAs externas: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
+try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; echo "Tarefas para IAs da casa: " . pdIasTarefasVigia() . "\n"; } catch (Throwable $e) { echo "Tarefas para IAs da casa: erro " . mb_substr($e->getMessage(), 0, 160) . "\n"; }
 echo "\nConcluido.\n";

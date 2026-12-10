@@ -46,6 +46,11 @@ if ($acao === 'criar') {
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar a chave.', 500);
     echo json_encode(['ok' => true, 'chave' => $k, 'url' => $url, 'url_com_chave' => $url . '?k=' . $k, 'id' => $r['body'][0]['id'] ?? null, 'nome' => $nome, 'nivel' => $nivel, 'professora' => $prof], JSON_UNESCAPED_UNICODE); exit;
 }
+if ($acao === 'ias_equipe') {   // para os seletores de responsável: as IAs que podem receber tarefa (qualquer pessoa da equipe lê; sem segredo nenhum)
+    if (!in_array($me['role'] ?? '', ['admin', 'team'], true)) { echo json_encode(['ias' => []]); exit; }
+    require_once __DIR__ . '/pd-ias-equipe-lib.php';
+    echo json_encode(['ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe())], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chave de responsável, aparece nas listas e recebe tarefa (decisão do admin)
     if (!$adm) sd_fail('Só o admin coloca uma IA na equipe.', 403); require_once __DIR__ . '/pd-lib.php';
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');

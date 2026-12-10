@@ -2442,6 +2442,11 @@ async function loadTeamMembers(){
   const team=(members||[]).filter(m=>m.name&&!m.name.includes('@')&&m.name.length>1);
   window.teamMembers=team;
   buildRespCfg(team);
+  try {   // IAs que recebem tarefa (externas conectadas e as da casa) entram no mesmo seletor de responsável
+    const rI = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_equipe' }) });
+    const jI = await rI.json().catch(() => ({}));
+    if (rI.ok && Array.isArray(jI.ias)) jI.ias.filter(i => i.pronta).forEach(i => { if (!RESP_CFG[i.chave]) RESP_CFG[i.chave] = { label: i.nome + (i.tipo === 'externa' ? ' (IA conectada)' : ' (IA da casa)'), nome: i.nome, color: i.tipo === 'externa' ? '#0f766e' : '#4338ca', avatar: null, ia: i.tipo }; });
+  } catch (e) {}
   populateRespFilter();
   populateTaskRespSelect();
 }

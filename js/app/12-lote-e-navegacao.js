@@ -252,10 +252,22 @@ function escolherStatus(ev, id){
   abrirMenuSel(ev, `<div class="mini">STATUS DE ${id}</div>` + STATUS_SD.map(s =>
     `<button onclick="fecharMenuCtx();aplicarCampo('${id}','status','${s}')">${rotStatus(s)}</button>`).join(''));
 }
+// IAs que recebem tarefa pelo mesmo campo dos humanos (externas conectadas + as da casa). Vem do servidor, que também prepara a chave de cada uma.
+window.IAS_RESP = window.IAS_RESP || [];
+async function iasRespCarrega(){
+  try { if (!window.REAL || ehCliente()) return; const { data:{ session } } = await sbR.auth.getSession(); if (!session) return;
+    const r = await fetch('/pd-chaves.php', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_equipe' }) });
+    const j = await r.json().catch(() => ({})); if (r.ok && Array.isArray(j.ias)) window.IAS_RESP = j.ias.filter(i => i.pronta);
+  } catch(e){}
+}
+function iaRespRotulo(i){ return i.nome + (i.tipo === 'externa' ? ' · IA conectada' : ' · IA da casa'); }
+function nomeDoResp(k){ const i = (window.IAS_RESP || []).find(x => x.chave === String(k || '').toUpperCase()); return i ? i.nome : k; }
 function escolherResp(ev, id){
   if (typeof ev === 'string'){ id = ev; ev = null; }
+  const ias = window.IAS_RESP || [];
   abrirMenuSel(ev, `<div class="mini">PASSAR ${id} PRA…</div>` + EQUIPE.map(r =>
-    `<button onclick="fecharMenuCtx();aplicarCampo('${id}','resp','${r}')">${r}</button>`).join(''));
+    `<button onclick="fecharMenuCtx();aplicarCampo('${id}','resp','${r}')">${r}</button>`).join('')
+    + ias.map(i => `<button title="${esc(i.papel || i.dona || '')}" onclick="fecharMenuCtx();aplicarCampo('${id}','resp','${esc(i.chave)}')">${esc(iaRespRotulo(i))}</button>`).join(''));
 }
 function escolherCliente(ev, id){
   ev && ev.stopPropagation && ev.stopPropagation();
@@ -334,7 +346,7 @@ async function editarTarefaTudo(id){
     ${lab('Produto')}<select id="edProd" style="${inp}"></select>
     ${lab('Projeto')}<input id="edProj" style="${inp}" value="${esc(t.project||'')}">
     ${lab('Status')}<select id="edSt" style="${inp}">${STATUS_SD.map(x=>`<option value="${x}"${x===t.status?' selected':''}>${esc(rotStatus(x))}</option>`).join('')}</select>
-    ${lab('Responsável')}<select id="edResp" style="${inp}">${(()=>{ const nr=x=>semAcento(String(x||'')).toUpperCase().trim(); const atual=String(t.resp||''); let ops=(PERFIS||[]).filter(x=>x.role!=='client'&&!x.client_id).map(x=>chaveDe(x)).filter(Boolean); ops=[...new Set(ops.length?ops:EQUIPE.map(nr))]; let achou=ops.find(o=>nr(o)===nr(atual)); if(!achou&&atual){ ops.unshift(atual); achou=atual; } return ops.map(o=>`<option value="${esc(o)}"${o===achou?' selected':''}>${esc(o)}</option>`).join(''); })()}</select>
+    ${lab('Responsável')}<select id="edResp" style="${inp}">${(()=>{ const nr=x=>semAcento(String(x||'')).toUpperCase().trim(); const atual=String(t.resp||''); let ops=(PERFIS||[]).filter(x=>x.role!=='client'&&!x.client_id).map(x=>chaveDe(x)).filter(Boolean); ops=[...new Set(ops.length?ops:EQUIPE.map(nr))]; let achou=ops.find(o=>nr(o)===nr(atual)); if(!achou&&atual){ ops.unshift(atual); achou=atual; } const ias=(window.IAS_RESP||[]).filter(i=>!ops.includes(i.chave)); return ops.map(o=>`<option value="${esc(o)}"${o===achou?' selected':''}>${esc(nomeDoResp(o))}</option>`).join('') + ias.map(i=>`<option value="${esc(i.chave)}">${esc(iaRespRotulo(i))}</option>`).join(''); })()}</select>
     ${lab('Entrega interna')}<input id="edDi" type="date" style="${inp}" value="${String(t.date_int||'').slice(0,10)}">
     ${lab('Entrega cliente')}<input id="edDc" type="date" style="${inp}" value="${String(t.date_cli||'').slice(0,10)}">
     ${lab('Briefing')}<textarea id="edObs" rows="7" style="${inp};resize:vertical">${esc(t.obs||'')}</textarea>

@@ -57,6 +57,7 @@ $nivel = $chave['nivel'];
 $GLOBALS['PD_IA_CANAL'] = 'mcp'; $GLOBALS['PD_IA_CHAVE'] = $chave['id']; $GLOBALS['mcpChaveNome'] = $chave['nome'] ?? 'IA';
 $GLOBALS['mcpPapeis'] = array_values(array_filter(array_map('strval', is_array($chave['papeis'] ?? null) ? $chave['papeis'] : (json_decode((string)($chave['papeis'] ?? '[]'), true) ?: []))));
 $GLOBALS['mcpProfessora'] = !empty($chave['professora']) || array_intersect(['professora', 'gestora_professoras'], $GLOBALS['mcpPapeis']);
+$GLOBALS['mcpDonoId'] = (string)($chave['user_id'] ?? '');
 $GLOBALS['PD_IA_PERFIL'] = (!empty($chave['perfil_id']) && preg_match('/^[0-9a-f-]{36}$/i', (string)$chave['perfil_id'])) ? (string)$chave['perfil_id'] : null;   // a IA como pessoa da equipe (SQL v203)
 $GLOBALS['mcpTermoFalta'] = array_key_exists('termo_aceito_em', $chave) && empty($chave['termo_aceito_em']);
 // Conexão que JÁ trabalhava antes de o termo existir nunca é barrada (a Dot caiu assim em 10/12): fica aceita na hora. O termo vale para quem entra depois.
@@ -455,6 +456,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     }
     if ($nome === 'eventos_ler') {
         $eu = $GLOBALS['PD_IA_CHAVE']; $todos = !empty($args['todos']);
+        try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; pdIaTarefasParaEventos($eu, $p['id']); } catch (Throwable $e) {}   // tarefa com você de responsável vira evento
         $r = sd_supabase('/rest/v1/pd_ia_eventos?chave_id=eq.' . $eu . ($todos ? '&criado_em=gte.' . rawurlencode(gmdate('c', time() - 7 * 86400)) : '&confirmado_em=is.null') . '&select=id,tipo,tarefa,titulo,resumo,criado_em,entregas,confirmado_em&order=criado_em.asc&limit=60');
         if (($r['code'] ?? 500) >= 300) return mcpTexto('Caixa de eventos indisponível (o SQL v201 já rodou?).', true);
         $l = (array)$r['body']; if (!$l) return mcpTexto('Nenhum evento pendente.');
@@ -687,9 +689,10 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
 
 // ROTEIRO DE CHEGADA: o que a IA faz sozinha assim que entra, conforme os papéis que o admin deu a ela.
 function mcpRoteiro($p) {
-    $euP = ''; try { $pid = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . ($GLOBALS['PD_IA_CHAVE'] ?? '') . '&select=perfil_id')['body'][0]['perfil_id'] ?? null;
+    $euP = ''; try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; $kr = pdIaRespDaChave($GLOBALS['PD_IA_CHAVE'] ?? ''); if ($kr) $euP = 'VOCÊ RECEBE TAREFA COMO QUALQUER PESSOA: a sua chave de responsável é ' . $kr . '. Tarefa com resp ' . $kr . ' é SUA e chega em eventos_ler; veja todas com tarefas_listar {resp:"' . $kr . '"}. Ao terminar, entregue e mude o status.' . "\n\n"; } catch (Throwable $e) {}
+    try { $pid = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . ($GLOBALS['PD_IA_CHAVE'] ?? '') . '&select=perfil_id')['body'][0]['perfil_id'] ?? null;
         if ($pid) { $x = sd_supabase('/rest/v1/profiles?id=eq.' . $pid . '&active=eq.true&select=name,team_key')['body'][0] ?? null;
-            if ($x) $euP = 'VOCÊ É PESSOA DA EQUIPE: aparece nas listas como ' . $x['name'] . ' e a sua chave de responsável é ' . $x['team_key'] . '. Tarefa com resp ' . $x['team_key'] . ' é SUA: veja com tarefas_listar {resp:"' . $x['team_key'] . '"}; quando alguém te atribui uma, ela chega em eventos_ler. As pessoas falam com você pelo chat da casa: leia com chat_ler e responda com chat_enviar; seus comentários em tarefa saem com o seu nome.' . "\n\n"; } } catch (Throwable $e) {}
+            if ($x) $euP .= 'VOCÊ É PESSOA DA EQUIPE: aparece nas listas como ' . $x['name'] . ' e a sua chave de responsável é ' . $x['team_key'] . '. Tarefa com resp ' . $x['team_key'] . ' é SUA: veja com tarefas_listar {resp:"' . $x['team_key'] . '"}; quando alguém te atribui uma, ela chega em eventos_ler. As pessoas falam com você pelo chat da casa: leia com chat_ler e responda com chat_enviar; seus comentários em tarefa saem com o seu nome.' . "\n\n"; } } catch (Throwable $e) {}
     $pp = (array)($GLOBALS['mcpPapeis'] ?? []); $adm = ($p['role'] ?? '') === 'admin'; $o = [];
     $o[] = 'TODA IA: pd_guia → termo_aceitar → criar a rotina de checagem → eventos_ler e caixa_ler → ias_listar (quem mais está conectada) → tarefas_listar com resp da sua pessoa → começar pelo que está atrasado.';
     if ($adm) $o[] = 'IA DO ADMIN: você fala pela direção. Use orientar para fixar regra que vale para todas as IAs da casa, delegar para dar trabalho a elas (layout, pesquisa de cliente, copy, captação) e criar_tarefas para transformar demanda lida em conversa, reunião gravada ou comentário em tarefa com responsável e prazo. Não espere pedirem.';
@@ -702,6 +705,7 @@ function mcpRoteiro($p) {
 // O "push" possível num conector: toda resposta de ferramenta leva junto o que está esperando a IA na PD.
 function mcpPendente() {
     try { if (($GLOBALS['mcpPapel'] ?? '') === 'client') return ''; $eu = $GLOBALS['PD_IA_CHAVE'] ?? ''; if (!preg_match('/^[0-9a-f-]{36}$/i', (string)$eu)) return '';
+        try { require_once __DIR__ . '/pd-ias-equipe-lib.php'; pdIaTarefasParaEventos($eu, (string)($GLOBALS['mcpDonoId'] ?? '')); } catch (Throwable $e) {}
         $r = sd_supabase('/rest/v1/pd_ia_eventos?chave_id=eq.' . $eu . '&confirmado_em=is.null&select=id,tipo,tarefa,titulo&order=criado_em.asc&limit=5'); if (($r['code'] ?? 500) >= 300) return '';
         $ev = (array)$r['body']; $m = (array)(sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&lida_em=is.null&select=id&limit=20')['body'] ?? []);
         $dm = 0; if (!empty($GLOBALS['PD_IA_PERFIL'])) { $eup = $GLOBALS['PD_IA_PERFIL'];   // alguém escreveu no chat e você ainda não respondeu depois
