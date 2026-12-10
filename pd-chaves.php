@@ -40,6 +40,15 @@ if ($acao === 'criar') {
     $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team,client)&select=id,role,client_id')['body'][0] ?? null;
     if (!$p) sd_fail('A pessoa escolhida não existe ou está desativada.');
     if ($p['role'] === 'client') { if (empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.'); if ($nivel === 'total') $nivel = 'trabalho'; }   // chave de cliente nunca é total
+    // uma IA de cada só por pessoa: mesmo nome, ou outra Muse/Dot (as IAs de fora mais comuns) já conectada para ela
+    $norm = function ($s) { $s = mb_strtolower(trim($s)); return preg_replace('/[^a-z0-9 ]/', '', strtr($s, ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','õ'=>'o','ô'=>'o','ú'=>'u','ç'=>'c'])); };
+    $tipo = fn($s) => explode(' ', $norm($s) . ' ')[0];
+    $jaTem = (array)(sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . urlencode($uid) . '&ativo=is.true&select=nome')['body'] ?? []);
+    foreach ($jaTem as $x) {
+        $xn = $norm($x['nome'] ?? '');
+        if ($xn === $norm($nome) || (in_array($tipo($nome), ['muse', 'dot'], true) && $tipo($x['nome'] ?? '') === $tipo($nome)))
+            sd_fail('Essa pessoa já tem uma IA conectada como "' . ($x['nome'] ?? '') . '". Cada pessoa tem uma só. Para trocar, revogue a antiga primeiro.');
+    }
     $k = pdkNova();
     $d = ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
     $prof = !empty($b['professora']) && $p['role'] !== 'client' && in_array($me['role'] ?? '', ['admin', 'team'], true);   // toda IA da equipe entra como professora (v806)
