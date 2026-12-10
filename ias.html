@@ -78,6 +78,17 @@ a{color:inherit}
 
 /* caixa branca grande, central, com tudo dentro; abaixo do menu do topo da PD */
 html.emb body{padding:68px 20px 28px}
+.ia-card{padding:16px 18px;margin:0 0 14px}
+.ia-cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.ia-cab b{font-size:17px;display:block}
+.ia-st{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.av{color:var(--ouro);border-color:currentColor}
+.ia-lin{display:grid;grid-template-columns:180px 1fr;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--lin);margin-top:12px}
+.ia-rot{font-weight:600;font-size:13.5px}.ia-rot small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px}
+.ia-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ia-rod{display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--lin);padding-top:12px;margin-top:12px}
+.ia-rev{color:var(--verm)}
+@media(max-width:700px){.ia-lin{grid-template-columns:1fr}.ia-cab{flex-direction:column}}
 .folha{max-width:1240px;margin:0 auto;background:var(--card);border:1px solid var(--lin);border-radius:var(--r);box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
 :root[data-theme=light] .folha{background:#fff}
 .folha .top{position:sticky;top:0;background:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 18px;min-height:64px}
@@ -218,15 +229,19 @@ function vGerir(){
   $('#btConv').onclick = vConversas; $('#btPub').onclick = vPublico;
   const ch = DADOS.chaves || [], ativas = ch.filter(c => c.ativo), pes = id => (PESSOAS.find(p => p.id === id) || {}).name || 'pessoa';
   $('#cont').innerHTML =
-    (ativas.length ? '<div class="h2" style="margin-top:0">IAs conectadas</div>' + ativas.map(c =>
-      '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + esc(pes(c.user_id)) + ' · chave ' + esc(c.prefixo) + '… · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas</span></div>' +
-      (c.pendentes ? '<span class="pill" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso' : ' avisos') + ' sem resposta desde ' + dt(c.pendente_desde) + '</span>' : '') +
-      (DADOS.adm && c.cobertura ? '<button class="bt sec mini" data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '" title="Quais avisos da Pontodot chegam a esta IA. Clique para trocar.">Avisos: ' + (c.cobertura === 'casa' ? 'de toda a PD' : 'só de ' + esc(pes(c.user_id).split(' ')[0])) + '</button>' : '') +
-      (DADOS.adm && Array.isArray(c.papeis) ? [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Papel desta IA dentro da PD. Clique para ligar ou desligar.">' + x[1] + '</button>').join('') : (c.professora ? '<span class="pill">Professora</span>' : '')) +
-      (DADOS.adm && 'perfil_id' in c ? '<button class="bt mini' + (c.na_equipe ? '' : ' sec') + '" data-pes="' + c.id + '" data-on="' + (c.na_equipe ? 1 : 0) + '" title="Na equipe, a IA aparece nas listas de pessoas e pode receber tarefa como qualquer um.">' + (c.na_equipe ? 'Na equipe' + (c.chave_resp ? ' · ' + esc(c.chave_resp) : '') : 'Colocar na equipe') + '</button>' : '') +
-      ('termo_aceito_em' in c ? '<span class="pill" title="A IA só trabalha depois de aceitar as leis de Catum">' + (c.termo_aceito_em ? 'Termo aceito em ' + dt(c.termo_aceito_em) : 'Termo pendente') + '</span>' : '') + '<span class="pill">' + esc(({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel) + '</span>' +
-      '<button class="bt sec mini" data-log="' + c.id + '">Uso</button>' +
-      '<button class="bt sec mini" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 10px"></div>').join('') :
+    (ativas.length ? '<div class="h2" style="margin-top:0">IAs conectadas · ' + ativas.length + '</div>' + ativas.map(c => {
+      const adm = DADOS.adm, resp = esc(pes(c.user_id)), prim = esc(pes(c.user_id).split(' ')[0]);
+      const nivel = ({ consulta: 'Consulta', trabalho: 'Trabalho', total: 'Total' })[c.nivel] || c.nivel;
+      const termo = 'termo_aceito_em' in c ? (c.termo_aceito_em ? '<span class="pill ok" title="Aceitou as leis de Catum">Leis aceitas · ' + dt(c.termo_aceito_em) + '</span>' : '<span class="pill av" title="A IA só trabalha depois de aceitar as leis de Catum">Leis pendentes</span>') : '';
+      const pend = c.pendentes ? '<span class="pill av" title="Avisos da Pontodot que esta IA ainda não confirmou">' + c.pendentes + (c.pendentes === 1 ? ' aviso sem resposta' : ' avisos sem resposta') + ' desde ' + dt(c.pendente_desde) + '</span>' : '';
+      const linha = (rot, ctl, dica) => '<div class="ia-lin"><div class="ia-rot">' + rot + (dica ? '<small>' + dica + '</small>' : '') + '</div><div class="ia-ctl">' + ctl + '</div></div>';
+      const papeis = adm && Array.isArray(c.papeis) ? linha('Papéis', [['professora', 'Professora'], ['gestora_professoras', 'Gestora da Escola'], ['chefe', 'Chefe de IAs']].map(x => '<button class="bt mini' + (c.papeis.includes(x[0]) ? '' : ' sec') + '" data-pap="' + c.id + '" data-p="' + x[0] + '" title="Clique para ligar ou desligar.">' + x[1] + '</button>').join(''), 'o que ela faz na PD · vale na próxima sessão') : (c.professora ? linha('Papéis', '<span class="pill">Professora</span>') : '');
+      const avisos = adm && c.cobertura ? linha('Avisos que recebe', ['pessoa', 'casa'].map(v => '<button class="bt mini' + (c.cobertura === v ? '' : ' sec') + '" ' + (c.cobertura === v ? 'disabled style="opacity:1;cursor:default"' : 'data-cob="' + c.id + '" data-at="' + esc(c.cobertura) + '"') + '>' + (v === 'casa' ? 'Toda a PD' : 'Só de ' + prim) + '</button>').join(''), 'quais avisos da Pontodot chegam a ela') : '';
+      const equipe = adm && 'perfil_id' in c ? linha('Equipe', '<button class="bt mini' + (c.na_equipe ? '' : ' sec') + '" data-pes="' + c.id + '" data-on="' + (c.na_equipe ? 1 : 0) + '" title="Na equipe, a IA aparece nas listas de pessoas e pode receber tarefa como qualquer um.">' + (c.na_equipe ? 'Está na equipe' + (c.chave_resp ? ' · ' + esc(c.chave_resp) : '') : 'Colocar na equipe') + '</button>', 'aparece nas listas e recebe tarefa') : '';
+      return '<div class="card ia-card"><div class="ia-cab"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + resp + ' · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas · chave ' + esc(c.prefixo) + '…</span></div><span class="pill" title="Nível de acesso">Acesso: ' + esc(nivel) + '</span></div>' +
+        (termo || pend ? '<div class="ia-st">' + termo + pend + '</div>' : '') + papeis + avisos + equipe +
+        '<div class="ia-rod"><button class="bt sec mini" data-log="' + c.id + '">Ver uso</button><button class="bt sec mini ia-rev" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 4px"></div></div>';
+    }).join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Volte e clique em Conectar uma IA externa: leva menos de 2 minutos.</p></div>') +
     (DADOS.adm ? '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar') : '');
   document.querySelectorAll('[data-pes]').forEach(b => b.onclick = async () => {
