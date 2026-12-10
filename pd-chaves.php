@@ -51,6 +51,20 @@ if ($acao === 'ias_equipe') {   // para os seletores de responsável: as IAs que
     require_once __DIR__ . '/pd-ias-equipe-lib.php';
     echo json_encode(['ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe()), 'quem' => pdIasRoster()], JSON_UNESCAPED_UNICODE); exit;
 }
+if ($acao === 'ia_ficha' || $acao === 'ia_matricular') {   // a ficha clicável de cada IA, na Administração (só admin)
+    if (!$adm) sd_fail('Só o admin abre a ficha das IAs.', 403);
+    require_once __DIR__ . '/pd-ias-equipe-lib.php';
+    $tipo = ($b['tipo'] ?? '') === 'catum' ? 'catum' : 'conectada'; $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
+    if ($acao === 'ia_matricular') {   // põe a IA de Catum de uma pessoa num curso da Escola
+        $sk = trim((string)($b['curso'] ?? '')); if ($sk === '') sd_fail('Escolha o curso.');
+        $j = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($id) . '&select=personagem&limit=1')['body'][0] ?? null; if (!$j || empty($j['personagem'])) sd_fail('Essa pessoa ainda não tem IA de Catum.');
+        if (!(sd_supabase('/rest/v1/pd_habilidades?skill_id=eq.' . urlencode($sk) . '&ativa=eq.true&select=skill_id&limit=1')['body'][0] ?? null)) sd_fail('Curso não encontrado.');
+        require_once __DIR__ . '/pd-aula-lib.php'; if (!pdFormacaoMatricula($id, strtolower((string)$j['personagem']), $sk)) sd_fail('Não consegui matricular.', 500);
+        $tipo = 'catum';
+    }
+    $f = pdIaFicha($tipo, $id); if (!$f) sd_fail('IA não encontrada.', 404);
+    echo json_encode(['ficha' => $f], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chave de responsável, aparece nas listas e recebe tarefa (decisão do admin)
     if (!$adm) sd_fail('Só o admin coloca uma IA na equipe.', 403); require_once __DIR__ . '/pd-lib.php';
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');

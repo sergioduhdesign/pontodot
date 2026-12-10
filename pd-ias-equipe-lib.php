@@ -79,15 +79,48 @@ function pdIasRoster() {
     $pessoas = []; $tecnicas = [];
     $r = sd_supabase('/rest/v1/pd_chaves_ia?ativo=eq.true&select=*&order=criada_em.asc');
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue; $dono = $perfis[$c['user_id']] ?? null; if (!$dono || ($dono['active'] ?? true) === false) continue;
-        if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
+        $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (!empty($c['professora']) && !in_array('professora', $pap, true)) $pap[] = 'professora';
+        if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'papeis' => [], 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
-        if ($pf && ($pf['active'] ?? true) !== false) $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $pf['id'], 'chave' => strtoupper((string)($pf['team_key'] ?? '')), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
-        else $tecnicas[] = ['nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão técnica · ' . $prim($dono['name'])];
+        $naEq = $pf && ($pf['active'] ?? true) !== false;   // toda IA conectada da equipe é cartão; "na equipe" diz se ela já recebe tarefa e conversa como pessoa
+        $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $naEq ? $pf['id'] : null, 'na_equipe' => $naEq, 'chave' => $naEq ? strtoupper((string)($pf['team_key'] ?? '')) : '', 'papeis' => array_values($pap), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
     }
     $cat = pdPersonagens();
     foreach ((array)(sd_supabase('/rest/v1/pd_jeito?select=user_id,personagem,apelido&limit=300')['body'] ?? []) as $j) { if (!is_array($j)) continue; $dono = $perfis[$j['user_id']] ?? null; $pers = strtolower(trim((string)($j['personagem'] ?? '')));
         if (!$dono || $pers === '' || ($dono['active'] ?? true) === false || !empty($dono['eh_ia']) || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;
         $pessoas[] = ['tipo' => 'catum', 'lado' => 'equipe', 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[$pers][0] ?? ucfirst($pers)), 'personagem' => $pers, 'titulo' => (string)($cat[$pers][2] ?? ''), 'dona' => $prim($dono['name']), 'dona_id' => $dono['id'], 'perfil_id' => null, 'rotulo' => 'IA de Catum · equipe · ' . $prim($dono['name'])]; }
-    foreach ([['Maestro', 'distribui o trabalho por baixo'], ['dot', 'transporte e produção externa']] as [$n, $f]) $tecnicas[] = ['nome' => $n, 'dona' => '', 'rotulo' => 'peça da casa · ' . $f];
     return ['pessoas' => $pessoas, 'tecnicas' => $tecnicas];
+}
+
+/** FICHA de uma IA para o admin: tudo num lugar (o que é, de quem, papéis, cursos, Horas de Catum, estado). */
+function pdIaFicha($tipo, $id) {
+    require_once __DIR__ . '/pd-aula-lib.php';
+    $sk = []; foreach ((array)(sd_supabase('/rest/v1/pd_habilidades?ativa=eq.true&select=skill_id,nome&order=nome.asc&limit=200')['body'] ?? []) as $x) if (is_array($x)) $sk[$x['skill_id']] = (string)$x['nome'];
+    if ($tipo === 'catum') {
+        $dono = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($id) . '&select=id,name,role,active')['body'][0] ?? null; if (!$dono) return null;
+        $j = sd_supabase('/rest/v1/pd_jeito?user_id=eq.' . urlencode($id) . '&select=personagem,apelido,nasceu_em&limit=1')['body'][0] ?? null; if (!$j || empty($j['personagem'])) return null;
+        $pers = strtolower((string)$j['personagem']); $cat = pdPersonagens()[$pers] ?? null;
+        $forms = (array)(sd_supabase('/rest/v1/pd_formacoes?ia_user_id=eq.' . urlencode($id) . '&ativa=eq.true&select=skill_id,apta_em,criada_em,meta_provas&order=criada_em.asc')['body'] ?? []);
+        $cursos = []; $tem = []; foreach ($forms as $f) { if (!is_array($f)) continue; $tem[$f['skill_id']] = 1; $cursos[] = ['curso' => $f['skill_id'], 'nome' => $sk[$f['skill_id']] ?? $f['skill_id'], 'apta_em' => $f['apta_em'] ?? null, 'desde' => $f['criada_em'] ?? null]; }
+        $rel = pdRelogioCatum($id); $tot = (float)$rel['observou_h'] + (float)$rel['entregou_h'] + (float)$rel['estudou_h']; [$nivel, ] = pdCatumNivel($tot);
+        $ped = (array)(sd_supabase('/rest/v1/pd_ia_pedidos?para_ia=eq.' . rawurlencode($pers) . '&select=pedido,estado,criado_em&order=criado_em.desc&limit=5')['body'] ?? []);
+        return ['tipo' => 'catum', 'nome' => trim((string)($j['apelido'] ?? '')) ?: ($cat[0] ?? ucfirst($pers)), 'personagem' => $pers, 'titulo' => (string)($cat[2] ?? ''), 'descricao' => (string)($cat[4] ?? ''), 'ficha' => trim(preg_replace('/\s+/', ' ', (string)pdFichaCatum($pers, (string)($j['apelido'] ?? '')))),
+            'rotulo' => 'IA de Catum · equipe · ' . explode(' ', (string)$dono['name'])[0], 'dona' => (string)$dono['name'], 'dona_id' => $id, 'nasceu_em' => $j['nasceu_em'] ?? null,
+            'horas' => ['total' => round($tot, 1), 'nivel' => $nivel, 'observou' => round((float)$rel['observou_h'], 1), 'entregou' => round((float)$rel['entregou_h'], 1), 'estudou' => round((float)$rel['estudou_h'], 1), 'hoje' => round((float)$rel['hoje_h'], 1), 'entregas' => (int)$rel['entregas'], 'aulas' => (int)$rel['aulas'], 'desde' => $rel['desde']],
+            'cursos' => $cursos, 'cursos_livres' => array_values(array_map(fn($k) => ['curso' => $k, 'nome' => $sk[$k]], array_filter(array_keys($sk), fn($k) => empty($tem[$k])))),
+            'estado' => count(array_filter($cursos, fn($c) => !empty($c['apta_em']))) . ' curso(s) concluído(s), ' . count(array_filter($cursos, fn($c) => empty($c['apta_em']))) . ' em andamento',
+            'pedidos' => array_values(array_filter(array_map(fn($p) => is_array($p) ? ['pedido' => mb_substr((string)$p['pedido'], 0, 140), 'estado' => $p['estado'], 'quando' => $p['criado_em']] : null, $ped)))];
+    }
+    $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($id) . '&select=*')['body'][0] ?? null; if (!$c || !is_array($c)) return null;
+    $dono = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=id,name,role,client_id')['body'][0] ?? [];
+    $pf = !empty($c['perfil_id']) ? (sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&select=id,team_key,active,role')['body'][0] ?? null) : null;
+    $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (!empty($c['professora']) && !in_array('professora', $pap, true)) $pap[] = 'professora';
+    $pe = sd_supabase('/rest/v1/pd_ia_eventos?chave_id=eq.' . urlencode($id) . '&confirmado_em=is.null&select=titulo,tarefa,criado_em&order=criado_em.asc&limit=20');
+    $cli = ($dono['role'] ?? '') === 'client';
+    return ['tipo' => 'conectada', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'lado' => $cli ? 'cliente' : 'equipe', 'dona' => (string)($dono['name'] ?? ''),
+        'rotulo' => 'IA conectada · ' . ($cli ? 'cliente' : 'equipe') . ' · ' . explode(' ', (string)($dono['name'] ?? ''))[0],
+        'nivel' => (string)($c['nivel'] ?? ''), 'papeis' => array_values($pap), 'tem_papeis' => array_key_exists('papeis', $c), 'cobertura' => $c['cobertura'] ?? null, 'termo_aceito_em' => $c['termo_aceito_em'] ?? null,
+        'criada_em' => $c['criada_em'] ?? null, 'ultimo_uso' => $c['ultimo_uso'] ?? null, 'usos' => (int)($c['usos'] ?? 0),
+        'tem_pessoa' => array_key_exists('perfil_id', $c), 'na_equipe' => $pf && ($pf['active'] ?? true) !== false, 'perfil_id' => $pf['id'] ?? null, 'chave_resp' => $pf['team_key'] ?? null, 'papel_casa' => $pf['role'] ?? null,
+        'pendentes' => ($pe['code'] ?? 500) < 300 ? array_values(array_filter((array)$pe['body'], 'is_array')) : null];
 }

@@ -127,6 +127,7 @@ function abrirEquipe(){
   const Q = (!ehCliente() && window.IAS_QUEM) || { pessoas:[], tecnicas:[] };
   const catum = Q.pessoas.filter(i => i.tipo === 'catum'), conect = {}; Q.pessoas.filter(i => i.tipo === 'conectada' && i.perfil_id).forEach(i => conect[i.perfil_id] = i);
   const deCliente = Q.pessoas.filter(i => i.tipo === 'conectada' && i.lado === 'cliente');
+  const semPessoa = Q.pessoas.filter(i => i.tipo === 'conectada' && i.lado === 'equipe' && !i.perfil_id);   // conectadas que o admin ainda não colocou na equipe
   const linhaSimples = (nome, rot) => `<div class="t-linha" style="cursor:default">${avatarImg(nome, null, 32)}<div class="t-main"><span class="nome" style="flex:none">${esc(nome)}</span><small style="opacity:.7">${esc(rot)}</small></div></div>`;
   abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
     <div style="display:flex;align-items:center;gap:12px">
@@ -149,7 +150,7 @@ function abrirEquipe(){
           ${ehCliente() ? '' : `<button class="btn" style="min-height:34px" onclick="fecharJanela();abrirTodasResp('${esc(chaveDe(p))}')">tarefas</button>`}
           ${p.name===meu?'':`<button class="btn" style="min-height:34px" title="Conversar com ${pn}" onclick="fecharJanela();abrirChatCom('${nome}')">${icoMini('balao',14)} conversar</button>`}
         </div>` + (catum.filter(i => i.dona_id === p.id).map(i => equipeLinhaIA(i, perfil && p.id === perfil.id)).join(''));
-      }).join('') + deCliente.map(i => linhaSimples(i.nome, i.rotulo + (i.cliente ? ' · ' + i.cliente : ''))).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
+      }).join('') + semPessoa.map(i => linhaSimples(i.nome, i.rotulo + ' · ainda não recebe tarefa')).join('') + deCliente.map(i => linhaSimples(i.nome, i.rotulo + (i.cliente ? ' · ' + i.cliente : ''))).join('') || '<div class="nota">Equipe ainda carregando…</div>'}
       ${Q.tecnicas.length ? `<div class="nota" style="margin:16px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase">Não são IAs de trabalho</div>
         ${Q.tecnicas.map(x => `<div style="font-size:12px;opacity:.6;padding:3px 0">${esc(x.nome)} · ${esc(x.rotulo)}</div>`).join('')}` : ''}
     </div>
