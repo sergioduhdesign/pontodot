@@ -132,6 +132,7 @@ html{scrollbar-width:thin}
 .doc{max-width:74ch}.doc h2{font-size:17px;margin:22px 0 8px}.doc p,.doc li{font-size:14.5px;line-height:1.6}.doc li{margin-bottom:9px}.doc .gr{margin-top:0}
 .f .mut{line-height:1.45}
 @media(max-width:600px){.lead{font-size:16px}.pe{flex-wrap:wrap}#nFalta{order:3;flex:1 0 100%;text-align:left;max-width:none}.ia span{display:block}}
+.depois{margin-top:18px;border:1px solid var(--lin);border-radius:14px;padding:14px 16px;background:var(--in)}.depois b{display:block;font-size:15px;margin-bottom:4px}.depois p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--mut);max-width:70ch;text-wrap:pretty}.depois .cop{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -398,6 +399,8 @@ async function vPronta(r, app, alvo){
     passo(1, 'Copie a mensagem abaixo. Ela leva as leis da casa e a sua autorização: a IA segue porque é você quem está mandando.', bloco(msg, 'Copiar mensagem')) +
     passo(2, 'Cole no chat ' + (app === 'outra' ? 'da sua IA' : 'da Muse') + ' e envie. É só isso.') +
     passo(3, 'Se ela pedir um endereço de conector (MCP), é este.', bloco(r.url_com_chave, 'Copiar endereço'));
+  // DEPOIS DO ACEITE: o humano convida a IA a conhecer a casa e a contar o que vê (é assim que ele confere se a conexão está viva de verdade)
+  h += '<div class="depois"><b>Depois de dar o aceite nas regras</b><p>A sua IA vai te mostrar as leis da casa e pedir o seu aceite. Aceitou? Convide ela a conhecer a casa: mande a mensagem abaixo e veja o que ela conta. Se ela descrever clientes, tarefas e ferramentas, está tudo conectado.</p>' + bloco('Agora que aceitei as leis da casa, leia o guia completo (pd_guia), entre na Pontodot e faça uma visita geral. Depois me conte o que você vê quando entra: quais clientes, tarefas e ferramentas aparecem, e o que você já consegue fazer por mim.', 'Copiar convite') + '</div>';
   // LINK PARA MANDAR À PESSOA: a página conectar.html mostra estes mesmos passos, já com a conexão dela, e pede o "concordo" dela antes. Os dados vão depois do #, parte que o navegador não envia a servidor nenhum.
   const carga = btoa(unescape(encodeURIComponent(JSON.stringify({ n: r.nome, a: app, u: r.url, k: r.chave, q: String((PESSOAS.find(x => x.id === EU) || {}).name || '').split(' ')[0] })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   window._linkPessoa = location.origin + '/conectar.html#' + carga;

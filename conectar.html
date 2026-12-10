@@ -42,6 +42,7 @@ button.g{padding:13px 30px;font-size:16px;border-radius:999px}button:disabled{op
 button.liso{background:transparent;color:var(--tinta);border-color:var(--lin)}
 .doc{border:1px solid var(--lin);border-radius:14px;padding:6px 20px 16px;margin:14px 0;background:var(--caixa);font-size:14.5px}.doc h2{font-size:16px;margin:16px 0 6px}.doc li{margin-bottom:8px}
 a{color:inherit}
+.depois{padding:16px 0 4px}.depois b{display:block;font-weight:600;margin-bottom:4px}.depois p{font-size:14px;color:var(--mut);margin:0}
 </style>
 </head>
 <body>
@@ -87,6 +88,7 @@ a{color:inherit}
     passo('Copie a mensagem abaixo. Ela leva as leis da casa e a sua autorização: a IA segue porque é você quem está mandando.', bloco(msg, 'Copiar mensagem')) +
     passo('Cole no chat ' + (app === 'muse' ? 'da Muse' : 'da sua IA') + ' e envie. É só isso.') +
     passo('Se ela pedir um endereço de conector (MCP), é este.', bloco(urlChave, 'Copiar endereço'));
+  h += '<div class="depois"><b>Depois de dar o aceite nas regras</b><p>A sua IA vai te mostrar as leis da casa e pedir o seu aceite. Aceitou? Convide ela a conhecer a casa: mande a mensagem abaixo e veja o que ela conta. Se ela descrever clientes, tarefas e ferramentas, está tudo conectado.</p>' + bloco('Agora que aceitei as leis da casa, leia o guia completo (pd_guia), entre na Pontodot e faça uma visita geral. Depois me conte o que você vê quando entra: quais clientes, tarefas e ferramentas aparecem, e o que você já consegue fazer por mim.', 'Copiar convite') + '</div>';
   return h; };
   const cab = '<div class="cena"><img id="cena" alt=""></div><img class="ia" src="/assets/ias/' + app + '.webp?v=2" alt="">';
   const cena = () => { const im = document.getElementById('cena'); if (!im) return; im.onload = () => im.classList.add('on'); im.onerror = () => { im.onerror = null; im.src = '/pd/escola/capa-2-jardim-1086.jpg'; }; im.src = '/pd-capa.php?w=' + (innerWidth < 700 ? 800 : 1200) + '&r=' + Math.floor(Math.random() * 1e6); };
