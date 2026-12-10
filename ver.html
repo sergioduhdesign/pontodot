@@ -287,6 +287,7 @@ details.ap-cap[open] summary::before{content:"▾"}
   <button class="ap-chip" data-f="aprovado">Aprovados <span class="n" id="nOk"></span></button>
   <button class="ap-chip" data-f="ajustar">Com ajustes <span class="n" id="nFix"></span></button>
   <select id="apTipo" class="ap-tiposel" aria-label="Filtrar por tipo" style="display:none"></select>
+  <button id="apOrdem" class="ap-tiposel" type="button" style="display:none;cursor:pointer" title="Inverter a ordem das peças pela data de publicação"></button>
   <button id="btnTudo" style="display:none;margin-left:auto;background:#16a34a;color:#fff;border:none;padding:9px 20px;
     border-radius:7px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(22,163,74,.35)">✓ Aprovar tudo</button>
   <button id="btnPdf" style="background:transparent;color:var(--text2);
@@ -329,6 +330,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 // enxergar outro cliente.
 // ==================================================================
 let apSet = null, items = [], filter = 'all', guest = '';
+let temAgenda = false, ordemDesc = false; try { ordemDesc = localStorage.getItem('pd_ap_ordem') === 'desc'; } catch(e){}
 let lb = { list: [], i: 0 };
 
 const qs = new URLSearchParams(location.search);
@@ -398,11 +400,15 @@ async function load(){
   items = (data.items || []).map(i => ({ ...i, _talk: (i.talk || []).filter(c => !AP.ehInterno(c.body)) }));
   // AGENDA: com data de publicação, as peças aparecem na ordem em que vão ao ar (as sem data ficam no fim, na ordem original).
   // A que já passou da data aparece como "Publicado": card inteiro cinza (imagem junto) com um X por cima.
-  if (items.some(i => i.publish_at)) {
+  temAgenda = items.some(i => i.publish_at);
+  if (temAgenda) {
     const t = i => { const d = AP.quando(i.publish_at); return d ? d.getTime() : Infinity; };
-    items = items.map((i, n) => [i, n]).sort((a, b) => (t(a[0]) - t(b[0])) || (a[1] - b[1])).map(x => x[0]);
+    const sinal = ordemDesc ? -1 : 1, fim = x => x === Infinity;
+    items = items.map((i, n) => [i, n]).sort((a, b) => { const x = t(a[0]), y = t(b[0]); if (fim(x) || fim(y)) return (fim(x) - fim(y)) || (a[1] - b[1]); return sinal * (x - y) || (a[1] - b[1]); }).map(x => x[0]);
     const agora = Date.now(); items.forEach(i => { i._pub = t(i) < agora; });   // pela agenda: data passou, conta como publicado
   }
+  { const bo = document.getElementById('apOrdem'); if (bo) { bo.style.display = temAgenda ? '' : 'none'; bo.textContent = ordemDesc ? 'Ordem: últimas primeiro' : 'Ordem: primeiras primeiro';
+      bo.onclick = () => { ordemDesc = !ordemDesc; try { localStorage.setItem('pd_ap_ordem', ordemDesc ? 'desc' : 'asc'); } catch(e){} load(); }; } }
 
   document.getElementById('apEyebrow').textContent = (data.client_name || 'Pontodot') + ' · Aprovação';
   document.getElementById('apTitle').textContent   = apSet.title;
