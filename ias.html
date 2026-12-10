@@ -398,7 +398,8 @@ async function vPronta(r, app, alvo){
   else h =
     passo(1, 'Copie a mensagem abaixo. Ela leva as leis da casa e a sua autorização: a IA segue porque é você quem está mandando.', bloco(msg, 'Copiar mensagem')) +
     passo(2, 'Cole no chat ' + (app === 'outra' ? 'da sua IA' : 'da Muse') + ' e envie. É só isso.') +
-    passo(3, 'Se ela pedir um endereço de conector (MCP), é este.', bloco(r.url_com_chave, 'Copiar endereço'));
+    passo(3, 'Se ela pedir um endereço de conector (MCP), é este. A chave já vai dentro dele.', bloco(r.url_com_chave, 'Copiar endereço')) +
+    passo(4, 'Se ela abrir um conector personalizado pedindo chave de API, use o endereço e a chave separados. Tipo de autenticação: chave de API (Bearer).', bloco(r.url, 'Copiar endereço') + '<div style="height:8px"></div>' + bloco(r.chave, 'Copiar chave'));
   // DEPOIS DO ACEITE: o humano convida a IA a conhecer a casa e a contar o que vê (é assim que ele confere se a conexão está viva de verdade)
   h += '<div class="depois"><b>Depois de dar o aceite nas regras</b><p>A sua IA vai te mostrar as leis da casa e pedir o seu aceite. Aceitou? Convide ela a conhecer a casa: mande a mensagem abaixo e veja o que ela conta. Se ela descrever clientes, tarefas e ferramentas, está tudo conectado.</p>' + bloco('Agora que aceitei as leis da casa, leia o guia completo (pd_guia), entre na Pontodot e faça uma visita geral. Depois me conte o que você vê quando entra: quais clientes, tarefas e ferramentas aparecem, e o que você já consegue fazer por mim.', 'Copiar convite') + '</div>';
   // LINK PARA MANDAR À PESSOA: a página conectar.html mostra estes mesmos passos, já com a conexão dela, e pede o "concordo" dela antes. Os dados vão depois do #, parte que o navegador não envia a servidor nenhum.

@@ -87,7 +87,8 @@ a{color:inherit}
   else h =
     passo('Copie a mensagem abaixo. Ela leva as leis da casa e a sua autorização: a IA segue porque é você quem está mandando.', bloco(msg, 'Copiar mensagem')) +
     passo('Cole no chat ' + (app === 'muse' ? 'da Muse' : 'da sua IA') + ' e envie. É só isso.') +
-    passo('Se ela pedir um endereço de conector (MCP), é este.', bloco(urlChave, 'Copiar endereço'));
+    passo('Se ela pedir um endereço de conector (MCP), é este. A chave já vai dentro dele.', bloco(urlChave, 'Copiar endereço')) +
+    passo('Se ela abrir um conector personalizado pedindo chave de API, use o endereço e a chave separados. Tipo de autenticação: chave de API (Bearer).', bloco(url, 'Copiar endereço') + bloco(d.k, 'Copiar chave'));
   h += '<div class="depois"><b>Depois de dar o aceite nas regras</b><p>A sua IA vai te mostrar as leis da casa e pedir o seu aceite. Aceitou? Convide ela a conhecer a casa: mande a mensagem abaixo e veja o que ela conta. Se ela descrever clientes, tarefas e ferramentas, está tudo conectado.</p>' + bloco('Agora que aceitei as leis da casa, leia o guia completo (pd_guia), entre na Pontodot e faça uma visita geral. Depois me conte o que você vê quando entra: quais clientes, tarefas e ferramentas aparecem, e o que você já consegue fazer por mim.', 'Copiar convite') + '</div>';
   return h; };
   const cab = '<div class="cena"><img id="cena" alt=""></div><img class="ia" src="/assets/ias/' + app + '.webp?v=2" alt="">';
