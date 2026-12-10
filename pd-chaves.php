@@ -49,7 +49,7 @@ if ($acao === 'criar') {
 if ($acao === 'ias_equipe') {   // para os seletores de responsável: as IAs que podem receber tarefa (qualquer pessoa da equipe lê; sem segredo nenhum)
     if (!in_array($me['role'] ?? '', ['admin', 'team'], true)) { echo json_encode(['ias' => []]); exit; }
     require_once __DIR__ . '/pd-ias-equipe-lib.php';
-    $prov = ''; if ($adm) { try { $prov = pdIasProvisionar(); } catch (Throwable $e) { $prov = 'erro: ' . $e->getMessage(); } }   // toda IA de trabalho ganha o perfil de pessoa dela
+    $prov = ''; if ($adm && !empty($b['provisionar'])) { try { $prov = pdIasProvisionar(); } catch (Throwable $e) { $prov = 'erro: ' . $e->getMessage(); } }   // toda IA de trabalho ganha o perfil de pessoa dela
     echo json_encode(['provisao' => $prov, 'ias' => array_map(fn($i) => ['chave' => $i['chave'], 'nome' => $i['nome'], 'tipo' => $i['tipo'], 'papel' => $i['papel'] ?? '', 'dona' => $i['dona'] ?? '', 'pronta' => $i['pronta']], pdIasEquipe()), 'quem' => pdIasRoster()], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'ia_ficha' || $acao === 'ia_matricular') {   // a ficha clicável de cada IA, na Administração (só admin)
@@ -91,13 +91,13 @@ if ($acao === 'pessoa') {   // a IA vira PESSOA DA EQUIPE: perfil próprio, chav
 if ($acao === 'papeis') {   // papéis da IA dentro da casa: professora, gestora da escola, chefe de IAs (decisão do admin)
     if (!$adm) sd_fail('Só o admin define os papéis das IAs.', 403);
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Id inválido.');
-    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe', 'interna'], array_map('strval', (array)($b['papeis'] ?? []))));   // 'interna' = motor da casa (não é gente): sai da Equipe e vai para Inteligências da casa
+    $pp = array_values(array_intersect(['professora', 'gestora_professoras', 'chefe', 'interna', 'gente'], array_map('strval', (array)($b['papeis'] ?? []))));   // 'interna' = motor da casa (não é gente): sai da Equipe e vai para Inteligências da casa
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=user_id')['body'][0] ?? null; if (!$c) sd_fail('IA não encontrada.');
     $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=role')['body'][0] ?? null;
     if ($pp && ($pf['role'] ?? '') === 'client') sd_fail('IA de cliente não recebe papel dentro da casa.', 403);
     $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id, 'PATCH', ['papeis' => $pp, 'professora' => (bool)array_intersect(['professora', 'gestora_professoras'], $pp)]);
     if (($r['code'] ?? 500) >= 300) sd_fail('Rode o SQL v202 no Supabase para usar os papéis.');
-    try { $cx = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=perfil_id')['body'][0]['perfil_id'] ?? null; if ($cx) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($cx) . '&eh_ia=eq.true', 'PATCH', ['active' => !in_array('interna', $pp, true)]); } catch (Throwable $e) {}
+    try { $cx = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $id . '&select=perfil_id')['body'][0]['perfil_id'] ?? null; if ($cx) if (in_array('interna', $pp, true) || in_array('gente', $pp, true)) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($cx) . '&eh_ia=eq.true', 'PATCH', ['active' => !in_array('interna', $pp, true)]); } catch (Throwable $e) {}
     echo json_encode(['ok' => true, 'papeis' => $pp]); exit;
 }
 if ($acao === 'cobertura') {   // quais avisos a IA recebe: só os da pessoa dela, ou os da casa inteira (decisão do admin)

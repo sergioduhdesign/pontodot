@@ -10,6 +10,12 @@
 // =====================================================================
 require_once __DIR__ . '/pd-lib.php';
 
+/** MOTOR DA CASA ou GENTE? Vale a escolha do admin na ficha ('interna' = motor, 'gente' = pessoa da equipe).
+ *  Sem escolha: conexão com nome automático do login ("ChatGPT · Fulano", "Claude · Fulano") é um conector genérico, não uma agêntica com nome: nasce como motor.
+ *  IA batizada pelo dono (Dot Duh, Muse da Joy) nasce como gente. */
+function pdIaPapeisDe($c) { $p = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); return array_values(array_map('strval', $p)); }
+function pdIaEhMotor($c) { $p = pdIaPapeisDe($c); if (in_array('interna', $p, true)) return true; if (in_array('gente', $p, true)) return false;
+    return (bool)preg_match('/^\s*(chatgpt|gpt|openai|claude|gemini|copilot)\s*[·\-–—:]/iu', (string)($c['nome'] ?? '')); }
 function pdIaRespDoNome($nome) {
     $b = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', (string)(@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$nome) ?: $nome)));
     if ($b === '' || !preg_match('/^[A-Z]/', $b)) $b = 'IA' . $b;
@@ -27,7 +33,7 @@ function pdIasEquipe() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue;
         $dono = $perfis[$c['user_id']] ?? null; if (!$dono || !in_array($dono['role'] ?? '', ['admin', 'team'], true)) continue;   // IA de cliente não entra na equipe
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null;
-        $papI = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (in_array('interna', $papI, true)) continue;   // motor da casa não recebe tarefa
+        if (pdIaEhMotor($c)) continue;   // motor da casa não recebe tarefa
         // Só entra na equipe a IA que o admin COLOCOU na equipe (tem perfil de pessoa, SQL v203). Conexão técnica (o ChatGPT da casa, a professora, uma chave de teste) não vira gente.
         if (!$pf || ($pf['active'] ?? true) === false || empty($pf['team_key'])) continue;
         $k = strtoupper((string)$pf['team_key']);
@@ -98,7 +104,23 @@ function pdIaPerfilCriar($nome, $papel, $iaChave, $avatar = null) {
 /** TODA IA DE TRABALHO TEM PERFIL DE PESSOA, sem o admin precisar pedir: é o que dá a ela as mesmas regras de um humano
  *  (ligar e desligar, funções, papel, permissões). Cria os que faltam, poucos por vez. Motor da casa e IA de cliente ficam de fora.
  *  Convenção de profiles.ia_chave: id da conexão (pd_chaves_ia) para IA conectada; id da pessoa dona para a IA de Catum dela. */
+/** Uma IA = UM perfil. Se por corrida de dois pedidos nasceram dois perfis para a mesma IA, fica o que a conexão aponta (ou o mais antigo) e os outros saem. */
+function pdIasSemRepetir() {
+    $r = sd_supabase('/rest/v1/profiles?eh_ia=eq.true&select=id,ia_chave,created_at&order=created_at.asc&limit=600'); if (($r['code'] ?? 500) >= 300) $r = sd_supabase('/rest/v1/profiles?eh_ia=eq.true&select=id,ia_chave&limit=600');
+    if (($r['code'] ?? 500) >= 300) return 0;
+    $apont = []; foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?perfil_id=not.is.null&select=id,perfil_id')['body'] ?? []) as $c) if (is_array($c)) $apont[$c['id']] = $c['perfil_id'];
+    $por = []; foreach ((array)$r['body'] as $p) if (is_array($p) && !empty($p['ia_chave'])) $por[$p['ia_chave']][] = $p['id'];
+    $n = 0;
+    foreach ($por as $dona => $ids) { if (count($ids) < 2) continue; $fica = (isset($apont[$dona]) && in_array($apont[$dona], $ids, true)) ? $apont[$dona] : $ids[0];
+        foreach ($ids as $id) { if ($id === $fica) continue; sd_supabase('/auth/v1/admin/users/' . $id, 'DELETE'); sd_supabase('/rest/v1/profiles?id=eq.' . $id . '&eh_ia=eq.true', 'DELETE'); $n++; } }
+    return $n;
+}
 function pdIasProvisionar($max = 5) {
+    // um de cada vez: dois pedidos simultâneos (a tela abre e redesenha) criavam o perfil da mesma IA duas vezes
+    @mkdir(__DIR__ . '/.cache-pd', 0775, true); $tr = @fopen(__DIR__ . '/.cache-pd/ias-provisao.lock', 'c'); if (!$tr || !flock($tr, LOCK_EX | LOCK_NB)) return '';
+    try { pdIasSemRepetir(); return pdIasProvisionarDentro($max); } finally { flock($tr, LOCK_UN); fclose($tr); }
+}
+function pdIasProvisionarDentro($max = 5) {
     $t = sd_supabase('/rest/v1/profiles?eh_ia=eq.true&select=id,ia_chave&limit=400'); if (($t['code'] ?? 500) >= 300) return 'falta o SQL v203';
     $tem = []; foreach ((array)$t['body'] as $x) if (is_array($x) && !empty($x['ia_chave'])) $tem[$x['ia_chave']] = $x['id'];
     $perfis = []; foreach ((array)(sd_supabase('/rest/v1/profiles?select=id,name,role,active,eh_ia&limit=400')['body'] ?? []) as $p) if (is_array($p)) $perfis[$p['id']] = $p;
@@ -106,7 +128,7 @@ function pdIasProvisionar($max = 5) {
     $r = sd_supabase('/rest/v1/pd_chaves_ia?ativo=eq.true&select=*&order=criada_em.asc');
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if ($n >= $max) break; if (!is_array($c) || !array_key_exists('perfil_id', $c) || (!empty($c['perfil_id']) && isset($perfis[$c['perfil_id']]))) continue;   // já tem perfil (se o perfil foi removido, cria outro)
         $dono = $perfis[$c['user_id']] ?? null; if (!$dono || !in_array($dono['role'] ?? '', ['admin', 'team'], true) || ($dono['active'] ?? true) === false) continue;
-        $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (in_array('interna', $pap, true)) continue;
+        if (pdIaEhMotor($c)) continue;
         try { if (!empty($tem[$c['id']])) $uid = $tem[$c['id']]; else [$uid, ] = pdIaPerfilCriar((string)$c['nome'], (string)$dono['role'], $c['id']);
             sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $c['id'], 'PATCH', ['perfil_id' => $uid]); $n++; } catch (Throwable $e) { $erros[] = $c['nome'] . ': ' . $e->getMessage(); } }
     $cat = pdPersonagens();
@@ -129,9 +151,11 @@ function pdIasRoster() {
     foreach ((array)(($r['code'] ?? 500) < 300 ? $r['body'] : []) as $c) { if (!is_array($c)) continue; $dono = $perfis[$c['user_id']] ?? null; if (!$dono || ($dono['active'] ?? true) === false) continue;
         $pap = is_array($c['papeis'] ?? null) ? $c['papeis'] : (json_decode((string)($c['papeis'] ?? '[]'), true) ?: []); if (!empty($c['professora']) && !in_array('professora', $pap, true)) $pap[] = 'professora';
         if (($dono['role'] ?? '') === 'client') { $pessoas[] = ['tipo' => 'conectada', 'lado' => 'cliente', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'cliente' => $clientes[$dono['client_id'] ?? ''] ?? '', 'perfil_id' => null, 'papeis' => [], 'rotulo' => 'IA conectada · cliente · ' . $prim($dono['name'])]; continue; }
-        if (in_array('interna', $pap, true)) { $tecnicas[] = ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão interna da casa · ligada por ' . $prim($dono['name'])]; continue; }
+        if (pdIaEhMotor($c)) { $tecnicas[] = ['chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'rotulo' => 'conexão interna da casa · ligada por ' . $prim($dono['name'])];
+            if (!empty($c['perfil_id']) && (($perfis[$c['perfil_id']]['active'] ?? false) !== false) && isset($perfis[$c['perfil_id']])) { try { sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['active' => false]); } catch (Throwable $e) {} }   // motor não tem cartão de pessoa
+            continue; }
         $pf = !empty($c['perfil_id']) ? ($perfis[$c['perfil_id']] ?? null) : null; $naEq = $pf && ($pf['active'] ?? true) !== false;
-        $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $pf['id'] ?? null, 'na_equipe' => $naEq, 'chave' => $pf ? strtoupper((string)($pf['team_key'] ?? '')) : '', 'papeis' => array_values(array_diff($pap, ['interna'])), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
+        $pessoas[] = ['tipo' => 'conectada', 'lado' => 'equipe', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'dona' => $prim($dono['name']), 'perfil_id' => $pf['id'] ?? null, 'na_equipe' => $naEq, 'chave' => $pf ? strtoupper((string)($pf['team_key'] ?? '')) : '', 'papeis' => array_values(array_diff($pap, ['interna', 'gente'])), 'rotulo' => 'IA conectada · equipe · ' . $prim($dono['name'])];
     }
     $cat = pdPersonagens();
     foreach ((array)(sd_supabase('/rest/v1/pd_jeito?select=user_id,personagem,apelido&limit=300')['body'] ?? []) as $j) { if (!is_array($j)) continue; $dono = $perfis[$j['user_id']] ?? null; $pers = strtolower(trim((string)($j['personagem'] ?? '')));
@@ -170,7 +194,7 @@ function pdIaFicha($tipo, $id) {
     $cli = ($dono['role'] ?? '') === 'client';
     return ['tipo' => 'conectada', 'chave_id' => $c['id'], 'nome' => (string)$c['nome'], 'lado' => $cli ? 'cliente' : 'equipe', 'dona' => (string)($dono['name'] ?? ''),
         'rotulo' => 'IA conectada · ' . ($cli ? 'cliente' : 'equipe') . ' · ' . explode(' ', (string)($dono['name'] ?? ''))[0],
-        'nivel' => (string)($c['nivel'] ?? ''), 'papeis' => array_values($pap), 'tem_papeis' => array_key_exists('papeis', $c), 'cobertura' => $c['cobertura'] ?? null, 'termo_aceito_em' => $c['termo_aceito_em'] ?? null,
+        'motor' => !$cli && pdIaEhMotor($c), 'nivel' => (string)($c['nivel'] ?? ''), 'papeis' => array_values($pap), 'tem_papeis' => array_key_exists('papeis', $c), 'cobertura' => $c['cobertura'] ?? null, 'termo_aceito_em' => $c['termo_aceito_em'] ?? null,
         'criada_em' => $c['criada_em'] ?? null, 'ultimo_uso' => $c['ultimo_uso'] ?? null, 'usos' => (int)($c['usos'] ?? 0),
         'tem_pessoa' => array_key_exists('perfil_id', $c), 'na_equipe' => $pf && ($pf['active'] ?? true) !== false, 'perfil_id' => $pf['id'] ?? null, 'avatar_url' => $pf['avatar_url'] ?? null, 'chave_resp' => $pf['team_key'] ?? null, 'papel_casa' => $pf['role'] ?? null,
         'pendentes' => ($pe['code'] ?? 500) < 300 ? array_values(array_filter((array)$pe['body'], 'is_array')) : null];
