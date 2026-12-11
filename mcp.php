@@ -85,7 +85,7 @@ if ($GLOBALS['mcpTermoFalta'] && !empty($chave['user_id'])) {
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb($p, $nivel, $chave, $host, $kTxt); exit; }   // IA que chega pelo navegador (link), sem conector
 
 // ---------- catálogo por nível ----------
-function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila', 'chat_ler', 'chat_enviar']; }
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'escola_vocacao', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila', 'chat_ler', 'chat_enviar']; }
 function mcpSoLe($n) { return in_array($n, ['chat_ler', 'radar_plano', 'radar_fila', 'ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
 function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
 // ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
@@ -290,6 +290,7 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'entregar_concluir', 'description' => 'Avisa que TERMINOU a entrega da tarefa: a PD monta o lote de aprovação a partir da SAIDA e avisa o gestor. Só depois de enviar todas as peças.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'integer']], ['id'])],
         ['name' => 'desfazer', 'description' => 'Desfaz um lote de ações feito por IA (o lote vem na resposta de cada ferramenta que altera algo).', 'input_schema' => $S(['lote' => $str], ['lote'])],
     ];
+    $T[] = ['name' => 'escola_vocacao', 'description' => 'TESTE DE VOCAÇÃO (toda agêntica, ao entrar): op:"ler" devolve o seu humano (funções, tarefas por tipo, atrasos) e os tipos de aula por afinidade, com os cursos de cada um; op:"registrar" com aulas:[{curso,motivo}] grava os cursos que VOCÊ vai ensinar e avisa o seu humano. Quem ensina é sempre uma agêntica; as IAs de Catum são as alunas.', 'input_schema' => $S(['op' => $str, 'aulas' => ['type' => 'array', 'items' => ['type' => 'object']], 'vocacao' => $str])];
     if (!empty($GLOBALS['mcpProfessora'])) {   // a IA desta chave é PROFESSORA da Escola Agêntica
         $T[] = ['name' => 'escola_panorama', 'description' => 'PROFESSORA: o retrato da Escola Agêntica e da equipe para você decidir o que ensinar. Traz cursos, habilidades, quem estuda o quê, aulas recentes com nota, lições e sinais do trabalho de cada pessoa (tarefas abertas e atrasadas).', 'input_schema' => $S([])];
         $T[] = ['name' => 'escola_curso_criar', 'description' => 'PROFESSORA: cria ou atualiza um curso da Escola. nome; descricao; exercicio (o que a aluna faz, a partir de trabalho real); criterios:[{criterio,peso}] de 3 a 6, pesos somando 100; responsavel; status: rascunho (padrão) ou aberto. Curso aberto aparece na página da Escola para as pessoas inscreverem suas IAs.', 'input_schema' => $S(['nome' => $str, 'slug' => $str, 'descricao' => $str, 'exercicio' => $str, 'criterios' => ['type' => 'array', 'items' => ['type' => 'object']], 'responsavel' => $str, 'status' => $str], ['nome'])];
@@ -392,6 +393,12 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         return mcpTexto(json_encode($o, JSON_UNESCAPED_UNICODE));
     }
     if ($nome === 'desfazer') { $lote = (string)($args['lote'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $lote)) return mcpTexto('Lote inválido.', true); return mcpTexto(json_encode(iaDesfazer($lote, $p), JSON_UNESCAPED_UNICODE)); }
+    if ($nome === 'escola_vocacao') {
+        require_once __DIR__ . '/pd-vocacao-lib.php'; $dono = (string)($GLOBALS['mcpDonoId'] ?? '');
+        if ($dono === '') return mcpTexto('Esta chave não tem humano dono.', true);
+        if (($args['op'] ?? 'ler') === 'registrar') return mcpTexto(json_encode(pdVocRegistrar($GLOBALS['PD_IA_CHAVE'], $dono, (string)($GLOBALS['mcpChaveNome'] ?? 'IA'), $args['aulas'] ?? [], $args['vocacao'] ?? ''), JSON_UNESCAPED_UNICODE));
+        return mcpTexto(json_encode(pdVocDossie($dono), JSON_UNESCAPED_UNICODE));
+    }
     if (in_array($nome, ['escola_matricular', 'escola_panorama', 'escola_recomendar', 'aulas_pendentes', 'aula_corrigir'], true)) {
         if (empty($GLOBALS['mcpProfessora'])) return mcpTexto('Esta chave não é de professora.', true);
         require_once __DIR__ . '/pd-aula-lib.php';

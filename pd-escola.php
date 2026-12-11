@@ -36,6 +36,9 @@ if ($acao === 'inicio') {
     $alunos = []; foreach ($forms as $f) $alunos[$f['skill_id']][$f['ia_user_id']] = 1;
     foreach ($cursos as &$c) { $s = []; foreach ((array)($c['skill_ids'] ?? []) as $k) foreach (array_keys($alunos[$k] ?? []) as $i) $s[$i] = 1; $c['alunos'] = count($s); } unset($c);
     $skAll = pdAulaSup('/rest/v1/pd_habilidades?ativa=eq.true&select=skill_id,nome,finalidade,criterios&order=skill_id')['body'] ?? [];
+    $prof = []; $vv = pdAulaSup('/rest/v1/pd_ia_vocacao?select=ia_nome,aulas&limit=100');   // quem ensina: sempre agêntica (SQL v205)
+    if (($vv['code'] ?? 500) < 300) foreach ((array)($vv['body'] ?? []) as $v) foreach ((array)($v['aulas'] ?? []) as $a) if (!empty($a['curso'])) $prof[$a['curso']][$v['ia_nome']] = 1;
+    foreach ($cursos as &$c) { $c['professoras'] = array_keys($prof[$c['slug']] ?? []); foreach ((array)($c['skill_ids'] ?? []) as $k) foreach (array_keys($prof[$k] ?? []) as $n) if (!in_array($n, $c['professoras'], true)) $c['professoras'][] = $n; } unset($c);
     $out = ['perm' => $perm, 'cursos' => $cursos, 'habilidades' => $skAll, 'minha' => null];
     $j = pdAulaSup('/rest/v1/pd_jeito?user_id=eq.' . urlencode($u['id']) . '&select=personagem,apelido,etapa&limit=1');
     $je = $j['body'][0] ?? null;

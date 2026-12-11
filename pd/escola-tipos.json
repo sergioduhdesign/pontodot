@@ -1,0 +1,14 @@
+{
+ "versao": 1,
+ "nota": "Tipos de aula pelo TRABALHO que a agência faz, não pelo personagem. Quem ensina é sempre uma agêntica; as IAs de Catum são as alunas. O personagem do curso é só a identidade visual.",
+ "tipos": {
+  "briefing_escopo": {"nome": "Briefing, escopo e alinhamento", "funcoes": ["atendimento", "gestao"], "sinais": ["briefing", "reuni", "alinhamento", "escopo", "pauta", "ata", "feedback", "aprova"], "cursos": ["sago", "gigi", "raku", "brum"]},
+  "prazos_continuidade": {"nome": "Prazos, riscos e continuidade", "funcoes": ["atendimento", "gestao", "producao"], "sinais": [], "cursos": ["koda", "taro", "muru", "tumi"]},
+  "criacao_copy": {"nome": "Ideia, copy e roteiro", "funcoes": ["copy", "criacao", "redator"], "sinais": ["copy", "texto", "legenda", "roteiro", "hook", "headline", "conceito", "naming", "artigo"], "cursos": ["nix", "zumi", "COPY"]},
+  "social": {"nome": "Social e conteúdo", "funcoes": ["social", "midias_sociais"], "sinais": ["social", "calend", "instagram", "reels", "vistoria", "conteúdo", "conteudo", "postagem", "publica"], "cursos": ["ESTRATEGIA_SOCIAL", "muru"]},
+  "arte_design": {"nome": "Arte e design", "funcoes": ["designer", "design", "arte", "direcao_de_arte"], "sinais": ["arte", "post", "story", "carrossel", "capa", "criativo", "layout", "key visual", "peça", "peca", "logo", "marca", "identidade", "folder", "banner"], "cursos": ["arte-social"]},
+  "campanhas_midia": {"nome": "Campanhas e mídia paga", "funcoes": ["trafego", "midia", "performance"], "sinais": ["campanha", "anúncio", "anuncio", "ads", "relatório", "relatorio", "lead", "tráfego", "trafego", "meta", "google"], "cursos": ["sumi", "iro", "oru", "ESTRATEGIA_CAMPANHA"]},
+  "sites_lp": {"nome": "Sites, landing pages e SEO", "funcoes": ["dev", "site", "web", "seo"], "sinais": ["site", " lp", "landing", "página", "pagina", "seo", "wordpress", "domínio", "dominio", "hotsite"], "cursos": ["nami", "kiro"]},
+  "orcamento_producao": {"nome": "Orçamento e produção", "funcoes": ["financeiro", "producao", "comercial"], "sinais": ["orçamento", "orcamento", "proposta", "contrato", "financeiro", "nota fiscal", "cobran"], "cursos": ["boku"]}
+ }
+}
