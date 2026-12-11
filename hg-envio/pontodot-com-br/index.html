@@ -87,9 +87,10 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .ban-v{position:relative;margin:14px 14px 14px 0;border-radius:22px;overflow:hidden;background:#1a1a1c;min-height:0}
 .ban-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ban-v::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 28%,transparent 62%,rgba(0,0,0,.5));pointer-events:none}
-.som{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:999px;background:rgba(255,255,255,.92);color:#111;font-weight:600;font-size:14.5px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s ease,transform .3s var(--ease)}
+.som{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .3s var(--ease),background .3s}
 .som:hover{transform:translateY(-2px)}
-.som svg{width:18px;height:18px}
+.pl{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.93);color:#111;display:none;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .3s var(--ease)}.pl svg{width:30px;height:30px;margin-left:4px}.pl:hover{transform:translate(-50%,-50%) scale(1.06)}.ban-v.pausado .pl{display:flex}
+.som svg{width:19px;height:19px}.som .w2{display:none}.som.lig .w2{display:block}.som.lig .mt{display:none}.som.lig{background:#fff}
 .som.off{opacity:0;pointer-events:none}
 .fx{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:background .2s}
 .fx:hover{background:rgba(0,0,0,.8)}
@@ -315,18 +316,14 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
   .hero{padding:68px 10px 30px}
   .ban{grid-template-columns:1fr;grid-template-rows:minmax(0,46%) auto;height:auto;min-height:0;border-radius:26px;width:100%}
   .ban.fecha{height:0}
-  .ban-v{order:-1;margin:10px 10px 0;aspect-ratio:4/5;min-height:0;max-height:62svh}
+  .ban-v{order:-1;margin:10px 10px 0;aspect-ratio:4/5;min-height:0;max-height:62svh;transition:aspect-ratio .5s var(--ease)}
+  .ban.ex .ban-v{aspect-ratio:9/16;max-height:none}.ban.ex .ban-v video{object-fit:contain;background:#000}
   .ban-t{padding:26px 22px 24px}
   .ban h1{font-size:clamp(34px,10vw,46px);margin-top:14px}
   .cont{margin-top:22px}.cont div{max-width:none}
   .ban .cta{margin-top:22px}.ban .btn{width:100%}
-  .nw{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-top:18px}
-  .nw .nums{flex:0 0 100%;margin:0;order:3}
-  .hum.a{position:relative;right:auto;bottom:auto;width:36%;order:2;transform:none;margin:0 5% -2px 0}
-  .hum.b{position:relative;left:auto;bottom:auto;transform:none;width:23%;order:1;margin:0 0 -2px 5%}
-  .hum.c{position:relative;right:auto;top:auto;width:30%;margin:-26px 0 -6px auto}
-  .hum.d{position:relative;right:auto;bottom:auto;width:56%;margin:0 4% -34px auto;grid-column:1}
-  .nums{margin-top:0;border-radius:26px;padding:4px 18px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
+  .hum{display:none}
+  .nums{margin-top:38px;border-radius:26px;padding:4px 18px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
   .nums li::before{display:none}.nums b{font-size:clamp(40px,11.4vw,80px)}.nums .fl:not(.s){padding:0 .015em;margin:0}
   .cards{grid-template-columns:1fr;margin-top:34px}
   .grp{grid-template-columns:1fr;gap:42px;margin-top:44px}
@@ -383,12 +380,13 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
       <h1>A primeira plataforma que recebe as <em>suas IAs.</em></h1>
       <p class="sub">Claude, ChatGPT, Gemini e as 16 IAs de Catum trabalhando juntas, no mesmo lugar que a sua equipe.</p>
       <div class="cont" id="cont" role="timer" aria-label="Contagem regressiva para o lançamento"><div><b id="cd">--</b><span>dias</span></div><div><b id="ch">--</b><span>horas</span></div><div><b id="cm">--</b><span>min</span></div><div><b id="cs">--</b><span>seg</span></div></div>
-      <div class="cta"><a class="btn vd" id="avise" href="#" target="_blank" rel="noopener">Quero ser avisado</a></div>
+      <div class="cta"><a class="btn vd" id="avise" href="https://pontodot.ai/invite/" target="_blank" rel="noopener">Quero acesso antecipado</a></div>
     </div>
     <div class="ban-v">
       <video id="vid" playsinline muted preload="metadata" poster="video/pd-gigi.jpg" aria-label="Vídeo de apresentação da Pontodot.ai"></video>
       <div class="dots" id="dots" aria-hidden="true"></div>
-      <button class="som" id="som" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="somt">Ouvir com som</span></button>
+      <button class="pl" id="pl" type="button" aria-label="Reproduzir o vídeo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
+      <button class="som" id="som" type="button" aria-label="Ativar o som" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w2" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mt" d="m16 9 5 6M21 9l-5 6"/></svg></button>
     </div>
     <button class="fx" id="fx" type="button" aria-label="Fechar banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
@@ -637,7 +635,7 @@ var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 
 /* links de WhatsApp */
-$('#avise').href=ZAP+encodeURIComponent('Oi! Quero ser avisado do lançamento da Pontodot.ai.');
+$('#avise').href='https://pontodot.ai/invite/';
 $('.tel').href=ZAP+encodeURIComponent('Oi! Vim pelo site da Pontodot.');
 $('#n-anos').textContent=Math.max(28,new Date().getFullYear()-1998);
 
@@ -649,11 +647,9 @@ function tic(){var d=Math.max(0,alvo-Date.now()),s=Math.floor(d/1000);
 tic();setInterval(tic,1000);
 
 /* ====== banner: vídeo, som, fechar ====== */
-var ban=$('#ban'),vid=$('#vid'),som=$('#som'),somt=$('#somt'),dots=$('#dots');
+var ban=$('#ban'),vid=$('#vid'),som=$('#som'),dots=$('#dots');
 var LG=(navigator.language||'pt').slice(0,2).toLowerCase();if(!VIDEOS[LG])LG='pt';
-var SOMTXT={pt:'Ouvir em português',en:'Listen in English',es:'Escuchar en español',fr:'Écouter en français'};
 var lista=VIDEOS[LG]||VIDEOS.pt,idx=0,som_on=false,fadeT=null,visivel=true,fechado=false;
-somt.textContent=SOMTXT[LG]||'Ouvir com som';
 lista.forEach(function(){dots.appendChild(el('i'))});if(lista.length<2)dots.style.display='none';
 function marca(){$$('i',dots).forEach(function(i,k){i.className=k===idx?'on':''})}
 function carrega(i){idx=i%lista.length;vid.src=lista[idx];vid.loop=lista.length===1;marca();var p=vid.play();if(p&&p.catch)p.catch(function(){})}
@@ -662,10 +658,16 @@ carrega(0);
 function fadeOut(cb){clearInterval(fadeT);var v=vid.volume,passos=14,i=0;
   if(vid.muted||rm){vid.muted=true;cb&&cb();return}
   fadeT=setInterval(function(){i++;vid.volume=Math.max(0,v*(1-i/passos));if(i>=passos){clearInterval(fadeT);vid.muted=true;vid.volume=1;cb&&cb()}},45)}
-function liga(){clearInterval(fadeT);som_on=true;vid.volume=1;vid.muted=false;vid.currentTime=0;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;som_on=false});som.classList.add('off')}
-som.addEventListener('click',liga);
-function para(){som_on=false;fadeOut(function(){vid.pause();som.classList.remove('off')})}
-function volta(){if(fechado)return;vid.muted=true;var p=vid.play();if(p&&p.catch)p.catch(function(){});som.classList.remove('off')}
+function liga(){clearInterval(fadeT);som_on=true;vid.volume=1;vid.muted=false;vid.currentTime=0;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;som_on=false;som.classList.remove('lig')});som.classList.add('lig');som.setAttribute('aria-pressed','true');expande(true)}
+function expande(on){if(!matchMedia('(max-width:900px)').matches)return;ban.classList.toggle('ex',on);if(on)setTimeout(function(){var r=$('.ban-v').getBoundingClientRect();if(r.top<56||r.bottom>innerHeight)scrollBy({top:r.top-64,behavior:rm?'auto':'smooth'})},120)}
+function desliga(){expande(false);som_on=false;clearInterval(fadeT);vid.muted=true;vid.volume=1;som.classList.remove('lig');som.setAttribute('aria-pressed','false')}
+function sync(){$('.ban-v').classList.toggle('pausado',vid.paused&&!fechado&&visivel)}
+['play','pause','playing','loadeddata','ended'].forEach(function(e){vid.addEventListener(e,sync)});setTimeout(sync,1200);
+$('#pl').addEventListener('click',function(){liga();sync()});
+som.addEventListener('click',function(){som_on?desliga():liga()});
+vid.addEventListener('click',function(){if(matchMedia('(max-width:900px)').matches&&!som_on)liga()});
+function para(){expande(false);som_on=false;fadeOut(function(){vid.pause();som.classList.remove('lig');som.setAttribute('aria-pressed','false')})}
+function volta(){if(fechado)return;vid.muted=true;var p=vid.play();if(p&&p.catch)p.catch(function(){});som.classList.remove('lig')}
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting&&e[0].intersectionRatio>.35;if(v===visivel)return;visivel=v;v?volta():para()},{threshold:[0,.35,.6]}).observe($('.ban-v'))}
 $('#fx').addEventListener('click',function(){fechado=true;ban.classList.add('fecha');fadeOut(function(){vid.pause()});try{sessionStorage.setItem('pd_ban','1')}catch(e){}});
 try{if(sessionStorage.getItem('pd_ban')){fechado=true;ban.classList.add('fecha');vid.pause()}}catch(e){}

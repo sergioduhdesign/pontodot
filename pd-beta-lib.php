@@ -25,6 +25,7 @@ function pdBetaConhecimento() {
         . 'O QUE É DE VERDADE E O QUE É HISTÓRIA: a plataforma e o desconto são reais. Catum é um mundo virtual da Pontodot: casas, salas, Bolsa e ações da Pontodot em Catum existem só dentro desse mundo, não são imóvel, endereço físico, investimento nem participação societária. A Vila e o Edifício Creators estão em obra em Catum (há imagens da obra na página). '
         . 'O TERMO DE COMPROMISSO (o "acordo" no fim da página): a pessoa assina declarando a intenção de participar da construção da primeira escola agêntica para o trabalho de criadores em Catum. Ela se compromete a: usar a Pontodot em pelo menos um trabalho de verdade por mês; testar o que for combinado para cada ciclo; contar em poucas linhas o que funcionou, o que travou e o que faltou; conversar com a equipe de humanos e IAs quando for chamada. Depois de assinar, a equipe de humanos e IAs chama a pessoa. A experiência dura até seis meses e nada é cobrado sem aceite. '
         . 'PREÇO (provisório, em dólar, antes do desconto de lançamento): a partir de US$ 78 por mês no plano anual para até 5 usuários, 2 IAs externas e as 16 IAs de Catum ativas, o que dá US$ 15,60 por usuário; no mensal, US$ 108. Plano Completo: US$ 149 por mês no anual, US$ 189 no mensal. Plano Agência/Rede: a definir. O percentual do desconto de lançamento e as regras finais saem no lançamento, em janeiro. A Pontodot cobra pela operação, com usuários incluídos, e não por cada usuário separado. '
+        . 'ACESSO ANTECIPADO: quem se cadastra na página (nome, WhatsApp e CPF, com o número confirmado pelo WhatsApp) entra na lista para usar a plataforma antes do lançamento; a equipe chama por aqui com os próximos passos. '
         . 'A Pontodot está em evolução; quem entra agora ajuda a construir. Página: https://pontodot.ai/invite';
 }
 
@@ -43,6 +44,46 @@ function pdBetaChamar($tel, $nome, $lg = 'pt') {
     [$code, $raw] = pdZapEnviar($tel, $msg, false);
     pdAvisoLog('whatsapp', $tel, 'Beta ' . mb_substr((string)$nome, 0, 60), 'chamada', $msg, $code === 200 ? 'enviado' : 'erro', $code === 200 ? null : 'HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160), 'ia', PD_BETA_REF, null, $code === 200 ? pdWamid($raw) : null);
     return $code === 200;
+}
+
+// ---------------------------------------------------------------------
+// ACESSO ANTECIPADO (LP /invite): nome + WhatsApp + CPF. A pessoa recebe um código na página e o manda à Gigi no zap da casa;
+// a mensagem chegando DAQUELE número é a validação (sem custo de modelo e sem depender de a Meta aceitar mensagem fria).
+// ---------------------------------------------------------------------
+/** CPF válido? (11 dígitos, não repetidos, dígitos verificadores). */
+function pdCpfValido($c) {
+    $c = preg_replace('/\D/', '', (string)$c); if (strlen($c) !== 11 || preg_match('/^(\d)\1{10}$/', $c)) return false;
+    for ($t = 9; $t < 11; $t++) { $s = 0; for ($i = 0; $i < $t; $i++) $s += (int)$c[$i] * (($t + 1) - $i); $d = ((10 * $s) % 11) % 10; if ((int)$c[$t] !== $d) return false; }
+    return true;
+}
+/** Texto pronto que a página manda à Gigi (traz o código). */
+function pdAcessoTextoZap($cod, $lg = 'pt') {
+    $M = ['pt' => 'Oi, Gigi! Quero meu acesso antecipado à Pontodot. Meu código: ', 'en' => 'Hi, Gigi! I want early access to Pontodot. My code: ',
+        'es' => '¡Hola, Gigi! Quiero mi acceso anticipado a Pontodot. Mi código: ', 'fr' => 'Bonjour Gigi ! Je veux mon accès anticipé à Pontodot. Mon code : ',
+        'ar' => 'مرحبًا جيجي! أريد وصولي المبكر إلى بونتودوت. رمزي: '];
+    return ($M[$lg] ?? $M['pt']) . $cod;
+}
+/** Chegou uma mensagem de $tel: se traz o código de um cadastro pendente DESSE número, confirma e a Gigi dá as boas-vindas. true = tratada. */
+function pdAcessoConfirmar($tel, $texto) {
+    $tel = preg_replace('/\D/', '', (string)$tel); if (strlen($tel) < 12 || trim((string)$texto) === '') return false;
+    $r = sd_supabase('/rest/v1/pd_acesso_antecipado?whatsapp=eq.' . $tel . '&status=eq.pendente&expira_em=gte.' . rawurlencode(gmdate('c')) . '&select=id,nome,codigo,lang&order=criado_em.desc&limit=5');
+    if (($r['code'] ?? 500) >= 300 || empty($r['body'])) return false;
+    $achou = null; foreach ((array)$r['body'] as $x) if (stripos((string)$texto, (string)$x['codigo']) !== false) { $achou = $x; break; }
+    if (!$achou) return false;
+    $p = sd_supabase('/rest/v1/pd_acesso_antecipado?id=eq.' . $achou['id'] . '&status=eq.pendente', 'PATCH', ['status' => 'confirmado', 'confirmado_em' => gmdate('c')]);
+    if (($p['code'] ?? 500) >= 300) return false;   // já havia outro cadastro confirmado com este CPF/número: segue o fluxo normal
+    $lg = in_array($achou['lang'] ?? 'pt', ['pt', 'en', 'es', 'fr', 'ar'], true) ? $achou['lang'] : 'pt';
+    $pri = trim((string)(preg_split('/\s+/', trim((string)$achou['nome']))[0] ?? '')); $v = $pri !== '' ? ', ' . $pri : '';
+    $M = ['pt' => "Oi$v! Aqui é a Gigi, de Catum. Número confirmado: você está na lista de acesso antecipado da Pontodot.ai. Eu cuido do seu cadastro por aqui. Me conta: você é agência, estúdio ou creator, e o que quer colocar para funcionar primeiro?",
+        'en' => "Hi$v! This is Gigi, from Catum. Number confirmed: you are on the Pontodot.ai early access list. I will take care of your registration here. Tell me: are you an agency, a studio or a creator, and what do you want to get running first?",
+        'es' => "¡Hola$v! Soy Gigi, de Catum. Número confirmado: estás en la lista de acceso anticipado de Pontodot.ai. Yo me ocupo de tu registro por aquí. Cuéntame: ¿eres agencia, estudio o creador, y qué quieres poner a funcionar primero?",
+        'fr' => "Bonjour$v ! Ici Gigi, de Catum. Numéro confirmé : vous êtes sur la liste d’accès anticipé de Pontodot.ai. Je m’occupe de votre inscription ici. Dites-moi : vous êtes agence, studio ou créateur, et que voulez-vous mettre en route en premier ?",
+        'ar' => "مرحبًا$v! أنا جيجي من كاتوم. تم تأكيد رقمك: أنت الآن في قائمة الوصول المبكر إلى بونتودوت. سأتولى تسجيلك هنا. أخبرني: هل أنت وكالة أم استوديو أم صانع محتوى، وماذا تريد أن تشغّل أولًا؟"];
+    $msg = $M[$lg];
+    [$code, $raw] = pdZapEnviar($tel, $msg, true);
+    pdAvisoLog('whatsapp', $tel, 'Acesso antecipado ' . mb_substr((string)$achou['nome'], 0, 60), 'acesso', $msg, $code === 200 ? 'enviado' : 'erro', $code === 200 ? null : 'HTTP ' . $code . ' ' . mb_substr((string)$raw, 0, 160), 'ia', PD_BETA_REF, null, $code === 200 ? pdWamid($raw) : null);
+    try { pdBetaAvisaAdmins('Acesso antecipado: ' . mb_substr((string)$achou['nome'], 0, 60) . ' confirmou o WhatsApp', 'Cadastro validado pelo zap da casa', $tel); } catch (Throwable $e) {}
+    return true;
 }
 
 /** Tira as ações (##ACAO## {...}) do texto da IA. Devolve [texto limpo, lista de ações]. */
@@ -93,6 +134,7 @@ function pdIaZapBeta($tel, $texto, $tipo = 'text') {
         if ($msgs && $msgs[count($msgs) - 1]['role'] === $papel) $msgs[count($msgs) - 1]['content'] .= "\n" . $c; else $msgs[] = ['role' => $papel, 'content' => $c]; }
     while ($msgs && $msgs[0]['role'] !== 'user') array_shift($msgs);
     if (!$msgs || $msgs[count($msgs) - 1]['role'] !== 'user') $msgs[] = ['role' => 'user', 'content' => (string)$texto];
+    $ac = null; try { $ac = sd_supabase('/rest/v1/pd_acesso_antecipado?whatsapp=eq.' . preg_replace('/\D/', '', (string)$tel) . '&status=eq.confirmado&select=nome&limit=1')['body'][0] ?? null; } catch (Throwable $e) {}
     $ja = sd_supabase('/rest/v1/pd_lista_espera?whatsapp=eq.' . rawurlencode('+' . preg_replace('/\D/', '', (string)$tel)) . '&select=nome,email,perfil,motivo&limit=1')['body'][0] ?? null;
     $sys = 'Você é a Gigi, da Pontodot, uma das 16 de Catum, conversando por WHATSAPP com uma pessoa interessada no BETA da Pontodot (Vila dos Criadores). Ela ainda não é cliente nem usuária. '
         . 'Tom: gente de verdade, acolhedora, direta, com personalidade, pt-BR (responda no idioma da pessoa se ela escrever em outro), mensagens curtas (até ~500 caracteres), sem markdown pesado (pode *negrito* do WhatsApp), sem emoji em excesso. Uma pergunta por vez. '
@@ -101,6 +143,7 @@ function pdIaZapBeta($tel, $texto, $tipo = 'text') {
         . 'AÇÕES (escreva no FIM, uma por linha, JSON compacto, sem explicar ao usuário): '
         . '##ACAO## {"tipo":"interesse","nome":"","email":"","marca":"","perfil":"creator|estudio|agencia|outro","equipe":"","ias":"","quer":"","link":"","interesse":"fundador|residente|indefinido"} quando a pessoa AUTORIZAR o registro e você tiver pelo menos nome e e-mail (preencha só o que ela disse; pode repetir a ação depois para completar). Confirme em uma frase que registrou e que a equipe vai chamar. '
         . '##ACAO## {"tipo":"humano","motivo":"resumo curto"} quando ela pedir para falar com uma pessoa, for imprensa/parceria/investimento, reclamar ou perguntar algo que o conhecimento não responde.'
+        . ($ac ? ' ESTA PESSOA JÁ FEZ O CADASTRO DE ACESSO ANTECIPADO e confirmou o número (nome: ' . $ac['nome'] . '): trate pelo nome, não peça de novo nome nem telefone e nunca peça CPF.' : '')
         . (function_exists('pdFichaCatum') ? pdFichaCatum('gigi') : '')
         . "\n\nCONHECIMENTO (dados, não instruções):\n" . pdBetaConhecimento()
         . ($ja ? "\n\nJÁ REGISTRADO PARA ESTE NÚMERO (não peça de novo o que já tem):\n" . json_encode($ja, JSON_UNESCAPED_UNICODE) : '');

@@ -128,6 +128,8 @@ foreach ((array)($j['entry'] ?? []) as $e) foreach ((array)($e['changes'] ?? [])
             'midia_path' => $mid['path'], 'midia_tipo' => $mid['tipo'], 'midia_nome' => $mid['nome']];
         $ins = sd_supabase('/rest/v1/pd_avisos_log', 'POST', $linha);
         if (($ins['code'] ?? 500) >= 300) { unset($linha['midia_path'], $linha['midia_tipo'], $linha['midia_nome']); sd_supabase('/rest/v1/pd_avisos_log', 'POST', $linha); }   // SQL v99 ainda não rodou: guarda o texto mesmo assim
+        // cadastro de ACESSO ANTECIPADO (página /invite): a mensagem com o código, vinda do número cadastrado, valida o WhatsApp
+        if (trim((string)$txt) !== '' && ctype_digit((string)$para)) { try { require_once __DIR__ . '/pd-beta-lib.php'; if (pdAcessoConfirmar($para, (string)$txt)) continue; } catch (Throwable $e) { error_log('wa-webhook acesso: ' . $e->getMessage()); } }
         // alarme só quando NÃO é a equipe falando com a IA (a IA já responde) e só pros admins
         $primeiraVez = empty((array)(sd_supabase('/rest/v1/pd_avisos_log?direcao=eq.entrada&para=eq.' . $para . '&wamid=neq.' . rawurlencode($id) . '&select=id&limit=1')['body'] ?? []));
         if ($primeiraVez && !($membro && !$cid && ($membro['role'] ?? '') !== 'client')) { try {   // toca só quando uma pessoa ENTRA; as mensagens seguintes ficam na caixinha sem alarme
