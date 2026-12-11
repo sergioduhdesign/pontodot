@@ -1,0 +1,44 @@
+name: PD — publicar por painel HTTPS (sem FTP)
+# Plano B quando o FTP do "Publicar no HostGator" falha com "552 Disk full".
+# Envia para a pasta sd.sergioduh.com só os arquivos pedidos (ou os alterados desde um commit) pelo painel cPanel (UAPI, HTTPS).
+on:
+  workflow_dispatch:
+    inputs:
+      desde: { description: "commit/ref de partida: envia o que mudou de lá até o HEAD (ex.: HEAD~3). Vazio = use 'arquivos'", required: false, default: "" }
+      arquivos: { description: "caminhos separados por espaço (ex.: mcp.php js/pd-comits.js)", required: false, default: "" }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Enviar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          DESDE: ${{ github.event.inputs.desde }}
+          ARQ: ${{ github.event.inputs.arquivos }}
+        run: |
+          set -e
+          if [ -n "$DESDE" ]; then LISTA=$(git diff --name-only --diff-filter=AM "$DESDE" HEAD); else LISTA=$(echo "$ARQ" | tr ' ' '\n'); fi
+          LISTA=$(echo "$LISTA" | grep -vE '^(\.github/|sql/|_pacotes/|backups/|\.git)' | sed '/^$/d' || true)
+          [ -n "$LISTA" ] || { echo "nada para enviar"; exit 1; }
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          HOME_DIR=$(curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          BASE="$HOME_DIR/sd.sergioduh.com"
+          n=0; falhas=0
+          while IFS= read -r f; do
+            [ -f "$f" ] || { echo "não existe: $f"; falhas=$((falhas+1)); continue; }
+            d=$(dirname "$f"); dir="$BASE"; [ "$d" != "." ] && dir="$BASE/$d"
+            ok=erro
+            for t in 1 2 3 4 5; do
+              R=$(curl -sS --max-time 300 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/upload_files" -F "dir=$dir" -F "overwrite=1" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
+              ok=$(echo "$R" | python3 .github/scripts/up_ok.py)
+              [ "$ok" = "ok" ] && break
+              sleep $((t * 5))
+            done
+            echo "$ok  $f"; n=$((n+1)); [ "$ok" = "ok" ] || falhas=$((falhas+1))
+          done <<< "$LISTA"
+          echo "== enviados: $n | falhas: $falhas"
+          [ "$falhas" = "0" ]
