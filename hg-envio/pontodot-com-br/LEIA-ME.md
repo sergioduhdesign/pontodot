@@ -12,3 +12,6 @@ Salvar em `img/` com estes nomes (webp): `hi-1-wide.webp`, `hi-1-mobile.webp` (f
 
 ## Publicar
 Copiar o conteúdo desta pasta para a raiz do domínio pontodot.com.br. Sem PHP, sem banco.
+
+## Logos (mural "marcas atendidas")
+69 logos: os da Autoria (sem Romero Britto) mais os recortados dos slides "Clientes e projetos atendidos" da apresentação institucional Pontodot 2022. Todos brancos sobre transparente; o CSS do mural (.mural img) os deixa brancos sobre o fundo escuro. Para tirar ou pôr uma marca, é só apagar ou acrescentar um <li> na lista `.mural` e o arquivo em img/logos/.
