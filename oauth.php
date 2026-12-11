@@ -73,6 +73,13 @@ if ($acao === 'consentir') {
     $ja = sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . urlencode($u['id']) . '&oauth_cliente=eq.' . $c['client_id'] . '&ativo=is.true&select=id&limit=1');
     if (($ja['code'] ?? 500) >= 300) sd_fail('Rode o SQL v200 no Supabase para ligar o login das IAs.', 500);
     $chId = $ja['body'][0]['id'] ?? null;
+    // Uma IA por pessoa: quem entra pelo login do ChatGPT (ou do Claude) e já tem a Dot (ou a Claude) conectada na PD usa ESSA conexão, não cria outra.
+    $pref = preg_match('/chatgpt|openai/i', (string)$c['nome']) ? 'Dot' : (preg_match('/claude|anthropic/i', (string)$c['nome']) ? 'Claude' : '');
+    if ($pref !== '') {
+        $nm = sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . urlencode($u['id']) . '&ativo=is.true&nome=ilike.' . urlencode($pref . '*') . '&select=id&order=criada_em.asc&limit=1');
+        $nid = (($nm['code'] ?? 500) < 300) ? ($nm['body'][0]['id'] ?? null) : null;
+        if ($nid) { $chId = $nid; sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $nid, 'PATCH', ['oauth_cliente' => $c['client_id']]); }
+    }
     if ($chId) sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chId, 'PATCH', ['nivel' => $nivel]);
     else { $r = sd_supabase('/rest/v1/pd_chaves_ia', 'POST', ['nome' => $nomeCh, 'user_id' => $u['id'], 'nivel' => $nivel, 'hash' => pdkHash(oaAleatorio('x', 40)), 'prefixo' => 'login', 'criada_por' => $u['id'], 'oauth_cliente' => $c['client_id']], ['Prefer: return=representation']);
         $chId = $r['body'][0]['id'] ?? null; if (!$chId) sd_fail('Não consegui criar o acesso.', 500); }
