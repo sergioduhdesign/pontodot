@@ -1,0 +1,26 @@
+name: HostGator — mapa pasta → banco WordPress (só nomes)
+# Lê só DB_NAME de cada wp-config.php das pastas da conta. Senhas e chaves nunca saem. Serve para achar o banco "órfão" de um site apagado.
+on: { workflow_dispatch: {} }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { U: "${{ secrets.CPANEL_USER }}", H: "${{ secrets.CPANEL_HOST }}", T: "${{ secrets.CPANEL_TOKEN }}" }
+        run: |
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          api() { curl -sS --max-time 60 -H "Authorization: cpanel $U:$T" "https://$H/execute/$1" "${@:2}"; }
+          HOME_DIR=$(api Variables/get_user_information | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          for d in $(api Fileman/list_files --data-urlencode "dir=$HOME_DIR" --data "show_hidden=0" | python3 -c "
+          import json,sys
+          for x in json.load(sys.stdin)['data']:
+              if x.get('type')=='dir' and x['file'] not in ('mail','etc','logs','ssl','tmp','perl5','.trash'): print(x['file'])"); do
+            for sub in "" "/wp" "/blog"; do
+              r=$(api Fileman/get_file_content --data-urlencode "dir=$HOME_DIR/$d$sub" --data-urlencode "file=wp-config.php" | python3 -c "
+          import json,re,sys
+          j=json.load(sys.stdin)
+          if j.get('status')!=1: sys.exit(1)
+          t=j['data']['content']; m=re.search(r\"define\(\s*['\\\"]DB_NAME['\\\"]\s*,\s*['\\\"]([^'\\\"]+)['\\\"]\",t); p=re.search(r\"table_prefix\s*=\s*['\\\"]([^'\\\"]+)\",t)
+          print(m.group(1) if m else '?', 'prefixo', p.group(1) if p else '?')" 2>/dev/null) && echo "MAPA $d$sub -> $r"
+            done
+          done
+          echo "FIM"
