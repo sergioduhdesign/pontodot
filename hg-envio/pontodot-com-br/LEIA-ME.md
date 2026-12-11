@@ -27,3 +27,8 @@ Números (5 linhas grandes), 3 cards de destaque (Performance, Site, Social com 
 - Seta `.dn` no pé de cada roll (rola com easing). Menu: "Clientes atendidos".
 
 - 11/12 20h: passarinho removido; 4 humanos `img/hum-a..d.webp` (cen, numeros, catalogo, combos); fundo do contato = `img/vila-wide|mobile.webp` (Vila de Catum, aerea); Gigi alinhada pelo topo; botao "Lancamento Pontodot.ai" no menu reabre o banner.
+
+## 11/12 noite: humanos conforme os boards
+- hum-a..d recortados pelo corpo (alpha>40), A e C já espelhados, D cortado na cintura com degradê embutido; medidas em % do contêiner (A 25,1% do painel, apoiado no topo; B à esquerda, 14,7%; C 16,4%; D 27,5%).
+- Roll de contato: fundo preto liso (vila-*.webp removidos). Gigi: fundo alinhado pelo topo (desktop 62% 0, mobile 49% 0).
+- Timeline: anos em 850/900, sem placar, texto ao lado no mobile. Logos mobile centralizados por célula. Títulos mobile maiores e mais pesados. Texto legal do rodapé menor (11px) e mais escuro.
