@@ -60,11 +60,11 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .snd.pl{display:none}
 .hero-txt{position:absolute;left:var(--gut);right:calc(var(--gut) + 190px);bottom:clamp(28px,5vh,56px);color:#fff;opacity:clamp(0,calc(1 - var(--f)*1.7),1);transform:translateY(calc(var(--f)*-70px));will-change:transform,opacity;pointer-events:none}
 .kicker{font:700 clamp(11px,1vw,14px)/1.2 var(--tx);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
-.hero-txt .loc{font:700 clamp(14px,1.5vw,22px)/1.2 var(--tx);letter-spacing:.1em;text-transform:uppercase;max-width:40ch;margin-bottom:clamp(8px,1.6vw,20px)}
+.hero-txt .loc{font:700 clamp(14px,1.5vw,22px)/1.2 var(--tx);letter-spacing:.1em;text-transform:uppercase;margin-bottom:clamp(8px,1.2vw,16px)}
 .hero-txt .loc i{font-style:normal;opacity:.7;padding:0 .2em}
 .hero-txt h1{text-transform:uppercase}
-.hero-txt h1.big-d{font:900 clamp(30px,5vw,92px)/.94 var(--hd);letter-spacing:-.005em;max-width:18ch;margin-bottom:clamp(10px,1.4vw,22px);text-wrap:balance}
-.hero-txt .sub{font:700 clamp(16px,1.7vw,28px)/1.25 var(--tx);max-width:30ch;text-wrap:balance}
+.hero-txt h1.big-d{font:900 clamp(30px,5vw,92px)/.94 var(--hd);letter-spacing:-.005em;max-width:18ch;margin-bottom:clamp(8px,1vw,16px);text-wrap:balance}
+.hero-txt .sub{font:700 clamp(16px,1.7vw,28px)/1.25 var(--tx);text-wrap:balance}
 .big-d{font:900 clamp(30px,5vw,92px)/.94 var(--hd);text-transform:uppercase;letter-spacing:-.005em}
 
 /* painel preto (preto mesmo) com os três rostos */
