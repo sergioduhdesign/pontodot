@@ -8,10 +8,14 @@ Página única, estática: `index.html` + `img/`. Mesma identidade do convite da
 - `ZAP_NUM`: zap da PD (5511976163494). Nunca o pessoal.
 
 ## Imagens da Dot (time HI Devs)
-Salvar em `img/` com estes nomes (webp): `hi-1-wide.webp`, `hi-1-mobile.webp` (fundo branco, posando; vai na seção HI Devs), `hi-3-wide.webp`, `hi-3-mobile.webp` (fundo preto; vai no fundo do contato). `hi-2` e `hi-4` ficam reservadas. Enquanto não existirem, aparece um mosaico das 16 IAs de Catum.
+Salvar em `img/` com estes nomes (webp): `hi-1-wide.webp`, `hi-1-mobile.webp` (fundo branco, posando; vai na seção HI Devs), `hi-3-wide.webp`, `hi-3-mobile.webp` (fundo preto; vai no fundo do contato). `hi-2` e `hi-4` ficam reservadas. Já estão no ar (entrega do Dot, "Retratos de equipe em estúdio"): branco na seção HI Devs, preto no fundo do contato.
 
 ## Publicar
 Copiar o conteúdo desta pasta para a raiz do domínio pontodot.com.br. Sem PHP, sem banco.
 
 ## Logos (mural "marcas atendidas")
 69 logos: os da Autoria (sem Romero Britto) mais os recortados dos slides "Clientes e projetos atendidos" da apresentação institucional Pontodot 2022. Todos brancos sobre transparente; o CSS do mural (.mural img) os deixa brancos sobre o fundo escuro. Para tirar ou pôr uma marca, é só apagar ou acrescentar um <li> na lista `.mural` e o arquivo em img/logos/.
+
+
+## Estrutura (dez/2026)
+Números (5 linhas grandes), 3 cards de destaque (Performance, Site, Social com IA), catálogo de 21 serviços em 6 grupos, 6 combos, história com "ver mais", linha do tempo, mural de 70 logos em grade (7/5/3 colunas; no celular o 70º some para fechar a última linha), HI Devs, Gigi com imagem `img/gigi-apresenta.webp` (espelhada), contato. Zap sempre o da PD (5511976163494).

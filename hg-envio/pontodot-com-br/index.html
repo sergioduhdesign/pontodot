@@ -94,13 +94,25 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .dots i{width:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;display:block}
 .dots i.on{background:#fff}
 /* 2. o essencial, com números */
+.cen .w{max-width:1380px}
+.cen .t{position:relative}
 .cen h2{font-size:clamp(34px,5.4vw,72px);max-width:19ch}
 .cen h2 span{color:var(--gray)}
-.cen .lead{max-width:48ch}
-.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;border-top:1px solid var(--line)}
-.nums div{padding:26px 22px 6px 0}
-.nums b{display:block;font-size:clamp(36px,3.7vw,54px);font-weight:600;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
-.nums span{display:block;margin-top:12px;font-size:14.5px;line-height:1.35;color:var(--gray);max-width:18ch}
+.deco{position:absolute;right:0;top:-8px;display:flex;pointer-events:none}
+.deco img{width:clamp(56px,7.4vw,108px);height:clamp(56px,7.4vw,108px);border-radius:50%;object-fit:cover;border:4px solid #fff;margin-left:-20px;box-shadow:0 12px 28px -12px rgba(0,0,0,.45);background:#eee}
+.deco img:nth-child(odd){transform:translateY(16px) rotate(-7deg)}.deco img:nth-child(even){transform:rotate(6deg)}
+.nums{list-style:none;margin:56px 0 0;padding:6px clamp(22px,3.4vw,56px);background:var(--dark);color:#f4f3f0;border-radius:32px;box-shadow:0 40px 90px -40px rgba(0,0,0,.6)}
+.nums li{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,4vw,60px);padding:clamp(8px,1.2vw,16px) 0;border-top:1px solid var(--dline)}
+.nums li:first-child{border-top:0}
+.nums b{font-size:clamp(56px,13.2vw,194px);font-weight:600;letter-spacing:-.065em;line-height:.88;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.nums b em{font-style:normal;color:var(--ok)}
+.nums span{font-size:clamp(15px,2.5vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:500;color:var(--dgray);text-align:right;max-width:19ch;text-wrap:balance}
+.nums span strong{color:#fff;font-weight:600}
+.bub{display:flex;align-items:center;gap:12px;margin-top:30px}
+.bub img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.bub p{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 16px;font-size:15px;line-height:1.3;color:var(--ink);max-width:30ch}
+.dk .bub img{box-shadow:0 0 0 3px #111113,0 0 0 4px var(--dline)}
+.dk .bub p{background:#1c1c1f;border-color:var(--dline);color:#f4f3f0}
 /* 3. serviços em destaque */
 .sv .t{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .sv h2{max-width:15ch}
@@ -116,76 +128,109 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .card p{margin-top:12px;font-size:15.5px;line-height:1.45;color:var(--gray)}
 .card .ft{margin-top:auto;padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .av{display:flex}.av img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-8px;background:#eee}.av img:first-child{margin-left:0}
-.av small{align-self:center;margin-left:10px;font-size:12.5px;color:var(--gray)}
 .lk{font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 .lk::after{content:"→";transition:transform .3s var(--ease)}.lk:hover::after{transform:translateX(4px)}
-.mais{margin-top:34px;font-size:clamp(16px,1.5vw,19px);color:var(--gray);max-width:62ch}
-.mais b{color:var(--ink);font-weight:600}
+/* catálogo */
+.cat .cabe{text-align:center;max-width:920px;margin:0 auto}
+.cat h2{font-size:clamp(30px,4.3vw,56px);margin:16px auto 0;max-width:21ch}
+.cat h2 b{font-weight:600;color:var(--ok)}
+.cat .lead{margin:20px auto 0;text-align:center;max-width:46ch}
+.grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px 48px;margin-top:68px}
+.g h3{display:flex;align-items:center;gap:12px;font-size:clamp(20px,1.8vw,25px);padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.g h3 img{width:42px;height:42px;border-radius:50%;object-fit:cover;margin-left:auto;flex:none}
+.g h3 small{font-size:12px;font-weight:500;color:var(--gray);letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.g ul{list-style:none;margin:0;padding:0}
+.g li{padding:14px 0;border-bottom:1px solid var(--line)}
+.g li b{display:block;font-weight:600;font-size:16.5px;letter-spacing:-.01em;line-height:1.25}
+.g li span{display:block;margin-top:4px;font-size:14.5px;line-height:1.42;color:var(--gray)}
+/* combos */
+.cb .t{max-width:700px}
+.cb h2{font-size:clamp(34px,5vw,64px)}
+.cbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px;margin-top:56px}
+.cbx{padding:26px 0 30px;border-top:1px solid var(--dline);display:flex;flex-direction:column}
+.cbx .tag{color:var(--dgray)}
+.cbx h3{font-size:clamp(25px,2.4vw,32px);margin-top:12px}
+.cbx p{margin-top:12px;font-size:15.5px;line-height:1.5;color:var(--dgray)}
+.cbx .ft{margin-top:auto;padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dk .av img{border-color:#111113}
+.dk .lk{color:#fff}
 /* 4. história */
-.hist{display:grid;grid-template-columns:.95fr 1.05fr;gap:64px;align-items:start}
+.hist{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}
 .hist h2{font-size:clamp(34px,5vw,64px)}
 .hist .lead{max-width:34ch}
 .cx{font-size:clamp(17px,1.5vw,19.5px);line-height:1.55;color:#3a3a37;display:grid;gap:16px}
 .cx b{color:var(--ink);font-weight:600}
-.mais-t{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--ease)}
-.mais-t>div{overflow:hidden;display:grid;gap:16px}
-.mais-t.on{grid-template-rows:1fr}
-.ver{margin-top:22px;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:500;font-size:15px;color:var(--ink);transition:background .25s,color .25s}
+.clip{position:relative;overflow:hidden;max-height:300px;transition:max-height .9s var(--ease);-webkit-mask-image:linear-gradient(#000 calc(100% - 110px),transparent);mask-image:linear-gradient(#000 calc(100% - 110px),transparent)}
+.clip.on{max-height:var(--full,2400px);-webkit-mask-image:none;mask-image:none}
+.ver{margin-top:20px;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:500;font-size:15px;color:var(--ink);transition:background .25s,color .25s}
 .ver:hover{background:var(--ink);color:#fff}
 .ver i{font-style:normal;transition:transform .4s var(--ease)}.ver[aria-expanded=true] i{transform:rotate(45deg)}
-.linha{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
-.linha span{font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--gray)}
-.linha span b{color:var(--ink);font-weight:600;margin-right:6px}
+.tl{list-style:none;margin:64px 0 0;padding:28px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;border-top:1px solid var(--line)}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;top:-33px;left:0;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.tl li:last-child::before{background:var(--ok);box-shadow:0 0 0 5px rgba(34,183,101,.2)}
+.tl b{display:block;font-size:clamp(28px,3.2vw,44px);letter-spacing:-.045em;line-height:1;font-weight:600}
+.tl span{display:block;margin-top:8px;font-size:14.5px;line-height:1.38;color:var(--gray);max-width:22ch}
 /* 5. logos */
+.lgs .top{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .lgs h2{max-width:17ch}
-.mural{list-style:none;margin:54px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:22px 38px;align-items:center;justify-content:flex-start}
-.mural li{width:128px;height:44px}
+.lgs .top .bub{margin:0}
+.mural{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:26px 22px;align-items:center}
+.mural li{height:44px}
 .mural img{width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1);opacity:.72;transition:opacity .3s}
+.mural li:nth-child(7n+1) img{object-position:left center}.mural li:nth-child(7n) img{object-position:right center}
 .mural img:hover{opacity:1}
-.lgs .nota{margin-top:34px;max-width:70ch}
+.lgs .nota{margin-top:38px;max-width:none;text-wrap:balance}
 /* 6. HI Devs */
-.hi .t{max-width:760px}
+.hi .t{max-width:900px}
 .hi h2{font-size:clamp(38px,6vw,84px)}
 .hi h2 small{display:block;font-size:.34em;letter-spacing:-.02em;font-weight:500;color:var(--gray);margin-top:16px;line-height:1.15}
-.hi .fig{margin-top:44px;border-radius:var(--r);overflow:hidden;background:#fff;position:relative;aspect-ratio:16/9;box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
+.hi .fig{margin:44px 0 0;border-radius:var(--r);overflow:hidden;background:#fff;position:relative;aspect-ratio:1822/1025;box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
 .hi .fig picture,.hi .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hi .ph{position:absolute;inset:0;display:grid;place-items:center;padding:30px;background:#fff}
-.hi .ph div{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;width:min(640px,100%)}
-.hi .ph img{position:static;border-radius:50%;aspect-ratio:1;object-fit:cover;background:#eee}
-.hi .fig.ok .ph{display:none}
-.hi .logos{display:flex;flex-wrap:wrap;gap:20px 34px;align-items:center;margin-top:32px}
-.hi .logos img{height:26px;width:auto;opacity:.8}.hi .logos img.cl{filter:brightness(0)}
+.hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;margin-top:44px}
+.hx>div{border-top:2px solid var(--ink);padding-top:20px}
+.hx h3{font-size:clamp(22px,2.1vw,28px)}
+.hx p{margin-top:12px;font-size:16px;line-height:1.5;color:#3a3a37}
 /* 7. a Gigi pergunta */
-.q .cab{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
-.q h2{font-size:clamp(32px,4.6vw,58px)}
-.q .cab>*{min-width:0}
-.fc{background:var(--soft);border:1px solid var(--line);border-radius:28px;padding:30px;min-height:420px;display:flex;flex-direction:column}
-.fc .gg{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
-.fc .gg img{width:46px;height:46px;border-radius:50%;object-fit:cover}
-.fc .gg b{display:block;font-size:16px;line-height:1.2}.fc .gg small{color:var(--gray);font-size:13px}
-.fc .gg .pg{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray)}
-.fc .bal{margin-top:24px;background:#fff;border-radius:18px 18px 18px 4px;padding:18px 20px;font-size:clamp(18px,1.8vw,22px);line-height:1.35;letter-spacing:-.015em;box-shadow:0 1px 2px rgba(0,0,0,.05);align-self:flex-start;max-width:34em}
-.fc .bal small{display:block;margin-top:8px;font-size:14px;color:var(--gray);letter-spacing:0}
-.ops{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.ops button{padding:13px 20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:500;font-size:16px;transition:background .25s,color .25s,transform .3s var(--ease)}
-.ops button:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
-.fc .voltar{margin-top:auto;padding-top:22px;font-size:14px;color:var(--gray);align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.q{color:#f4f3f0;background:#0c0c0d;overflow:hidden;isolation:isolate}
+.q .bg{position:absolute;inset:0;z-index:-1}
+.q .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
+.q .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,10,.95) 0%,rgba(9,9,10,.88) 38%,rgba(9,9,10,.2) 66%,rgba(9,9,10,0) 100%)}
+.q .eye{color:#a9a9a4}
+.q .cab{max-width:540px}
+.q h2{font-size:clamp(32px,4.4vw,56px)}
+.q .lead{color:#c9c9c4}
+.fc{margin-top:34px;display:flex;flex-direction:column}
+.fc .gg{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--dline)}
+.fc .gg img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.fc .gg b{display:block;font-size:16px;line-height:1.2}.fc .gg small{color:#a9a9a4;font-size:13px}
+.fc .gg .pg{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9a9a4}
+.fc .bal{margin-top:24px;font-size:clamp(21px,2.1vw,28px);line-height:1.2;letter-spacing:-.02em;font-weight:500;color:#fff;max-width:20em}
+.fc .bal small{display:block;margin-top:8px;font-size:14px;color:#a9a9a4;letter-spacing:0}
+.ops{display:flex;flex-direction:column;margin-top:18px}
+.ops button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:15px 2px;border-top:1px solid var(--dline);font-size:clamp(17px,1.5vw,20px);font-weight:500;color:#f4f3f0;transition:padding .35s var(--ease),color .2s}
+.ops button:last-child{border-bottom:1px solid var(--dline)}
+.ops button::after{content:"→";opacity:.45;transition:transform .3s var(--ease),opacity .2s}
+.ops button:hover{padding-left:12px;color:var(--ok)}.ops button:hover::after{opacity:1;transform:translateX(4px)}
+.fc .voltar{margin-top:20px;font-size:14px;color:#a9a9a4;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 .fc .voltar[hidden]{display:none}
-.res{margin-top:24px;background:#fff;border-radius:22px;padding:26px 26px 24px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.res h3{font-size:clamp(24px,2.6vw,32px);margin-top:10px}
-.res p{margin-top:12px;color:var(--gray);font-size:16px;line-height:1.5}
+.res{margin-top:24px}
+.res .tag{color:#a9a9a4}
+.res h3{font-size:clamp(26px,2.8vw,36px);margin-top:10px;color:#fff}
+.res p{margin-top:12px;color:#c9c9c4;font-size:16px;line-height:1.5}
 .res ul{margin:16px 0 0;padding:0;list-style:none}
 .res,.res *{overflow-wrap:anywhere}
-.res li{position:relative;padding:10px 0 10px 28px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}
-.res li::before{content:"";position:absolute;left:2px;top:15px;width:12px;height:6px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+.res li{position:relative;padding:11px 0 11px 28px;border-top:1px solid var(--dline);font-size:15.5px;line-height:1.4}
+.res li::before{content:"";position:absolute;left:2px;top:16px;width:12px;height:6px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
 .res .cta{margin-top:22px}
 .res .btn{height:52px}
-.papo{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--gray)}
-.papo button{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.papo{margin-top:22px;padding-top:18px;border-top:1px solid var(--dline);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:15px;color:#a9a9a4}
+.papo button{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px;text-align:left}
 /* 8. contato */
 .ct{overflow:hidden;isolation:isolate}
 .ct .bg{position:absolute;inset:0;z-index:-1;background:#0c0c0d}
 .ct .bg picture,.ct .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.ct .crew{display:flex;flex-wrap:wrap;margin-bottom:26px}.ct .crew img{width:clamp(34px,4vw,48px);height:clamp(34px,4vw,48px);border-radius:50%;object-fit:cover;border:3px solid #111113;margin-left:-10px;background:#222}.ct .crew img:first-child{margin-left:0}
 .ct h2{font-size:clamp(36px,5.6vw,76px);max-width:19ch}
 .ct .lead{max-width:40ch}
 .ct .lista{margin-top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:14px}
@@ -250,16 +295,35 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .ban h1{font-size:clamp(34px,10vw,46px);margin-top:14px}
   .cont{margin-top:22px}.cont div{max-width:none}
   .ban .cta{margin-top:22px}.ban .btn{width:100%}
-  .nums{grid-template-columns:repeat(2,1fr);margin-top:44px}.nums div{padding:20px 12px 4px 0;border-bottom:1px solid var(--line)}.nums div:last-child{grid-column:1/-1;border-bottom:0}
+  .deco{position:static;margin:0 0 34px 8px}.deco img{margin-left:-14px}
+  .nums{margin-top:38px;border-radius:26px}
   .cards{grid-template-columns:1fr;margin-top:34px}
+  .grp{grid-template-columns:1fr;gap:42px;margin-top:44px}
+  .cbs{grid-template-columns:1fr;margin-top:36px}
   .hist{grid-template-columns:1fr;gap:30px}
-  .mural{gap:14px 22px;margin-top:36px}.mural li{width:96px;height:38px}
-  .hi .fig{aspect-ratio:4/5;margin-top:32px}
-  .hi .ph div{grid-template-columns:repeat(4,1fr)}
-  .q .cab{grid-template-columns:minmax(0,1fr);gap:30px}
-  .fc{padding:20px;min-height:0;border-radius:24px}
+  .tl{grid-template-columns:1fr;gap:26px;border-top:0;border-left:1px solid var(--line);padding:0 0 0 24px;margin-top:44px}
+  .tl li::before{top:8px;left:-29px}
+  .hi .fig{aspect-ratio:1184/2100;margin-top:32px}
+  .hx{grid-template-columns:1fr;gap:28px;margin-top:34px}
+  .q .cab{max-width:none}
+  .q .bg{bottom:auto;height:82svh}
+  .q .bg::after{background:linear-gradient(180deg,rgba(9,9,10,.05) 0%,rgba(9,9,10,.35) 30%,rgba(9,9,10,.9) 66%,#0c0c0d 100%)}
+  .q .bg img{object-position:66% 0}
+  .q .w{padding-top:min(68vw,300px)}
+  .fc .gg .pg{font-size:11px}
   .ct .lista{grid-template-columns:1fr}
   .cta .btn{flex:1 1 100%}
+}
+@media(max-width:1100px){
+  .mural{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 18px}
+  .mural li:nth-child(7n+1) img,.mural li:nth-child(7n) img{object-position:center}
+  .mural li:nth-child(5n+1) img{object-position:left center}.mural li:nth-child(5n) img{object-position:right center}
+}
+@media(max-width:640px){
+  .mural{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px;margin-top:34px}.mural li{height:36px}
+  .mural li:nth-child(5n+1) img,.mural li:nth-child(5n) img{object-position:center}
+  .mural li:nth-child(3n+1) img{object-position:left center}.mural li:nth-child(3n) img{object-position:right center}
+  .mural li:last-child{display:none}
 }
 @media(max-width:520px){
   .gz{right:12px;bottom:12px}
@@ -301,15 +365,18 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 1. o essencial -->
 <section class="roll cen" aria-labelledby="h-cen">
   <div class="w">
-    <p class="eye rv">Pontodot · web com IA no core</p>
-    <h2 id="h-cen" class="rv" style="margin-top:22px">Todas as suas necessidades de web com IA no core. <span>No centro das suas ações. Sem precisar configurar, sem precisar conhecer. Fácil.</span></h2>
-    <div class="nums rv">
-      <div><b id="n-anos">28</b><span>anos fazendo internet</span></div>
-      <div><b>+1.500</b><span>projetos entregues desde 2011</span></div>
-      <div><b>21</b><span>serviços, todos com IA no core</span></div>
-      <div><b>16</b><span>IAs de Catum trabalhando</span></div>
-      <div><b>+150</b><span>funções na plataforma</span></div>
+    <div class="t">
+      <div class="deco" aria-hidden="true"><img src="img/ch/zumi.webp" alt="" width="108" height="108"><img src="img/ch/nami.webp" alt="" width="108" height="108"><img src="img/ch/tumi.webp" alt="" width="108" height="108"><img src="img/ch/boku.webp" alt="" width="108" height="108"></div>
+      <p class="eye rv">Pontodot · web com IA no core</p>
+      <h2 id="h-cen" class="rv" style="margin-top:22px">Todas as suas necessidades de web com IA no core. <span>No centro das suas ações. Sem precisar configurar, sem precisar conhecer. Fácil.</span></h2>
     </div>
+    <ul class="nums rv" aria-label="A Pontodot em números">
+      <li><b id="n-anos">28</b><span>anos de <strong>internet</strong>, desde 1998</span></li>
+      <li><b><em>+</em>1.500</b><span>projetos <strong>entregues</strong> desde 2011</span></li>
+      <li><b>2011</b><span>ano em que <strong>nasceu a Pontodot</strong></span></li>
+      <li><b>16</b><span>IAs de Catum <strong>trabalhando ao lado de pessoas</strong></span></li>
+      <li><b>21</b><span>serviços, <strong>todos com IA no core</strong></span></li>
+    </ul>
   </div>
 </section>
 
@@ -329,40 +396,78 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
         <div class="ft"><div class="av"><img src="img/ch/dot.webp" alt="Dot" width="34" height="34" loading="lazy"><img src="img/ch/claude.webp" alt="Claude" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="site">Quero isso</a></div></div>
       </article>
       <article class="card rv">
-        <div class="im"><img src="img/gigi-atende.webp" alt="Gigi no atendimento" width="1200" height="900" loading="lazy"></div>
-        <div class="tx"><span class="tag">IA de atendimento</span><h3>A Gigi atende no WhatsApp quando você não pode.</h3><p>Responde, qualifica o lead, agenda e chama uma pessoa na hora certa. Entra em operação depois de um setup com a sua base de conhecimento.</p>
-        <div class="ft"><div class="av"><img src="img/ch/gigi.webp" alt="Gigi" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="atend">Quero isso</a></div></div>
+        <div class="im"><img src="img/social-volei.webp" alt="Quatro criaturas de Catum jogando vôlei com um arroba inflável" width="1536" height="1024" loading="lazy"></div>
+        <div class="tx"><span class="tag">Social com IA</span><h3>Redes sociais que não ficam para amanhã.</h3><p>As IAs planejam, criam, agendam e publicam, respondem comentários e medem cada conta. Você aprova, elas entregam.</p>
+        <div class="ft"><div class="av"><img src="img/ch/nix.webp" alt="Nix" width="34" height="34" loading="lazy"><img src="img/ch/sago.webp" alt="Sago" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="social">Quero isso</a></div></div>
       </article>
     </div>
-    <p class="mais rv"><b>Mais de 20 serviços</b> e combinações que destravam a sua presença digital com IA, para você parar de sofrer.</p>
+  </div>
+</section>
+
+<!-- 2b. catálogo completo -->
+<section class="roll cat" id="catalogo" aria-labelledby="h-cat">
+  <div class="w">
+    <div class="cabe rv"><p class="eye">Todos os serviços</p><h2 id="h-cat">Mais de <b>20 serviços</b> e combinações que destravam a sua presença digital com IA, para você parar de sofrer.</h2><p class="lead">Todos têm IA no core. Todos começam por um setup, e a gente faz com você.</p></div>
+    <div class="grp">
+      <div class="g rv"><h3>Atendimento e vendas<small>01</small><img src="img/ch/gigi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>IA de atendimento no WhatsApp</b><span>Responde 24h, qualifica, agenda e passa para uma pessoa com o histórico.</span></li><li><b>IA de captação e CRM</b><span>Acha leads na web e no Google Maps, escreve a abordagem e move o funil.</span></li><li><b>Isca e captura com consentimento</b><span>Página de cadastro, comentário com palavra-chave que vira DM e públicos por região.</span></li><li><b>Radar de demanda imobiliária</b><span>Procura quem busca imóveis específicos e entrega o lead com prova e nota.</span></li></ul></div>
+      <div class="g rv"><h3>Performance e mídia<small>02</small><img src="img/ch/sumi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>Performance de campanha</b><span>Lê gasto, leads e custo por lead, propõe ajustes e sobe campanha na Meta com a sua aprovação.</span></li><li><b>Social com IA</b><span>Planeja, cria, agenda, publica, responde comentários e mede cada conta.</span></li><li><b>Relatório e Retrospectiva</b><span>BI semanal por cliente, em PDF, link e WhatsApp.</span></li></ul></div>
+      <div class="g rv"><h3>Criação<small>03</small><img src="img/ch/nami.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>Estúdio criativo</b><span>Feed, carrossel, stories e vídeo no kit da sua marca.</span></li><li><b>Copy e narrativa</b><span>Textos e planos com 18 mecanismos de abertura, aprendendo com as suas correções.</span></li><li><b>Cortes de vídeo</b><span>Vídeo longo vira cortes verticais com legenda palavra por palavra.</span></li><li><b>Locução</b><span>Voz natural em português.</span></li><li><b>Kit de marca vivo</b><span>Guarda cores, fontes, logos e regras e alimenta todas as IAs.</span></li></ul></div>
+      <div class="g rv"><h3>Presença<small>04</small><img src="img/ch/tumi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>Sites e SEO</b><span>Audita, propõe e aplica correções e publica no blog. WordPress, Wix e HostGator.</span></li><li><b>QR Code e códigos em massa</b><span>QR dinâmico com link trocável, logo no centro e lotes de ingressos e códigos de barras.</span></li></ul></div>
+      <div class="g rv"><h3>Operação<small>05</small><img src="img/ch/boku.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>Gestão de trabalho com IA</b><span>Tarefas, prazos, recorrência e estimativa de tempo.</span></li><li><b>Ambiente do cliente e aprovação</b><span>O cliente pede, acompanha, aprova e vê leads e campanhas.</span></li><li><b>Financeiro com IA</b><span>Contas, lançamentos, notas e custo de IA.</span></li><li><b>Conversas e avisos</b><span>Grupos com pessoas e IAs, WhatsApp oficial, push e e-mail.</span></li></ul></div>
+      <div class="g rv"><h3>IA e HI<small>06</small><img src="img/ch/oru.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>Conectar IAs externas</b><span>Claude, ChatGPT, Gemini e outras entram como pessoa da equipe, recebem tarefa e agem com permissão.</span></li><li><b>Escola agêntica</b><span>Forma a IA da sua empresa com trabalho real. O humano aprova cada lição.</span></li><li><b>Catum</b><span>Escritório virtual onde pessoas e IAs trabalham juntas.</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2c. combos -->
+<section class="roll cb dk" id="combos" aria-labelledby="h-cb">
+  <div class="w">
+    <div class="t rv"><p class="eye">Combos</p><h2 id="h-cb" style="margin-top:16px">Ou leve tudo junto, já combinado.</h2><p class="lead">Pacotes pensados para quem tem o mesmo problema. Você escolhe o seu e a gente monta o setup.</p></div>
+    <div class="cbs">
+      <article class="cbx rv"><span class="tag">Para imobiliárias, varejo e clínicas</span><h3>Atendimento 24h</h3><p>IA de atendimento, captação e CRM, isca e captura, conversas e avisos.</p><div class="ft"><div class="av"><img src="img/ch/gigi.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="atend">Quero esse</a></div></article>
+      <article class="cbx rv"><span class="tag">Para empresas e agências que investem em mídia</span><h3>Performance</h3><p>Performance de campanha, social, relatório, estúdio e copy.</p><div class="ft"><div class="av"><img src="img/ch/sumi.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/muru.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="camp">Quero esse</a></div></article>
+      <article class="cbx rv"><span class="tag">Para incorporadoras e imobiliárias</span><h3>Lançamento imobiliário</h3><p>Site e SEO, QR Code, isca, atendimento, CRM, performance e relatório. Do stand ao lead.</p><div class="ft"><div class="av"><img src="img/ch/nami.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/tumi.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/boku.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="site">Quero esse</a></div></article>
+      <article class="cbx rv"><span class="tag">Para agências e estúdios</span><h3>Agência</h3><p>Gestão, ambiente do cliente, aprovação, kit de marca, estúdio, copy, social, financeiro e IAs externas.</p><div class="ft"><div class="av"><img src="img/ch/oru.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/brum.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="ia">Quero esse</a></div></article>
+      <article class="cbx rv"><span class="tag">Para empresas em geral</span><h3>IA própria</h3><p>Conectar IAs externas, escola agêntica, kit de marca, gestão e conversas.</p><div class="ft"><div class="av"><img src="img/ch/kiro.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/koda.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="ia">Quero esse</a></div></article>
+      <article class="cbx rv"><span class="tag">Para quem quer tudo</span><h3>Plataforma Pontodot.ai</h3><p>Os 21 serviços, incluindo Catum, com as 16 IAs de Catum trabalhando juntas.</p><div class="ft"><div class="av"><img src="img/ch/zumi.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/nix.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/raku.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/sago.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="ia">Quero esse</a></div></article>
+    </div>
   </div>
 </section>
 
 <!-- 3. história -->
 <section class="roll hs" id="historia" aria-labelledby="h-hi">
-  <div class="w hist">
-    <div class="rv"><p class="eye">Quem está por trás</p><h2 id="h-hi" style="margin-top:18px">Gente com experiência desde que a internet não era internet.</h2><p class="lead">Sempre fomos studio web para agências. Agora fazemos isso com IA.</p></div>
-    <div class="rv">
-      <div class="cx">
-        <p>Somos empresa <b>membro fundadora da Abradi</b>. Os sócios fazem internet desde <b>1998</b>: passamos pelo bug do milênio, pelo Flash e pelo “vamos fazer um site rapidinho”. A <b>Pontodot nasceu em 2011</b>. Todos sobrevivemos.</p>
-        <p>Começamos cedo. Antes dos 18 anos já trabalhávamos para <b>todas as agências da cidade</b>.</p>
+  <div class="w">
+    <div class="hist">
+      <div class="rv"><p class="eye">Quem está por trás</p><h2 id="h-hi" style="margin-top:18px">Gente com experiência desde que a internet não era internet.</h2><p class="lead">Sempre fomos studio web para agências. Agora fazemos isso com IA.</p>
+        <div class="bub"><img src="img/ch/boku.webp" alt="" width="56" height="56" loading="lazy"><p>Sim, o Flash também.</p></div></div>
+      <div class="rv">
+        <div class="clip" id="mt"><div class="cx" id="mti">
+          <p>Somos empresa <b>membro fundadora da Abradi</b>. Os sócios fazem internet desde <b>1998</b>: passamos pelo bug do milênio, pelo Flash e pelo “vamos fazer um site rapidinho”. A <b>Pontodot nasceu em 2011</b>. Todos sobrevivemos.</p>
+          <p>Começamos cedo. Antes dos 18 anos já trabalhávamos para <b>todas as agências da cidade</b>.</p>
+          <p>Desde 2011 foram <b>mais de 1.500 projetos</b>, de gente como Estadão, MTV, Enactus e Agrana, em cinco países: Brasil, Estados Unidos, França, Bélgica e Austrália. Um deles foi um <b>projeto gigante para o governo da Austrália</b>.</p>
+          <p>Em 2017, nos juntamos ao estúdio OWN e criamos a <b>Nova Horda</b>, voltada ao varejo: Carrefour, Supermercados Boa, Coopercica, Casa do Confeiteiro, Bolo da Madre. Ela seguiu até 2020 e depois foi absorvida pela Pontodot.</p>
+          <p>Uns seis meses antes da pandemia, decidimos construir produto próprio. Vieram o <b>MKTPLACE.DIGITAL</b>, para a Datastore, a <b>Folheteria Digital</b>, o <b>Stand Digital</b>, para lançamentos imobiliários, e o <b>Cursar Digital</b>. Um a um, todos foram absorvidos pela plataforma.</p>
+          <p>Hoje a Pontodot é tudo isso junto, com IA no centro: a <b>Pontodot.ai</b>, onde as 16 IAs de Catum, as suas IAs externas e as pessoas trabalham no mesmo lugar. A IA executa. O humano decide e aprova.</p>
+          <p>E, no fundo, continuamos sendo o que sempre fomos: um studio web para agências, só que agora com muito mais mãos.</p>
+        </div></div>
+        <button class="ver" id="ver" type="button" aria-expanded="false" aria-controls="mt"><span>Ver mais</span><i>+</i></button>
       </div>
-      <div class="mais-t" id="mt"><div class="cx" style="padding-top:16px">
-        <p>De lá, a conta foi crescendo: de site de agência a um <b>projeto gigante para o governo da Austrália</b>.</p>
-        <p>No caminho, criamos soluções que interpretam cenários, como a <b>folheteria digital</b>, e que se adaptam ao mercado. Uma pesquisa de demanda para o mercado imobiliário, por exemplo, virou a Datastore.</p>
-        <p>Cada empresa que a gente criou foi sendo absorvida pelo que veio depois. O que sobrou é a <b>Pontodot</b>, que agora abre a <b>Pontodot.ai</b>, a plataforma onde IAs e pessoas trabalham juntas.</p>
-      </div></div>
-      <button class="ver" id="ver" type="button" aria-expanded="false" aria-controls="mt"><span>Ver mais</span><i>+</i></button>
-      <div class="linha"><span><b>1998</b>primeiros sites</span><span><b>2011</b>nasce a Pontodot</span><span><b>antes dos 18</b>agências da cidade</span><span><b>Austrália</b>projeto de governo</span><span><b>2026</b>Pontodot.ai</span></div>
     </div>
+    <ol class="tl rv" aria-label="Linha do tempo">
+      <li><b>1998</b><span>primeiros sites no ar</span></li>
+      <li><b>2011</b><span>nasce a Pontodot</span></li>
+      <li><b>2017</b><span>nasce a Nova Horda, para o varejo</span></li>
+      <li><b>2019</b><span>começam os produtos próprios</span></li>
+      <li><b>2026</b><span>Pontodot.ai, com IA no centro</span></li>
+    </ol>
   </div>
 </section>
 
 <!-- 4. logos -->
 <section class="roll dk lgs" id="clientes" aria-labelledby="h-lg">
   <div class="w">
-    <p class="eye rv">Quem já passou por aqui</p>
-    <h2 id="h-lg" class="rv" style="margin-top:18px">Marcas e empresas que a gente já atendeu em tecnologia.</h2>
+    <div class="top rv"><div><p class="eye">Quem já passou por aqui</p><h2 id="h-lg" style="margin-top:18px">Marcas e empresas que a gente já atendeu em tecnologia.</h2></div>
+      <div class="bub"><img src="img/ch/oru.webp" alt="" width="56" height="56" loading="lazy"><p>E isso é só o que coube na tela.</p></div></div>
     <ul class="mural rv" aria-label="Marcas atendidas">
       <li><img src="img/logos/logo-estadao.png" alt="Estadão" loading="lazy"></li>
       <li><img src="img/logos/logo-mtv-brasil.png" alt="MTV Brasil" loading="lazy"></li>
@@ -434,6 +539,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
       <li><img src="img/logos/logo-marcus-araujo.svg" alt="Marcus Araújo" loading="lazy"></li>
       <li><img src="img/logos/logo-black-eyed-peas.png" alt="Black Eyed Peas" loading="lazy"></li>
       <li><img src="img/logos/logo-green-day.png" alt="Green Day" loading="lazy"></li>
+    
     </ul>
     <p class="nota rv">Os logotipos pertencem aos seus respectivos titulares e aparecem como referência de trabalhos realizados, sem indicar patrocínio ou endosso.</p>
   </div>
@@ -443,19 +549,23 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll hi soft" aria-labelledby="h-hd">
   <div class="w">
     <div class="t rv"><p class="eye">O time</p><h2 id="h-hd" style="margin-top:18px">HI Devs<small>Desenvolvedores de inteligência humana 100% brazuca.</small></h2></div>
-    <figure class="fig rv" id="hifig" style="margin-left:0;margin-right:0">
-      <div class="ph" aria-hidden="true"><div id="mosa"></div></div>
+    <figure class="fig rv" style="margin-left:0;margin-right:0">
       <picture>
         <source media="(max-width:900px)" srcset="img/hi-1-mobile.webp">
-        <img src="img/hi-1-wide.webp" alt="O time da Pontodot: as 16 IAs de Catum, Dot, Claude, Muse e outras IAs, de camiseta e bandana" loading="lazy" id="hiimg">
+        <img src="img/hi-1-wide.webp" alt="HI BR: quatro pessoas e as 16 IAs de Catum em volta das letras HI BR" width="1822" height="1025" loading="lazy">
       </picture>
     </figure>
-    <div class="logos rv"><img src="img/logo-pontodot.svg" alt="Pontodot"><img src="img/catum-preto.svg" alt="Catum"><img class="cl" src="img/logos/logo-stratesign.svg" alt="Stratesign"><img class="cl" src="img/logos/logo-datastore.svg" alt="Datastore"><img class="cl" src="img/logos/logo-faro.svg" alt="FARO"></div>
+    <div class="hx rv">
+      <div><h3>HI é a outra metade.</h3><p>HI é inteligência humana, e vai junto com a IA. A IA executa e a pessoa decide: cada entrega passa por alguém que responde por ela.</p></div>
+      <div><h3>100% brazuca.</h3><p>Pensamos, escrevemos e construímos em português, para o jeito brasileiro de trabalhar: WhatsApp aberto, prazo curto e cliente que quer ver antes de aprovar.</p></div>
+      <div><h3>Gente com nome e sobrenome.</h3><p>A Pontodot é feita por pessoas, com mais de duas décadas de internet nas costas, e por 16 IAs que trabalham ao lado delas. Você fala com quem faz.</p></div>
+    </div>
   </div>
 </section>
 
 <!-- 6. a Gigi pergunta -->
-<section class="roll q" id="gigi" aria-labelledby="h-q">
+<section class="roll q dk" id="gigi" aria-labelledby="h-q">
+  <div class="bg" aria-hidden="true"><img src="img/gigi-apresenta.webp" alt="" width="1448" height="1086" loading="lazy"></div>
   <div class="w">
     <div class="cab">
       <div class="rv"><p class="eye">Quatro perguntas</p><h2 id="h-q" style="margin-top:18px">Me conta o seu caso. Eu te mostro por onde começar.</h2><p class="lead">Sem formulário, sem cadastro. Você responde, e eu devolvo o caminho mais curto.</p></div>
@@ -468,6 +578,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll dk ct" id="contato" aria-labelledby="h-ct">
   <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" alt="" onerror="this.remove()"></picture></div>
   <div class="w">
+    <div class="crew rv" aria-hidden="true"><img src="img/ch/zumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nami.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/tumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/muru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/gigi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/kiro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/koda.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/boku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/brum.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/iro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nix.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/oru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/raku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sago.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/taro.webp" alt="" width="48" height="48" loading="lazy"></div>
     <p class="eye rv">Contato</p>
     <h2 id="h-ct" class="rv" style="margin-top:18px">Vamos tirar a sua presença digital do sofrimento?</h2>
     <p class="lead rv">Escreva, ligue pelo WhatsApp ou fale com a Gigi aqui mesmo.</p>
@@ -531,19 +642,15 @@ try{if(sessionStorage.getItem('pd_ban')){fechado=true;ban.classList.add('fecha')
 /* ====== reveal por roll ====== */
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});$$('.rv').forEach(function(n,i){n.style.transitionDelay=(i%4)*80+'ms';io.observe(n)})}else{$$('.rv').forEach(function(n){n.classList.add('in')})}
 
-/* ====== história: ver mais ====== */
-$('#ver').addEventListener('click',function(){var on=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',on);$('#mt').classList.toggle('on',on);this.firstChild.textContent=on?'Ver menos':'Ver mais'});
-
-/* ====== HI Devs: mosaico enquanto a imagem não chega ====== */
-(function(){var m=$('#mosa');['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum','iro','nix','oru','raku','sago','taro'].forEach(function(n){var i=el('img');i.src='img/ch/'+n+'.webp';i.alt='';i.loading='lazy';m.appendChild(i)});
-  var im=$('#hiimg');function ok(){$('#hifig').classList.add('ok')}
-  im.addEventListener('load',function(){if(im.naturalWidth>0)ok()});im.addEventListener('error',function(){im.style.display='none'});if(im.complete&&im.naturalWidth>0)ok()})();
+/* ====== história: corta no meio, ver mais ====== */
+(function(){var c=$('#mt'),b=$('#ver');function med(){c.style.setProperty('--full',($('#mti').scrollHeight+8)+'px')}med();addEventListener('resize',med);addEventListener('load',med);
+ b.addEventListener('click',function(){med();var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);c.classList.toggle('on',on);b.firstChild.textContent=on?'Ver menos':'Ver mais'})})();
 
 /* ====== Gigi pergunta: 4 perguntas ====== */
 var fc=$('#fc'),R=[],step=0,pre=null;
 var QS=[
- {t:'Oi, eu sou a Gigi, a IA de atendimento da Pontodot. Quem está falando comigo?',o:[['agencia','Uma agência'],['imob','Incorporadora ou imobiliária'],['empresa','Uma empresa'],['solo','Profissional autônomo']]},
- {t:'O que mais está te travando hoje?',o:[['site','Meu site não vende nem é achado'],['camp','Minhas campanhas não dão resultado'],['atend','Demoro para responder e perco lead'],['marca','Minha marca não conta quem eu sou'],['ia','Quero IA trabalhando por mim']]},
+ {t:'Oi, eu sou a Gigi, a IA de atendimento da Pontodot. Quem está falando comigo?',o:[['agencia','Uma agência'],['empresa','Uma empresa'],['solo','Profissional autônomo']]},
+ {t:'O que mais está te travando hoje?',o:[['site','Meu site não vende nem é achado'],['camp','Minhas campanhas não dão resultado'],['social','Meu conteúdo nas redes é irregular'],['atend','Demoro para responder e perco lead'],['marca','Minha marca não conta quem eu sou'],['ia','Quero IA trabalhando por mim']]},
  {t:'Quantas pessoas trabalham com você?',o:[['1','Só eu'],['2-5','2 a 5'],['6-20','6 a 20'],['20+','Mais de 20']]},
  {t:'E quando você quer começar?',o:[['ja','Agora'],['mes','Neste mês'],['3m','Em até 3 meses'],['pesq','Só estou pesquisando']]}
 ];
@@ -551,20 +658,20 @@ var SOL={
  site:{n:'Site de verdade com IA',d:'Um site rápido, achado nas buscas e ligado ao seu atendimento, feito por quem faz site desde 1998.',l:['Briefing e estrutura guiados por IA','SEO, QR code e mensuração desde o dia 1','Integração com atendimento e campanhas']},
  camp:{n:'Performance de campanha',d:'IAs acompanham anúncios, leads e custo por resultado todos os dias e dizem o que cortar e o que escalar.',l:['Painel de resultado em linguagem simples','Ajustes diários sugeridos pela IA','Pontos de contato rastreados, do anúncio ao lead']},
  atend:{n:'IA de atendimento 24h',d:'A Gigi responde no WhatsApp, qualifica o lead, agenda e passa para uma pessoa na hora certa.',l:['Setup com a sua base de conhecimento','Qualificação e agendamento automáticos','Entrega do lead pronto para o seu time']},
+ social:{n:'Social com IA',d:'As IAs planejam, criam, agendam e publicam o seu conteúdo, respondem comentários e medem cada conta.',l:['Planejamento e criação no kit da sua marca','Agendamento e publicação automáticos','Resposta a comentários e relatório por conta']},
  marca:{n:'Branding com IA',d:'Identidade, narrativa e sistema visual construídos junto com as IAs de Catum e com a nossa equipe de humanos.',l:['Diagnóstico de posicionamento','Identidade e narrativa de marca','Aplicações prontas: site, redes e apresentações']},
  ia:{n:'IA própria na Pontodot.ai',d:'A sua equipe, as 16 IAs de Catum e as suas IAs externas trabalhando no mesmo lugar, quando a plataforma abrir.',l:['Entrada prioritária no lançamento','Setup guiado das suas IAs externas','Funções prontas para o seu dia a dia']}
 };
-var L1={agencia:'uma agência',imob:'uma incorporadora ou imobiliária',empresa:'uma empresa',solo:'um profissional autônomo'};
+var L1={agencia:'uma agência',empresa:'uma empresa',solo:'um profissional autônomo'};
 var L4={ja:'agora',mes:'neste mês','3m':'em até 3 meses',pesq:'sem pressa'};
 function cab(){var g=el('div','gg');g.innerHTML='<img src="img/ch/gigi.webp" alt="" width="46" height="46"><div><b>Gigi</b><small>IA de atendimento · Pontodot</small></div>';var pg=el('span','pg',step<4?(step+1)+' de 4':'pronto');g.appendChild(pg);return g}
 function ver(){fc.innerHTML='';fc.appendChild(cab());
   if(step<4){var q=QS[step];var b=el('div','bal',q.t);fc.appendChild(b);var o=el('div','ops');q.o.forEach(function(x){var bt=el('button',null,x[1]);bt.type='button';bt.addEventListener('click',function(){R[step]=x[0];step++;if(step===1&&pre){R[1]=pre;step=2}ver()});o.appendChild(bt)});fc.appendChild(o);
     var v=el('button','voltar','Voltar');v.type='button';v.hidden=step===0;v.addEventListener('click',function(){step--;if(step===1&&pre){pre=null}ver()});fc.appendChild(v);
     var pp=el('div','papo');pp.appendChild(el('span',null,'Se preferir conversar comigo em vez de ficar apertando botões, é só vir.'));var bb=el('button',null,'Falar com a Gigi');bb.type='button';bb.addEventListener('click',function(){abre()});pp.appendChild(bb);fc.appendChild(pp)}
-  else{var s=SOL[R[1]],imob=R[0]==='imob';
+  else{var s=SOL[R[1]];
     var r=el('div','res');r.innerHTML='<span class="tag">O caminho mais curto para '+L1[R[0]]+'</span><h3></h3><p></p><ul></ul>';
     $('h3',r).textContent=s.n;$('p',r).textContent=s.d;s.l.forEach(function(x){$('ul',r).appendChild(el('li',null,x))});
-    if(imob){$('ul',r).appendChild(el('li',null,'Para lançamentos: site, campanha e atendimento juntos, no combo Lançamento imobiliário'))}
     var pt=R[3]==='ja'?'Tudo começa por um setup rápido, e dá para iniciar agora.':R[3]==='pesq'?'Sem pressa: eu te mando um resumo para você ler com calma.':'Tudo começa por um setup, que a gente combina no seu ritmo.';
     r.appendChild(el('p',null,pt));
     var c=el('div','cta'),a=el('a','btn vd','Continuar com a Gigi no WhatsApp');a.target='_blank';a.rel='noopener';
@@ -585,6 +692,7 @@ var Q={servicos:'Quais serviços vocês têm?',atend:'Como funciona a IA de aten
 var KB=[
  {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey)\b/,r:['Oi! Eu sou a Gigi, IA de atendimento da Pontodot. Me conta: o que você mais quer destravar na sua presença digital?',['servicos','atend','camp','site']]},
  {k:/(preco|quanto|valor|custa|orcamento|investimento)/,r:['Cada serviço começa por um setup, e o valor depende do que entra nele. Me conta o seu caso que eu já encaminho para a equipe montar a proposta.',['servicos','hum'],0]},
+ {k:/(social|instagram|redes|post|conteudo)/,r:['Na Social com IA, as IAs planejam, criam, agendam e publicam o seu conteúdo, respondem comentários e medem cada conta. Você aprova, elas entregam.',['camp','site','hum']]},
  {k:/(atendimento|whats|lead|responder)/,r:['A IA de atendimento responde no WhatsApp, qualifica o lead, agenda e chama uma pessoa na hora certa. Entra em operação depois de um setup com a base de conhecimento da sua empresa.',['camp','site','hum']]},
  {k:/(campanha|performance|anuncio|trafego|midia|resultado)/,r:['Na performance de campanha, a Muse e as IAs de Catum acompanham anúncios, leads e custo por resultado todo dia e dizem o que cortar e o que escalar. Quer ver como começa?',['atend','site','hum']]},
  {k:/(site|pagina|landing|seo|loja|qr)/,r:['Fazemos site desde 1998. Hoje, com IA em cada etapa, do briefing ao ar, com SEO, QR code e ligação ao seu atendimento. Quer conversar sobre o seu?',['camp','atend','hum']]},
@@ -628,7 +736,7 @@ function pulsa(){nudge(NG[Math.min(ni++,NG.length-1)])}
 setTimeout(pulsa,6000);setTimeout(pulsa,32000);
 
 /* padrão de texto da PD: nunca uma palavra sozinha na última linha */
-function semViuva(){$$('h1,h2,h3,p,li,.mais,.nums span,.card p,.lead,.cx p').forEach(function(e){
+function semViuva(){$$('h1,h2,h3,p,li,.nums span,.card p,.lead,.cx p,.g li span,.g li b,.cbx p,.hx p,.tl span,.bub p,.nota').forEach(function(e){
   var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),n,u=null;while(n=w.nextNode())if(n.nodeValue.trim())u=n;
   if(!u||u.parentElement.closest('button,a.btn,.gz'))return;var s=u.nodeValue.replace(/\s+$/,''),i=s.lastIndexOf(' ');
   if(i>0&&e.textContent.trim().split(/\s+/).length>3&&s.length-i<=16)u.nodeValue=s.slice(0,i)+'\u00A0'+s.slice(i+1)})}
