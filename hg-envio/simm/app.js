@@ -48,28 +48,21 @@ addEventListener('scroll', kick, {passive:true});
 addEventListener('resize', kick);
 target(); cur.a = tgt.a; cur.f = tgt.f; draw();
 
-/* ---------- filme oficial: um player por vez (nunca o mesmo filme carregando duas vezes) ---------- */
-var FILME = S.filme || null, filmeEl = $('#film');
-function vimeoSrc(opt){ return 'https://player.vimeo.com/video/' + FILME.vimeo + '?h=' + FILME.hash + '&dnt=1&title=0&byline=0&portrait=0&' + opt; }
-function vimeoFrame(opt, titulo){
-  var f = document.createElement('iframe');
-  f.src = vimeoSrc(opt); f.title = titulo || (FILME.titulo || 'Filme SIMM Brasil');
-  f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture'); f.setAttribute('allowfullscreen', '');
-  return f;
-}
-function vimeoLimpa(){ $$('iframe[src*="player.vimeo.com"]').forEach(function(f){ f.parentNode.removeChild(f); }); }
+/* ---------- filme oficial: um só arquivo, um player por vez (nunca carrega duas vezes) ---------- */
+var FILME = S.filme || null, hv = $('#hv');
+function filmeTag(extra){ return '<video src="' + FILME.mp4 + '" controls autoplay playsinline preload="auto" title="' + (FILME.titulo || '') + '"' + (extra || '') + '></video>'; }
 function pausaTrilha(){ var b = $('#bgm'); if (b && !b.paused) b.pause(); }
-function playerAberto(){ return !!$('#edVid iframe, #fin iframe'); }
-var heroOk = !!FILME && !RM && innerWidth > 860 && !(navigator.connection && navigator.connection.saveData);
+function playerAberto(){ return !!$('#edVid video, #fin video'); }
+var heroOk = !!FILME && !!hv && !RM && innerWidth > 860 && !(navigator.connection && navigator.connection.saveData);
 function heroMonta(){
-  if (!heroOk || !filmeEl || playerAberto() || $('iframe', filmeEl)) return;
-  var f = vimeoFrame('background=1&autoplay=1&loop=1&muted=1', 'Filme de fundo, SIMM Brasil'); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-  f.addEventListener('load', function(){ f.classList.add('on'); });
-  filmeEl.appendChild(f);
+  if (!heroOk || playerAberto()) return;
+  if (!hv.getAttribute('src')) { hv.src = FILME.mp4; hv.muted = true; }
+  hv.play().catch(function(){});
 }
-function heroDesmonta(){ if (filmeEl) $$('iframe', filmeEl).forEach(function(f){ f.parentNode.removeChild(f); }); }
+function heroDesmonta(){ if (!hv) return; hv.pause(); }
+function heroLibera(){ if (!hv || !hv.getAttribute('src')) return; hv.pause(); hv.removeAttribute('src'); hv.load(); }
 
-/* filme na abertura: no computador entra como fundo depois que a página carrega; no celular fica o poster e o filme só carrega ao tocar em "Assistir ao filme" */
+/* filme na abertura: no computador toca de fundo, mudo, depois que a página carrega; no celular fica o poster e o filme só carrega ao tocar em "Assistir ao filme" */
 (function(){
   var open = $('#abertura'), snd = $('#snd'), fPlay = $('#fPlay'), fbox = $('#fbox'), fin = $('#fin'), fbx = $('#fbx'), lastF = null;
   var bgm = $('#bgm'), sv = navigator.connection && navigator.connection.saveData, wantOff = false, inView = true;
@@ -89,10 +82,10 @@ function heroDesmonta(){ if (filmeEl) $$('iframe', filmeEl).forEach(function(f){
   document.addEventListener('visibilitychange', function(){ if (document.hidden) { heroDesmonta(); if (bgm) bgm.pause(); } else if (inView && !RM && !sv) { heroMonta(); startAudio(); } });
   /* celular: tela cheia sob demanda */
   function abreFilme(){
-    if (!FILME) return; lastF = document.activeElement; vimeoLimpa(); pausaTrilha();
-    fin.appendChild(vimeoFrame('autoplay=1')); fbox.hidden = false; document.body.style.overflow = 'hidden'; fbx.focus(); track('play_filme', {ano: 2026, onde: 'abertura'});
+    if (!FILME) return; lastF = document.activeElement; heroLibera(); pausaTrilha();
+    fin.innerHTML = filmeTag(); fbox.hidden = false; document.body.style.overflow = 'hidden'; fbx.focus(); track('play_filme', {ano: 2026, onde: 'abertura'});
   }
-  function fechaFilme(){ fin.innerHTML = ''; fbox.hidden = true; document.body.style.overflow = ''; if (lastF) lastF.focus(); }
+  function fechaFilme(){ var v = $('video', fin); if (v) v.pause(); fin.innerHTML = ''; fbox.hidden = true; document.body.style.overflow = ''; if (lastF) lastF.focus(); }
   if (fPlay) fPlay.addEventListener('click', abreFilme);
   fbx.addEventListener('click', fechaFilme);
   addEventListener('keydown', function(e){ if (e.key === 'Escape' && !fbox.hidden) fechaFilme(); });
@@ -236,8 +229,8 @@ function setEd(i){
 function playEd(n){
   var e = S.edicoes[edCur]; if (!e) return; var f = filmesDe(e)[n || 0]; if (!f) return;
   track('play_filme', {ano: e.ano, filme: f.filme});
-  vimeoLimpa(); pausaTrilha(); edVid.innerHTML = '';
-  if (f.vimeo && FILME) edVid.appendChild(vimeoFrame('autoplay=1', f.filme));
+  heroLibera(); pausaTrilha(); edVid.innerHTML = '';
+  if (f.oficial && FILME) edVid.innerHTML = filmeTag();
   else if (f.yt) edVid.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+f.yt+'?autoplay=1&rel=0&modestbranding=1" title="'+f.filme+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   else edVid.innerHTML = '<video src="'+f.mp4+'" controls autoplay muted playsinline preload="none"></video>';
   edVid.classList.add('on');

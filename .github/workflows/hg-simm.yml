@@ -1,4 +1,4 @@
-name: HostGator — SIMM 2027 (copiar pasta ou enviar arquivos)
+name: HostGator — SIMM 2027 (copiar, enviar, baixar do Drive)
 # Só mexe em pastas datastore.com.br/simmbrasil2027*. "copiar" faz cópia de segurança/prévia (recusa destino que já existe).
 # "enviar" manda os arquivos de hg-envio/simm/ (mesma estrutura do site) para a pasta de destino, por HTTPS (UAPI).
 on:
@@ -7,6 +7,8 @@ on:
       acao:    { description: "copiar | enviar", required: true, default: "copiar" }
       origem:  { description: "copiar: pasta de origem a partir da home (ex.: datastore.com.br/simmbrasil2027)", required: false, default: "datastore.com.br/simmbrasil2027" }
       destino: { description: "pasta de destino a partir da home (ex.: datastore.com.br/simmbrasil2027-bkp-20261211)", required: true, default: "" }
+      drive_id: { description: "baixar: id de um arquivo do Drive compartilhado por link; vai para <destino>/img/<arquivo>", required: false, default: "" }
+      arquivo:  { description: "baixar: nome do arquivo no servidor (ex.: retrospectiva-2026.mp4)", required: false, default: "" }
 jobs:
   d:
     runs-on: ubuntu-latest
@@ -20,6 +22,8 @@ jobs:
           ACAO: ${{ github.event.inputs.acao }}
           ORI: ${{ github.event.inputs.origem }}
           DST: ${{ github.event.inputs.destino }}
+          DID: ${{ github.event.inputs.drive_id }}
+          ARQ: ${{ github.event.inputs.arquivo }}
         run: |
           set -e
           re='^datastore\.com\.br/simmbrasil2027[A-Za-z0-9_-]*$'
@@ -50,6 +54,15 @@ jobs:
                 echo "$ok  $rel"; n=$((n+1)); [ "$ok" = "ok" ] || falhas=$((falhas+1))
               done < <(find hg-envio/simm -type f | sort)
               echo "== enviados: $n | falhas: $falhas"; [ "$falhas" = "0" ]
+              ;;
+            baixar)
+              [[ "$ARQ" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "nome de arquivo inválido"; exit 1; }
+              [[ "$DID" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "id do Drive inválido"; exit 1; }
+              curl -sSL --max-time 600 "https://drive.usercontent.google.com/download?id=$DID&export=download&confirm=t" -o "/tmp/$ARQ"
+              ls -l "/tmp/$ARQ"; file "/tmp/$ARQ"
+              case "$(file -b "/tmp/$ARQ")" in *MP4*|*ISO\ Media*|*MPEG*) ;; *) echo "não parece vídeo; abortando"; exit 1;; esac
+              R=$(api "https://$H/execute/Fileman/upload_files" -F "dir=$HOME_DIR/$DST/img" -F "overwrite=1" -F "file-1=@/tmp/$ARQ;filename=$ARQ" || echo '{}')
+              echo "$(echo "$R" | python3 .github/scripts/up_ok.py)  img/$ARQ"
               ;;
             *) echo "acao inválida"; exit 1;;
           esac

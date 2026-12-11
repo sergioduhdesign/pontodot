@@ -4,8 +4,8 @@ window.SIMM = {
   checkoutUrl: null,          // ex.: "https://..."  -> botão "Comprar ingresso" vai direto para o checkout
   consultaUrl: null,          // ex.: link de WhatsApp aprovado -> botão "Consultar ingressos"
   vendaAbertura: "12 de dezembro de 2026",
-  /* Filme oficial (retrospectiva SIMM 2026): fundo da abertura no computador e primeiro filme do bloco 2026. Vimeo, carrega só sob demanda no celular. */
-  filme: { vimeo: "1186320178", hash: "047d7c0491", titulo: "Retrospectiva SIMM Brasil 2026" },
+  /* Filme oficial (Data-Store-Evento-web.mp4, retrospectiva SIMM 2026): fundo da abertura no computador e primeiro filme do bloco 2026. No celular só carrega sob demanda. */
+  filme: { mp4: "img/retrospectiva-2026.mp4", titulo: "Retrospectiva SIMM Brasil 2026" },
   /* Ordem dos três rostos: no computador, Marcus | Faro | Demarzo; no celular, Faro | Marcus | Demarzo. A lista de Convidados segue "lista". */
   ordem: {
     desktop: ["marcus-araujo", "rodrigo-faro", "marcelo-demarzo"],
@@ -49,7 +49,7 @@ window.SIMM = {
       texto: "350 empreendedores e 24 painelistas. Romero Britto, Massimo Forte e Cauã Reymond participaram da edição." },
     { ano: 2025, cor: "#C7D502", foto: "25-013", nome: "Campinas", yt: "zHSOST2brtY", filme: "Pré-lançamento 2025",
       texto: "350 empreendedores e 24 painelistas. Entre os convidados, Diego Perez, Samy Dana e Priscila Triska." },
-    { ano: 2026, cor: "#EAEAE8", foto: "26-009", nome: "Open House", filmes: [ { vimeo: true, filme: "Retrospectiva 2026" }, { mp4: "/wp-content/uploads/2026/01/video-teaser-simm2026-2.mp4", filme: "Teaser 2026" } ],
+    { ano: 2026, cor: "#EAEAE8", foto: "26-009", nome: "Open House", filmes: [ { oficial: true, filme: "Retrospectiva 2026" }, { mp4: "/wp-content/uploads/2026/01/video-teaser-simm2026-2.mp4", filme: "Teaser 2026" } ],
       texto: "A 5ª edição foi para o Sky Galleria, com Marcus e Rodrigo Faro. Foram anunciados 240 lugares." }
   ]
 };
