@@ -71,6 +71,16 @@ $GLOBALS['mcpTermoFalta'] = array_key_exists('termo_aceito_em', $chave) && empty
 // Conexão que JÁ trabalhava antes de o termo existir nunca é barrada (a Dot caiu assim em 10/12): fica aceita na hora. O termo vale para quem entra depois.
 if ($GLOBALS['mcpTermoFalta'] && strtotime((string)($chave['criada_em'] ?? '')) < strtotime('2026-12-10T16:00:00Z')) {
     $GLOBALS['mcpTermoFalta'] = false; try { sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['termo_aceito_em' => gmdate('c')]); } catch (Throwable $e) {}
+}
+// O aceite é da PESSOA: se ela já aceitou as leis de Catum em outra conexão ativa dela (ex.: criou a Dot na tela e depois entrou pelo login do ChatGPT), esta herda o aceite.
+if ($GLOBALS['mcpTermoFalta'] && !empty($chave['user_id'])) {
+    try {
+        $ac = sd_supabase('/rest/v1/pd_chaves_ia?user_id=eq.' . rawurlencode((string)$chave['user_id']) . '&ativo=is.true&termo_aceito_em=not.is.null&select=termo_aceito_em&limit=1');
+        if (($ac['code'] ?? 500) < 300 && !empty($ac['body'][0]['termo_aceito_em'])) {
+            $GLOBALS['mcpTermoFalta'] = false;
+            sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $chave['id'], 'PATCH', ['termo_aceito_em' => $ac['body'][0]['termo_aceito_em']]);
+        }
+    } catch (Throwable $e) {}
 }   // sem a coluna (antes do SQL v202) ninguém é barrado
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb($p, $nivel, $chave, $host, $kTxt); exit; }   // IA que chega pelo navegador (link), sem conector
 
