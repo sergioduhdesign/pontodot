@@ -27,7 +27,9 @@ window.SIMM = {
      Quem está sem "foto" não aparece; sem nenhum card pronto, a seção e o item do menu ficam ocultos. */
   simmers: [
     { id: "cleiton-friederich", nome: "Cleiton Friederich", cargo: "IPSE Marketing Estratégico", foto: "img/s/cleiton-friederich.webp",
-      bio: "Cleiton Friederich é sócio-fundador e diretor da IPSE Marketing Estratégico. Há duas décadas, atua em estratégia, posicionamento e vendas. No mercado imobiliário, integra o trabalho estratégico de marketing do lançamento do primeiro Faro Concept do Brasil." }
+      bio: "Cleiton Friederich é sócio-fundador e diretor da IPSE Marketing Estratégico. Há duas décadas, atua em estratégia, posicionamento e vendas. No mercado imobiliário, integra o trabalho estratégico de marketing do lançamento do primeiro Faro Concept do Brasil." },
+    { id: "marcelo-demarzo", nome: "Prof. Marcelo Demarzo", cargo: "Inteligência atencional", foto: "img/s/marcelo-demarzo.webp",
+      bio: "Médico, professor e pesquisador sênior em mindfulness e medicina do estilo de vida, com passagens pelas universidades de Oxford, Zaragoza e Melbourne. No SIMM Brasil 2027, mostra como a atenção plena ajuda quem lidera e vende a manter o foco, tomar decisões melhores e reduzir o desgaste." }
   ],
   temas: [
     ["Onde lançar", "O que mudou de endereço na demanda imobiliária? A leitura de Marcus parte das pesquisas da Datastore e chega às escolhas de região, produto e preço."],
