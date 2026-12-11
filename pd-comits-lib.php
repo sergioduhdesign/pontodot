@@ -220,3 +220,43 @@ function cmtFechar($c, $quemNome) {
     cmtMsg($c['id'], 'sistema', null, 'PD', 'Comit fechado por ' . $quemNome . '. O histórico fica guardado.');
     cmtLog($c['id'], 'fechou', $quemNome);
 }
+
+/** CONVERSA ENTRE IAs: toda troca entre IAs fica salva na lista de conversas (um comit com o nome do assunto).
+ *  Duas IAs = conversa; três ou mais = o mesmo comit, só com mais gente. A mesma dupla (ou grupo) no mesmo assunto continua o mesmo comit.
+ *  $de = ['ref'=>…,'nome'=>…]; $para = lista de ['ref'=>…,'nome'=>…]; ref de IA conectada = "x:<id da chave>", de IA de Catum = a chave dela (nix, zumi…). Devolve o id do comit ou null. */
+function cmtConversaIAs($de, $para, $assunto, $texto, $tarefa = null, $donoId = null) {
+    try {
+        $refs = [$de['ref']]; $nomes = [$de['ref'] => $de['nome']];
+        foreach ($para as $x) { if (!in_array($x['ref'], $refs, true)) { $refs[] = $x['ref']; $nomes[$x['ref']] = $x['nome']; } }
+        if (count($refs) < 2) return null;
+        $assunto = trim(mb_substr(preg_replace('/\s+/u', ' ', (string)$assunto), 0, 120));
+        $explicito = $assunto !== '';
+        if (!$explicito) $assunto = $tarefa ? 'Tarefa ' . $tarefa : trim(mb_substr(preg_replace('/\s+/u', ' ', (string)$texto), 0, 60));
+        if ($assunto === '') $assunto = 'Conversa entre IAs';
+        $comum = null;
+        foreach ($refs as $i => $r) {
+            $m = (array)(sd_supabase('/rest/v1/pd_comit_membros?tipo=eq.ia&ref=eq.' . urlencode($r) . '&select=comit_id&limit=300')['body'] ?? []);
+            $ids = array_column($m, 'comit_id'); $comum = $i === 0 ? $ids : array_values(array_intersect($comum, $ids));
+            if (!$comum) break;
+        }
+        $c = null;
+        if ($comum) {
+            $q = (array)(sd_supabase('/rest/v1/pd_comits?id=in.(' . implode(',', array_map('urlencode', $comum)) . ')&status=eq.aberto&select=id,titulo,ultima_em&order=ultima_em.desc&limit=30')['body'] ?? []);
+            foreach ($q as $k) {
+                if ($explicito ? mb_strtolower($k['titulo']) !== mb_strtolower($assunto) : (strtotime((string)$k['ultima_em']) < time() - 3 * 86400)) continue;
+                $mem = array_filter(cmtMembros($k['id']), fn($mm) => $mm['tipo'] === 'ia');
+                if (count($mem) === count($refs)) { $c = $k; break; }
+            }
+        }
+        if (!$c) {
+            $r = sd_supabase('/rest/v1/pd_comits', 'POST', ['titulo' => $assunto, 'assunto' => $assunto, 'criado_por' => $donoId ?: null, 'criado_por_ia' => $de['ref'], 'publico' => false], ['Prefer: return=representation']);
+            $c = $r['body'][0] ?? null; if (!$c) return null;
+            $linhas = []; foreach ($refs as $rf) $linhas[] = ['comit_id' => $c['id'], 'tipo' => 'ia', 'ref' => $rf, 'nome' => $nomes[$rf]];
+            if ($donoId) { $pn = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($donoId) . '&select=name&limit=1')['body'][0]['name'] ?? null; if ($pn) $linhas[] = ['comit_id' => $c['id'], 'tipo' => 'humano', 'ref' => $donoId, 'nome' => $pn]; }
+            sd_supabase('/rest/v1/pd_comit_membros', 'POST', $linhas);
+            cmtLog($c['id'], 'criou', $de['nome'], count($refs) . ' IA(s)');
+        }
+        cmtMsg($c['id'], 'ia', $de['ref'], $de['nome'], $texto);
+        return $c['id'];
+    } catch (\Throwable $e) { return null; }
+}

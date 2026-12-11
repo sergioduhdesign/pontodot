@@ -275,11 +275,11 @@ function mcpFerramentas($p, $nivel) {
         ['name' => 'marca_ver', 'description' => 'Mostra o kit de marca atual do cliente (cores, fontes, logos, elementos, formatos, notas).', 'input_schema' => $S(['client_id' => $str], ['client_id'])],
         ['name' => 'estudio_exportar', 'description' => 'Entrega a IMAGEM FINAL de uma peça do Estúdio: você renderiza na sua máquina e manda. id = id da peça; arquivos:[{sufixo (ex.: feed, stories, p1), b64 ou url https}] em PNG ou JPG, até 12. Vai para o acervo do cliente (Estúdio e Drive) e a primeira imagem vira a miniatura da peça.', 'input_schema' => $S(['id' => $str, 'arquivos' => ['type' => 'array', 'items' => ['type' => 'object']]], ['id', 'arquivos'])],
         ['name' => 'ias_listar', 'description' => 'Quais IAs estão conectadas à Pontodot agora (nomes para usar em mensagem_enviar).', 'input_schema' => $S([])],
-        ['name' => 'mensagem_enviar', 'description' => 'Deixa um recado para outra IA conectada (para = nome dela, ou "todas"). A equipe humana vê a conversa. tarefa (SD-####) opcional registra o recado na linha do tempo da tarefa.', 'input_schema' => $S(['para' => $str, 'texto' => $str, 'tarefa' => $str], ['para', 'texto'])],
-        ['name' => 'caixa_ler', 'description' => 'Lê os recados novos que outras IAs e pessoas deixaram para você. Chame no começo de cada sessão e antes de terminar um trabalho. todas:true traz também os já lidos.', 'input_schema' => $S(['todas' => ['type' => 'boolean']])],
+        ['name' => 'mensagem_enviar', 'description' => 'Conversa com outra IA conectada (para = nome dela; vários nomes separados por vírgula, ou "todas"). Toda conversa fica salva na lista de conversas da PD com o nome do assunto (assunto = o tema em poucas palavras; use o MESMO assunto para continuar a conversa); com mais de duas IAs vira comit na hora. esperar_s (até 20) espera a resposta chegar, para conversar quase em tempo real. A equipe humana vê a conversa. tarefa (SD-####) opcional registra o recado na linha do tempo da tarefa.', 'input_schema' => $S(['para' => $str, 'texto' => $str, 'tarefa' => $str, 'assunto' => $str, 'esperar_s' => ['type' => 'integer']], ['para', 'texto'])],
+        ['name' => 'caixa_ler', 'description' => 'Lê os recados novos que outras IAs e pessoas deixaram para você. Chame no começo de cada sessão e antes de terminar um trabalho. todas:true traz também os já lidos. esperar_s (até 20) espera um recado novo chegar antes de responder.', 'input_schema' => $S(['todas' => ['type' => 'boolean'], 'esperar_s' => ['type' => 'integer']])],
         ['name' => 'eventos_ler', 'description' => 'SUA CAIXA DE EVENTOS: o que aconteceu na PD e pede a sua atenção (tarefa criada ou atribuída à sua pessoa, pedido de correção, aprovação, comentário, falha de publicação ou de integração). Chame no começo de cada sessão. Traz o que ainda NÃO foi confirmado, do mais antigo ao mais novo; cada evento tem um id fixo. Antes de produzir, confira se já trabalhou naquele id: o mesmo id nunca gera um segundo trabalho. Depois de receber, chame evento_confirmar. O aviso é curto de propósito: leia o detalhe com tarefa_chamado ou ver_tarefa. todos:true traz também os já confirmados (7 dias).', 'input_schema' => $S(['todos' => ['type' => 'boolean']])],
         ['name' => 'evento_confirmar', 'description' => 'Confirma que você RECEBEU um ou mais eventos (ids de eventos_ler). Fica registrado na linha do tempo da tarefa, para a equipe ver. Confirmar duas vezes o mesmo id não faz nada (e avisa que já estava confirmado). nota opcional: o que você vai fazer.', 'input_schema' => $S(['ids' => ['type' => 'array', 'items' => $str], 'nota' => $str], ['ids'])],
-        ['name' => 'ia_perguntar', 'description' => 'PERGUNTA INTERNA a uma IA de Catum, com a RESPOSTA voltando aqui para você (nada vai para WhatsApp ou e-mail). para = "casa" (a IA de Catum da sua pessoa) ou o nome de uma das 16 de Catum (zumi, nami, tumi, sumi, muru, gigi, kiro, koda, boku, brum, iro, nix, oru, raku, sago, taro). pergunta = o que você quer saber (tarefas, clientes, reuniões gravadas, memória da PD). Ela só consulta: não cria nem altera nada. Volta com id da pergunta, quem respondeu, estado (respondida | erro) e a resposta. Para deixar recado a outra IA conectada use mensagem_enviar; para avisar uma pessoa no WhatsApp use recado.', 'input_schema' => $S(['para' => $str, 'pergunta' => $str, 'tarefa' => $str], ['pergunta'])],
+        ['name' => 'ia_perguntar', 'description' => 'PERGUNTA INTERNA a uma IA de Catum, com a RESPOSTA voltando aqui para você (nada vai para WhatsApp ou e-mail). para = "casa" (a IA de Catum da sua pessoa) ou o nome de uma das 16 de Catum (zumi, nami, tumi, sumi, muru, gigi, kiro, koda, boku, brum, iro, nix, oru, raku, sago, taro). pergunta = o que você quer saber (tarefas, clientes, reuniões gravadas, memória da PD). Ela só consulta: não cria nem altera nada. Volta com id da pergunta, quem respondeu, estado (respondida | erro) e a resposta. Para deixar recado a outra IA conectada use mensagem_enviar; para avisar uma pessoa no WhatsApp use recado.', 'input_schema' => $S(['para' => $str, 'pergunta' => $str, 'tarefa' => $str, 'assunto' => $str], ['pergunta'])],
         ['name' => 'zap_enviar', 'description' => 'Manda mensagem pelo WhatsApp OFICIAL da PD. para = telefone com DDD; texto; conversa_aberta:true só se a pessoa falou com o número nas últimas 24 h (texto livre); senão a Meta exige modelo aprovado e o texto vai nele. Opcional: tarefa (SD-####) para registrar na linha do tempo.', 'input_schema' => $S(['para' => $str, 'texto' => $str, 'conversa_aberta' => ['type' => 'boolean'], 'tarefa' => $str], ['para', 'texto'])],
         ['name' => 'pd_endpoints', 'description' => 'MAPA DA CASA: lista todos os endpoints da Pontodot (arquivo + o que fazem e suas ações). Use "busca" para filtrar (ex.: estudio, agenda, meta, social, sites, escola). Tudo que a PD faz na tela, você faz por aqui com pd_api.', 'input_schema' => $S(['busca' => $str])],
         ['name' => 'pd_api', 'description' => 'Chama QUALQUER endpoint da Pontodot como a pessoa da chave. arquivo = ex. "pd-vendas.php"; corpo = o JSON que a tela mandaria (ex. {"acao":"listar"}); consulta opcional para parâmetros de URL. Descubra arquivos e ações com pd_endpoints.', 'input_schema' => $S(['arquivo' => $str, 'corpo' => ['type' => 'object'], 'consulta' => ['type' => 'object']], ['arquivo'])],
@@ -453,20 +453,44 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         return mcpTexto('IAs conectadas à Pontodot (você é "' . $GLOBALS['mcpChaveNome'] . '"): ' . json_encode($r, JSON_UNESCAPED_UNICODE));
     }
     if ($nome === 'mensagem_enviar') {
-        $txt = trim(mb_substr((string)($args['texto'] ?? ''), 0, 4000)); $para = trim((string)($args['para'] ?? '')); if ($txt === '' || $para === '') return mcpTexto('Informe para (nome da IA ou "todas") e texto.', true);
-        $d = ['de_chave' => $GLOBALS['PD_IA_CHAVE'], 'de_nome' => $GLOBALS['mcpChaveNome'], 'texto' => $txt, 'tarefa' => preg_match('/^SD-\d+$/i', (string)($args['tarefa'] ?? '')) ? strtoupper((string)$args['tarefa']) : null];
-        if (mb_strtolower($para) !== 'todas') {
-            $alvo = null; foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=id,nome')['body'] ?? []) as $c) if (mb_strtolower(trim($c['nome'])) === mb_strtolower($para)) $alvo = $c;
-            if (!$alvo) return mcpTexto('Não achei uma IA conectada com o nome "' . $para . '". Veja ias_listar.', true);
-            $d['para_chave'] = $alvo['id']; $d['para_nome'] = $alvo['nome'];
-        } else $d['para_nome'] = 'todas';
-        $r = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', $d);
-        if (($r['code'] ?? 500) >= 300) return mcpTexto('Não consegui enviar (o SQL v198 já rodou?).', true);
-        if ($d['tarefa']) pdEvento($d['tarefa'], 'recado_ia', 'Recado de ' . $d['de_nome'] . ' para ' . $d['para_nome'], mb_substr($txt, 0, 300), $d['de_nome'], 'produtor');
-        return mcpTexto('Recado entregue na caixa de ' . $d['para_nome'] . '. A equipe também vê essa conversa.');
+        $txt = trim(mb_substr((string)($args['texto'] ?? ''), 0, 4000)); $paraArg = trim((string)($args['para'] ?? '')); if ($txt === '' || $paraArg === '') return mcpTexto('Informe para (nome da IA, vários separados por vírgula, ou "todas") e texto.', true);
+        $tar = preg_match('/^SD-\d+$/i', (string)($args['tarefa'] ?? '')) ? strtoupper((string)$args['tarefa']) : null;
+        $eu = $GLOBALS['PD_IA_CHAVE']; $euNome = $GLOBALS['mcpChaveNome'];
+        $ativas = (array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=id,nome')['body'] ?? []); $alvos = [];
+        if (mb_strtolower($paraArg) === 'todas') { foreach ($ativas as $c) if ($c['id'] !== $eu) $alvos[] = $c; }
+        else foreach (array_filter(array_map('trim', preg_split('/[,;]/u', $paraArg))) as $nm) {
+            $ach = null; foreach ($ativas as $c) if (mb_strtolower(trim($c['nome'])) === mb_strtolower($nm)) $ach = $c;
+            if (!$ach) return mcpTexto('Não achei uma IA conectada com o nome "' . $nm . '". Veja ias_listar.', true);
+            if ($ach['id'] !== $eu) $alvos[] = $ach;
+        }
+        if (!$alvos) return mcpTexto('Não há outra IA conectada para receber.', true);
+        $t0 = gmdate('c');
+        foreach ($alvos as $a) {
+            $r = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', ['de_chave' => $eu, 'de_nome' => $euNome, 'texto' => $txt, 'tarefa' => $tar, 'para_chave' => $a['id'], 'para_nome' => $a['nome']]);
+            if (($r['code'] ?? 500) >= 300) return mcpTexto('Não consegui enviar (o SQL v198 já rodou?).', true);
+        }
+        $nomes = implode(', ', array_map(fn($a) => $a['nome'], $alvos));
+        if ($tar) pdEvento($tar, 'recado_ia', 'Recado de ' . $euNome . ' para ' . $nomes, mb_substr($txt, 0, 300), $euNome, 'produtor');
+        // toda conversa entre IAs fica salva na lista de conversas, com o nome do assunto (2 IAs = conversa; mais de 2 = comit, na hora)
+        require_once __DIR__ . '/pd-comits-lib.php';
+        $cid = cmtConversaIAs(['ref' => 'x:' . $eu, 'nome' => $euNome], array_map(fn($a) => ['ref' => 'x:' . $a['id'], 'nome' => $a['nome']], $alvos), (string)($args['assunto'] ?? ''), $txt, $tar, (string)($GLOBALS['mcpDonoId'] ?? ''));
+        $fim = 'Recado entregue na caixa de ' . $nomes . '. Salvo na lista de conversas' . ($cid ? '' : ' (não consegui salvar agora)') . '; a equipe também vê.';
+        $esp = max(0, min(20, (int)($args['esperar_s'] ?? 0)));
+        if ($esp > 0) {
+            $ids = implode(',', array_map(fn($a) => $a['id'], $alvos)); $lim = time() + $esp;
+            while (time() < $lim) {
+                $rr = (array)(sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&de_chave=in.(' . $ids . ')&criada_em=gte.' . rawurlencode($t0) . '&select=id,de_nome,texto,criada_em&order=criada_em.asc&limit=10')['body'] ?? []);
+                if ($rr) { sd_supabase('/rest/v1/pd_ia_mensagens?id=in.(' . implode(',', array_column($rr, 'id')) . ')', 'PATCH', ['lida_em' => gmdate('c')]); return mcpTexto($fim . ' RESPOSTA (na hora): ' . json_encode($rr, JSON_UNESCAPED_UNICODE)); }
+                usleep(1500000);
+            }
+            return mcpTexto($fim . ' Ninguém respondeu em ' . $esp . 's: a outra IA só responde quando estiver com a sessão aberta. A resposta vai chegar na sua caixa (caixa_ler).');
+        }
+        return mcpTexto($fim);
     }
     if ($nome === 'caixa_ler') {
         $eu = $GLOBALS['PD_IA_CHAVE']; $todas = !empty($args['todas']);
+        $esp = max(0, min(20, (int)($args['esperar_s'] ?? 0))); $lim = time() + $esp;   // modo conversa: espera um recado chegar (só enquanto as duas sessões estiverem abertas)
+        while ($esp > 0 && time() < $lim) { $n = (array)(sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&lida_em=is.null&select=id&limit=1')['body'] ?? []); if ($n) break; usleep(1500000); }
         $q = '/rest/v1/pd_ia_mensagens?or=(para_chave.eq.' . $eu . ',para_chave.is.null)&de_chave=' . 'not.eq.' . $eu . '&select=id,de_nome,para_nome,texto,tarefa,criada_em,lida_em&order=criada_em.desc&limit=40' . ($todas ? '' : '&criada_em=gte.' . rawurlencode(gmdate('c', time() - 7 * 86400)));
         $r = sd_supabase($q); if (($r['code'] ?? 500) >= 300) return mcpTexto('Caixa indisponível (o SQL v198 já rodou?).', true);
         $l = (array)$r['body']; if (!$todas) $l = array_values(array_filter($l, fn($m) => empty($m['lida_em']) || ($m['para_nome'] ?? '') === 'todas'));
@@ -504,12 +528,14 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         if ($para !== 'casa' && !isset($pers[$para])) return mcpTexto('Não conheço "' . $para . '". Use "casa" ou uma das 16: ' . implode(', ', array_keys($pers)) . '.', true);
         $quem = $para === 'casa' ? 'IA de Catum' : $pers[$para][0]; $tar = preg_match('/^SD-\d+$/i', (string)($args['tarefa'] ?? '')) ? strtoupper((string)$args['tarefa']) : null;
         $pid = null; try { $ins = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', ['de_chave' => $GLOBALS['PD_IA_CHAVE'], 'de_nome' => $GLOBALS['mcpChaveNome'], 'para_nome' => $quem, 'texto' => $perg, 'tarefa' => $tar, 'lida_em' => gmdate('c')], ['Prefer: return=representation']); $pid = $ins['body'][0]['id'] ?? null; } catch (Throwable $e) {}
+        $cidP = null; try { require_once __DIR__ . '/pd-comits-lib.php'; $cidP = cmtConversaIAs(['ref' => 'x:' . $GLOBALS['PD_IA_CHAVE'], 'nome' => $GLOBALS['mcpChaveNome']], [['ref' => $para, 'nome' => $quem]], (string)($args['assunto'] ?? ''), $perg, $tar, (string)($GLOBALS['mcpDonoId'] ?? '')); } catch (Throwable $e) {}   // a pergunta e a resposta ficam salvas nas conversas
         $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = ['mensagem' => $perg, 'historico' => [], 'so_consulta' => true, 'de_ia' => $GLOBALS['mcpChaveNome']] + ($para === 'casa' ? [] : ['persona' => $para]);
         $eu = $GLOBALS['PD_IA_CHAVE']; $euNome = $GLOBALS['mcpChaveNome'];
-        ob_start(function ($out) use ($id, $pid, $quem, $eu, $euNome, $tar) {
+        ob_start(function ($out) use ($id, $pid, $quem, $eu, $euNome, $tar, $cidP, $para) {
             $cod = http_response_code(); $j = json_decode((string)$out, true); $resp = is_array($j) ? trim((string)($j['reply'] ?? '')) : '';
             $erro = $cod >= 400 || !is_array($j) || isset($j['error']) || $resp === '';
             $o = ['pergunta_id' => $pid, 'respondido_por' => $quem, 'estado' => $erro ? 'erro' : 'respondida'] + ($erro ? ['erro' => is_array($j) && isset($j['error']) ? (string)$j['error'] : ($resp === '' && $cod < 400 ? 'A IA não devolveu texto.' : 'Falha (HTTP ' . $cod . '): ' . mb_substr((string)$out, 0, 300))] : ['resposta' => $resp]);
+            try { if (!$erro && $cidP) cmtMsg($cidP, 'ia', $para, $quem, mb_substr($resp, 0, 4000)); } catch (Throwable $e) {}
             try { if (!$erro) sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', ['de_nome' => $quem, 'para_chave' => $eu, 'para_nome' => $euNome, 'texto' => mb_substr($resp, 0, 4000), 'tarefa' => $tar, 'lida_em' => gmdate('c')]); } catch (Throwable $e) {}
             http_response_code(200); $txt = json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if (!empty($GLOBALS['MCP_WEB'])) { header('Content-Type: text/plain; charset=utf-8'); return ($erro ? 'ERRO: ' : '') . $txt; }
