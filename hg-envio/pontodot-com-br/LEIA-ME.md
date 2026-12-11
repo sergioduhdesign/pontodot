@@ -4,7 +4,7 @@ Página única, estática: `index.html` + `img/`. Mesma identidade do convite da
 
 ## Para trocar (tudo no começo do `<script>` em `index.html`)
 - `LANCAMENTO`: data e hora do lançamento da Pontodot.ai (hoje provisória, 15/01/2027 12h).
-- `VIDEOS`: os 4 vídeos verticais, ex.: `{pt:['video/pd-1.mp4','video/pd-2.mp4','video/pd-3.mp4','video/pd-4.mp4']}`. Outros idiomas: `en:[...]`, `es:[...]`. O botão de som aparece no idioma do navegador quando existe vídeo nele.
+- `VIDEOS`: já ligados os 6 vídeos verticais da pasta "propaganda pd" (gigi, nami, oru, tumi, boku, brum), comprimidos para 720x1280 em `video/`. Tocam em sequência no banner. Para trocar ou acrescentar, edite a lista. Outros idiomas: `en:[...]`, `es:[...]`. O botão de som aparece no idioma do navegador quando existe vídeo nele.
 - `ZAP_NUM`: zap da PD (5511976163494). Nunca o pessoal.
 
 ## Imagens da Dot (time HI Devs)

@@ -290,7 +290,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
       <div class="cta"><a class="btn vd" id="avise" href="#" target="_blank" rel="noopener">Quero ser avisado</a></div>
     </div>
     <div class="ban-v">
-      <video id="vid" playsinline muted preload="metadata" aria-label="Vídeo de apresentação da Pontodot.ai"></video>
+      <video id="vid" playsinline muted preload="metadata" poster="video/pd-gigi.jpg" aria-label="Vídeo de apresentação da Pontodot.ai"></video>
       <div class="dots" id="dots" aria-hidden="true"></div>
       <button class="som" id="som" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="somt">Ouvir com som</span></button>
     </div>
@@ -488,7 +488,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 /* ====== CONFIGURAÇÃO (editar aqui) ====== */
 var ZAP_NUM='5511976163494';                       /* zap da PD. Nunca o pessoal. */
 var LANCAMENTO='2027-01-15T12:00:00-03:00';        /* data do lançamento da Pontodot.ai (provisória) */
-var VIDEOS={pt:['img/hero-placeholder.mp4']};      /* troque pelos 4 vídeos verticais: 'video/pd-1.mp4', ... ; outros idiomas: en:[...], es:[...] */
+var VIDEOS={pt:['video/pd-gigi.mp4','video/pd-nami.mp4','video/pd-oru.mp4','video/pd-tumi.mp4','video/pd-boku.mp4','video/pd-brum.mp4']};      /* tocam em sequência; outros idiomas: en:[...], es:[...] */
 var ZAP='https://wa.me/'+ZAP_NUM+'?text=';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
