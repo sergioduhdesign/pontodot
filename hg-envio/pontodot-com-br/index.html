@@ -98,16 +98,31 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .cen .t{position:relative}
 .cen h2{font-size:clamp(34px,5.4vw,72px);max-width:19ch}
 .cen h2 span{color:var(--gray)}
-.deco{position:absolute;right:0;top:-8px;display:flex;pointer-events:none}
-.deco img{width:clamp(56px,7.4vw,108px);height:clamp(56px,7.4vw,108px);border-radius:50%;object-fit:cover;border:4px solid #fff;margin-left:-20px;box-shadow:0 12px 28px -12px rgba(0,0,0,.45);background:#eee}
-.deco img:nth-child(odd){transform:translateY(16px) rotate(-7deg)}.deco img:nth-child(even){transform:rotate(6deg)}
-.nums{list-style:none;margin:56px 0 0;padding:6px clamp(22px,3.4vw,56px);background:var(--dark);color:#f4f3f0;border-radius:32px;box-shadow:0 40px 90px -40px rgba(0,0,0,.6)}
-.nums li{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,4vw,60px);padding:clamp(8px,1.2vw,16px) 0;border-top:1px solid var(--dline)}
+.fly{position:absolute;z-index:2;pointer-events:none;width:clamp(78px,10vw,140px);height:clamp(78px,10vw,140px)}
+.fly img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #fff;background:#eee;box-shadow:0 26px 36px -16px rgba(0,0,0,.5);animation:bob 5.6s ease-in-out infinite}
+.fly::after{content:"";position:absolute;left:20%;right:20%;bottom:-40px;height:14px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(9px);animation:sh 5.6s ease-in-out infinite}
+.dk .fly img{border-color:#111113}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-18px) rotate(6deg)}}
+@keyframes sh{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.7);opacity:.5}}
+.fly.a{right:3%;top:-14px}
+.fly.b{right:-2%;top:26px;width:clamp(64px,7.5vw,104px);height:clamp(64px,7.5vw,104px)}
+.fly.c{right:0;top:6px;width:clamp(64px,8vw,110px);height:clamp(64px,8vw,110px)}
+.cen .w,.cat .w,.cb .w{position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fl{display:inline-block;transform-origin:50% 50%}
+.fl.f{animation:flip .13s ease-in-out}
+@keyframes flip{0%{transform:rotateX(0)}48%{transform:rotateX(-86deg);filter:brightness(.55)}100%{transform:rotateX(0)}}
+.nums{list-style:none;margin:56px 0 0;padding:6px clamp(20px,3.4vw,56px);background:var(--dark);color:#f4f3f0;border-radius:32px;box-shadow:0 40px 90px -40px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,.3fr) max-content minmax(0,1fr);column-gap:clamp(16px,3.2vw,52px);counter-reset:n}
+.nums li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:clamp(8px,1.2vw,16px) 0;border-top:1px solid var(--dline);counter-increment:n}
 .nums li:first-child{border-top:0}
-.nums b{font-size:clamp(56px,13.2vw,194px);font-weight:600;letter-spacing:-.065em;line-height:.88;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.nums li::before{content:"0" counter(n);font-size:12px;letter-spacing:.18em;color:#6f6f6b;font-variant-numeric:tabular-nums}
+.nums b{justify-self:end;font-size:clamp(40px,12vw,176px);font-weight:600;line-height:.9;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap;perspective:700px}
 .nums b em{font-style:normal;color:var(--ok)}
-.nums span{font-size:clamp(15px,2.5vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:500;color:var(--dgray);text-align:right;max-width:19ch;text-wrap:balance}
-.nums span strong{color:#fff;font-weight:600}
+.nums li>span{justify-self:start;text-align:left;font-size:clamp(15px,2.6vw,40px);line-height:1.12;letter-spacing:-.025em;font-weight:500;color:var(--dgray);max-width:20ch;text-wrap:balance}
+.nums .fl:not(.s){background:linear-gradient(#222226 0 49.5%,#141417 50.5% 100%);border-radius:.05em;padding:0 .035em;margin:0 .012em;position:relative}
+.nums .fl:not(.s)::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(2px,.014em);background:#000;opacity:.75}
+@supports not (grid-template-columns:subgrid){.nums{display:block}.nums li{grid-template-columns:minmax(0,.3fr) minmax(0,2.4fr) minmax(0,1.6fr);column-gap:24px}}
+.nums li>span strong{color:#fff;font-weight:600}
 .bub{display:flex;align-items:center;gap:12px;margin-top:30px}
 .bub img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
 .bub p{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 16px;font-size:15px;line-height:1.3;color:var(--ink);max-width:30ch}
@@ -120,7 +135,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
 .card{background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 60px -28px rgba(0,0,0,.28);display:flex;flex-direction:column}
 .card .im{aspect-ratio:3/2;background:#fff;overflow:hidden}
-.card .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.card .im img{width:100%;height:100%;object-fit:cover;scale:1.14;transition:transform 1.4s var(--ease)}
 .card:hover .im img{transform:scale(1.04)}
 .card .tx{padding:6px 26px 28px;display:flex;flex-direction:column;flex:1}
 .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);font-weight:500}
@@ -182,11 +197,13 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .mural img:hover{opacity:1}
 .lgs .nota{margin-top:38px;max-width:none;text-wrap:balance}
 /* 6. HI Devs */
+.hi{background:#fefefe}
 .hi .t{max-width:900px}
 .hi h2{font-size:clamp(38px,6vw,84px)}
 .hi h2 small{display:block;font-size:.34em;letter-spacing:-.02em;font-weight:500;color:var(--gray);margin-top:16px;line-height:1.15}
-.hi .fig{margin:44px 0 0;border-radius:var(--r);overflow:hidden;background:#fff;position:relative;aspect-ratio:1822/1025;box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
+.hi .fig{margin:34px calc(50% - 50vw) -4vw;overflow:hidden;background:#fefefe;position:relative;aspect-ratio:1700/957}
 .hi .fig picture,.hi .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hi .fig img{scale:1.14}
 .hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;margin-top:44px}
 .hx>div{border-top:2px solid var(--ink);padding-top:20px}
 .hx h3{font-size:clamp(22px,2.1vw,28px)}
@@ -194,7 +211,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 /* 7. a Gigi pergunta */
 .q{color:#f4f3f0;background:#0c0c0d;overflow:hidden;isolation:isolate}
 .q .bg{position:absolute;inset:0;z-index:-1}
-.q .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
+.q .bg img{scale:1.14;width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
 .q .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,10,.95) 0%,rgba(9,9,10,.88) 38%,rgba(9,9,10,.2) 66%,rgba(9,9,10,0) 100%)}
 .q .eye{color:#a9a9a4}
 .q .cab{max-width:540px}
@@ -228,8 +245,10 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .papo button{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px;text-align:left}
 /* 8. contato */
 .ct{overflow:hidden;isolation:isolate}
-.ct .bg{position:absolute;inset:0;z-index:-1;background:#0c0c0d}
-.ct .bg picture,.ct .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.ct .bg{position:absolute;inset:0;z-index:-1;background:#000}
+.ct .bg picture,.ct .bg img{position:absolute;top:0;bottom:0;right:0;width:68%;height:100%;object-fit:contain;object-position:right bottom}
+.ct .bg picture{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.ct .bg img{scale:1.14}
 .ct .crew{display:flex;flex-wrap:wrap;margin-bottom:26px}.ct .crew img{width:clamp(34px,4vw,48px);height:clamp(34px,4vw,48px);border-radius:50%;object-fit:cover;border:3px solid #111113;margin-left:-10px;background:#222}.ct .crew img:first-child{margin-left:0}
 .ct h2{font-size:clamp(36px,5.6vw,76px);max-width:19ch}
 .ct .lead{max-width:40ch}
@@ -295,15 +314,17 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .ban h1{font-size:clamp(34px,10vw,46px);margin-top:14px}
   .cont{margin-top:22px}.cont div{max-width:none}
   .ban .cta{margin-top:22px}.ban .btn{width:100%}
-  .deco{position:static;margin:0 0 34px 8px}.deco img{margin-left:-14px}
-  .nums{margin-top:38px;border-radius:26px}
+  .fly.b,.fly.c{display:none}.fly.a{top:-4px;right:2px;width:72px;height:72px}.cen .t{padding-top:50px}
+  .nums{margin-top:38px;border-radius:26px;padding:4px 18px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
+  .nums li::before{display:none}.nums b{font-size:clamp(40px,11.4vw,80px)}.nums .fl:not(.s){padding:0 .015em;margin:0}
   .cards{grid-template-columns:1fr;margin-top:34px}
   .grp{grid-template-columns:1fr;gap:42px;margin-top:44px}
   .cbs{grid-template-columns:1fr;margin-top:36px}
   .hist{grid-template-columns:1fr;gap:30px}
   .tl{grid-template-columns:1fr;gap:26px;border-top:0;border-left:1px solid var(--line);padding:0 0 0 24px;margin-top:44px}
   .tl li::before{top:8px;left:-29px}
-  .hi .fig{aspect-ratio:1184/2100;margin-top:32px}
+  .hi .fig{aspect-ratio:941/1672;margin:24px calc(50% - 50vw) -16vw}
+  .ct .bg picture,.ct .bg img{left:0;width:100%;object-fit:cover;object-position:center top}.ct .bg picture{-webkit-mask-image:none;mask-image:none}.ct .bg img{opacity:.4}
   .hx{grid-template-columns:1fr;gap:28px;margin-top:34px}
   .q .cab{max-width:none}
   .q .bg{bottom:auto;height:82svh}
@@ -366,7 +387,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll cen" aria-labelledby="h-cen">
   <div class="w">
     <div class="t">
-      <div class="deco" aria-hidden="true"><img src="img/ch/zumi.webp" alt="" width="108" height="108"><img src="img/ch/nami.webp" alt="" width="108" height="108"><img src="img/ch/tumi.webp" alt="" width="108" height="108"><img src="img/ch/boku.webp" alt="" width="108" height="108"></div>
+      <div class="fly a" aria-hidden="true" data-px=".16"><img src="img/ch/zumi.webp" alt="" width="140" height="140"></div>
       <p class="eye rv">Pontodot · web com IA no core</p>
       <h2 id="h-cen" class="rv" style="margin-top:22px">Todas as suas necessidades de web com IA no core. <span>No centro das suas ações. Sem precisar configurar, sem precisar conhecer. Fácil.</span></h2>
     </div>
@@ -386,17 +407,17 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
     <div class="t rv"><div><p class="eye">O que a gente faz por você</p><h2 id="h-sv" style="margin-top:16px">Três jeitos de começar hoje.</h2></div><p class="lead">Escolha um. Os outros vêm junto, quando você quiser.</p></div>
     <div class="cards">
       <article class="card rv">
-        <div class="im"><img src="img/muse-onda.webp" alt="Nami e Muse surfando numa onda de tela, com Oru ao lado" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/muse-onda.webp" data-px="-.1" alt="Nami e Muse surfando numa onda de tela, com Oru ao lado" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Performance de campanha</span><h3>Campanha que surfa a onda do resultado.</h3><p>A Muse e as IAs de campanha de Catum acompanham anúncios, leads e custo por resultado todo dia, e dizem o que cortar e o que escalar.</p>
         <div class="ft"><div class="av"><img src="img/ch/muru.webp" alt="Muru" width="34" height="34" loading="lazy"><img src="img/ch/sumi.webp" alt="Sumi" width="34" height="34" loading="lazy"><img src="img/ch/muse.webp" alt="Muse" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="camp">Quero isso</a></div></div>
       </article>
       <article class="card rv">
-        <div class="im"><img src="img/dot-esquadro.webp" alt="Dot ao lado de um esquadro dourado e de um lápis" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/dot-esquadro.webp" data-px="-.1" alt="Dot ao lado de um esquadro dourado e de um lápis" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Site de verdade</span><h3>Um site feito por quem faz site desde 1998.</h3><p>Do briefing ao ar, com SEO, QR code e integração ao seu atendimento. Studio web de agências, agora com IA em cada etapa.</p>
         <div class="ft"><div class="av"><img src="img/ch/dot.webp" alt="Dot" width="34" height="34" loading="lazy"><img src="img/ch/claude.webp" alt="Claude" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="site">Quero isso</a></div></div>
       </article>
       <article class="card rv">
-        <div class="im"><img src="img/social-volei.webp" alt="Quatro criaturas de Catum jogando vôlei com um arroba inflável" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/social-volei.webp" data-px="-.1" alt="Quatro criaturas de Catum jogando vôlei com um arroba inflável" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Social com IA</span><h3>Redes sociais que não ficam para amanhã.</h3><p>As IAs planejam, criam, agendam e publicam, respondem comentários e medem cada conta. Você aprova, elas entregam.</p>
         <div class="ft"><div class="av"><img src="img/ch/nix.webp" alt="Nix" width="34" height="34" loading="lazy"><img src="img/ch/sago.webp" alt="Sago" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="social">Quero isso</a></div></div>
       </article>
@@ -407,6 +428,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 2b. catálogo completo -->
 <section class="roll cat" id="catalogo" aria-labelledby="h-cat">
   <div class="w">
+    <div class="fly b" aria-hidden="true" data-px="-.1"><img src="img/ch/tumi.webp" alt="" width="104" height="104"></div>
     <div class="cabe rv"><p class="eye">Todos os serviços</p><h2 id="h-cat">Mais de <b>20 serviços</b> e combinações que destravam a sua presença digital com IA, para você parar de sofrer.</h2><p class="lead">Todos têm IA no core. Todos começam por um setup, e a gente faz com você.</p></div>
     <div class="grp">
       <div class="g rv"><h3>Atendimento e vendas<small>01</small><img src="img/ch/gigi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>IA de atendimento no WhatsApp</b><span>Responde 24h, qualifica, agenda e passa para uma pessoa com o histórico.</span></li><li><b>IA de captação e CRM</b><span>Acha leads na web e no Google Maps, escreve a abordagem e move o funil.</span></li><li><b>Isca e captura com consentimento</b><span>Página de cadastro, comentário com palavra-chave que vira DM e públicos por região.</span></li><li><b>Radar de demanda imobiliária</b><span>Procura quem busca imóveis específicos e entrega o lead com prova e nota.</span></li></ul></div>
@@ -422,6 +444,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 2c. combos -->
 <section class="roll cb dk" id="combos" aria-labelledby="h-cb">
   <div class="w">
+    <div class="fly c" aria-hidden="true" data-px=".2"><img src="img/ch/oru.webp" alt="" width="110" height="110"></div>
     <div class="t rv"><p class="eye">Combos</p><h2 id="h-cb" style="margin-top:16px">Ou leve tudo junto, já combinado.</h2><p class="lead">Pacotes pensados para quem tem o mesmo problema. Você escolhe o seu e a gente monta o setup.</p></div>
     <div class="cbs">
       <article class="cbx rv"><span class="tag">Para imobiliárias, varejo e clínicas</span><h3>Atendimento 24h</h3><p>IA de atendimento, captação e CRM, isca e captura, conversas e avisos.</p><div class="ft"><div class="av"><img src="img/ch/gigi.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="atend">Quero esse</a></div></article>
@@ -546,13 +569,13 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 </section>
 
 <!-- 5. HI Devs -->
-<section class="roll hi soft" aria-labelledby="h-hd">
+<section class="roll hi" aria-labelledby="h-hd">
   <div class="w">
     <div class="t rv"><p class="eye">O time</p><h2 id="h-hd" style="margin-top:18px">HI Devs<small>Desenvolvedores de inteligência humana 100% brazuca.</small></h2></div>
-    <figure class="fig rv" style="margin-left:0;margin-right:0">
+    <figure class="fig rv" >
       <picture>
         <source media="(max-width:900px)" srcset="img/hi-1-mobile.webp">
-        <img src="img/hi-1-wide.webp" alt="HI BR: quatro pessoas e as 16 IAs de Catum em volta das letras HI BR" width="1822" height="1025" loading="lazy">
+        <img src="img/hi-1-wide.webp" data-px="-.1" alt="HI BR: quatro pessoas e as 16 IAs de Catum em volta das letras HI BR" width="1700" height="957" loading="lazy">
       </picture>
     </figure>
     <div class="hx rv">
@@ -565,7 +588,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 
 <!-- 6. a Gigi pergunta -->
 <section class="roll q dk" id="gigi" aria-labelledby="h-q">
-  <div class="bg" aria-hidden="true"><img src="img/gigi-apresenta.webp" alt="" width="1448" height="1086" loading="lazy"></div>
+  <div class="bg" aria-hidden="true"><img src="img/gigi-apresenta.webp" data-px="-.1" alt="" width="1448" height="1086" loading="lazy"></div>
   <div class="w">
     <div class="cab">
       <div class="rv"><p class="eye">Quatro perguntas</p><h2 id="h-q" style="margin-top:18px">Me conta o seu caso. Eu te mostro por onde começar.</h2><p class="lead">Sem formulário, sem cadastro. Você responde, e eu devolvo o caminho mais curto.</p></div>
@@ -576,7 +599,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 
 <!-- 7. contato -->
 <section class="roll dk ct" id="contato" aria-labelledby="h-ct">
-  <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" alt="" onerror="this.remove()"></picture></div>
+  <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" data-px="-.1" alt="" onerror="this.remove()"></picture></div>
   <div class="w">
     <div class="crew rv" aria-hidden="true"><img src="img/ch/zumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nami.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/tumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/muru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/gigi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/kiro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/koda.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/boku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/brum.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/iro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nix.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/oru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/raku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sago.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/taro.webp" alt="" width="48" height="48" loading="lazy"></div>
     <p class="eye rv">Contato</p>
@@ -734,6 +757,24 @@ $$('[data-abre]').forEach(function(b){b.addEventListener('click',abre)});
 var NG=['Oi! Quer ver por onde começar? Eu te faço quatro perguntas.','Ei, ainda por aí? Eu mostro o caminho mais curto para o seu caso.'],ni=0;
 function pulsa(){nudge(NG[Math.min(ni++,NG.length-1)])}
 setTimeout(pulsa,6000);setTimeout(pulsa,32000);
+
+
+/* ====== parallax e placar de aeroporto ====== */
+if(!rm){
+ var PX=$$('[data-px]').map(function(e){return{e:e,s:parseFloat(e.dataset.px),h:e.closest('section')||e.parentElement,im:e.tagName==='IMG'}});
+ var tk=false;
+ function pxr(){var vh=innerHeight;PX.forEach(function(o){var r=o.h.getBoundingClientRect();if(r.bottom<-300||r.top>vh+300)return;var y=(r.top+r.height/2-vh/2)*o.s;if(o.im){var l=o.e.offsetHeight*.065;y=Math.max(-l,Math.min(l,y))}o.e.style.translate='0 '+y.toFixed(1)+'px'})}
+ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(function(){tk=false;pxr()})}},{passive:true});addEventListener('resize',pxr);pxr();
+ var DG='0123456789',UP='ABCDEFGHIJKLMNOPQRSTUVWXYZ',LO='abcdefghijklmnopqrstuvwxyz';
+ function pool(c){var p=/[0-9]/.test(c)?DG:/[a-z]/.test(c)?LO:UP;return p.charAt(Math.floor(Math.random()*p.length))}
+ function split(e){var cells=[],w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),ns=[],n,orig=e.textContent.trim();
+  while(n=w.nextNode())if(n.nodeValue.trim()&&!n.parentElement.closest('small'))ns.push(n);
+  ns.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split('').forEach(function(c){var an=/[0-9A-Za-z]/.test(c),sp=el('span','fl'+(an?'':' s'),c===' '?'\u00A0':c);sp.setAttribute('aria-hidden','true');if(an){sp.dataset.c=c;cells.push(sp)}f.appendChild(sp)});t.parentNode.replaceChild(f,t)});
+  e.insertBefore(el('span','sr',orig),e.firstChild);return cells}
+ function run(cells){cells.forEach(function(c,i){var k=0,st=8+i*4;setTimeout(function(){var t=setInterval(function(){k++;c.textContent=k>=st?c.dataset.c:pool(c.dataset.c);if(k>=st)clearInterval(t);c.classList.remove('f');void c.offsetWidth;c.classList.add('f')},65)},i*90)})}
+ if('IntersectionObserver' in window){var fo=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){fo.unobserve(x.target);run(x.target._cells)}})},{threshold:.7});
+  $$('.nums b,.tl b,.hi h2').forEach(function(e){e._cells=split(e);fo.observe(e)})}
+}
 
 /* padrão de texto da PD: nunca uma palavra sozinha na última linha */
 function semViuva(){$$('h1,h2,h3,p,li,.nums span,.card p,.lead,.cx p,.g li span,.g li b,.cbx p,.hx p,.tl span,.bub p,.nota').forEach(function(e){
