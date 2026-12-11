@@ -26,7 +26,7 @@ window.SIMM = {
   /* SIMMERS CONFIRMADOS: para incluir alguém, copie um bloco, ponha a foto em img/s/ (retrato 4:5, WebP ~540 px) e preencha "foto".
      Quem está sem "foto" não aparece; sem nenhum card pronto, a seção e o item do menu ficam ocultos. */
   simmers: [
-    { id: "cleiton-friederich", nome: "Cleiton Friederich", cargo: "IPSE Marketing Estratégico", foto: null,
+    { id: "cleiton-friederich", nome: "Cleiton Friederich", cargo: "IPSE Marketing Estratégico", foto: "img/s/cleiton-friederich.webp",
       bio: "Cleiton Friederich é sócio-fundador e diretor da IPSE Marketing Estratégico. Há duas décadas, atua em estratégia, posicionamento e vendas. No mercado imobiliário, integra o trabalho estratégico de marketing do lançamento do primeiro Faro Concept do Brasil." }
   ],
   temas: [
@@ -42,7 +42,7 @@ window.SIMM = {
   ],
   edicoes: [
     { ano: 2022, cor: "#01B5B5", foto: "22-001", nome: "Sapiens Immobilis, Campinas",
-      texto: "Mais de 250 empreendedores e 16 painelistas. Augusto Cury e Marcus Araujo na primeira edição." },
+      texto: "Mais de 250 empreendedores e 16 painelistas. Augusto Cury e Marcus Araujo estiveram no palco." },
     { ano: 2023, cor: "#E900BC", foto: "23-007", nome: "Campinas", yt: "jfw4PY-WNL4", filme: "Reel oficial 2023",
       texto: "Mais de 350 empreendedores e 20 painelistas. Entre os convidados, Augusto Cury e Cauã Reymond." },
     { ano: 2024, cor: "#F46201", foto: "24-004", nome: "Campinas", yt: "rWjZRIf4968", filme: "Retrospectiva 2024 e chamada para 2025",
@@ -50,6 +50,6 @@ window.SIMM = {
     { ano: 2025, cor: "#C7D502", foto: "25-013", nome: "Campinas", yt: "zHSOST2brtY", filme: "Pré-lançamento 2025",
       texto: "350 empreendedores e 24 painelistas. Entre os convidados, Diego Perez, Samy Dana e Priscila Triska." },
     { ano: 2026, cor: "#EAEAE8", foto: "26-009", nome: "Open House", filmes: [ { oficial: true, filme: "Retrospectiva 2026" }, { mp4: "/wp-content/uploads/2026/01/video-teaser-simm2026-2.mp4", filme: "Teaser 2026" } ],
-      texto: "A 5ª edição foi para o Sky Galleria, com Marcus e Rodrigo Faro. Foram anunciados 240 lugares." }
+      texto: "Em 2026, o SIMM foi para o Sky Galleria, com Marcus e Rodrigo Faro. Foram anunciados 240 lugares." }
   ]
 };

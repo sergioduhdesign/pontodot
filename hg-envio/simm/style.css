@@ -61,6 +61,8 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .hero-txt{position:absolute;left:var(--gut);right:calc(var(--gut) + 190px);bottom:clamp(28px,5vh,56px);color:#fff;opacity:clamp(0,calc(1 - var(--f)*1.7),1);transform:translateY(calc(var(--f)*-70px));will-change:transform,opacity;pointer-events:none}
 .kicker{font:700 clamp(11px,1vw,14px)/1.2 var(--tx);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
 .hero-txt h1{font:700 clamp(14px,1.5vw,22px)/1.2 var(--tx);letter-spacing:.1em;text-transform:uppercase;max-width:34ch;margin-bottom:clamp(8px,1.6vw,20px)}
+.hero-txt h1.big-d{font:900 clamp(30px,5vw,92px)/.94 var(--hd);letter-spacing:-.005em;max-width:18ch;margin-bottom:clamp(10px,1.4vw,22px);text-wrap:balance}
+.hero-txt .sub{font:700 clamp(16px,1.7vw,28px)/1.25 var(--tx);max-width:30ch;text-wrap:balance}
 .big-d{font:900 clamp(30px,5vw,92px)/.94 var(--hd);text-transform:uppercase;letter-spacing:-.005em}
 
 /* painel preto (preto mesmo) com os três rostos */
@@ -263,6 +265,8 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
   .simmers{padding-left:0;grid-template-columns:1fr}
   .sm .ph{max-width:320px}
   .big-d{font-size:clamp(30px,10.4vw,60px)}
+  .hero-txt h1.big-d{font-size:clamp(30px,10.4vw,60px);max-width:none}
+  .hero-txt .sub{font-size:clamp(15px,4.4vw,22px);max-width:none}
   .panel{height:80%}
   .faces{display:flex;flex-direction:column;align-items:center;gap:0;padding-top:14px;padding-bottom:20px}
   .pt{order:1;flex:1 1 0;min-height:0;height:auto;width:100%;aspect-ratio:auto}
