@@ -25,3 +25,5 @@ Números (5 linhas grandes), 3 cards de destaque (Performance, Site, Social com 
 - `img/passaro-voando.webp`: Zumi em voo (recorte da foto da prova de vida), único elemento com paralaxe.
 - Sem zoom/paralaxe nas imagens de fundo; contato volta ao fundo preto apagado (`hi-3-*`, opacidade .3).
 - Seta `.dn` no pé de cada roll (rola com easing). Menu: "Clientes atendidos".
+
+- 11/12 20h: passarinho removido; 4 humanos `img/hum-a..d.webp` (cen, numeros, catalogo, combos); fundo do contato = `img/vila-wide|mobile.webp` (Vila de Catum, aerea); Gigi alinhada pelo topo; botao "Lancamento Pontodot.ai" no menu reabre o banner.

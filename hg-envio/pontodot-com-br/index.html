@@ -58,6 +58,10 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .hd nav{display:flex;gap:26px;font-size:14.5px}
 .hd nav a{text-decoration:none;color:var(--gray);transition:color .2s}.hd nav a:hover{color:var(--ink)}
 .hd-r{display:flex;align-items:center;gap:28px}
+.lan{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.lan:hover{background:var(--soft);border-color:rgba(0,0,0,.25)}
+.lan i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.lan .l2{display:none}
 /* rolls: cada bloco vem e encaixa */
 .roll{min-height:100svh;display:flex;align-items:center;padding:96px 0 72px;scroll-snap-align:start;position:relative}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -98,17 +102,16 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .cen .t{position:relative}
 .cen h2{font-size:clamp(34px,5.4vw,72px);max-width:19ch}
 .cen h2 span{color:var(--gray)}
-.fly{position:absolute;z-index:2;pointer-events:none;width:clamp(120px,15vw,230px)}
-.fly img{display:block;width:100%;height:auto;animation:bob 6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
-.fly.a{right:2%;top:-30px}
-.dn{position:absolute;left:50%;bottom:22px;margin-left:-22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3;opacity:.7;transition:opacity .3s,transform .4s var(--ease),background .3s}
-.dn svg{width:18px;height:18px;animation:dn 2.4s ease-in-out infinite}
-.dn:hover,.dn:focus-visible{opacity:1;background:rgba(127,127,127,.12);transform:translateY(3px)}
-.dk .dn{color:#fff;border-color:var(--dline)}
-@keyframes dn{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-@media (max-width:700px){.dn{display:none}}
-.cen .w{position:relative}
+.hum{position:absolute;z-index:3;pointer-events:none;height:auto;display:block}
+.nw{position:relative}
+.hum.a{right:3%;bottom:100%;width:clamp(150px,19vw,290px);margin-bottom:-5px}
+.hum.b{left:8%;bottom:0;width:clamp(130px,18vw,270px);transform:translateY(34%)}
+.hum.c{right:0;top:34px;width:clamp(110px,11.5vw,170px)}
+.cbs{position:relative}
+.hum.d{right:3%;bottom:100%;width:clamp(120px,13vw,190px);margin-bottom:6px}
+.cen{z-index:2}
+@media (max-width:1180px){.hum.c{display:none}}
+.cen .w,.cat .w,.cb .w{position:relative}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fl{display:inline-block;transform-origin:50% 50%}
 .fl.f{animation:flip .13s ease-in-out}
@@ -211,7 +214,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 /* 7. a Gigi pergunta */
 .q{color:#f4f3f0;background:#0c0c0d;overflow:hidden;isolation:isolate}
 .q .bg{position:absolute;inset:0;z-index:-1}
-.q .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
+.q .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 0;transform:scaleX(-1)}
 .q .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,10,.95) 0%,rgba(9,9,10,.88) 38%,rgba(9,9,10,.2) 66%,rgba(9,9,10,0) 100%)}
 .q .eye{color:#a9a9a4}
 .q .cab{max-width:540px}
@@ -247,7 +250,8 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .ct{overflow:hidden;isolation:isolate}
 .ct .bg{position:absolute;inset:0;z-index:-1;background:#000}
 .ct .bg picture,.ct .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.ct .bg img{opacity:.3}
+.ct .bg img{opacity:.5}
+.ct .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.62) 45%,rgba(0,0,0,.25) 100%)}
 .ct h2{font-size:clamp(36px,5.6vw,76px);max-width:19ch}
 .ct .lead{max-width:40ch}
 .ct .lista{margin-top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:14px}
@@ -302,6 +306,8 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{transition:none;opacity:1;transform:none}}
 @media(max-width:900px){
   .w{padding:0 20px}
+  .lan{height:34px;padding:0 11px;font-size:11px}.lan .l1{display:none}.lan .l2{display:inline}
+  .hd-r{gap:10px}
   .hd{padding:12px 16px;gap:10px}.hd img{height:24px}.hd nav{display:none}.hd .btn{padding:0 14px}
   .roll{padding:84px 0 56px;min-height:auto}
   .hero{padding:68px 10px 30px}
@@ -312,7 +318,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .ban h1{font-size:clamp(34px,10vw,46px);margin-top:14px}
   .cont{margin-top:22px}.cont div{max-width:none}
   .ban .cta{margin-top:22px}.ban .btn{width:100%}
-  .fly.a{top:-18px;right:0;width:104px}.cen .t{padding-top:50px}
+  .hum.b,.hum.c,.hum.d{display:none}.hum.a{width:96px;right:4%}
   .nums{margin-top:38px;border-radius:26px;padding:4px 18px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
   .nums li::before{display:none}.nums b{font-size:clamp(40px,11.4vw,80px)}.nums .fl:not(.s){padding:0 .015em;margin:0}
   .cards{grid-template-columns:1fr;margin-top:34px}
@@ -358,7 +364,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <body>
 <header class="hd">
   <a href="#topo" aria-label="Pontodot"><img src="img/logo-pontodot.svg" alt="Pontodot"></a>
-  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><a class="btn" href="#gigi">Falar com a Gigi</a></div>
+  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><button class="lan" id="lan" type="button" aria-label="Rever o banner de lançamento da Pontodot.ai"><i aria-hidden="true"></i><span class="l1">Lançamento Pontodot.ai</span><span class="l2">Lançamento</span></button><a class="btn" href="#gigi">Falar com a Gigi</a></div>
 </header>
 
 <main id="topo">
@@ -385,17 +391,17 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll cen" aria-labelledby="h-cen">
   <div class="w">
     <div class="t">
-      <div class="fly a" aria-hidden="true" data-px=".16"><img src="img/passaro-voando.webp" alt="" width="640" height="649"></div>
       <p class="eye rv">Pontodot · web com IA no core</p>
       <h2 id="h-cen" class="rv" style="margin-top:22px">Todas as suas necessidades de web com IA no core. <span>No centro das suas ações. Sem precisar configurar, sem precisar conhecer. Fácil.</span></h2>
     </div>
+    <div class="nw"><img class="hum a" src="img/hum-a.webp" alt="" width="574" height="820"><img class="hum b" src="img/hum-b.webp" alt="" width="592" height="820">
     <ul class="nums rv" aria-label="A Pontodot em números">
       <li><b id="n-anos">28</b><span>anos de <strong>internet</strong>, desde 1998</span></li>
       <li><b><em>+</em>1.500</b><span>projetos <strong>entregues</strong> desde 2011</span></li>
       <li><b>2011</b><span>ano em que <strong>nasceu a Pontodot</strong></span></li>
       <li><b>16</b><span>IAs de Catum <strong>trabalhando ao lado de pessoas</strong></span></li>
       <li><b>21</b><span>serviços, <strong>todos com IA no core</strong></span></li>
-    </ul>
+    </ul></div>
   </div>
 </section>
 
@@ -426,6 +432,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 2b. catálogo completo -->
 <section class="roll cat" id="catalogo" aria-labelledby="h-cat">
   <div class="w">
+    <img class="hum c" src="img/hum-c.webp" alt="" width="571" height="820" loading="lazy">
     <div class="cabe rv"><p class="eye">Todos os serviços</p><h2 id="h-cat">Mais de <b>20 serviços</b> e combinações que destravam a sua presença digital com IA, para você parar de sofrer.</h2><p class="lead">Todos têm IA no core. Todos começam por um setup, e a gente faz com você.</p></div>
     <div class="grp">
       <div class="g rv"><h3>Atendimento e vendas<small>01</small><img src="img/ch/gigi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>IA de atendimento no WhatsApp</b><span>Responde 24h, qualifica, agenda e passa para uma pessoa com o histórico.</span></li><li><b>IA de captação e CRM</b><span>Acha leads na web e no Google Maps, escreve a abordagem e move o funil.</span></li><li><b>Isca e captura com consentimento</b><span>Página de cadastro, comentário com palavra-chave que vira DM e públicos por região.</span></li><li><b>Radar de demanda imobiliária</b><span>Procura quem busca imóveis específicos e entrega o lead com prova e nota.</span></li></ul></div>
@@ -443,6 +450,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   <div class="w">
     <div class="t rv"><p class="eye">Combos</p><h2 id="h-cb" style="margin-top:16px">Ou leve tudo junto, já combinado.</h2><p class="lead">Pacotes pensados para quem tem o mesmo problema. Você escolhe o seu e a gente monta o setup.</p></div>
     <div class="cbs">
+      <img class="hum d" src="img/hum-d.webp" alt="" width="541" height="820" loading="lazy">
       <article class="cbx rv"><span class="tag">Para imobiliárias, varejo e clínicas</span><h3>Atendimento 24h</h3><p>IA de atendimento, captação e CRM, isca e captura, conversas e avisos.</p><div class="ft"><div class="av"><img src="img/ch/gigi.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="atend">Quero esse</a></div></article>
       <article class="cbx rv"><span class="tag">Para empresas e agências que investem em mídia</span><h3>Performance</h3><p>Performance de campanha, social, relatório, estúdio e copy.</p><div class="ft"><div class="av"><img src="img/ch/sumi.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/muru.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="camp">Quero esse</a></div></article>
       <article class="cbx rv"><span class="tag">Para incorporadoras e imobiliárias</span><h3>Lançamento imobiliário</h3><p>Site e SEO, QR Code, isca, atendimento, CRM, performance e relatório. Do stand ao lead.</p><div class="ft"><div class="av"><img src="img/ch/nami.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/tumi.webp" alt="" width="34" height="34" loading="lazy"><img src="img/ch/boku.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="site">Quero esse</a></div></article>
@@ -593,7 +601,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 
 <!-- 7. contato -->
 <section class="roll dk ct" id="contato" aria-labelledby="h-ct">
-  <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" alt="" onerror="this.remove()"></picture></div>
+  <div class="bg" aria-hidden="true"><picture><source media="(max-width:900px)" srcset="img/vila-mobile.webp"><img src="img/vila-wide.webp" alt="" width="1600" height="900" loading="lazy" onerror="this.remove()"></picture></div>
   <div class="w">
     <p class="eye rv">Contato</p>
     <h2 id="h-ct" class="rv" style="margin-top:18px">Vamos tirar a sua presença digital do sofrimento?</h2>
@@ -654,6 +662,7 @@ function volta(){if(fechado)return;vid.muted=true;var p=vid.play();if(p&&p.catch
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting&&e[0].intersectionRatio>.35;if(v===visivel)return;visivel=v;v?volta():para()},{threshold:[0,.35,.6]}).observe($('.ban-v'))}
 $('#fx').addEventListener('click',function(){fechado=true;ban.classList.add('fecha');fadeOut(function(){vid.pause()});try{sessionStorage.setItem('pd_ban','1')}catch(e){}});
 try{if(sessionStorage.getItem('pd_ban')){fechado=true;ban.classList.add('fecha');vid.pause()}}catch(e){}
+$('#lan').addEventListener('click',function(){fechado=false;try{sessionStorage.removeItem('pd_ban')}catch(e){}ban.classList.remove('fecha');scrollTo({top:0,behavior:rm?'auto':'smooth'});setTimeout(volta,350)});
 
 /* ====== reveal por roll ====== */
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});$$('.rv').forEach(function(n,i){n.style.transitionDelay=(i%4)*80+'ms';io.observe(n)})}else{$$('.rv').forEach(function(n){n.classList.add('in')})}
