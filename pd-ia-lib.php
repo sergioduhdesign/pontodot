@@ -436,7 +436,10 @@ function iaComit($args, $u, $lote) {
         cmtMsg($c['id'], 'sistema', null, 'PD', $nomeU . ' abriu o comit (via IA).');
         return ['texto' => '✅ comit "' . $c['titulo'] . '" aberto com ' . count($mem) . ' participante(s)', 'ids' => []];
     }
-    if ($op === 'listar') { $r = (array)(sd_supabase('/rest/v1/pd_comit_membros?ref=eq.' . urlencode($eu) . '&select=pd_comits(titulo,status)&limit=40')['body'] ?? []); $t = []; foreach ($r as $x) if (!empty($x['pd_comits']) && $x['pd_comits']['status'] === 'aberto') $t[] = $x['pd_comits']['titulo']; return ['texto' => $t ? 'Comits abertos: ' . implode(' · ', $t) : 'Nenhum comit aberto.', 'ids' => []]; }
+    if ($op === 'listar') {
+        $refs = urlencode($eu) . (preg_match('/^[0-9a-f-]{36}$/i', (string)($GLOBALS['PD_IA_CHAVE'] ?? '')) ? ',' . urlencode('x:' . $GLOBALS['PD_IA_CHAVE']) : '');   // a pessoa e a própria IA conectada
+        if (($u['role'] ?? '') === 'admin') { $ab = (array)(sd_supabase('/rest/v1/pd_comits?status=eq.aberto&select=titulo&order=ultima_em.desc&limit=40')['body'] ?? []); $t = array_map(fn($x) => $x['titulo'], $ab); return ['texto' => $t ? 'Comits abertos: ' . implode(' · ', $t) : 'Nenhum comit aberto.', 'ids' => []]; }
+        $r = (array)(sd_supabase('/rest/v1/pd_comit_membros?ref=in.(' . $refs . ')&select=pd_comits(titulo,status)&limit=40')['body'] ?? []); $t = []; foreach ($r as $x) if (!empty($x['pd_comits']) && $x['pd_comits']['status'] === 'aberto') $t[] = $x['pd_comits']['titulo']; return ['texto' => $t ? 'Comits abertos: ' . implode(' · ', $t) : 'Nenhum comit aberto.', 'ids' => []]; }
     $c = $acha($args['grupo'] ?? ''); if (!$c) return ['texto' => '⚠️ não achei o grupo "' . ($args['grupo'] ?? '') . '"', 'ids' => []];
     if (!$ehMembro($c)) return ['texto' => '⚠️ você não participa desse grupo', 'ids' => []];
     if ($op === 'abrir') { $ms = array_reverse((array)(sd_supabase('/rest/v1/pd_comit_msgs?comit_id=eq.' . $c['id'] . '&select=autor_nome,texto&order=id.desc&limit=12')['body'] ?? [])); $t = ''; foreach ($ms as $m) $t .= $m['autor_nome'] . ': ' . mb_substr($m['texto'], 0, 220) . "\n"; return ['texto' => 'Grupo "' . $c['titulo'] . '" (' . $c['status'] . "):\n" . ($t ?: 'sem mensagens'), 'ids' => []]; }
