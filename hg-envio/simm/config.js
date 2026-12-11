@@ -26,7 +26,7 @@ window.SIMM = {
   /* SIMMERS CONFIRMADOS: para incluir alguém, copie um bloco, ponha a foto em img/s/ (retrato 4:5, WebP ~540 px) e preencha "foto".
      Quem está sem "foto" não aparece; sem nenhum card pronto, a seção e o item do menu ficam ocultos. */
   simmers: [
-    { id: "cleiton-friederich", nome: "Cleiton Friederich", cargo: "IPSE Marketing Estratégico", foto: "img/s/_teste.webp",
+    { id: "cleiton-friederich", nome: "Cleiton Friederich", cargo: "IPSE Marketing Estratégico", foto: null,
       bio: "Cleiton Friederich é sócio-fundador e diretor da IPSE Marketing Estratégico. Há duas décadas, atua em estratégia, posicionamento e vendas. No mercado imobiliário, integra o trabalho estratégico de marketing do lançamento do primeiro Faro Concept do Brasil." }
   ],
   temas: [
