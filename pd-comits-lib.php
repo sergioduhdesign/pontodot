@@ -27,7 +27,26 @@ function cmtPessoas() {
     return ['humanos' => $h, 'ias' => $ia];
 }
 function cmtComit($id) { $r = sd_supabase('/rest/v1/pd_comits?id=eq.' . urlencode((string)$id) . '&select=*&limit=1')['body'][0] ?? null; return $r; }
-function cmtMembros($id) { return (array)(sd_supabase('/rest/v1/pd_comit_membros?comit_id=eq.' . urlencode((string)$id) . '&select=tipo,ref,nome&order=entrou_em.asc')['body'] ?? []); }
+function cmtMembros($id) {
+    $m = (array)(sd_supabase('/rest/v1/pd_comit_membros?comit_id=eq.' . urlencode((string)$id) . '&select=tipo,ref,nome&order=entrou_em.asc')['body'] ?? []);
+    return cmtEnriqueceIAs($m);
+}
+/** IA conectada de fora (ref "x:<chave>"): devolve o avatar dela (foto escolhida; senão a arte do app: Dot, Muse, Claude) e a função "IA externa · de <dono>". */
+function cmtEnriqueceIAs($m) {
+    $ids = []; foreach ($m as $x) if (($x['tipo'] ?? '') === 'ia' && strncmp((string)$x['ref'], 'x:', 2) === 0) $ids[] = substr((string)$x['ref'], 2);
+    $ids = array_values(array_filter($ids, fn($i) => preg_match('/^[0-9a-f-]{36}$/i', $i))); if (!$ids) return $m;
+    $ch = []; foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?id=in.(' . implode(',', $ids) . ')&select=id,nome,user_id,perfil_id')['body'] ?? []) as $c) if (is_array($c)) $ch[$c['id']] = $c;
+    $pids = []; foreach ($ch as $c) { if (!empty($c['perfil_id'])) $pids[] = $c['perfil_id']; if (!empty($c['user_id'])) $pids[] = $c['user_id']; }
+    $pf = []; if ($pids) foreach ((array)(sd_supabase('/rest/v1/profiles?id=in.(' . implode(',', array_map('rawurlencode', array_unique($pids))) . ')&select=id,name,avatar_url')['body'] ?? []) as $x) if (is_array($x)) $pf[$x['id']] = $x;
+    foreach ($m as &$x) {
+        if (($x['tipo'] ?? '') !== 'ia' || strncmp((string)$x['ref'], 'x:', 2) !== 0) continue;
+        $c = $ch[substr((string)$x['ref'], 2)] ?? null; if (!$c) continue;
+        $nome = (string)$c['nome']; $x['nome'] = $nome; $av = (string)(($pf[$c['perfil_id'] ?? ''] ?? [])['avatar_url'] ?? '');
+        if ($av === '') { $k = preg_match('/^\s*(dot|chatgpt|gpt|openai)/i', $nome) ? 'dot' : (preg_match('/^\s*muse/i', $nome) ? 'muse' : (preg_match('/^\s*claude/i', $nome) ? 'claude' : 'outra')); $av = '/assets/ias/' . $k . '.webp?v=3'; }
+        $x['avatar'] = $av; $x['externa'] = true; $x['funcao'] = 'IA externa' . (!empty($pf[$c['user_id'] ?? '']['name']) ? ' · de ' . $pf[$c['user_id']]['name'] : '');
+    } unset($x);
+    return $m;
+}
 /** pode ver? admin vê tudo; os demais, só se é membro ou o comit é público (cliente: só se membro) */
 function cmtPode($u, $c, $mem) {
     if (cmtEhAdmin($u)) return true;

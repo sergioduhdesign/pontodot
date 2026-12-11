@@ -20,7 +20,8 @@
     const ARQ = (n, u) => { const img = /\.(jpe?g|png|gif|webp)(\?|$)/i.test(u); return `<a class="cm-arq" href="${u}" target="_blank" rel="noopener">${img ? `<img src="${u}" alt="">` : ''}<span>📎 ${n}</span></a>`; };
   const FMT2 = t => FMT(t).replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;word-break:break-all">$2</a>').replace(/\[\[arquivo\|([^|\]]*)\|([^\]\s]+)\]\]/g, (m, n, u) => ARQ(n, u));   // **negrito** e *itálico* viram formatação, sem asteriscos soltos
   const AVN = {};   // nome → foto das pessoas
-  const bolinha = (nome, tipo, t) => { const foto = tipo !== 'ia' ? (AVN[String(nome).toLowerCase()] || (typeof perfil !== 'undefined' && perfil && perfil.name === nome ? perfil.avatar_url : '')) : ''; return `<span class="cm-av" style="--c:${cor(nome)};${t ? 'width:' + t + 'px;height:' + t + 'px;' : ''}" title="${E(nome)}">${tipo === 'ia' ? `<img src="/icone-ia.php?p=${encodeURIComponent(String(nome).toLowerCase())}&s=64" alt="" onerror="this.remove()">` : (foto ? `<img src="${E(foto)}" alt="" onerror="this.remove()">` : '')}<i>${E(ini(nome))}</i></span>`; };
+  const bolinha = (nome, tipo, t, av) => { const foto = tipo !== 'ia' ? (AVN[String(nome).toLowerCase()] || (typeof perfil !== 'undefined' && perfil && perfil.name === nome ? perfil.avatar_url : '')) : (av || ''); return `<span class="cm-av" style="--c:${cor(nome)};${t ? 'width:' + t + 'px;height:' + t + 'px;' : ''}" title="${E(nome)}">${tipo === 'ia' && !av ? `<img src="/icone-ia.php?p=${encodeURIComponent(String(nome).toLowerCase())}&s=64" alt="" onerror="this.remove()">` : (foto ? `<img src="${E(foto)}" alt="" style="object-fit:cover" onerror="this.remove()">` : '')}<i>${E(ini(nome))}</i></span>`; };
+  const nomeDe = m => m.externa ? String(m.nome) : String(m.nome).split(' ')[0];
 
   function css(){
     if (document.getElementById('cmCss')) return;
@@ -96,7 +97,7 @@
 
   function linhaComit(c){
     const ms = (c.membros || []).slice(0, 4);
-    return `<button class="cm-it" onclick="CMver('${c.id}')"><span class="cm-pilha">${ms.map(m => bolinha(m.nome, m.tipo, 32)).join('')}</span>
+    return `<button class="cm-it" onclick="CMver('${c.id}')"><span class="cm-pilha">${ms.map(m => bolinha(m.nome, m.tipo, 32, m.avatar)).join('')}</span>
       <span class="t"><b>${c.publico ? '' : ''}${E(c.titulo)}</b><small>${E(c.ultima || c.assunto || 'sem mensagens')}</small></span>
       <span style="opacity:.6" title="${c.publico ? 'Pública' : 'Particular'}">${c.publico ? GLOBO : CADEADO}</span></button>`;
   }
@@ -144,14 +145,14 @@
   function chat(){
     const R = raiz(); if (!R) return; const d = CM.dados, c = d.comit, fechado = c.status === 'fechado';
     const dono = c.criado_por === meuId() || d.admin;
-    CM.info = false; const nomes = d.membros.map(m => String(m.nome).split(' ')[0]).join(', ');
+    CM.info = false; const nomes = d.membros.map(m => nomeDe(m)).join(', ');
     R.innerHTML = `<div class="cm-cab"><button class="cm-ib" onclick="CMvolta()" aria-label="Voltar">‹</button>
-        <div class="cm-tit" role="button" tabindex="0" onclick="CMinfo()" title="Dados do comit"><span class="cm-pilha">${d.membros.slice(0, 3).map(m => bolinha(m.nome, m.tipo, 32)).join('')}</span><span class="t"><h3>${E(c.titulo)}${fechado ? ' · fechado' : ''}</h3><small>${E(nomes)}</small></span></div>
+        <div class="cm-tit" role="button" tabindex="0" onclick="CMinfo()" title="Dados do comit"><span class="cm-pilha">${d.membros.slice(0, 3).map(m => bolinha(m.nome, m.tipo, 32, m.avatar)).join('')}</span><span class="t"><h3>${E(c.titulo)}${fechado ? ' · fechado' : ''}</h3><small>${E(nomes)}</small></span></div>
         <button class="cm-ib" title="Buscar nesta conversa" aria-label="Buscar" onclick="CMbuscaAqui()">⌕</button>
         <button class="cm-ib" onclick="CMfechaJanela()" aria-label="Fechar janela">✕</button></div>
       <div class="cm-busca" id="cmBA" style="display:none"><input id="cmQa" placeholder="buscar nesta conversa…" oninput="CMachar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();CMpula(event.shiftKey?-1:1)}"><span class="cm-nav"><button class="cm-ib" style="width:30px;height:30px" onclick="CMpula(-1)">↑</button><button class="cm-ib" style="width:30px;height:30px" onclick="CMpula(1)">↓</button><span id="cmCt"></span></span></div>
       <div class="cm-grade">
-        <aside class="cm-gente">${d.membros.map(m => `<div class="p" title="${E(m.nome)} · ${m.tipo}">${bolinha(m.nome, m.tipo, 26)}<span class="t"><b>${E(String(m.nome).split(' ')[0])}</b><small>${E(funcaoDe(m))}</small></span></div>`).join('')}
+        <aside class="cm-gente">${d.membros.map(m => `<div class="p" title="${E(m.nome)} · ${m.tipo}">${bolinha(m.nome, m.tipo, 26, m.avatar)}<span class="t"><b>${E(nomeDe(m))}</b><small>${E(m.funcao || funcaoDe(m))}</small></span></div>`).join('')}
           ${fechado ? '' : '<button class="cm-ib" style="width:28px;height:28px;font-size:14px;margin-top:6px" title="Adicionar participantes" onclick="CMadd()">＋</button>'}</aside>
         <section class="cm-meio"><div class="cm-msgs" id="cmMsgs">${d.msgs.map(balao).join('')}</div>
           ${fechado ? '<div class="cm-sis" style="padding:12px">Comit fechado — só leitura.</div>' : `<div class="cm-in"><button type="button" class="ic" title="Emoji" aria-label="Emoji" onmousedown="event.preventDefault()" onclick="CMemoji()">☺</button><button type="button" class="ic" title="Enviar arquivo" aria-label="Enviar arquivo" onmousedown="event.preventDefault()" onclick="CMarquivo()">📎</button><textarea id="cmTx" rows="1" placeholder="escreva… (chame uma IA pelo nome)" oninput="CMcresce(this)" onkeydown="CMtecla(event)"></textarea><button type="button" class="ic" title="Pular linha" aria-label="Pular linha" onmousedown="event.preventDefault()" onclick="CMquebra()">↵</button><button type="button" class="env" onmousedown="event.preventDefault()" onclick="CMenviar()">Enviar</button></div>`}</section>
@@ -206,7 +207,7 @@
       <div class="cm-corpo" style="padding:0 16px 16px">
         <div style="font-size:19px;margin:4px 0 2px">${E(c.titulo)}</div>${c.assunto ? `<div style="opacity:.65;font-size:13.5px;margin-bottom:6px">${E(c.assunto)}</div>` : ''}
         <div class="cm-sec" style="padding-left:0">${d.membros.length} participantes</div>
-        <div class="cm-gridp">${d.membros.map(m => `<div class="gp" title="${E(m.nome)}">${bolinha(m.nome, m.tipo, 52)}<b>${E(String(m.nome).split(' ')[0])}</b><small>${m.tipo === 'ia' ? 'IA' : m.tipo === 'cliente' ? 'cliente' : 'equipe'}</small></div>`).join('')}
+        <div class="cm-gridp">${d.membros.map(m => `<div class="gp" title="${E(m.nome)}">${bolinha(m.nome, m.tipo, 52, m.avatar)}<b>${E(nomeDe(m))}</b><small>${m.externa ? 'IA externa' : m.tipo === 'ia' ? 'IA' : m.tipo === 'cliente' ? 'cliente' : 'equipe'}</small></div>`).join('')}
           ${fechado ? '' : `<button class="gp add" onclick="CMadd()"><span class="cm-ib" style="width:52px;height:52px;font-size:22px">＋</span><b>Adicionar</b></button>`}</div>
         <div class="cm-sec" style="padding-left:0">Ações</div>
         ${linha('⌕', 'Buscar na conversa', 'CMbuscaDaInfo()')}
@@ -311,7 +312,7 @@
   window.CMsideHtml = function(fechaSe){
     const L = (CM.side || []).filter(c => c.sou_membro || c.publico).slice(0, 12); if (!L.length) return '';
     return `<div class="hist-sec">COMITS · GRUPOS</div>` + L.map(c => { const ms = (c.membros || []).slice(0, 3), nv = !jaVisto(c);
-      return `<div class="hist-item" role="button" onclick="${fechaSe || ''}CMver('${c.id}')"><span class="hq" style="width:auto;min-width:36px;display:flex">${ms.map((m, i) => bolinha(m.nome, m.tipo, 26).replace('class="cm-av"', 'class="cm-av" data-i="' + i + '"')).join('')}</span><span class="ht"><span class="h1">${E(c.titulo)} ${nv ? '<b style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;vertical-align:1px"></b>' : ''}</span><span class="h2">${E(c.ultima || c.assunto || 'sem mensagens')}</span></span></div>`; }).join(''); };
+      return `<div class="hist-item" role="button" onclick="${fechaSe || ''}CMver('${c.id}')"><span class="hq" style="width:auto;min-width:36px;display:flex">${ms.map((m, i) => bolinha(m.nome, m.tipo, 26, m.avatar).replace('class="cm-av"', 'class="cm-av" data-i="' + i + '"')).join('')}</span><span class="ht"><span class="h1">${E(c.titulo)} ${nv ? '<b style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;vertical-align:1px"></b>' : ''}</span><span class="h2">${E(c.ultima || c.assunto || 'sem mensagens')}</span></span></div>`; }).join(''); };
   window.CMsideRefresh = async function(){
     try { await carregaPessoas(); const j = await api({ acao:'listar', status:'aberto' }); CM.side = j.comits || [];
       const novas = CM.side.filter(c => (c.sou_membro || c.publico) && !jaVisto(c) && !(CM.sel === c.id && raiz()));
