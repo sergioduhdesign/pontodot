@@ -1,0 +1,55 @@
+name: HostGator — SIMM 2027 (copiar pasta ou enviar arquivos)
+# Só mexe em pastas datastore.com.br/simmbrasil2027*. "copiar" faz cópia de segurança/prévia (recusa destino que já existe).
+# "enviar" manda os arquivos de hg-envio/simm/ (mesma estrutura do site) para a pasta de destino, por HTTPS (UAPI).
+on:
+  workflow_dispatch:
+    inputs:
+      acao:    { description: "copiar | enviar", required: true, default: "copiar" }
+      origem:  { description: "copiar: pasta de origem a partir da home (ex.: datastore.com.br/simmbrasil2027)", required: false, default: "datastore.com.br/simmbrasil2027" }
+      destino: { description: "pasta de destino a partir da home (ex.: datastore.com.br/simmbrasil2027-bkp-20261211)", required: true, default: "" }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Executar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          ACAO: ${{ github.event.inputs.acao }}
+          ORI: ${{ github.event.inputs.origem }}
+          DST: ${{ github.event.inputs.destino }}
+        run: |
+          set -e
+          re='^datastore\.com\.br/simmbrasil2027[A-Za-z0-9_-]*$'
+          [[ "$DST" =~ $re ]] || { echo "destino fora de simmbrasil2027*"; exit 1; }
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          api() { curl -sS --max-time 300 -H "Authorization: cpanel $U:$T" "$@"; }
+          HOME_DIR=$(api "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          case "$ACAO" in
+            copiar)
+              [[ "$ORI" =~ $re ]] || { echo "origem fora de simmbrasil2027*"; exit 1; }
+              EX=$(api -G "https://$H/execute/Fileman/list_files" --data-urlencode "dir=$HOME_DIR/$(dirname "$DST")" | python3 -c "
+          import json,sys,os
+          j=json.load(sys.stdin); n=os.environ['DST'].split('/')[-1]
+          print('sim' if any(f.get('file')==n for f in (j.get('data') or [])) else 'nao')")
+              [ "$EX" = "nao" ] || { echo "destino já existe, não vou sobrescrever"; exit 1; }
+              R=$(api -G "https://$H/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$U" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=Fileman" --data-urlencode "cpanel_jsonapi_func=fileop" --data-urlencode "op=copy" --data-urlencode "sourcefiles=$HOME_DIR/$ORI" --data-urlencode "destfiles=$HOME_DIR/$DST" --data-urlencode "doubledecode=0")
+              echo "$R" | head -c 600; echo
+              ;;
+            enviar)
+              BASE="$HOME_DIR/$DST"; n=0; falhas=0
+              while IFS= read -r f; do
+                rel="${f#hg-envio/simm/}"; d=$(dirname "$rel"); dir="$BASE"; [ "$d" != "." ] && dir="$BASE/$d"
+                ok=erro
+                for t in 1 2 3 4 5; do
+                  R=$(api "https://$H/execute/Fileman/upload_files" -F "dir=$dir" -F "overwrite=1" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
+                  ok=$(echo "$R" | python3 .github/scripts/up_ok.py); [ "$ok" = "ok" ] && break; sleep $((t*5))
+                done
+                echo "$ok  $rel"; n=$((n+1)); [ "$ok" = "ok" ] || falhas=$((falhas+1))
+              done < <(find hg-envio/simm -type f | sort)
+              echo "== enviados: $n | falhas: $falhas"; [ "$falhas" = "0" ]
+              ;;
+            *) echo "acao inválida"; exit 1;;
+          esac
