@@ -19,3 +19,9 @@ Copiar o conteúdo desta pasta para a raiz do domínio pontodot.com.br. Sem PHP,
 
 ## Estrutura (dez/2026)
 Números (5 linhas grandes), 3 cards de destaque (Performance, Site, Social com IA), catálogo de 21 serviços em 6 grupos, 6 combos, história com "ver mais", linha do tempo, mural de 70 logos em grade (7/5/3 colunas; no celular o 70º some para fechar a última linha), HI Devs, Gigi com imagem `img/gigi-apresenta.webp` (espelhada), contato. Zap sempre o da PD (5511976163494).
+
+
+## v. 11/12 noite
+- `img/passaro-voando.webp`: Zumi em voo (recorte da foto da prova de vida), único elemento com paralaxe.
+- Sem zoom/paralaxe nas imagens de fundo; contato volta ao fundo preto apagado (`hi-3-*`, opacidade .3).
+- Seta `.dn` no pé de cada roll (rola com easing). Menu: "Clientes atendidos".

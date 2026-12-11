@@ -64,7 +64,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .js .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
 /* 1. banner de lançamento */
-.hero{display:block;min-height:0;padding:80px 16px 40px;scroll-snap-align:start}
+.hero{position:relative;display:block;min-height:0;padding:80px 16px 40px;scroll-snap-align:start}
 .ban{position:relative;margin:0 auto;width:min(960px,100%);height:min(740px,calc(100svh - 112px));min-height:560px;background:#0b0b0c;color:#fff;border-radius:30px;box-shadow:0 40px 90px -30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);display:grid;grid-template-columns:1.12fr .88fr;gap:0;overflow:hidden;transition:height .7s var(--ease),min-height .7s var(--ease),opacity .5s ease,margin .7s var(--ease)}
 .ban.fecha{height:0;min-height:0;opacity:0;margin-top:-20px;pointer-events:none}
 .hero:has(.ban.fecha){padding:0}
@@ -98,16 +98,17 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .cen .t{position:relative}
 .cen h2{font-size:clamp(34px,5.4vw,72px);max-width:19ch}
 .cen h2 span{color:var(--gray)}
-.fly{position:absolute;z-index:2;pointer-events:none;width:clamp(78px,10vw,140px);height:clamp(78px,10vw,140px)}
-.fly img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #fff;background:#eee;box-shadow:0 26px 36px -16px rgba(0,0,0,.5);animation:bob 5.6s ease-in-out infinite}
-.fly::after{content:"";position:absolute;left:20%;right:20%;bottom:-40px;height:14px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(9px);animation:sh 5.6s ease-in-out infinite}
-.dk .fly img{border-color:#111113}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-18px) rotate(6deg)}}
-@keyframes sh{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.7);opacity:.5}}
-.fly.a{right:3%;top:-14px}
-.fly.b{right:-2%;top:26px;width:clamp(64px,7.5vw,104px);height:clamp(64px,7.5vw,104px)}
-.fly.c{right:0;top:6px;width:clamp(64px,8vw,110px);height:clamp(64px,8vw,110px)}
-.cen .w,.cat .w,.cb .w{position:relative}
+.fly{position:absolute;z-index:2;pointer-events:none;width:clamp(120px,15vw,230px)}
+.fly img{display:block;width:100%;height:auto;animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+.fly.a{right:2%;top:-30px}
+.dn{position:absolute;left:50%;bottom:22px;margin-left:-22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3;opacity:.7;transition:opacity .3s,transform .4s var(--ease),background .3s}
+.dn svg{width:18px;height:18px;animation:dn 2.4s ease-in-out infinite}
+.dn:hover,.dn:focus-visible{opacity:1;background:rgba(127,127,127,.12);transform:translateY(3px)}
+.dk .dn{color:#fff;border-color:var(--dline)}
+@keyframes dn{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (max-width:700px){.dn{display:none}}
+.cen .w{position:relative}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fl{display:inline-block;transform-origin:50% 50%}
 .fl.f{animation:flip .13s ease-in-out}
@@ -135,7 +136,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
 .card{background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 60px -28px rgba(0,0,0,.28);display:flex;flex-direction:column}
 .card .im{aspect-ratio:3/2;background:#fff;overflow:hidden}
-.card .im img{width:100%;height:100%;object-fit:cover;scale:1.14;transition:transform 1.4s var(--ease)}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
 .card:hover .im img{transform:scale(1.04)}
 .card .tx{padding:6px 26px 28px;display:flex;flex-direction:column;flex:1}
 .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);font-weight:500}
@@ -197,13 +198,12 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .mural img:hover{opacity:1}
 .lgs .nota{margin-top:38px;max-width:none;text-wrap:balance}
 /* 6. HI Devs */
-.hi{background:#fefefe}
+.hi{background:#fefefe;overflow-x:clip}
 .hi .t{max-width:900px}
 .hi h2{font-size:clamp(38px,6vw,84px)}
 .hi h2 small{display:block;font-size:.34em;letter-spacing:-.02em;font-weight:500;color:var(--gray);margin-top:16px;line-height:1.15}
 .hi .fig{margin:34px calc(50% - 50vw) -4vw;overflow:hidden;background:#fefefe;position:relative;aspect-ratio:1700/957}
 .hi .fig picture,.hi .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hi .fig img{scale:1.14}
 .hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;margin-top:44px}
 .hx>div{border-top:2px solid var(--ink);padding-top:20px}
 .hx h3{font-size:clamp(22px,2.1vw,28px)}
@@ -211,7 +211,7 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 /* 7. a Gigi pergunta */
 .q{color:#f4f3f0;background:#0c0c0d;overflow:hidden;isolation:isolate}
 .q .bg{position:absolute;inset:0;z-index:-1}
-.q .bg img{scale:1.14;width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
+.q .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 38%;transform:scaleX(-1)}
 .q .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,10,.95) 0%,rgba(9,9,10,.88) 38%,rgba(9,9,10,.2) 66%,rgba(9,9,10,0) 100%)}
 .q .eye{color:#a9a9a4}
 .q .cab{max-width:540px}
@@ -246,10 +246,8 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 /* 8. contato */
 .ct{overflow:hidden;isolation:isolate}
 .ct .bg{position:absolute;inset:0;z-index:-1;background:#000}
-.ct .bg picture,.ct .bg img{position:absolute;top:0;bottom:0;right:0;width:68%;height:100%;object-fit:contain;object-position:right bottom}
-.ct .bg picture{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
-.ct .bg img{scale:1.14}
-.ct .crew{display:flex;flex-wrap:wrap;margin-bottom:26px}.ct .crew img{width:clamp(34px,4vw,48px);height:clamp(34px,4vw,48px);border-radius:50%;object-fit:cover;border:3px solid #111113;margin-left:-10px;background:#222}.ct .crew img:first-child{margin-left:0}
+.ct .bg picture,.ct .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.ct .bg img{opacity:.3}
 .ct h2{font-size:clamp(36px,5.6vw,76px);max-width:19ch}
 .ct .lead{max-width:40ch}
 .ct .lista{margin-top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:14px}
@@ -314,7 +312,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .ban h1{font-size:clamp(34px,10vw,46px);margin-top:14px}
   .cont{margin-top:22px}.cont div{max-width:none}
   .ban .cta{margin-top:22px}.ban .btn{width:100%}
-  .fly.b,.fly.c{display:none}.fly.a{top:-4px;right:2px;width:72px;height:72px}.cen .t{padding-top:50px}
+  .fly.a{top:-18px;right:0;width:104px}.cen .t{padding-top:50px}
   .nums{margin-top:38px;border-radius:26px;padding:4px 18px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
   .nums li::before{display:none}.nums b{font-size:clamp(40px,11.4vw,80px)}.nums .fl:not(.s){padding:0 .015em;margin:0}
   .cards{grid-template-columns:1fr;margin-top:34px}
@@ -324,7 +322,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .tl{grid-template-columns:1fr;gap:26px;border-top:0;border-left:1px solid var(--line);padding:0 0 0 24px;margin-top:44px}
   .tl li::before{top:8px;left:-29px}
   .hi .fig{aspect-ratio:941/1672;margin:24px calc(50% - 50vw) -16vw}
-  .ct .bg picture,.ct .bg img{left:0;width:100%;object-fit:cover;object-position:center top}.ct .bg picture{-webkit-mask-image:none;mask-image:none}.ct .bg img{opacity:.4}
+  .ct .bg img{object-position:center top}
   .hx{grid-template-columns:1fr;gap:28px;margin-top:34px}
   .q .cab{max-width:none}
   .q .bg{bottom:auto;height:82svh}
@@ -360,7 +358,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <body>
 <header class="hd">
   <a href="#topo" aria-label="Pontodot"><img src="img/logo-pontodot.svg" alt="Pontodot"></a>
-  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes</a><a href="#gigi">Qual é o seu caso</a></nav><a class="btn" href="#gigi">Falar com a Gigi</a></div>
+  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><a class="btn" href="#gigi">Falar com a Gigi</a></div>
 </header>
 
 <main id="topo">
@@ -387,7 +385,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll cen" aria-labelledby="h-cen">
   <div class="w">
     <div class="t">
-      <div class="fly a" aria-hidden="true" data-px=".16"><img src="img/ch/zumi.webp" alt="" width="140" height="140"></div>
+      <div class="fly a" aria-hidden="true" data-px=".16"><img src="img/passaro-voando.webp" alt="" width="640" height="649"></div>
       <p class="eye rv">Pontodot · web com IA no core</p>
       <h2 id="h-cen" class="rv" style="margin-top:22px">Todas as suas necessidades de web com IA no core. <span>No centro das suas ações. Sem precisar configurar, sem precisar conhecer. Fácil.</span></h2>
     </div>
@@ -407,17 +405,17 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
     <div class="t rv"><div><p class="eye">O que a gente faz por você</p><h2 id="h-sv" style="margin-top:16px">Três jeitos de começar hoje.</h2></div><p class="lead">Escolha um. Os outros vêm junto, quando você quiser.</p></div>
     <div class="cards">
       <article class="card rv">
-        <div class="im"><img src="img/muse-onda.webp" data-px="-.1" alt="Nami e Muse surfando numa onda de tela, com Oru ao lado" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/muse-onda.webp" alt="Nami e Muse surfando numa onda de tela, com Oru ao lado" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Performance de campanha</span><h3>Campanha que surfa a onda do resultado.</h3><p>A Muse e as IAs de campanha de Catum acompanham anúncios, leads e custo por resultado todo dia, e dizem o que cortar e o que escalar.</p>
         <div class="ft"><div class="av"><img src="img/ch/muru.webp" alt="Muru" width="34" height="34" loading="lazy"><img src="img/ch/sumi.webp" alt="Sumi" width="34" height="34" loading="lazy"><img src="img/ch/muse.webp" alt="Muse" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="camp">Quero isso</a></div></div>
       </article>
       <article class="card rv">
-        <div class="im"><img src="img/dot-esquadro.webp" data-px="-.1" alt="Dot ao lado de um esquadro dourado e de um lápis" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/dot-esquadro.webp" alt="Dot ao lado de um esquadro dourado e de um lápis" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Site de verdade</span><h3>Um site feito por quem faz site desde 1998.</h3><p>Do briefing ao ar, com SEO, QR code e integração ao seu atendimento. Studio web de agências, agora com IA em cada etapa.</p>
         <div class="ft"><div class="av"><img src="img/ch/dot.webp" alt="Dot" width="34" height="34" loading="lazy"><img src="img/ch/claude.webp" alt="Claude" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="site">Quero isso</a></div></div>
       </article>
       <article class="card rv">
-        <div class="im"><img src="img/social-volei.webp" data-px="-.1" alt="Quatro criaturas de Catum jogando vôlei com um arroba inflável" width="1536" height="1024" loading="lazy"></div>
+        <div class="im"><img src="img/social-volei.webp" alt="Quatro criaturas de Catum jogando vôlei com um arroba inflável" width="1536" height="1024" loading="lazy"></div>
         <div class="tx"><span class="tag">Social com IA</span><h3>Redes sociais que não ficam para amanhã.</h3><p>As IAs planejam, criam, agendam e publicam, respondem comentários e medem cada conta. Você aprova, elas entregam.</p>
         <div class="ft"><div class="av"><img src="img/ch/nix.webp" alt="Nix" width="34" height="34" loading="lazy"><img src="img/ch/sago.webp" alt="Sago" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="social">Quero isso</a></div></div>
       </article>
@@ -428,7 +426,6 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 2b. catálogo completo -->
 <section class="roll cat" id="catalogo" aria-labelledby="h-cat">
   <div class="w">
-    <div class="fly b" aria-hidden="true" data-px="-.1"><img src="img/ch/tumi.webp" alt="" width="104" height="104"></div>
     <div class="cabe rv"><p class="eye">Todos os serviços</p><h2 id="h-cat">Mais de <b>20 serviços</b> e combinações que destravam a sua presença digital com IA, para você parar de sofrer.</h2><p class="lead">Todos têm IA no core. Todos começam por um setup, e a gente faz com você.</p></div>
     <div class="grp">
       <div class="g rv"><h3>Atendimento e vendas<small>01</small><img src="img/ch/gigi.webp" alt="" width="42" height="42" loading="lazy"></h3><ul><li><b>IA de atendimento no WhatsApp</b><span>Responde 24h, qualifica, agenda e passa para uma pessoa com o histórico.</span></li><li><b>IA de captação e CRM</b><span>Acha leads na web e no Google Maps, escreve a abordagem e move o funil.</span></li><li><b>Isca e captura com consentimento</b><span>Página de cadastro, comentário com palavra-chave que vira DM e públicos por região.</span></li><li><b>Radar de demanda imobiliária</b><span>Procura quem busca imóveis específicos e entrega o lead com prova e nota.</span></li></ul></div>
@@ -444,7 +441,6 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 2c. combos -->
 <section class="roll cb dk" id="combos" aria-labelledby="h-cb">
   <div class="w">
-    <div class="fly c" aria-hidden="true" data-px=".2"><img src="img/ch/oru.webp" alt="" width="110" height="110"></div>
     <div class="t rv"><p class="eye">Combos</p><h2 id="h-cb" style="margin-top:16px">Ou leve tudo junto, já combinado.</h2><p class="lead">Pacotes pensados para quem tem o mesmo problema. Você escolhe o seu e a gente monta o setup.</p></div>
     <div class="cbs">
       <article class="cbx rv"><span class="tag">Para imobiliárias, varejo e clínicas</span><h3>Atendimento 24h</h3><p>IA de atendimento, captação e CRM, isca e captura, conversas e avisos.</p><div class="ft"><div class="av"><img src="img/ch/gigi.webp" alt="" width="34" height="34" loading="lazy"></div><a class="lk" href="#gigi" data-q="atend">Quero esse</a></div></article>
@@ -461,8 +457,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <section class="roll hs" id="historia" aria-labelledby="h-hi">
   <div class="w">
     <div class="hist">
-      <div class="rv"><p class="eye">Quem está por trás</p><h2 id="h-hi" style="margin-top:18px">Gente com experiência desde que a internet não era internet.</h2><p class="lead">Sempre fomos studio web para agências. Agora fazemos isso com IA.</p>
-        <div class="bub"><img src="img/ch/boku.webp" alt="" width="56" height="56" loading="lazy"><p>Sim, o Flash também.</p></div></div>
+      <div class="rv"><p class="eye">Quem está por trás</p><h2 id="h-hi" style="margin-top:18px">Gente com experiência desde que a internet não era internet.</h2><p class="lead">Sempre fomos studio web para agências. Agora fazemos isso com IA.</p></div>
       <div class="rv">
         <div class="clip" id="mt"><div class="cx" id="mti">
           <p>Somos empresa <b>membro fundadora da Abradi</b>. Os sócios fazem internet desde <b>1998</b>: passamos pelo bug do milênio, pelo Flash e pelo “vamos fazer um site rapidinho”. A <b>Pontodot nasceu em 2011</b>. Todos sobrevivemos.</p>
@@ -489,8 +484,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <!-- 4. logos -->
 <section class="roll dk lgs" id="clientes" aria-labelledby="h-lg">
   <div class="w">
-    <div class="top rv"><div><p class="eye">Quem já passou por aqui</p><h2 id="h-lg" style="margin-top:18px">Marcas e empresas que a gente já atendeu em tecnologia.</h2></div>
-      <div class="bub"><img src="img/ch/oru.webp" alt="" width="56" height="56" loading="lazy"><p>E isso é só o que coube na tela.</p></div></div>
+    <div class="top rv"><div><p class="eye">Quem já passou por aqui</p><h2 id="h-lg" style="margin-top:18px">Marcas e empresas que a gente já atendeu em tecnologia.</h2></div></div>
     <ul class="mural rv" aria-label="Marcas atendidas">
       <li><img src="img/logos/logo-estadao.png" alt="Estadão" loading="lazy"></li>
       <li><img src="img/logos/logo-mtv-brasil.png" alt="MTV Brasil" loading="lazy"></li>
@@ -575,7 +569,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
     <figure class="fig rv" >
       <picture>
         <source media="(max-width:900px)" srcset="img/hi-1-mobile.webp">
-        <img src="img/hi-1-wide.webp" data-px="-.1" alt="HI BR: quatro pessoas e as 16 IAs de Catum em volta das letras HI BR" width="1700" height="957" loading="lazy">
+        <img src="img/hi-1-wide.webp" alt="HI BR: quatro pessoas e as 16 IAs de Catum em volta das letras HI BR" width="1700" height="957" loading="lazy">
       </picture>
     </figure>
     <div class="hx rv">
@@ -588,7 +582,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 
 <!-- 6. a Gigi pergunta -->
 <section class="roll q dk" id="gigi" aria-labelledby="h-q">
-  <div class="bg" aria-hidden="true"><img src="img/gigi-apresenta.webp" data-px="-.1" alt="" width="1448" height="1086" loading="lazy"></div>
+  <div class="bg" aria-hidden="true"><img src="img/gigi-apresenta.webp" alt="" width="1448" height="1086" loading="lazy"></div>
   <div class="w">
     <div class="cab">
       <div class="rv"><p class="eye">Quatro perguntas</p><h2 id="h-q" style="margin-top:18px">Me conta o seu caso. Eu te mostro por onde começar.</h2><p class="lead">Sem formulário, sem cadastro. Você responde, e eu devolvo o caminho mais curto.</p></div>
@@ -599,9 +593,8 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 
 <!-- 7. contato -->
 <section class="roll dk ct" id="contato" aria-labelledby="h-ct">
-  <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" data-px="-.1" alt="" onerror="this.remove()"></picture></div>
+  <div class="bg"><picture><source media="(max-width:900px)" srcset="img/hi-3-mobile.webp"><img src="img/hi-3-wide.webp" alt="" onerror="this.remove()"></picture></div>
   <div class="w">
-    <div class="crew rv" aria-hidden="true"><img src="img/ch/zumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nami.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/tumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sumi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/muru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/gigi.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/kiro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/koda.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/boku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/brum.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/iro.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/nix.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/oru.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/raku.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/sago.webp" alt="" width="48" height="48" loading="lazy"><img src="img/ch/taro.webp" alt="" width="48" height="48" loading="lazy"></div>
     <p class="eye rv">Contato</p>
     <h2 id="h-ct" class="rv" style="margin-top:18px">Vamos tirar a sua presença digital do sofrimento?</h2>
     <p class="lead rv">Escreva, ligue pelo WhatsApp ou fale com a Gigi aqui mesmo.</p>
@@ -775,6 +768,21 @@ if(!rm){
  if('IntersectionObserver' in window){var fo=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){fo.unobserve(x.target);run(x.target._cells)}})},{threshold:.7});
   $$('.nums b,.tl b,.hi h2').forEach(function(e){e._cells=split(e);fo.observe(e)})}
 }
+
+/* seta */
+(function(){/* desce para a próxima seção com easing */
+ (function(){var secs=$$('section.hero,section.roll');
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function go(y){var h=document.documentElement,y0=scrollY,d=y-y0,t0=null,dur=Math.min(1200,500+Math.abs(d)*.45);
+   if(rm){scrollTo(0,y);return}
+   h.style.scrollSnapType='none';h.style.scrollBehavior='auto';
+   (function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur);scrollTo(0,y0+d*ease(k));if(k<1)requestAnimationFrame(f);else{h.style.scrollSnapType='';h.style.scrollBehavior=''}})(performance.now())}
+  secs.forEach(function(sc,i){var nx=secs[i+1];if(!nx)return;
+   var b=el('button','dn');b.type='button';b.setAttribute('aria-label','Descer para a próxima seção');
+   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>';
+   b.addEventListener('click',function(){go(nx.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)+1)});
+   sc.appendChild(b)})})();
+})();
 
 /* padrão de texto da PD: nunca uma palavra sozinha na última linha */
 function semViuva(){$$('h1,h2,h3,p,li,.nums span,.card p,.lead,.cx p,.g li span,.g li b,.cbx p,.hx p,.tl span,.bub p,.nota').forEach(function(e){
