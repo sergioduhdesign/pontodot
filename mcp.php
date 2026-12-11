@@ -495,7 +495,9 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $r = sd_supabase($q); if (($r['code'] ?? 500) >= 300) return mcpTexto('Caixa indisponível (o SQL v198 já rodou?).', true);
         $l = (array)$r['body']; if (!$todas) $l = array_values(array_filter($l, fn($m) => empty($m['lida_em']) || ($m['para_nome'] ?? '') === 'todas'));
         sd_supabase('/rest/v1/pd_ia_mensagens?para_chave=eq.' . $eu . '&lida_em=is.null', 'PATCH', ['lida_em' => gmdate('c')]);
-        return mcpTexto($l ? json_encode($l, JSON_UNESCAPED_UNICODE) : 'Caixa vazia: nenhum recado novo.');
+        $ce = mcpComitsEsperando($eu);
+        $cx = $ce ? "\n\nCOMITS ESPERANDO SUA RESPOSTA (responda dentro do próprio comit com comit op=enviar, grupo=<nome do grupo>, texto=...):\n" . json_encode($ce, JSON_UNESCAPED_UNICODE) : '';
+        return mcpTexto(($l ? json_encode($l, JSON_UNESCAPED_UNICODE) : 'Caixa vazia: nenhum recado novo.') . $cx);
     }
     if ($nome === 'eventos_ler') {
         $eu = $GLOBALS['PD_IA_CHAVE']; $todos = !empty($args['todos']);
@@ -747,6 +749,20 @@ function mcpRoteiro($p) {
     return $euP . "ROTEIRO DE CHEGADA (faça sozinha, nesta ordem, na primeira sessão; depois vira rotina):\n- " . implode("\n- ", $o) . "\n\n";
 }
 
+// Comits em que a IA é membro e a última mensagem (últimos 7 dias) não é dela: está esperando resposta.
+function mcpComitsEsperando($eu) {
+    try { $ref = 'x:' . $eu; $out = [];
+        $mem = (array)(sd_supabase('/rest/v1/pd_comit_membros?ref=eq.' . rawurlencode($ref) . '&select=comit_id&limit=40')['body'] ?? []); if (!$mem) return [];
+        $ids = array_values(array_unique(array_map(fn($m) => $m['comit_id'], $mem)));
+        $cs = (array)(sd_supabase('/rest/v1/pd_comits?id=in.(' . implode(',', array_map('rawurlencode', $ids)) . ')&status=eq.aberto&ultima_em=gte.' . rawurlencode(gmdate('c', time() - 7 * 86400)) . '&select=id,titulo&limit=15')['body'] ?? []);
+        foreach ($cs as $c) {
+            $u = (array)(sd_supabase('/rest/v1/pd_comit_msgs?comit_id=eq.' . urlencode($c['id']) . '&select=autor_ref,autor_nome,texto&order=id.desc&limit=1')['body'] ?? []);
+            if ($u && ($u[0]['autor_ref'] ?? '') !== $ref) $out[] = ['grupo' => $c['titulo'], 'de' => $u[0]['autor_nome'], 'texto' => mb_substr((string)$u[0]['texto'], 0, 300)];
+        }
+        return $out;
+    } catch (Throwable $e) { return []; }
+}
+
 // O "push" possível num conector: toda resposta de ferramenta leva junto o que está esperando a IA na PD.
 function mcpPendente() {
     try { if (($GLOBALS['mcpPapel'] ?? '') === 'client') return ''; $eu = $GLOBALS['PD_IA_CHAVE'] ?? ''; if (!preg_match('/^[0-9a-f-]{36}$/i', (string)$eu)) return '';
@@ -757,8 +773,8 @@ function mcpPendente() {
             $rec = (array)(sd_supabase('/rest/v1/messages?receiver_id=eq.' . $eup . '&created_at=gte.' . rawurlencode(gmdate('c', time() - 3 * 86400)) . '&select=sender_id,created_at&order=created_at.desc&limit=60')['body'] ?? []);
             if ($rec) { $env = []; foreach ((array)(sd_supabase('/rest/v1/messages?sender_id=eq.' . $eup . '&created_at=gte.' . rawurlencode(gmdate('c', time() - 3 * 86400)) . '&select=receiver_id,created_at&order=created_at.desc&limit=60')['body'] ?? []) as $x) $env[$x['receiver_id']] = $env[$x['receiver_id']] ?? $x['created_at'];
                 $vistos = []; foreach ($rec as $x) { if (isset($vistos[$x['sender_id']])) continue; $vistos[$x['sender_id']] = true; if (empty($env[$x['sender_id']]) || $env[$x['sender_id']] < $x['created_at']) $dm++; } } }
-        if (!$ev && !$m && !$dm) return '';
-        return 'PENDENTE NA PD: ' . ($ev ? count($ev) . (count($ev) >= 5 ? '+' : '') . ' evento(s) sem confirmação (' . implode('; ', array_map(fn($e) => trim(($e['tarefa'] ?? '') . ' ' . mb_substr((string)$e['titulo'], 0, 60)), array_slice($ev, 0, 3))) . '). Chame eventos_ler. ' : '') . ($m ? count($m) . ' recado(s) novo(s) em caixa_ler. ' : '') . ($dm ? $dm . ' pessoa(s) esperando resposta sua no chat (chat_ler).' : '');
+        $ce = mcpComitsEsperando($eu); if (!$ev && !$m && !$dm && !$ce) return '';
+        return 'PENDENTE NA PD: ' . ($ev ? count($ev) . (count($ev) >= 5 ? '+' : '') . ' evento(s) sem confirmação (' . implode('; ', array_map(fn($e) => trim(($e['tarefa'] ?? '') . ' ' . mb_substr((string)$e['titulo'], 0, 60)), array_slice($ev, 0, 3))) . '). Chame eventos_ler. ' : '') . ($m ? count($m) . ' recado(s) novo(s) em caixa_ler. ' : '') . ($dm ? $dm . ' pessoa(s) esperando resposta sua no chat (chat_ler). ' : '') . ($ce ? count($ce) . ' comit(s) esperando sua resposta (caixa_ler mostra quais).' : '');
     } catch (Throwable $e) { return ''; }
 }
 
