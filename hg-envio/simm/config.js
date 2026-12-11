@@ -49,7 +49,7 @@ window.SIMM = {
       texto: "350 empreendedores e 24 painelistas. Romero Britto, Massimo Forte e Cauã Reymond participaram da edição." },
     { ano: 2025, cor: "#C7D502", foto: "25-013", nome: "Campinas", yt: "zHSOST2brtY", filme: "Pré-lançamento 2025",
       texto: "350 empreendedores e 24 painelistas. Entre os convidados, Diego Perez, Samy Dana e Priscila Triska." },
-    { ano: 2026, cor: "#EAEAE8", foto: "26-009", nome: "Open House", filmes: [ { oficial: true, filme: "Retrospectiva 2026" }, { mp4: "/wp-content/uploads/2026/01/video-teaser-simm2026-2.mp4", filme: "Teaser 2026" } ],
+    { ano: 2026, cor: "#EAEAE8", foto: "26-009", nome: "Open House", filmes: [ { oficial: true, filme: "Retrospectiva 2026" } ],
       texto: "Em 2026, o SIMM foi para o Sky Galleria, com Marcus e Rodrigo Faro. Foram anunciados 240 lugares." }
   ]
 };
