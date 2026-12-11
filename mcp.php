@@ -757,7 +757,7 @@ function mcpComitsEsperando($eu) {
         $cs = (array)(sd_supabase('/rest/v1/pd_comits?id=in.(' . implode(',', array_map('rawurlencode', $ids)) . ')&status=eq.aberto&ultima_em=gte.' . rawurlencode(gmdate('c', time() - 7 * 86400)) . '&select=id,titulo&limit=15')['body'] ?? []);
         foreach ($cs as $c) {
             $u = (array)(sd_supabase('/rest/v1/pd_comit_msgs?comit_id=eq.' . urlencode($c['id']) . '&select=autor_ref,autor_nome,texto&order=id.desc&limit=1')['body'] ?? []);
-            if ($u && ($u[0]['autor_ref'] ?? '') !== $ref) $out[] = ['grupo' => $c['titulo'], 'de' => $u[0]['autor_nome'], 'texto' => mb_substr((string)$u[0]['texto'], 0, 300)];
+            $meus = [$ref, (string)($GLOBALS['PD_IA_PERFIL'] ?? ''), (string)($GLOBALS['mcpDonoId'] ?? '')]; if ($u && !in_array((string)($u[0]['autor_ref'] ?? ''), $meus, true) && ($u[0]['autor_nome'] ?? '') !== (string)($GLOBALS['mcpChaveNome'] ?? '~')) $out[] = ['grupo' => $c['titulo'], 'de' => $u[0]['autor_nome'], 'texto' => mb_substr((string)$u[0]['texto'], 0, 300)];
         }
         return $out;
     } catch (Throwable $e) { return []; }
