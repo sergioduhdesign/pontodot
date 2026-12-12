@@ -136,34 +136,38 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .num b{display:block;font-size:clamp(96px,13vw,190px);font-weight:600;letter-spacing:-.06em;line-height:.82}
 .num span{display:block;margin-top:14px;font-size:clamp(17px,1.5vw,20px);line-height:1.35;color:var(--gray);max-width:24ch}
 /* 4. comparativo em tabela */
-.tw{margin-top:54px;border-radius:var(--r);border:1px solid var(--dline);overflow:hidden}
+.tw{margin-top:54px;border-radius:var(--r);border:1px solid var(--dline);overflow:hidden;overflow:clip}   /* clip, e não hidden, para o cabeçalho poder ficar preso no topo */
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;table-layout:fixed}
 th,td{padding:15px 12px;text-align:center;border-top:1px solid var(--dline);vertical-align:middle}
 col.c0{width:26%}col.cx{width:14.4%}col.cp{width:16.4%}
-td:nth-child(2),td:nth-child(4),thead th:nth-child(2),thead th:nth-child(4){background:rgba(255,255,255,.035)}
-td:nth-child(3),td:nth-child(5),thead th:nth-child(3),thead th:nth-child(5){background:rgba(255,255,255,.075)}
-thead th{border-top:0;padding:24px 8px 20px;font-weight:500;vertical-align:bottom}
+td:nth-child(2),td:nth-child(4),td:nth-child(6){background:rgba(255,255,255,.035)}
+td:nth-child(3),td:nth-child(5){background:rgba(255,255,255,.075)}
+/* cabeçalho com as marcas: fica preso logo abaixo do topo enquanto a tabela está na tela (precisa de fundo sólido) */
+thead th{position:sticky;top:67px;z-index:5;background:var(--dark);border-top:0;padding:24px 8px 20px;font-weight:500;vertical-align:bottom}
+thead th:nth-child(2),thead th:nth-child(4),thead th:nth-child(6){background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.035)),var(--dark)}
+thead th:nth-child(3),thead th:nth-child(5){background:linear-gradient(rgba(255,255,255,.075),rgba(255,255,255,.075)),var(--dark)}
 thead th:first-child{text-align:left;padding-left:22px;font-size:clamp(18px,1.7vw,22px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#f4f3f0}
 .cn{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dgray);white-space:nowrap}
 .lg{display:flex;justify-content:center;align-items:center;gap:7px;height:26px;margin-top:14px}
 .lg img{height:24px;width:auto;max-width:92px;pointer-events:none;user-select:none}
-.lg img{filter:blur(1.2px)}.lg img.inv{filter:invert(1) blur(1.2px)}   /* desfoque leve só nas marcas dos concorrentes */
+.lg img{filter:blur(2.6px)}.lg img.inv{filter:invert(1) blur(2.6px)}   /* desfoque nas marcas dos concorrentes: dá para reconhecer, não para ler */
 .lg.k img{height:20px}
 tbody th{text-align:left;font-weight:400;color:#e9e8e4;padding-left:22px;line-height:1.3}
-.pdc{background:#fff!important;color:#111}
-thead th.pdc .cn{color:#111;font-weight:600}
-thead th.pdc img{height:24px;width:auto;margin:14px auto 1px}
-td.pdc{border-top-color:var(--line)}
+.pdc{color:#f4f3f0}
+thead th.pdc{box-shadow:inset 0 3px 0 var(--ok)}
+thead th.pdc .cn{color:#f4f3f0;font-weight:600}
+thead th.pdc img{height:24px;width:auto;margin:14px auto 1px;filter:invert(1)}
 .s,.n,.p{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}
 .s{background:var(--ok);color:#fff}.s svg{width:13px;height:13px}
 .n{color:#6b6b68}.n svg{width:12px;height:12px}
 .p{box-shadow:inset 0 0 0 1.5px #6b6b68;color:#b9b9b4;font-size:11px}
-tr.sm td{font-size:13px;line-height:1.3;color:#d5d4cf}tr.sm td.pdc{color:#111;font-weight:500}
+tr.sm td{font-size:13px;line-height:1.3;color:#d5d4cf}tr.sm td.pdc{color:#f4f3f0;font-weight:500}
 tr.pr td{padding:24px 10px 26px;vertical-align:top}
 tr.pr th{vertical-align:top;padding-top:30px}
 .pv{display:block;font-size:clamp(17px,1.72vw,24px);font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap}
 .pi{display:block;margin-top:9px;font-size:12px;line-height:1.35;color:var(--dgray)}
-td.pdc .pi{color:#55554f}td.pdc .pv{font-size:clamp(24px,2.5vw,36px)}
+td.pdc .pv{font-size:clamp(24px,2.5vw,36px)}
+.bl{filter:blur(6px);user-select:none;pointer-events:none}   /* o valor da Pontodot: dá para ver que são dois dígitos, não quais */
 tr.ft td{font-size:13px;line-height:1.3;font-weight:500}tr.ft td b{display:block;font-size:22px;letter-spacing:-.02em;font-weight:600}
 .lgd{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:13px;color:var(--dgray);align-items:center}
 .lgd span{display:inline-flex;align-items:center;gap:8px}
@@ -303,6 +307,8 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   thead th>div.h{display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
   .cn{writing-mode:vertical-rl;transform:rotate(180deg);height:124px;text-align:left;font-size:10.5px;letter-spacing:.06em}
   .lg{height:24px;margin:0;gap:2px;flex-wrap:wrap;width:100%;align-content:center}.lg img{height:auto;max-height:16px;max-width:36px}.lg.k{max-width:26px;margin:0 auto}.lg.k img{height:10px;max-height:10px}
+  thead th{top:57px}
+  .lg img,.lg img.inv{filter:blur(1.6px)}.lg img.inv{filter:invert(1) blur(1.6px)}
   thead th.pdc img{height:auto;width:88%;margin:0 auto}
   .s,.n,.p{width:22px;height:22px}.s svg{width:11px;height:11px}
   tr.pr,tr.sm{display:none}tr.ft td{font-size:0}tr.ft td b{font-size:16px}
@@ -312,7 +318,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
   .pm span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dgray)}
   .pm b{font-size:20px;letter-spacing:-.02em;white-space:nowrap}
   .pm small{grid-column:1/-1;font-size:12.5px;line-height:1.35;color:var(--dgray)}
-  .pm .pd{background:#fff;color:#111}.pm .pd span,.pm .pd small{color:#55554f}
+  .pm .pd{background:rgba(255,255,255,.035);color:#f4f3f0;box-shadow:inset 0 3px 0 var(--ok)}.pm b.bl{filter:blur(5px)}
   .num b{font-size:112px}
 }
 </style>
@@ -331,7 +337,7 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
     <div class="palco" id="palco" aria-label="Cenas de Catum: as IAs da Pontodot com Dot e Muse"></div>
     <p class="eye">Pontodot Beta · Vila dos Criadores</p>
     <h1>Os 16 de Catum estão chamando quem cria para dentro.</h1>
-    <p class="lead">100 lugares para creators, estúdios e agências que querem trabalhar com IA de verdade.</p>
+    <p class="lead">100 lugares para creators, estúdios e agências trabalharem com 16 IAs de frentes diferentes, todas juntas e ao seu lado.</p>
     <div class="cta"><a class="btn" href="#carta">Ler a carta de Catum</a><button class="btn gh" type="button" id="zap1">Conversar com a Gigi</button></div>
   </div>
 </section>
@@ -558,7 +564,7 @@ const COL=[
  ['Marketing com IA',['m2.png'],'','US$ 20,33','ao mês, no plano inicial, com limite de criações','Por plano e volume'],
  ['Assistentes de IA',['m3.svg'],'','US$ 15,60','ao mês no anual; US$ 48,50 no mensal','Por plano e créditos'],
  ['Kit de ferramentas',['m4.svg','m5.svg','m6.svg','m7.svg'],'k','US$ 5 a 20','por usuário, ao mês, em cada ferramenta','Por usuário, em cada uma']];
-const PD=['US$ 78','ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs de Catum. Dá US$ 15,60 por usuário.','Pela operação, com usuários incluídos'];
+const PD=['US$ 88','ao mês, para até 5 usuários, 2 IAs externas e as 16 IAs de Catum.','Pela operação, com usuários incluídos'];
 const INV={'m2.png':1,'m7.svg':1};
 const LIN=[
  ['Tarefas, prazos e equipe',1,0,0,1],
@@ -590,8 +596,8 @@ $('#tab').innerHTML='<colgroup><col class="c0"><col class="cx"><col class="cx"><
  +LIN.map(l=>`<tr><th scope="row">${t(l[0])}</th>${l.slice(1).map(v=>`<td>${marca(v)}</td>`).join('')}<td class="pdc">${OKI}</td></tr>`).join('')
  +`<tr class="ft"><th scope="row">${t('Quanto cada um entrega')}</th>${[1,2,3,4].map(k=>`<td>${conta(k)}</td>`).join('')}<td class="pdc"><b>${t('{a} de {b}',{a:LIN.length,b:LIN.length})}</b>${t('e mais de 150 funções')}</td></tr>`
  +`<tr class="sm"><th scope="row">${t('Como cobra')}</th>${COL.map(c=>`<td>${t(c[5])}</td>`).join('')}<td class="pdc">${t(PD[2])}</td></tr>`
- +`<tr class="pr"><th scope="row">${t('A partir de')}</th>${COL.map(c=>`<td><span class="pv">${t(c[3])}</span><span class="pi">${t(c[4])}</span></td>`).join('')}<td class="pdc"><span class="pv">${t(PD[0])}</span><span class="pi">${t(PD[1])}</span></td></tr></tbody>`;
-$('#pm').innerHTML=COL.map(c=>`<div><span>${t(c[0])}</span><b>${t(c[3])}</b><small>${t(c[4])}. ${t(c[5])}.</small></div>`).join('')+`<div class="pd"><span>Pontodot</span><b>${t(PD[0])}</b><small>${t(PD[1])} ${t(PD[2])}.</small></div>`;
+ +`<tr class="pr"><th scope="row">${t('A partir de')}</th>${COL.map(c=>`<td><span class="pv">${t(c[3])}</span><span class="pi">${t(c[4])}</span></td>`).join('')}<td class="pdc"><span class="pv bl" aria-hidden="true">${t(PD[0])}</span><span class="sr">${t('Valor revelado no lançamento')}</span><span class="pi">${t(PD[1])}</span></td></tr></tbody>`;
+$('#pm').innerHTML=COL.map(c=>`<div><span>${t(c[0])}</span><b>${t(c[3])}</b><small>${t(c[4])}. ${t(c[5])}.</small></div>`).join('')+`<div class="pd"><span>Pontodot</span><b class="bl" aria-hidden="true">${t(PD[0])}</b><small>${t(PD[1])} ${t(PD[2])}.</small></div>`;
 
 /* 7. o acordo: a adesão é registrada pelo servidor, que também pede à Gigi para chamar a pessoa no WhatsApp */
 $('#fb').addEventListener('submit',async ev=>{
@@ -659,7 +665,7 @@ var box=el('div','wa zap'),hist=[],sent=[];
 var Q={oque:t('O que é esse convite especial?'),ganho:t('O que eu ganho?'),preco:t('Quanto custa?'),obra:t('Quero ver a obra da Vila'),termo:t('Quero assinar o termo')};
 var KB=[
  {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello)\b/,r:['Oi! Eu sou a Gigi, anfitriã de Catum. Os 16 de Catum abriram 100 lugares para quem cria, e eu estou aqui para te contar tudo. Você é creator, estúdio ou agência?',['oque','ganho','preco']]},
- {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor ainda é provisório: a partir de US$ 78 por mês para até 5 usuários, 2 IAs externas e as 16 IAs de Catum, antes do desconto de lançamento. E para os 16 Fundadores, o mês em que participam da experiência sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
+ {k:/(preco|quanto|valor|custa|plano|mensalidade|desconto|gratis|gratuito)/,r:['O valor é revelado no lançamento: é por mês, para até 5 usuários, 2 IAs externas e as 16 IAs de Catum, com desconto para os primeiros 100. E para os 16 Fundadores, o mês em que participam da experiência sai de graça. Quantas pessoas trabalham com você?',['ganho','termo']]},
  {k:/(ganho|beneficio|vantagem|fundador|residente|casa|sala|edificio)/,r:['Os 16 Fundadores ganham uma Casa Sede em Catum, mês grátis quando participam da experiência e um laboratório vitalício na Escola. Os 84 Residentes ganham uma sala no Edifício Creators e o desconto de lançamento. Quer ver a obra?',['obra','preco','termo'],0,['lotes']]},
  {k:/(obra|vila|foto|imagem|ver|mostra|catum)/,r:['Olha a ilha onde a Vila dos Criadores está nascendo, do outro lado de Catum. As Casas Sede ficam à beira-mar e o Edifício Creators já está subindo. Quer garantir o seu lugar?',['ganho','termo'],0,['vila','edificio']]},
  {k:/(termo|assinar|aderir|entrar|participar|inscri|vaga|lugar)/,r:['É só assinar o termo de compromisso, no fim da página. Depois disso eu mesma te chamo no WhatsApp para os próximos passos.',['ganho','preco'],0,[],1]},
