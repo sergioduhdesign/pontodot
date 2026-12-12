@@ -3,3 +3,9 @@
 <IfModule mod_headers.c>
   Header always set Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
 </IfModule>
+
+# Catum pode abrir dentro de catum.world (porta de entrada do mundo). Só esse site pode emoldurar.
+<IfModule mod_headers.c>
+  Header always unset X-Frame-Options
+  Header always set Content-Security-Policy "frame-ancestors 'self' https://catum.world https://www.catum.world; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+</IfModule>
