@@ -210,6 +210,7 @@ def main():
         open(d + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n<url><loc>https://%s/</loc><lastmod>2026-12-12</lastmod>%s</url>\n</urlset>\n' % (dom, ''.join('<xhtml:link rel="alternate" hreflang="%s" href="https://%s/?lang=%s"/>' % ({'pt': 'pt-BR'}.get(l, l), dom, l) for l in L)))
         open(d + '/llms.txt', 'w', encoding='utf-8').write('# %s\n\n> %s\n\nEcosystem: Pontodot (https://pontodot.ai/). Languages: Portuguese, English, Spanish, French, Arabic.\nOperator: NOVA HORDA SERVICOS & NEGOCIOS LTDA (trade name Pontodot), CNPJ 43.383.376/0001-35.\nContact: pd@pontodot.ai\nPrivacy: https://pontodot.ai/privacidade.html\n' % (s['nome'], s['meta']['en']))
         open(d + '/.htaccess', 'w').write('''RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\\.well-known/ [NC]
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\\. [NC]
 RewriteRule ^ https://''' + dom + '''%{REQUEST_URI} [L,R=301]
