@@ -67,7 +67,7 @@ function aplica(l){
   marca();if(W.semViuva)try{W.semViuva()}catch(e){}
   try{W.dispatchEvent(new CustomEvent('pd-lang',{detail:l}))}catch(e){}
 }
-function escolha(l){if(!LANGS[l])return;try{localStorage.setItem('pd_lang',l)}catch(e){}var s=DOC.getElementById('pdsug');if(s)s.classList.remove('on');if(l!==cur)aplica(l)}
+function escolha(l){if(!LANGS[l])return;try{localStorage.setItem('pd_lang',l)}catch(e){}try{if(/^\/(pt|en|es|fr|ar)\/?$/.test(location.pathname))history.replaceState(null,'','/'+l+'/'+location.search+location.hash)}catch(e){}var s=DOC.getElementById('pdsug');if(s)s.classList.remove('on');if(l!==cur)aplica(l)}
 W.pdSetLang=escolha;W.pdUnits=function(){return U.map(function(u){return u.k})};
 /* sugestão pela região: idioma do navegador, depois fuso horário */
 var TZ={pt:/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Noronha|Araguaina|Maceio|Santarem|Boa_Vista|Eirunepe)|^Europe\/Lisbon|^Atlantic\/(Azores|Madeira)/,

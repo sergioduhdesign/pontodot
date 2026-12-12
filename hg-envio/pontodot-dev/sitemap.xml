@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://pontodot.dev/</loc>
+    <loc>https://pontodot.dev/en/</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://pontodot.dev/img/og.jpg</image:loc><image:title>Pontodot: tudo da sua presença digital, com IA no centro</image:title></image:image>
     <image:image><image:loc>https://pontodot.dev/img/muse-onda.webp</image:loc><image:title>Nami e Muse surfando numa onda de tela</image:title></image:image>
   </url>
+  <url><loc>https://pontodot.dev/pt/</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pontodot.dev/es/</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pontodot.dev/fr/</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pontodot.dev/ar/</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
 </urlset>

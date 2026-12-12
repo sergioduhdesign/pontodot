@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pontodot | Tudo da sua presença digital, com IA no centro</title>
 <meta name="description" content="Site, campanhas, atendimento e marca com IA no core, sem você precisar configurar nem conhecer. Studio web para agências desde 1998, agora com as 16 IAs de Catum.">
-<link rel="canonical" href="https://pontodot.dev/">
+<link rel="canonical" href="https://pontodot.dev/en/"><link rel="alternate" hreflang="en" href="https://pontodot.dev/en/"><link rel="alternate" hreflang="pt-BR" href="https://pontodot.dev/pt/"><link rel="alternate" hreflang="es" href="https://pontodot.dev/es/"><link rel="alternate" hreflang="fr" href="https://pontodot.dev/fr/"><link rel="alternate" hreflang="ar" href="https://pontodot.dev/ar/"><link rel="alternate" hreflang="x-default" href="https://pontodot.dev/en/">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/icon-pwa.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pontodot">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:url" content="https://pontodot.dev/">
+<meta property="og:url" content="https://pontodot.dev/en/">
 <meta property="og:title" content="Tudo da sua presença digital, com IA no centro.">
 <meta property="og:description" content="Site, campanhas, atendimento e marca com IA no core. Fácil, sem configurar nada.">
 <meta property="og:image" content="https://pontodot.dev/img/og.jpg">
@@ -405,9 +405,9 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
 }
 </style>
 <script>document.documentElement.className+=' js';
-/* idioma: o site sempre abre em inglês; quem já escolheu fica com a escolha; ?lang=pt força */
+/* idioma: pontodot.dev/ vai para /en/; o idioma do endereço (/en/, /pt/, /es/, /fr/, /ar/) manda; sem endereço, vale a escolha salva */
 (function(){var H=document.documentElement,L=['pt','en','es','fr','ar'],l=null,q;
-try{q=location.search.match(/[?&]lang=([a-z]{2})/);if(q&&L.indexOf(q[1])>-1){l=q[1];localStorage.setItem('pd_lang',l)}else l=localStorage.getItem('pd_lang')}catch(e){}
+try{var pm=location.pathname.match(/^\/(pt|en|es|fr|ar)\/?$/);q=location.search.match(/[?&]lang=([a-z]{2})/);if(pm){l=pm[1];localStorage.setItem('pd_lang',l)}else if(q&&L.indexOf(q[1])>-1){l=q[1];localStorage.setItem('pd_lang',l)}else l=localStorage.getItem('pd_lang')}catch(e){}
 if(L.indexOf(l)<0)l='en';window.PD_LANG=l;
 if(l!=='pt'){H.className+=' pdw';setTimeout(function(){H.className=H.className.replace(' pdw','')},2500)}})();
 </script>

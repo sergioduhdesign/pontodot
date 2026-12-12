@@ -5,7 +5,7 @@
 La Pontodot é um studio web e de branding brasileiro, desde 2011, agora com as 16 IAs de Catum: site, campanhas, atendimento no WhatsApp, marca e conteúdo com IA no centro, sem precisar configurar. Forte no mercado imobiliário (lançamentos, incorporadoras e todo o ecossistema).
 
 ## Main pages
-- [Pontodot.dev](https://pontodot.dev/): the commercial site. Shown in English by default and available in Português, Español, Français and العربية (language menu in the header, or add ?lang=pt, ?lang=es, ?lang=fr, ?lang=ar to the address). The HTML source is in Portuguese.
+- [Pontodot.dev](https://pontodot.dev/en/): the commercial site. Shown in English by default and available in Português, Español, Français and العربية (language menu in the header, or or open https://pontodot.dev/pt/, /es/, /fr/ or /ar/). The HTML source is in Portuguese.
 - [Pontodot.ai](https://pontodot.ai/): the platform home (PD), with the school, the world of Catum and the connector for AI assistants. Also at https://pontodot.ai/pt/, /es/, /fr/ and /ar/.
 - [llms.txt of Pontodot.ai](https://pontodot.ai/llms.txt): technical guide for AI agents (MCP connector).
 
