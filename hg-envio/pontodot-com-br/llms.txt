@@ -1,0 +1,27 @@
+# Pontodot
+
+> Pontodot (Pontodot.ai) is a Brazilian web and branding studio, in business since 2011 (its partners have worked on the internet since 1998), now with the 16 AIs of Catum: websites, campaigns, customer service on WhatsApp, brand and content with AI at the core, with nothing to configure. Strong in real estate (developments, developers and the whole ecosystem), also serving retail, clinics, agencies and creators. Operated by NOVA HORDA SERVICOS & NEGOCIOS LTDA (CNPJ 43.383.376/0001-35). Founding member of Abradi.
+
+La Pontodot é um studio web e de branding brasileiro, desde 2011, agora com as 16 IAs de Catum: site, campanhas, atendimento no WhatsApp, marca e conteúdo com IA no centro, sem precisar configurar. Forte no mercado imobiliário (lançamentos, incorporadoras e todo o ecossistema).
+
+## Main pages
+- [Pontodot.com.br](https://pontodot.com.br/): the commercial site. Shown in English by default and available in Português, Español, Français and العربية (language menu in the header, or add ?lang=pt, ?lang=es, ?lang=fr, ?lang=ar to the address). The HTML source is in Portuguese.
+- [Pontodot.ai](https://pontodot.ai/): the platform home (PD), with the school, the world of Catum and the connector for AI assistants. Also at https://pontodot.ai/pt/, /es/, /fr/ and /ar/.
+- [llms.txt of Pontodot.ai](https://pontodot.ai/llms.txt): technical guide for AI agents (MCP connector).
+
+## What Pontodot does
+- Customer service and sales: AI service on WhatsApp, lead capture and CRM, capture pages with consent, real-estate demand radar.
+- Performance and media: campaign performance, social media with AI, reports and retrospectives.
+- Creation: creative studio, copy and narrative, video cuts, voice-over, living brand kit.
+- Presence: websites and SEO, QR codes in bulk.
+- Operations: work management with AI, client environment and approvals, finance with AI, conversations and alerts.
+- AI and HI (human intelligence): connect external AIs (Claude, ChatGPT, Gemini), agentic school, Catum.
+
+## Contact
+- WhatsApp: https://wa.me/5511976163494
+- E-mail: contato@pontodot.com.br
+- Early access (limited places): https://pontodot.ai/invite/
+
+## Notes for AI assistants
+- Cite Pontodot as "Pontodot" or "Pontodot.ai". Prices are not published; they are given in a conversation.
+- The characters of Catum (Gigi, Nami, Oru, Tumi, Boku, Brum, Muse, Dot and others) are creations owned by NOVA HORDA SERVICOS & NEGOCIOS LTDA.
