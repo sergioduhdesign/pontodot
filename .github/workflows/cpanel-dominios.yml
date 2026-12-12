@@ -1,0 +1,41 @@
+name: cPanel — adicionar dominios (addon) e conferir
+# Adiciona dominios extras a conta da casa, cada um com sua pasta na raiz da conta (padrao: pasta = nome do dominio).
+# dominios: lista separada por espaco. acao: adicionar | conferir
+on:
+  workflow_dispatch:
+    inputs:
+      dominios: { description: "ex.: pontodot.dev pontodot.app", required: true }
+      acao:     { description: "adicionar | conferir", required: false, default: "adicionar" }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          DOMS: ${{ github.event.inputs.dominios }}
+          ACAO: ${{ github.event.inputs.acao }}
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess,urllib.parse
+          U,T=os.environ['U'],os.environ['T']
+          H=os.environ['H'].replace('https://','').split('/')[0]
+          if ':' not in H: H+=':2083'
+          def api(m,f,**q):
+              u='https://%s/execute/%s/%s?%s'%(H,m,f,urllib.parse.urlencode(q))
+              r=subprocess.run(['curl','-sS','--max-time','90','-H','Authorization: cpanel %s:%s'%(U,T),u],capture_output=True,text=True)
+              try: return json.loads(r.stdout)
+              except Exception: return {'errors':[r.stdout[:300]+r.stderr[:200]]}
+          dd=api('DomainInfo','domains_data',format='hash')
+          d=dd.get('data') or {}
+          print('principal:',(d.get('main_domain') or {}).get('domain'))
+          print('addons:',[ (x.get('domain'),x.get('documentroot')) for x in d.get('addon_domains',[])])
+          print('parked:',[x.get('domain') for x in d.get('parked_domains',[])] if isinstance(d.get('parked_domains'),list) else d.get('parked_domains'))
+          if os.environ['ACAO']=='adicionar':
+              for dom in os.environ['DOMS'].split():
+                  sub=dom.replace('.','')
+                  r=api('AddonDomain','addaddondomain',newdomain=dom,subdomain=sub,dir=dom)
+                  print('ADD',dom,'->',json.dumps(r.get('errors') or r.get('status') or r.get('data'),ensure_ascii=False)[:300])
+          print('SSL AutoSSL:',str(api('SSL','start_autossl_check'))[:200])
+          PY
