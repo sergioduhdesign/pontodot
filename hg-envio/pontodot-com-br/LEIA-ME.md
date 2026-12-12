@@ -32,3 +32,10 @@ Números (5 linhas grandes), 3 cards de destaque (Performance, Site, Social com 
 - hum-a..d recortados pelo corpo (alpha>40), A e C já espelhados, D cortado na cintura com degradê embutido; medidas em % do contêiner (A 25,1% do painel, apoiado no topo; B à esquerda, 14,7%; C 16,4%; D 27,5%).
 - Roll de contato: fundo preto liso (vila-*.webp removidos). Gigi: fundo alinhado pelo topo (desktop 62% 0, mobile 49% 0).
 - Timeline: anos em 850/900, sem placar, texto ao lado no mobile. Logos mobile centralizados por célula. Títulos mobile maiores e mais pesados. Texto legal do rodapé menor (11px) e mais escuro.
+
+## Idiomas (12/12)
+- O HTML-fonte é português. `i18n.js` (gerado por `_src/build.py` a partir de `_src/i18n-a.py`, `i18n-b.py`, `i18n-w.py` + `engine.js`) troca textos, atributos e título no navegador. `_src` NÃO vai para o servidor.
+- Abre sempre em inglês na primeira visita. Se o navegador/fuso indicar PT, ES, FR ou AR, aparece um convite no topo; a escolha fica em `localStorage.pd_lang`. `?lang=xx` força.
+- Menu de idioma: bandeira + sigla, abre caixinha (`#pdl-d` no desktop, `#pdl-m` dentro da barrinha do mobile, `#bgr`/`#ms`).
+- Filmes: os seis têm legenda em português gravada. `legendas.js` (gerado por `_src/legendas.py` + `cues.json`) põe a legenda do idioma escolhido por cima, no mesmo tempo e lugar. Ao trocar de idioma o filme segue de onde estava. Quando existirem filmes na língua, crie `VIDEOS.en=[...]` (etc.) no `index.html` e a legenda de cima desliga sozinha para aquele idioma.
+- Texto novo na página: acrescentar a linha nos dicionários (`i18n-a.py`/`i18n-b.py`; texto montado por script em `i18n-w.py`), rodar `python3 _src/build.py` e subir o `?v=` do `i18n.js`.

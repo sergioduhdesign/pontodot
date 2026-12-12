@@ -57,9 +57,17 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .hd img{height:32px;width:auto}
 .hd .btn{height:40px;padding:0 18px;font-size:14px}
 .hd-r{display:flex;align-items:center;gap:18px}
-.lang{display:flex;gap:2px}
-.lang a{font-size:11.5px;letter-spacing:.12em;text-decoration:none;padding:7px 7px;border-radius:8px;color:var(--gray);transition:color .2s}
-.lang a:hover,.lang a[aria-current]{color:var(--ink)}.lang a[aria-current]{font-weight:600}
+.lg{position:relative}
+.lg>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 11px 0 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+.lg>summary::-webkit-details-marker{display:none}
+.lg>summary:hover,.lg[open]>summary{background:var(--soft);border-color:rgba(0,0,0,.25)}
+.fg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:none;display:block}
+.lg .cv{opacity:.55;transition:transform .2s}.lg[open] .cv{transform:rotate(180deg)}
+.lg ul{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:178px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.16);z-index:60;animation:lgin .16s ease}
+@keyframes lgin{from{opacity:0;transform:translateY(-4px)}}
+.lg li a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;font-size:14.5px;color:var(--ink);text-decoration:none}
+.lg li a:hover,.lg li a[aria-current]{background:var(--soft)}
+.lg li a i{margin-inline-start:auto;width:6px;height:6px;border-radius:50%;background:var(--ok);opacity:0}.lg li a[aria-current] i{opacity:1}
 .sug{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:49;background:#111;color:#fff;font-size:14px;text-decoration:none;padding:11px 18px;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.25);white-space:nowrap}
 .sug[hidden]{display:none}
 [dir=rtl] thead th:first-child,[dir=rtl] tbody th{text-align:right;padding-left:12px;padding-right:22px}
@@ -276,7 +284,7 @@ footer .cnpj{color:#1b1b1d}   /* quase a cor do fundo: fica na página para busc
 footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;border-bottom:1px solid var(--dline)}
 @media(max-width:900px){
   section{padding:72px 0}.w{padding:0 20px}
-  .hd{padding:12px 16px;gap:10px}.hd img{height:24px}.hd-r{gap:8px}.lang a{padding:7px 4px;letter-spacing:.06em}.hd .btn{padding:0 14px}.sug{top:66px}
+  .hd{padding:12px 16px;gap:10px}.hd img{height:24px}.hd-r{gap:8px}.lg>summary{height:34px;padding:0 9px 0 7px;gap:6px;font-size:11px}.hd .btn{padding:0 14px}.sug{top:66px}
   .hero{padding:74px 0 70px}.palco{border-radius:18px}.hero .eye{margin-top:30px}
   .vida{padding-top:72px}.trilho{margin-top:36px;padding-bottom:72px}.fita img{height:240px}
   .cabe{grid-template-columns:1fr;gap:34px}.cabe .fx{position:static}
@@ -310,9 +318,10 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="fl-br" viewBox="0 0 24 24"><rect width="24" height="24" fill="#009c3b"/><path d="M12 3.6 22 12 12 20.4 2 12z" fill="#ffdf00"/><circle cx="12" cy="12" r="4.7" fill="#002776"/><path d="M7.5 11.1q4.6-1.3 9 1.3" stroke="#fff" stroke-width=".9" fill="none"/></symbol><symbol id="fl-us" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><g fill="#b22234"><rect y="0" width="24" height="1.85"/><rect y="3.7" width="24" height="1.85"/><rect y="7.4" width="24" height="1.85"/><rect y="11.1" width="24" height="1.85"/><rect y="14.8" width="24" height="1.85"/><rect y="18.5" width="24" height="1.85"/><rect y="22.15" width="24" height="1.85"/></g><rect width="13" height="12.95" fill="#3c3b6e"/><g fill="#fff"><circle cx="3" cy="3" r=".7"/><circle cx="7" cy="3" r=".7"/><circle cx="11" cy="3" r=".7"/><circle cx="5" cy="6.4" r=".7"/><circle cx="9" cy="6.4" r=".7"/><circle cx="3" cy="9.8" r=".7"/><circle cx="7" cy="9.8" r=".7"/><circle cx="11" cy="9.8" r=".7"/></g></symbol><symbol id="fl-es" viewBox="0 0 24 24"><rect width="24" height="24" fill="#aa151b"/><rect y="6" width="24" height="12" fill="#f1bf00"/></symbol><symbol id="fl-fr" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><rect width="8" height="24" fill="#002395"/><rect x="16" width="8" height="24" fill="#ed2939"/></symbol><symbol id="fl-ae" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><rect width="24" height="8" fill="#00732f"/><rect y="16" width="24" height="8" fill="#000"/><rect width="7" height="24" fill="#ce1126"/></symbol></defs></svg>
 <header class="hd">
   <a href="/" aria-label="Pontodot"><img src="/assets/logo-pontodot.svg" alt="Pontodot"></a>
-  <div class="hd-r"><nav class="lang" id="lang" aria-label="Idioma"><a href="/invite/" hreflang="pt-BR" lang="pt-BR" data-l="pt">PT</a><a href="/invite/en/" hreflang="en" lang="en" data-l="en">EN</a><a href="/invite/es/" hreflang="es" lang="es" data-l="es">ES</a><a href="/invite/fr/" hreflang="fr" lang="fr" data-l="fr">FR</a><a href="/invite/ar/" hreflang="ar" lang="ar" data-l="ar">AR</a></nav><a class="btn" href="#acordo">Aderir</a></div>
+  <div class="hd-r"><details class="lg" id="lang"><summary aria-label="Idioma"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-br"/></svg><span id="lgc">PT</span><svg class="cv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><ul><li><a href="/invite/" hreflang="pt-BR" lang="pt-BR" data-l="pt"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-br"/></svg><span>Português</span><i aria-hidden="true"></i></a></li><li><a href="/invite/en/" hreflang="en" lang="en" data-l="en"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-us"/></svg><span>English</span><i aria-hidden="true"></i></a></li><li><a href="/invite/es/" hreflang="es" lang="es" data-l="es"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-es"/></svg><span>Español</span><i aria-hidden="true"></i></a></li><li><a href="/invite/fr/" hreflang="fr" lang="fr" data-l="fr"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-fr"/></svg><span>Français</span><i aria-hidden="true"></i></a></li><li><a href="/invite/ar/" hreflang="ar" lang="ar" data-l="ar"><svg class="fg" width="18" height="18" aria-hidden="true"><use href="#fl-ae"/></svg><span>العربية</span><i aria-hidden="true"></i></a></li></ul></details><a class="btn" href="#acordo">Aderir</a></div>
 </header>
 <a class="sug" id="sug" hidden></a>
 
@@ -710,7 +719,8 @@ function semViuva(){document.querySelectorAll('h1,h2,h3,p,li,.itens span,.num sp
   if(i>0&&e.textContent.trim().split(/\s+/).length>3&&s.length-i<=16)u.nodeValue=s.slice(0,i)+'\u00A0'+s.slice(i+1)})}
 semViuva();
 /* idioma: marca o atual e, na primeira visita, sugere o idioma do navegador */
-document.querySelectorAll('#lang a').forEach(a=>{if(a.dataset.l===LG)a.setAttribute('aria-current','true');a.addEventListener('click',()=>{try{localStorage.setItem('pd_beta_l',a.dataset.l)}catch(e){}})});
+document.querySelectorAll('#lang li a').forEach(a=>{if(a.dataset.l===LG){a.setAttribute('aria-current','true');const sm=$('#lang>summary');sm.querySelector('use').setAttribute('href',a.querySelector('use').getAttribute('href'));$('#lgc').textContent=LG.toUpperCase()}a.addEventListener('click',()=>{try{localStorage.setItem('pd_beta_l',a.dataset.l)}catch(e){}})});
+document.addEventListener('click',e=>{const d=$('#lang');if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lang').open=false});
 (()=>{let ja=null;try{ja=localStorage.getItem('pd_beta_l')}catch(e){}if(ja)return;
   const n=(navigator.language||'').slice(0,2).toLowerCase(),S={pt:['Ver em português','/invite/'],en:['View in English','/invite/en/'],es:['Ver en español','/invite/es/'],fr:['Voir en français','/invite/fr/'],ar:['عرض بالعربية','/invite/ar/']};
   if(!S[n]||n===LG)return;const s=$('#sug');s.textContent=S[n][0];s.href=S[n][1];s.lang=n;s.hidden=false;s.addEventListener('click',()=>{try{localStorage.setItem('pd_beta_l',n)}catch(e){}});setTimeout(()=>{s.hidden=true},12000)})();

@@ -281,11 +281,19 @@ body.hid main,body.hid .hd{filter:blur(28px);transition:filter .1s}
 .hd-lang>button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
 .lang-m{position:absolute;right:0;top:calc(100% + 10px);background:#fff;border-radius:16px;padding:6px;min-width:190px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none}
 .hd-lang.on .lang-m{display:block}
-.lang-m button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font:15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;letter-spacing:0;text-transform:none}
+.hd-lang .fg,.hd-lang>button .fg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.16);flex:none;display:block;fill:initial;stroke:none}
+.hd-lang>button #langFl{display:flex}.hd-lang>button .cv{width:11px;height:11px;opacity:.6;transition:transform .2s}.hd-lang.on>button .cv{transform:rotate(180deg)}
+.lang-m button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font:15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;letter-spacing:0;text-transform:none}
 .lang-m button:hover,.lang-m button.at{background:#f1f1ee}
-.mm .mm-lang{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px}
-.mm .mm-lang button{font-size:16px;font-weight:400;letter-spacing:0;opacity:.6;padding:4px 0}
-.mm .mm-lang button.at{opacity:1;text-decoration:underline}
+.mm .mm-lang{margin-top:22px}
+.mm .mm-lb{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px 8px 11px;font-size:14px;font-weight:500;letter-spacing:.08em;color:inherit}
+.mm .mm-lb .fg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.16);display:block}
+.mm .mm-lb .cv{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7;transition:transform .2s}.mm .mm-lang.on .mm-lb .cv{transform:rotate(180deg)}
+.mm .mm-ll{display:none;margin-top:10px;width:min(240px,100%);background:#fff;border-radius:16px;padding:6px}
+.mm .mm-lang.on .mm-ll{display:block}
+.mm .mm-ll button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font:15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;letter-spacing:0;opacity:1}
+.mm .mm-ll button:hover,.mm .mm-ll button.at{background:#f1f1ee}
+.mm .mm-ll .fg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.16);flex:none;display:block}
 .enr{position:fixed;left:50%;bottom:22px;transform:translate(-50%,26px);z-index:190;width:min(900px,calc(100vw - 28px));background:#fff;color:#111;border-radius:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);display:grid;grid-template-columns:240px 1fr;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 .enr.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.ct-open .enr{display:none}
@@ -319,7 +327,7 @@ html.rtl .hd a.t,html.rtl .hd button.t{letter-spacing:0}
   <nav class="hd-nav" aria-label="Sections">
     <a class="t" href="#intro" data-go="intro">Intro</a><a class="t" href="#purpose" data-go="purpose">Purpose</a><a class="t" href="#courses" data-go="courses">Courses</a><a class="t" href="#" data-go="social" data-open="catum">Catum</a>
   </nav>
-  <div class="hd-lang" id="hdLang"><button class="t" id="langBt" aria-label="Language" aria-haspopup="true" data-cta="lang_open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.200-3 14.800 0 18"/></svg><span id="langAt">EN</span></button><div class="lang-m" id="langM" role="menu"></div></div>
+  <div class="hd-lang" id="hdLang"><button class="t" id="langBt" aria-label="Language" aria-haspopup="true" data-cta="lang_open"><span id="langFl"></span><span id="langAt">EN</span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-m" id="langM" role="menu"></div></div>
   <button class="t hd-login" onclick="loginOrClose()" data-cta="header_login"><span class="lg-a">Log in <span class="arr">→</span></span><span class="lg-b">Close ✕</span></button>
   <button class="t hd-menu" onclick="ctOpen()?closeCatum():menu(true)" aria-label="Open menu" data-cta="menu_open"><span class="lg-a">Menu</span><span class="lg-b">Close ✕</span></button>
 </header>
@@ -754,7 +762,7 @@ function walk(root){if(!D||!root)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const ls=[];let n;while((n=w.nextNode()))ls.push(n);ls.forEach(x=>{const v=tr(x.nodeValue);if(v!=null)x.nodeValue=v});
   [root,...root.querySelectorAll('[placeholder],[aria-label],[title],[alt]')].forEach(el=>ATTR.forEach(a=>{const x=el.getAttribute&&el.getAttribute(a);if(x){const v=tr(x);if(v!=null)el.setAttribute(a,v)}}))}
-function marca(){$('#langAt').textContent=lang.toUpperCase();$$('[data-l]').forEach(b=>b.classList.toggle('at',b.dataset.l===lang))}
+function marca(){$('#langAt').textContent=lang.toUpperCase();$('#langFl').innerHTML=flag(lang);const mf=$('#mmFl');if(mf){mf.innerHTML=flag(lang);$('#mmAt').textContent=lang.toUpperCase()}$$('[data-l]').forEach(b=>b.classList.toggle('at',b.dataset.l===lang))}
 async function aplica(l){                               // do inglês para outro idioma, sem recarregar (o clique já libera o som do filme)
   try{D=await (await fetch('/pd/home-i18n-'+l+'.json?v=3')).json()}catch(e){D=null;return}
   lang=l;window.PD_LANG=l;document.documentElement.lang=LOC[l];document.documentElement.classList.toggle('rtl',l==='ar');
@@ -763,8 +771,14 @@ async function aplica(l){                               // do inglês para outro
   fetch('/media/hero/subs.json?v=1').then(r=>r.ok?r.json():null).then(j=>{SUBS=j}).catch(()=>{});marca();try{setTimeout(()=>window.enrTitulo&&window.enrTitulo(),60)}catch(e){}}
 function setLang(l){if(!LANGS[l])return;try{localStorage.setItem('pd_lang',l)}catch(e){}try{med('lang',l)}catch(e){}
   if(l===lang)return;if(lang==='en'&&l!=='en'&&!URLL){aplica(l).then(()=>{try{if(naHome())history.replaceState(null,'',endereco(l)+location.hash)}catch(e){}});return}location.href=endereco(l)}
-const bts=Object.keys(LANGS).map(k=>'<button data-l="'+k+'">'+LANGS[k]+'</button>').join('');
-$('#langM').innerHTML=bts;$('#mmLang').innerHTML=bts;marca();
+const FG={pt:'<rect width="24" height="24" fill="#009c3b"/><path d="M12 3.6 22 12 12 20.4 2 12z" fill="#ffdf00"/><circle cx="12" cy="12" r="4.7" fill="#002776"/><path d="M7.5 11.1q4.6-1.3 9 1.3" stroke="#fff" stroke-width=".9" fill="none"/>',
+ en:'<rect width="24" height="24" fill="#fff"/><g fill="#b22234"><rect width="24" height="1.85"/><rect y="3.7" width="24" height="1.85"/><rect y="7.4" width="24" height="1.85"/><rect y="11.1" width="24" height="1.85"/><rect y="14.8" width="24" height="1.85"/><rect y="18.5" width="24" height="1.85"/><rect y="22.15" width="24" height="1.85"/></g><rect width="13" height="12.95" fill="#3c3b6e"/><g fill="#fff"><circle cx="3" cy="3" r=".7"/><circle cx="7" cy="3" r=".7"/><circle cx="11" cy="3" r=".7"/><circle cx="5" cy="6.4" r=".7"/><circle cx="9" cy="6.4" r=".7"/><circle cx="3" cy="9.8" r=".7"/><circle cx="7" cy="9.8" r=".7"/><circle cx="11" cy="9.8" r=".7"/></g>',
+ es:'<rect width="24" height="24" fill="#aa151b"/><rect y="6" width="24" height="12" fill="#f1bf00"/>',
+ fr:'<rect width="24" height="24" fill="#fff"/><rect width="8" height="24" fill="#002395"/><rect x="16" width="8" height="24" fill="#ed2939"/>',
+ ar:'<rect width="24" height="24" fill="#fff"/><rect width="24" height="8" fill="#00732f"/><rect y="16" width="24" height="8" fill="#000"/><rect width="7" height="24" fill="#ce1126"/>'};
+const flag=k=>'<svg class="fg" viewBox="0 0 24 24" aria-hidden="true">'+FG[k]+'</svg>';
+const bts=Object.keys(LANGS).map(k=>'<button data-l="'+k+'">'+flag(k)+'<span>'+LANGS[k]+'</span></button>').join('');
+$('#langM').innerHTML=bts;$('#mmLang').innerHTML='<button class="mm-lb" id="mmLb" type="button" aria-haspopup="true"><span id="mmFl"></span><span id="mmAt"></span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="mm-ll">'+bts+'</div>';$('#mmLb').onclick=e=>{e.stopPropagation();$('#mmLang').classList.toggle('on')};marca();
 $('#langBt').onclick=e=>{e.stopPropagation();$('#hdLang').classList.toggle('on')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){$('#hdLang').classList.remove('on');$('#sug')&&$('#sug').classList.remove('on');setLang(b.dataset.l);return}if(!e.target.closest('#hdLang'))$('#hdLang').classList.remove('on')});
 if(lang!=='en')aplica(lang).then(()=>{try{if(!URLL&&naHome())history.replaceState(null,'',endereco(lang)+location.hash)}catch(e){}});

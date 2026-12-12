@@ -62,6 +62,32 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .lan:hover{background:var(--soft);border-color:rgba(0,0,0,.25)}
 .lan i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .lan .l2{display:none}
+html.pdw body{visibility:hidden}
+/* menu de idioma: bandeira + sigla, abre uma caixinha */
+.pdl{position:relative}
+.pdl-b{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 11px 0 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;cursor:pointer;transition:background .2s,border-color .2s}
+.pdl-b:hover,.pdl.on .pdl-b{background:var(--soft);border-color:rgba(0,0,0,.25)}
+.pdl .fg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:none;display:block}
+.pdl .cv{opacity:.55;transition:transform .2s}.pdl.on .cv{transform:rotate(180deg)}
+.pdl-m{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:178px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.16);z-index:60;animation:pdlin .16s ease}
+.pdl-m[hidden]{display:none}
+@keyframes pdlin{from{opacity:0;transform:translateY(-4px)}}
+.pdl-i{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;background:transparent;border-radius:10px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;text-align:start}
+.pdl-i:hover,.pdl-i.at{background:var(--soft)}
+.pdl-i i{margin-inline-start:auto;width:6px;height:6px;border-radius:50%;background:var(--ok);opacity:0}.pdl-i.at i{opacity:1}
+/* barrinha do mobile */
+.bgr{display:none;position:relative;width:40px;height:40px;border:0;background:transparent;cursor:pointer;flex:none;margin-inline-end:-8px}
+.bgr i{position:absolute;left:10px;right:10px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,top .25s}
+.bgr i:nth-child(1){top:15px}.bgr i:nth-child(2){top:23px}
+.ms-on .bgr i:nth-child(1){top:19px;transform:rotate(45deg)}.ms-on .bgr i:nth-child(2){top:19px;transform:rotate(-45deg)}
+.ms{display:none}
+/* convite de idioma pela região */
+.pdsug{position:fixed;left:50%;top:76px;z-index:60;transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px 12px;max-width:calc(100vw - 24px);padding:12px 14px 12px 18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.16);font-size:14.5px;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.pdsug.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pdsug span{font-weight:550}
+.pdsug button{font:inherit;font-size:13.5px;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.pdsug .go{background:var(--ink);color:#fff;border-color:var(--ink)}
+html.rtl body{text-align:start}
 /* rolls: cada bloco vem e encaixa */
 .roll{min-height:100svh;display:flex;align-items:center;padding:96px 0 72px;scroll-snap-align:start;position:relative}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -86,6 +112,8 @@ h2{font-size:clamp(32px,4.8vw,60px)}
 .ban .btn{height:56px;font-size:16.5px}
 .ban-v{position:relative;margin:14px 14px 14px 0;border-radius:22px;overflow:hidden;background:#1a1a1c;min-height:0}
 .ban-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;z-index:1;left:0;bottom:0;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;background:#0b0b0c;color:#fff;font-weight:700;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
+.cap[hidden]{display:none}
 .ban-v::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 28%,transparent 62%,rgba(0,0,0,.5));pointer-events:none}
 .som{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .3s var(--ease),background .3s}
 .som:hover{transform:translateY(-2px)}
@@ -312,6 +340,15 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
   .lan{height:34px;padding:0 11px;font-size:11px}.lan .l1{display:none}.lan .l2{display:inline}
   .hd-r{gap:10px}
   .hd{padding:12px 16px;gap:10px}.hd img{height:24px}.hd nav{display:none}.hd .btn{padding:0 14px}
+  .bgr{display:block}.hd-r>.btn,.hd #pdl-d{display:none}
+  .ms{display:block;position:fixed;top:0;left:0;right:0;z-index:49;max-height:100svh;overflow:auto;padding:66px 20px 22px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.18);border-radius:0 0 24px 24px}
+  .ms[hidden]{display:none}
+  .ms nav{display:flex;flex-direction:column}
+  .ms nav a{padding:15px 0;border-bottom:1px solid var(--line);font-size:22px;font-weight:650;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .ms>.btn{width:100%;margin-top:20px;height:50px}
+  .ms .pdl{margin-top:14px}.ms .pdl-b{width:100%;height:46px;font-size:13px}.ms .pdl-b .cv{margin-inline-start:auto}
+  .ms .pdl-m{position:static;margin-top:8px;box-shadow:none;animation:none}
+  .pdsug{top:66px}
   .roll{padding:84px 0 56px;min-height:auto}
   .hero{padding:68px 10px 30px}
   .ban{grid-template-columns:1fr;grid-template-rows:minmax(0,46%) auto;height:auto;min-height:0;border-radius:26px;width:100%}
@@ -363,13 +400,20 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
   .gz .wa.zap{height:100%}.gz .zap-b{flex:1;height:auto}
 }
 </style>
-<script>document.documentElement.className+=' js'</script>
+<script>document.documentElement.className+=' js';
+/* idioma: o site sempre abre em inglês; quem já escolheu fica com a escolha; ?lang=pt força */
+(function(){var H=document.documentElement,L=['pt','en','es','fr','ar'],l=null,q;
+try{q=location.search.match(/[?&]lang=([a-z]{2})/);if(q&&L.indexOf(q[1])>-1){l=q[1];localStorage.setItem('pd_lang',l)}else l=localStorage.getItem('pd_lang')}catch(e){}
+if(L.indexOf(l)<0)l='en';window.PD_LANG=l;
+if(l!=='pt'){H.className+=' pdw';setTimeout(function(){H.className=H.className.replace(' pdw','')},2500)}})();
+</script>
 </head>
 <body>
 <header class="hd">
   <a href="#topo" aria-label="Pontodot"><img src="img/logo-pontodot.svg" alt="Pontodot"></a>
-  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><button class="lan" id="lan" type="button" aria-label="Rever o banner de lançamento da Pontodot.ai"><i aria-hidden="true"></i><span class="l1">Lançamento Pontodot.ai</span><span class="l2">Lançamento</span></button><a class="btn" href="#gigi">Falar com a Gigi</a></div>
+  <div class="hd-r"><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><button class="lan" id="lan" type="button" aria-label="Rever o banner de lançamento da Pontodot.ai"><i aria-hidden="true"></i><span class="l1">Lançamento Pontodot.ai</span><span class="l2">Lançamento</span></button><a class="btn" href="#gigi">Falar com a Gigi</a><span id="pdl-d"></span><button class="bgr" id="bgr" type="button" aria-label="Menu" aria-expanded="false" aria-controls="ms"><i></i><i></i></button></div>
 </header>
+<div class="ms" id="ms" hidden><nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#historia">História</a><a href="#clientes">Clientes atendidos</a><a href="#gigi">Qual é o seu caso</a></nav><a class="btn vd" href="#gigi">Falar com a Gigi</a><div id="pdl-m"></div></div>
 
 <main id="topo">
 <!-- 0. banner de lançamento: fecha, desce com a rolagem, vídeo some com o som -->
@@ -622,21 +666,25 @@ footer .pers{flex:1 1 100%;color:#66665f;font-size:11px;line-height:1.5;padding-
 
 <footer><div class="w"><p class="nota pers">Os personagens de Catum são criações de propriedade de NOVA HORDA SERVICOS &amp; NEGOCIOS LTDA (CNPJ 43.383.376/0001-35), nome fantasia Pontodot.ai. Os mascotes oficiais de Dot e Muse aparecem como convidados em algumas ilustrações. Os direitos sobre esses dois mascotes permanecem com seus respectivos titulares, e suas aparições não indicam parceria, patrocínio ou endosso à Pontodot.</p><span>© 2026 Pontodot · NOVA HORDA SERVICOS &amp; NEGOCIOS LTDA · CNPJ 43.383.376/0001-35</span><span><a href="https://pontodot.ai/privacidade.html">Privacidade</a> · <a href="https://pontodot.ai/termos.html">Termos</a> · <a href="https://pontodot.ai/suporte.html">Suporte</a></span></div></footer>
 
+<script src="i18n.js?v=1"></script>
+<script src="legendas.js?v=1"></script>
 <script>
 (function(){
 'use strict';
 /* ====== CONFIGURAÇÃO (editar aqui) ====== */
 var ZAP_NUM='5511976163494';                       /* zap da PD. Nunca o pessoal. */
 var LANCAMENTO='2027-01-15T12:00:00-03:00';        /* data do lançamento da Pontodot.ai (provisória) */
+/* idiomas com filme próprio: crie 'en:[...]' (o mesmo nome dos seis arquivos em video/en/) e o filme da língua entra sozinho; sem a lista, toca o filme em português */
 var VIDEOS={pt:['video/pd-gigi.mp4','video/pd-nami.mp4','video/pd-oru.mp4','video/pd-tumi.mp4','video/pd-boku.mp4','video/pd-brum.mp4']};      /* tocam em sequência; outros idiomas: en:[...], es:[...] */
 var ZAP='https://wa.me/'+ZAP_NUM+'?text=';
+var T=window.PDT||function(x){return x};
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 
 /* links de WhatsApp */
-$('#avise').href='https://pontodot.ai/invite/';
-$('.tel').href=ZAP+encodeURIComponent('Oi! Vim pelo site da Pontodot.');
+function linkConvite(){$('#avise').href='https://pontodot.ai/invite/'+(window.PD_LANG&&window.PD_LANG!=='pt'?window.PD_LANG+'/':'')}linkConvite();
+$('.tel').href=ZAP+encodeURIComponent(T('Oi! Vim pelo site da Pontodot.'));
 $('#n-anos').textContent=Math.max(28,new Date().getFullYear()-1998);
 
 /* ====== contador ====== */
@@ -648,12 +696,29 @@ tic();setInterval(tic,1000);
 
 /* ====== banner: vídeo, som, fechar ====== */
 var ban=$('#ban'),vid=$('#vid'),som=$('#som'),dots=$('#dots');
-var LG=(navigator.language||'pt').slice(0,2).toLowerCase();if(!VIDEOS[LG])LG='pt';
+var LG=window.PD_LANG||'pt';if(!VIDEOS[LG])LG='pt';
 var lista=VIDEOS[LG]||VIDEOS.pt,idx=0,som_on=false,fadeT=null,visivel=true,fechado=false;
 lista.forEach(function(){dots.appendChild(el('i'))});if(lista.length<2)dots.style.display='none';
 function marca(){$$('i',dots).forEach(function(i,k){i.className=k===idx?'on':''})}
+/* legenda no idioma escolhido, por cima da legenda em português gravada no filme (quando não há filme na língua) */
+var cap=el('div','cap'),capS=el('span'),VN=['gigi','nami','oru','tumi','boku','brum'];cap.appendChild(capS);cap.hidden=true;$('.ban-v').insertBefore(cap,vid.nextSibling);
+function legenda(){var C=window.PDCAP,l=window.PD_LANG||'pt',cs=C&&C.cues[VN[idx]],tx=C&&C.txt[l]&&C.txt[l][VN[idx]];
+  if(!cs||!tx||l==='pt'||VIDEOS[l]){cap.hidden=true;return}
+  var t=vid.currentTime,k=-1,i;for(i=0;i<cs.length;i++)if(t>=cs[i][0]&&t<cs[i][1]){k=i;break}
+  if(k<0){cap.hidden=true;return}
+  var r=$('.ban-v').getBoundingClientRect(),W=r.width,H=r.height,ct=getComputedStyle(vid).objectFit==='contain',sc=ct?Math.min(W/720,H/1280):Math.max(W/720,H/1280),ox=(W-720*sc)/2,oy=(H-1280*sc)/2,b=cs[k];
+  if(capS.textContent!==tx[k])capS.textContent=tx[k];cap.dir=l==='ar'?'rtl':'ltr';
+  var x0=ox+(b[2]-22)*sc,x1=ox+(b[4]+22)*sc,y1=oy+(b[5]+12)*sc,y0=oy+(b[3]-12)*sc;
+  cap.style.left=((x0+x1)/2)+'px';cap.style.minWidth=(x1-x0)+'px';cap.style.maxWidth=(W*.96)+'px';cap.style.bottom=Math.max(10,H-y1)+'px';cap.style.minHeight=(y1-y0)+'px';
+  cap.style.fontSize=(38*sc)+'px';cap.style.padding=(8*sc)+'px '+(18*sc)+'px';cap.style.borderRadius=(16*sc)+'px';cap.hidden=false}
+function capLoop(){legenda();if(!vid.paused)requestAnimationFrame(capLoop)}
+['play','playing','seeked','loadeddata','pause','ended'].forEach(function(e){vid.addEventListener(e,function(){e==='play'||e==='playing'?capLoop():legenda()})});addEventListener('resize',legenda);
 function carrega(i){idx=i%lista.length;vid.src=lista[idx];vid.loop=lista.length===1;marca();var p=vid.play();if(p&&p.catch)p.catch(function(){})}
 vid.addEventListener('ended',function(){if(lista.length>1)carrega(idx+1)});
+/* troca de idioma: mesmo filme, mesmo ponto, sem pausa (se não houver filme na língua, o atual segue) */
+addEventListener('pd-lang',function(e){linkConvite();legenda();var nv=VIDEOS[e.detail]||VIDEOS.pt;if(nv===lista||!nv[idx])return;
+  var t=vid.currentTime,tocando=!vid.paused;lista=nv;vid.src=lista[idx];
+  vid.addEventListener('loadedmetadata',function f(){vid.removeEventListener('loadedmetadata',f);try{vid.currentTime=t}catch(x){}if(tocando||!fechado){var p=vid.play();if(p&&p.catch)p.catch(function(){})}});marca()});
 carrega(0);
 function fadeOut(cb){clearInterval(fadeT);var v=vid.volume,passos=14,i=0;
   if(vid.muted||rm){vid.muted=true;cb&&cb();return}
@@ -678,7 +743,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 
 /* ====== história: corta no meio, ver mais ====== */
 (function(){var c=$('#mt'),b=$('#ver');function med(){c.style.setProperty('--full',($('#mti').scrollHeight+8)+'px')}med();addEventListener('resize',med);addEventListener('load',med);
- b.addEventListener('click',function(){med();var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);c.classList.toggle('on',on);b.firstChild.textContent=on?'Ver menos':'Ver mais'})})();
+ b.addEventListener('click',function(){med();var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);c.classList.toggle('on',on);b.firstChild.textContent=T(on?'Ver menos':'Ver mais')});addEventListener('pd-lang',function(){b.firstChild.textContent=T(b.getAttribute('aria-expanded')==='true'?'Ver menos':'Ver mais');setTimeout(med,60)})})();
 
 /* ====== Gigi pergunta: 4 perguntas ====== */
 var fc=$('#fc'),R=[],step=0,pre=null;
@@ -698,20 +763,20 @@ var SOL={
 };
 var L1={agencia:'uma agência',empresa:'uma empresa',solo:'um profissional autônomo'};
 var L4={ja:'agora',mes:'neste mês','3m':'em até 3 meses',pesq:'sem pressa'};
-function cab(){var g=el('div','gg');g.innerHTML='<img src="img/ch/gigi.webp" alt="" width="46" height="46"><div><b>Gigi</b><small>IA de atendimento · Pontodot</small></div>';var pg=el('span','pg',step<4?(step+1)+' de 4':'pronto');g.appendChild(pg);return g}
+function cab(){var g=el('div','gg');g.innerHTML='<img src="img/ch/gigi.webp" alt="" width="46" height="46"><div><b>Gigi</b><small>'+T('IA de atendimento · Pontodot')+'</small></div>';var pg=el('span','pg',step<4?T('{a} de 4').replace('{a}',step+1):T('pronto'));g.appendChild(pg);return g}
 function ver(){fc.innerHTML='';fc.appendChild(cab());
-  if(step<4){var q=QS[step];var b=el('div','bal',q.t);fc.appendChild(b);var o=el('div','ops');q.o.forEach(function(x){var bt=el('button',null,x[1]);bt.type='button';bt.addEventListener('click',function(){R[step]=x[0];step++;if(step===1&&pre){R[1]=pre;step=2}ver()});o.appendChild(bt)});fc.appendChild(o);
-    var v=el('button','voltar','Voltar');v.type='button';v.hidden=step===0;v.addEventListener('click',function(){step--;if(step===1&&pre){pre=null}ver()});fc.appendChild(v);
-    var pp=el('div','papo');pp.appendChild(el('span',null,'Se preferir conversar comigo em vez de ficar apertando botões, é só vir.'));var bb=el('button',null,'Falar com a Gigi');bb.type='button';bb.addEventListener('click',function(){abre()});pp.appendChild(bb);fc.appendChild(pp)}
+  if(step<4){var q=QS[step];var b=el('div','bal',T(q.t));fc.appendChild(b);var o=el('div','ops');q.o.forEach(function(x){var bt=el('button',null,T(x[1]));bt.type='button';bt.addEventListener('click',function(){R[step]=x[0];step++;if(step===1&&pre){R[1]=pre;step=2}ver()});o.appendChild(bt)});fc.appendChild(o);
+    var v=el('button','voltar',T('Voltar'));v.type='button';v.hidden=step===0;v.addEventListener('click',function(){step--;if(step===1&&pre){pre=null}ver()});fc.appendChild(v);
+    var pp=el('div','papo');pp.appendChild(el('span',null,T('Se preferir conversar comigo em vez de ficar apertando botões, é só vir.')));var bb=el('button',null,T('Falar com a Gigi'));bb.type='button';bb.addEventListener('click',function(){abre()});pp.appendChild(bb);fc.appendChild(pp)}
   else{var s=SOL[R[1]];
-    var r=el('div','res');r.innerHTML='<span class="tag">O caminho mais curto para '+L1[R[0]]+'</span><h3></h3><p></p><ul></ul>';
-    $('h3',r).textContent=s.n;$('p',r).textContent=s.d;s.l.forEach(function(x){$('ul',r).appendChild(el('li',null,x))});
-    var pt=R[3]==='ja'?'Tudo começa por um setup rápido, e dá para iniciar agora.':R[3]==='pesq'?'Sem pressa: eu te mando um resumo para você ler com calma.':'Tudo começa por um setup, que a gente combina no seu ritmo.';
+    var r=el('div','res');r.innerHTML='<span class="tag"></span><h3></h3><p></p><ul></ul>';$('.tag',r).textContent=T('O caminho mais curto para {a}').replace('{a}',T(L1[R[0]]));
+    $('h3',r).textContent=T(s.n);$('p',r).textContent=T(s.d);s.l.forEach(function(x){$('ul',r).appendChild(el('li',null,T(x)))});
+    var pt=T(R[3]==='ja'?'Tudo começa por um setup rápido, e dá para iniciar agora.':R[3]==='pesq'?'Sem pressa: eu te mando um resumo para você ler com calma.':'Tudo começa por um setup, que a gente combina no seu ritmo.');
     r.appendChild(el('p',null,pt));
-    var c=el('div','cta'),a=el('a','btn vd','Continuar com a Gigi no WhatsApp');a.target='_blank';a.rel='noopener';
-    a.href=ZAP+encodeURIComponent('Oi, Gigi! Vim pelo site da Pontodot. Sou '+L1[R[0]]+', equipe de '+R[2]+' pessoa(s). Meu maior gargalo: '+QS[1].o.filter(function(x){return x[0]===R[1]})[0][1].toLowerCase()+'. Quero começar '+L4[R[3]]+'. Vocês indicaram: '+s.n+'.');
+    var c=el('div','cta'),a=el('a','btn vd',T('Continuar com a Gigi no WhatsApp'));a.target='_blank';a.rel='noopener';
+    a.href=ZAP+encodeURIComponent(T('Oi, Gigi! Vim pelo site da Pontodot. Sou {a}, equipe de {b} pessoa(s). Meu maior gargalo: {c}. Quero começar {d}. Vocês indicaram: {e}.').replace('{a}',T(L1[R[0]])).replace('{b}',R[2]).replace('{c}',T(QS[1].o.filter(function(x){return x[0]===R[1]})[0][1]).toLowerCase()).replace('{d}',T(L4[R[3]])).replace('{e}',T(s.n)));
     c.appendChild(a);r.appendChild(c);fc.appendChild(r);
-    var v=el('button','voltar','Refazer as perguntas');v.type='button';v.addEventListener('click',function(){R=[];step=0;pre=null;ver()});fc.appendChild(v)}
+    var v=el('button','voltar',T('Refazer as perguntas'));v.type='button';v.addEventListener('click',function(){R=[];step=0;pre=null;ver()});fc.appendChild(v)}
   semViuva()}
 ver();
 /* os botões "Quero isso" dos cards já pulam a pergunta 2 */
@@ -724,16 +789,16 @@ function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.
 var box=el('div','wa zap'),hist=[],sent=[];
 var Q={servicos:'Quais serviços vocês têm?',atend:'Como funciona a IA de atendimento?',camp:'Como é a performance de campanha?',site:'Quero um site de verdade',imob:'Trabalham com lançamentos imobiliários?',ai:'O que é a Pontodot.ai?',preco:'Quanto custa?',hum:'Quero falar com uma pessoa'};
 var KB=[
- {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey)\b/,r:['Oi! Eu sou a Gigi, IA de atendimento da Pontodot. Me conta: o que você mais quer destravar na sua presença digital?',['servicos','atend','camp','site']]},
- {k:/(preco|quanto|valor|custa|orcamento|investimento)/,r:['Cada serviço começa por um setup, e o valor depende do que entra nele. Me conta o seu caso que eu já encaminho para a equipe montar a proposta.',['servicos','hum'],0]},
- {k:/(social|instagram|redes|post|conteudo)/,r:['Na Social com IA, as IAs planejam, criam, agendam e publicam o seu conteúdo, respondem comentários e medem cada conta. Você aprova, elas entregam.',['camp','site','hum']]},
- {k:/(atendimento|whats|lead|responder)/,r:['A IA de atendimento responde no WhatsApp, qualifica o lead, agenda e chama uma pessoa na hora certa. Entra em operação depois de um setup com a base de conhecimento da sua empresa.',['camp','site','hum']]},
- {k:/(campanha|performance|anuncio|trafego|midia|resultado)/,r:['Na performance de campanha, a Muse e as IAs de Catum acompanham anúncios, leads e custo por resultado todo dia e dizem o que cortar e o que escalar. Quer ver como começa?',['atend','site','hum']]},
- {k:/(site|pagina|landing|seo|loja|qr)/,r:['Fazemos site desde 1998. Hoje, com IA em cada etapa, do briefing ao ar, com SEO, QR code e ligação ao seu atendimento. Quer conversar sobre o seu?',['camp','atend','hum']]},
- {k:/(imobili|incorporad|lancamento|empreendimento|corretor|estande)/,r:['Sim, é o nosso chão. Para lançamentos imobiliários, juntamos site, campanha de performance e atendimento 24h num combo só. Vou te passar para a equipe falar de prazos?',['servicos','hum']]},
- {k:/(servico|fazem|oferecem|produto|catalogo)/,r:['São mais de 20 serviços com IA no core: site, performance de campanha, atendimento, branding, QR code e mais. Eles se combinam. O que está te travando hoje?',['atend','camp','site']]},
- {k:/(pontodot.ai|plataforma|lancamento|ia externa|claude|chatgpt|gemini)/,r:['A Pontodot.ai é a plataforma que abre em breve: a sua equipe, as 16 IAs de Catum e as suas IAs externas, como Claude e ChatGPT, trabalhando no mesmo lugar. Quer ser avisado quando abrir?',['hum','servicos'],0]},
- {k:/(humano|pessoa|atendente|falar com|ligar|telefone|zap)/,r:['Combinado. Eu continuo com você no WhatsApp oficial da Pontodot:',[],1]}
+ {k:/\b(oi|ola|opa|e ai|bom dia|boa tarde|boa noite|hey|hello|hi|hola|buenas|buenos dias|bonjour|salut|bonsoir)\b|مرحبا|اهلا|السلام/,r:['Oi! Eu sou a Gigi, IA de atendimento da Pontodot. Me conta: o que você mais quer destravar na sua presença digital?',['servicos','atend','camp','site']]},
+ {k:/(preco|quanto|valor|custa|orcamento|investimento|price|pricing|cost|how much|quote|budget|precio|cuanto|presupuesto|prix|combien|tarif|devis|سعر|اسعار|تكلفة|كم )/,r:['Cada serviço começa por um setup, e o valor depende do que entra nele. Me conta o seu caso que eu já encaminho para a equipe montar a proposta.',['servicos','hum'],0]},
+ {k:/(social|instagram|redes|post|conteudo|content|contenido|reseaux|contenu|publicacion|منشور|محتوى|انستغرام|التواصل)/,r:['Na Social com IA, as IAs planejam, criam, agendam e publicam o seu conteúdo, respondem comentários e medem cada conta. Você aprova, elas entregam.',['camp','site','hum']]},
+ {k:/(atendimento|whats|lead|responder|customer service|customer support|support|atencion|soporte|service client|assistance|خدمة العملاء|واتساب|رد )/,r:['A IA de atendimento responde no WhatsApp, qualifica o lead, agenda e chama uma pessoa na hora certa. Entra em operação depois de um setup com a base de conhecimento da sua empresa.',['camp','site','hum']]},
+ {k:/(campanha|performance|anuncio|trafego|midia|resultado|campaign|\bads?\b|traffic|media|results|campana|trafico|resultados|campagne|publicite|resultat|حملة|حملات|اعلان|اداء|نتائج)/,r:['Na performance de campanha, a Muse e as IAs de Catum acompanham anúncios, leads e custo por resultado todo dia e dizem o que cortar e o que escalar. Quer ver como começa?',['atend','site','hum']]},
+ {k:/(site|pagina|landing|seo|loja|qr|website|web page|shop|store|sitio|tienda|boutique|page web|موقع|صفحة)/,r:['Fazemos site desde 1998. Hoje, com IA em cada etapa, do briefing ao ar, com SEO, QR code e ligação ao seu atendimento. Quer conversar sobre o seu?',['camp','atend','hum']]},
+ {k:/(imobili|incorporad|lancamento|empreendimento|corretor|estande|real estate|property|properties|developer|broker|inmobil|inmueble|propiedad|promotor|immobilier|promoteur|عقار)/,r:['Sim, é o nosso chão. Para lançamentos imobiliários, juntamos site, campanha de performance e atendimento 24h num combo só. Vou te passar para a equipe falar de prazos?',['servicos','hum']]},
+ {k:/(servico|fazem|oferecem|produto|catalogo|services|what do you do|offer|servicios|ofrecen|que hacen|que proposez|que faites|proposez|خدمات|ماذا تفعلون)/,r:['São mais de 20 serviços com IA no core: site, performance de campanha, atendimento, branding, QR code e mais. Eles se combinam. O que está te travando hoje?',['atend','camp','site']]},
+ {k:/(pontodot.ai|plataforma|lancamento|ia externa|claude|chatgpt|gemini|platform|launch|external ai|lanzamiento|plateforme|lancement|منصة|اطلاق|إطلاق)/,r:['A Pontodot.ai é a plataforma que abre em breve: a sua equipe, as 16 IAs de Catum e as suas IAs externas, como Claude e ChatGPT, trabalhando no mesmo lugar. Quer ser avisado quando abrir?',['hum','servicos'],0]},
+ {k:/(humano|pessoa|atendente|falar com|ligar|telefone|zap|human|person|agent|talk to|speak|call|phone|persona|hablar|llamar|telefono|personne|parler|appeler|humain|بشري|شخص|اتصال|تحدث|هاتف)/,r:['Combinado. Eu continuo com você no WhatsApp oficial da Pontodot:',[],1]}
 ];
 function local(q){var n=norm(q);for(var i=0;i<KB.length;i++)if(KB[i].k.test(n))return KB[i].r;return ['Essa eu prefiro não chutar. Me chama no WhatsApp que eu confirmo com a equipe e te respondo:',['servicos','atend'],1]}
 box.innerHTML='<div class="zap-h"><img src="'+AV+'" alt="" width="40" height="40"><div><b>Gigi · Pontodot</b><small>online</small></div><button type="button" class="zap-x" id="zx" aria-label="Minimizar conversa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M5 12h14"/></svg></button></div><div class="zap-b" id="zb" aria-live="polite"></div><form class="zap-f" id="zf" autocomplete="off"><input id="zi" type="text" placeholder="Digite uma mensagem" aria-label="Mensagem para a Gigi" maxlength="300"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>';
@@ -741,24 +806,26 @@ var zb=$('#zb',box),zi=$('#zi',box),busy=false,ty,idleT,nudged=0;
 function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);zb.scrollTop=zb.scrollHeight;return d}
 function clearOpts(){$$('.zo,.zgo',zb).forEach(function(n){n.remove()})}
 function opts(keys,go){clearOpts();
- if(go){var a=el('a','zgo','Continuar com a Gigi no WhatsApp');a.href=ZAP+encodeURIComponent('Oi, Gigi! Vim pelo site da Pontodot.');a.target='_blank';a.rel='noopener';zb.appendChild(a)}
- if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
-function fala(r){if(ty)ty.remove();msg(r[0],false);hist.push({de:'ia',t:r[0]});opts(r[1],r[2]);busy=false;idle();if(P.hidden)FB.classList.add('nt')}
-function idle(){clearTimeout(idleT);if(nudged>=2)return;idleT=setTimeout(function(){if(busy||P.hidden)return;nudged++;var q=nudged===1?'Ainda por aqui? Me conta o que você quer destravar que eu te mostro o caminho.':'Se preferir, eu continuo com você no WhatsApp da Pontodot.';msg(q,false);hist.push({de:'ia',t:q});opts(nudged===1?['servicos','atend']:['hum'],0)},45000)}
-function ask(t){if(busy||!t.trim())return;busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
- hist.push({de:'eu',t:t});var lc=local(t);setTimeout(function(){fala(lc)},rm?0:650)}
+ if(go){var a=el('a','zgo',T('Continuar com a Gigi no WhatsApp'));a.href=ZAP+encodeURIComponent(T('Oi, Gigi! Vim pelo site da Pontodot.'));a.target='_blank';a.rel='noopener';zb.appendChild(a)}
+ if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,T(Q[k]));b.type='button';b.addEventListener('click',function(){ask(T(Q[k]),Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
+function fala(r){if(ty)ty.remove();msg(T(r[0]),false);hist.push({de:'ia',t:r[0]});opts(r[1],r[2]);busy=false;idle();if(P.hidden)FB.classList.add('nt')}
+function idle(){clearTimeout(idleT);if(nudged>=2)return;idleT=setTimeout(function(){if(busy||P.hidden)return;nudged++;var q=T(nudged===1?'Ainda por aqui? Me conta o que você quer destravar que eu te mostro o caminho.':'Se preferir, eu continuo com você no WhatsApp da Pontodot.');msg(q,false);hist.push({de:'ia',t:q});opts(nudged===1?['servicos','atend']:['hum'],0)},45000)}
+function ask(t,pt){if(busy||!t.trim())return;busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+ hist.push({de:'eu',t:t});var lc=local(pt||t);setTimeout(function(){fala(lc)},rm?0:650)}
 $('#zf',box).addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
+/* textos fixos do balão, refeitos a cada troca de idioma */
+function textos(){$('.zap-h small',box).textContent=T('online');$('#zx',box).setAttribute('aria-label',T('Minimizar conversa'));zi.placeholder=T('Digite uma mensagem');zi.setAttribute('aria-label',T('Mensagem para a Gigi'));$('.zap-f button',box).setAttribute('aria-label',T('Enviar'));FB.setAttribute('aria-label',T('Conversar com a Gigi'))}
 var FL=el('div','gz'),SH=el('div','gz-sh'),P=el('div','gz-p');P.hidden=true;P.appendChild(box);FL.appendChild(SH);FL.appendChild(P);
 var TB=el('button','gz-t');TB.type='button';TB.hidden=true;TB.innerHTML='<b>Gigi</b><span></span>';FL.appendChild(TB);
 var FB=el('button','gz-b');FB.type='button';FB.setAttribute('aria-label','Conversar com a Gigi');FB.innerHTML='<img src="'+AV+'" alt="" width="64" height="64"><i class="gz-dot"></i>';FL.appendChild(FB);
-document.body.appendChild(FL);
+document.body.appendChild(FL);textos();
 var first=true,tbT;
 function nudge(t){if(!P.hidden||!first)return;TB.lastChild.textContent=t;TB.hidden=false;FB.classList.add('nt');clearTimeout(tbT);tbT=setTimeout(function(){TB.hidden=true},13000)}
 function abre(){P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAttribute('aria-expanded','true');FB.classList.remove('nt');
- if(first){first=false;busy=true;msg('Oi! Eu sou a Gigi, IA de atendimento da Pontodot.',false);
+ if(first){first=false;busy=true;msg(T('Oi! Eu sou a Gigi, IA de atendimento da Pontodot.'),false);
   var ty0=el('div','zm in zty');ty0.innerHTML='<i></i><i></i><i></i>';
   setTimeout(function(){zb.appendChild(ty0);zb.scrollTop=zb.scrollHeight},500);
-  setTimeout(function(){ty0.remove();var q='Site, campanhas, atendimento e marca, tudo com IA no core. Me conta o que você quer destravar, ou escolha um caminho:';msg(q,false);hist.push({de:'ia',t:q});opts(['servicos','atend','camp','site'],0);busy=false;idle()},rm?100:1500)}
+  setTimeout(function(){ty0.remove();var q=T('Site, campanhas, atendimento e marca, tudo com IA no core. Me conta o que você quer destravar, ou escolha um caminho:');msg(q,false);hist.push({de:'ia',t:q});opts(['servicos','atend','camp','site'],0);busy=false;idle()},rm?100:1500)}
  else idle();
  setTimeout(function(){zb.scrollTop=zb.scrollHeight;if(matchMedia('(min-width:521px)').matches)zi.focus()},30)}
 function minimiza(){P.hidden=true;FL.classList.remove('open');FB.setAttribute('aria-expanded','false');clearTimeout(idleT)}
@@ -766,8 +833,9 @@ FB.addEventListener('click',function(){P.hidden?abre():minimiza()});TB.addEventL
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!P.hidden)minimiza()});
 $$('[data-abre]').forEach(function(b){b.addEventListener('click',abre)});
 var NG=['Oi! Quer ver por onde começar? Eu te faço quatro perguntas.','Ei, ainda por aí? Eu mostro o caminho mais curto para o seu caso.'],ni=0;
-function pulsa(){nudge(NG[Math.min(ni++,NG.length-1)])}
+function pulsa(){nudge(T(NG[Math.min(ni++,NG.length-1)]))}
 setTimeout(pulsa,6000);setTimeout(pulsa,32000);
+addEventListener('pd-lang',function(){ver();textos();TB.hidden=true;clearTimeout(idleT);if(zb.children.length){zb.innerHTML='';hist=[];first=true;nudged=0;busy=false;if(!P.hidden)abre()}});
 
 
 /* ====== parallax e placar de aeroporto ====== */
@@ -796,10 +864,10 @@ if(!rm){
    h.style.scrollSnapType='none';h.style.scrollBehavior='auto';
    (function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur);scrollTo(0,y0+d*ease(k));if(k<1)requestAnimationFrame(f);else{h.style.scrollSnapType='';h.style.scrollBehavior=''}})(performance.now())}
   secs.forEach(function(sc,i){var nx=secs[i+1];if(!nx)return;
-   var b=el('button','dn');b.type='button';b.setAttribute('aria-label','Descer para a próxima seção');
+   var b=el('button','dn');b.type='button';b.setAttribute('aria-label',T('Descer para a próxima seção'));
    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>';
    b.addEventListener('click',function(){go(nx.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)+1)});
-   sc.appendChild(b)})})();
+   sc.appendChild(b)});addEventListener('pd-lang',function(){$$('.dn').forEach(function(b){b.setAttribute('aria-label',T('Descer para a próxima seção'))})})})();
 })();
 
 /* padrão de texto da PD: nunca uma palavra sozinha na última linha */
