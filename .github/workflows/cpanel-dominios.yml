@@ -35,7 +35,8 @@ jobs:
           if os.environ['ACAO']=='adicionar':
               for dom in os.environ['DOMS'].split():
                   sub=dom.replace('.','')
-                  r=api('AddonDomain','addaddondomain',newdomain=dom,subdomain=sub,dir=dom)
-                  print('ADD',dom,'->',json.dumps(r.get('errors') or r.get('status') or r.get('data'),ensure_ascii=False)[:300])
+                  q=urllib.parse.urlencode(dict(cpanel_jsonapi_user=U,cpanel_jsonapi_apiversion=2,cpanel_jsonapi_module='AddonDomain',cpanel_jsonapi_func='addaddondomain',newdomain=dom,subdomain=sub,dir=dom))
+                  rr=subprocess.run(['curl','-sS','--max-time','90','-H','Authorization: cpanel %s:%s'%(U,T),'https://%s/json-api/cpanel?%s'%(H,q)],capture_output=True,text=True)
+                  print('ADD',dom,'->',rr.stdout[:420])
           print('SSL AutoSSL:',str(api('SSL','start_autossl_check'))[:200])
           PY
