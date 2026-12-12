@@ -30,8 +30,8 @@ jobs:
           dd=api('DomainInfo','domains_data',format='hash')
           d=dd.get('data') or {}
           print('principal:',(d.get('main_domain') or {}).get('domain'))
-          print('addons:',[ (x.get('domain'),x.get('documentroot')) for x in d.get('addon_domains',[])])
-          print('parked:',[x.get('domain') for x in d.get('parked_domains',[])] if isinstance(d.get('parked_domains'),list) else d.get('parked_domains'))
+          print('addons:',[ (x.get('domain'),x.get('documentroot')) if isinstance(x,dict) else x for x in (d.get('addon_domains') or [])])
+          print('parked:',d.get('parked_domains'))
           if os.environ['ACAO']=='adicionar':
               for dom in os.environ['DOMS'].split():
                   sub=dom.replace('.','')
