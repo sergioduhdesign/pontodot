@@ -110,7 +110,7 @@ var AD = ['#01B5B5','#E900BC','#F46201','#C7D502','#01B5B5'];
 /* computador */
 (function(){
   var f = $('#mont'), l = $('#dkList');
-  f.innerHTML = '<img src="img/d/cinco-destaques-1536.webp" srcset="img/d/cinco-destaques-1100.webp 1100w, img/d/cinco-destaques-1536.webp 1536w" sizes="(max-width: 1500px) 70vw, 1100px" width="1536" height="1024" alt="' + DS.montagem.alt + '" decoding="async">';
+  f.innerHTML = '<img src="img/d/cinco-destaques-1536.webp" srcset="img/d/cinco-destaques-1100.webp 1100w, img/d/cinco-destaques-1536.webp 1536w" sizes="min(1500px, 88vw)" width="1536" height="1024" alt="' + DS.montagem.alt + '" decoding="async">';
   DS.montagem.ordemLista.forEach(function(id, i){
     var m = simmer(id), li = document.createElement('li'); li.style.setProperty('--ac', AD[i]);
     li.innerHTML = '<b>' + m.nome + '</b><em>' + m.credencial + '</em>'; l.appendChild(li);
@@ -129,6 +129,7 @@ function buildRoll(){
     pt.appendChild(im); ims.push(im);
     var li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-label', p.nome); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); b.style.setProperty('--ac', AD[i]);
+    b.innerHTML = '<img src="img/s/' + p.id + '-400.webp" alt="" width="400" height="400" decoding="async">';
     b.addEventListener('click', function(){ manual(i); });
     b.addEventListener('focus', function(){ pausa(true); });
     li.appendChild(b); sel.appendChild(li);
