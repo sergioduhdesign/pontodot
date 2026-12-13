@@ -329,8 +329,9 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
   .gi{transform:none}
 }
 
-/* "HEY!" do lettering dos Simmers: uma forma só (img/hey.svg), a cor vem do texto em volta */
-.hey{display:inline-block;aspect-ratio:1197/590.6;background:currentColor;-webkit-mask:url(img/hey.svg) center/contain no-repeat;mask:url(img/hey.svg) center/contain no-repeat;vertical-align:middle}
-.c .hey{height:19px;color:#fff}
-.drawer a .hey{height:1em;color:inherit}
-.head h2 .hey{display:block;height:clamp(80px,13vw,210px);color:var(--g)}
+/* lettering "Simmers": uma forma só (img/simmers.svg), a cor vem do texto em volta */
+.sim{display:inline-block;aspect-ratio:1694.5/452.5;background:currentColor;-webkit-mask:url(img/simmers.svg) center/contain no-repeat;mask:url(img/simmers.svg) center/contain no-repeat;vertical-align:middle}
+.c .sim{height:17px;color:#fff}
+.drawer a .sim{height:1.05em;color:inherit}
+.head h2 .sim{display:inline-block;height:.9em;vertical-align:-.04em;margin-right:.08em;color:var(--g)}
+#simmers .head h2{max-width:none}
