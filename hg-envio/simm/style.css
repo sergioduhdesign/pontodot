@@ -235,7 +235,7 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .f-cred{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:20px clamp(28px,4vw,56px);justify-self:end}
 .f-real{display:flex;align-items:center;gap:18px;justify-self:end}
 .f-real a{display:flex;align-items:center}
-.f-real .strat{display:block;height:clamp(22px,2.3vw,32px);aspect-ratio:190.72/46.73;background:#fff;-webkit-mask:url(img/stratesign.svg) center/contain no-repeat;mask:url(img/stratesign.svg) center/contain no-repeat}
+.f-real .strat{opacity:1;display:block;height:clamp(22px,2.3vw,32px);aspect-ratio:190.72/46.73;background:#fff;-webkit-mask:url(img/stratesign.svg) center/contain no-repeat;mask:url(img/stratesign.svg) center/contain no-repeat}
 .f-real span{font:700 12px/1 var(--tx);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
 .f-real img{height:clamp(34px,3.6vw,52px);width:auto}
 .f-s{grid-column:1/-1;font:400 14px/1.4 var(--tx);opacity:.7}
