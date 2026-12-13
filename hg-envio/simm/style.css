@@ -159,7 +159,7 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 /* simmers confirmados */
 .simmers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(24px,3vw,48px) clamp(18px,2.4vw,40px);padding-left:clamp(66px,calc(8vw + 12px),142px);align-items:start}
 .sm{border-top:3px solid var(--ac,#372171);padding-top:18px;scroll-margin-top:90px}
-.sm .ph{aspect-ratio:1/1;background:#000;overflow:hidden;margin-bottom:18px}
+.sm .ph{aspect-ratio:1/1;background:#000;overflow:hidden;margin-bottom:18px;border-radius:clamp(16px,1.6vw,24px)}
 .sm .ph img{display:block;width:100%;height:100%;object-fit:cover}
 .sm h3{margin-bottom:8px;text-wrap:balance}
 .sm h3 .n{display:block;font:900 clamp(22px,2.1vw,34px)/1.02 var(--hd);text-transform:uppercase}
