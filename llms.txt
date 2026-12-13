@@ -14,4 +14,4 @@
 - An agent acts on behalf of one person and can only reach what that person's account can reach.
 
 ## Contact
-- pd@pontodot.ai
+- contato@pontodot.com.br

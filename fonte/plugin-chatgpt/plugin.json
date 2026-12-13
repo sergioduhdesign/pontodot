@@ -3,7 +3,7 @@
   "name": "pontodot",
   "version": "1.0.0",
   "description": "Work inside your Pontodot workspace: tasks, approvals, campaigns, leads, brand kits and creative production.",
-  "author": { "name": "Pontodot", "email": "pd@pontodot.ai", "url": "https://pontodot.ai" },
+  "author": { "name": "Pontodot", "email": "contato@pontodot.com.br", "url": "https://pontodot.ai" },
   "homepage": "https://pontodot.ai",
   "keywords": ["marketing", "branding", "tasks", "crm", "agency"],
   "extensions": {

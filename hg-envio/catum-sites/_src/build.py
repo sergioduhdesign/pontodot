@@ -162,7 +162,7 @@ def page(key, s):
         world = '<div id="world"><button class="x" id="wx" type="button">&larr;</button><iframe src="about:blank" title="Catum" allow="camera; microphone; fullscreen; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": "https://%s/#site" % dom, "url": "https://%s/" % dom, "name": s['nome'], "inLanguage": ["pt-BR", "en", "es", "fr", "ar"], "description": s['meta']['en'], "publisher": {"@id": "https://pontodot.ai/#org"}},
-        {"@type": "Organization", "@id": "https://pontodot.ai/#org", "name": "Pontodot", "legalName": "NOVA HORDA SERVICOS & NEGOCIOS LTDA", "url": "https://pontodot.ai/", "email": "pd@pontodot.ai", "logo": "https://%s/assets/pontodot.svg" % dom},
+        {"@type": "Organization", "@id": "https://pontodot.ai/#org", "name": "Pontodot", "legalName": "NOVA HORDA SERVICOS & NEGOCIOS LTDA", "url": "https://pontodot.ai/", "email": "contato@pontodot.com.br", "logo": "https://%s/assets/pontodot.svg" % dom},
     ]}
     hl = ''.join('<link rel="alternate" hreflang="%s" href="https://%s/?lang=%s">' % ({'pt': 'pt-BR'}.get(l, l), dom, l) for l in L) + '<link rel="alternate" hreflang="x-default" href="https://%s/">' % dom
     opts = ''.join('<option value="%s">%s</option>' % (l, n) for l, n in zip(L, ['Português', 'English', 'Español', 'Français', 'العربية']))
@@ -212,7 +212,7 @@ def main():
         dom = s['dominio']
         open(d + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://%s/sitemap.xml\n' % dom)
         open(d + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n<url><loc>https://%s/</loc><lastmod>2026-12-12</lastmod>%s</url>\n</urlset>\n' % (dom, ''.join('<xhtml:link rel="alternate" hreflang="%s" href="https://%s/?lang=%s"/>' % ({'pt': 'pt-BR'}.get(l, l), dom, l) for l in L)))
-        open(d + '/llms.txt', 'w', encoding='utf-8').write('# %s\n\n> %s\n\nEcosystem: Pontodot (https://pontodot.ai/). Languages: Portuguese, English, Spanish, French, Arabic.\nOperator: NOVA HORDA SERVICOS & NEGOCIOS LTDA (trade name Pontodot), CNPJ 43.383.376/0001-35.\nContact: pd@pontodot.ai\nPrivacy: https://pontodot.ai/privacidade.html\n' % (s['nome'], s['meta']['en']))
+        open(d + '/llms.txt', 'w', encoding='utf-8').write('# %s\n\n> %s\n\nEcosystem: Pontodot (https://pontodot.ai/). Languages: Portuguese, English, Spanish, French, Arabic.\nOperator: NOVA HORDA SERVICOS & NEGOCIOS LTDA (trade name Pontodot), CNPJ 43.383.376/0001-35.\nContact: contato@pontodot.com.br\nPrivacy: https://pontodot.ai/privacidade.html\n' % (s['nome'], s['meta']['en']))
         open(d + '/.htaccess', 'w').write('''RewriteEngine On
 RewriteCond %{REQUEST_URI} !^/\\.well-known/ [NC]
 RewriteCond %{HTTPS} !=on [OR]
