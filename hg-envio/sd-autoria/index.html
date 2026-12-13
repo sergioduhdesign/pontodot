@@ -1021,7 +1021,12 @@ function bind(){
   if(!a.__b&&a.tagName==='BUTTON'){a.__b=1;a.addEventListener('click',function(){track('wa_'+k);location.href=wa(msgFor(k))})}
   else if(a.tagName==='A'&&!a.__b){a.__b=1;a.addEventListener('click',function(){track('wa_'+k)})}
  })}
-function track(n){try{if(window.gtag)gtag('event',n);if(window.plausible)plausible(n)}catch(e){}}
+function sdMeta(nome){try{var id=nome+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),c=document.cookie,g=function(k){var m=c.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
+ if(window.fbq)fbq('track',nome,{},{eventID:id});
+ var b=JSON.stringify({event_name:nome,event_id:id,url:location.href,fbp:g('_fbp'),fbc:g('_fbc')});
+ if(navigator.sendBeacon)navigator.sendBeacon('capi.php',new Blob([b],{type:'text/plain'}));else fetch('capi.php',{method:'POST',body:b,keepalive:true})}catch(e){}}
+function track(n){try{if(window.gtag)gtag('event',n);if(window.plausible)plausible(n);if(n==='wa_reserva'||n==='wa_consulta')sdMeta('Lead');else if(n.indexOf('wa_')===0)sdMeta('Contact')}catch(e){}}
+sdMeta('ViewContent');
 bind();window.addEventListener('sdmode',bind);
 /* filme / VSL */
 var hv=$('#hv'),hero=$('#topo'),vend=$('#vend'),stage=$('#vstage'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,started=false;
