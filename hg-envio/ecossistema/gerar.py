@@ -38,7 +38,7 @@ T = {
         'priv': 'الخصوصية', 'termos': 'الشروط', 'sup': 'الدعم', 'rights': 'جميع الحقوق محفوظة.'},
 }
 
-CSS_LOGO = '''.catum-l{display:inline-block;height:.7em;aspect-ratio:1685.9/411.5;background:currentColor;-webkit-mask:url(/catum-logo.svg) center/contain no-repeat;mask:url(/catum-logo.svg) center/contain no-repeat;vertical-align:-.02em;margin:0 .06em}'''
+CSS_LOGO = '''.catum-l{display:inline-block;height:1.05em;aspect-ratio:1685.9/411.5;background:currentColor;-webkit-mask:url(/catum-logo.svg) center/contain no-repeat;mask:url(/catum-logo.svg) center/contain no-repeat;vertical-align:-.04em;margin:-.2em .08em}'''
 
 CSS_BAR = '''#pd-assina{display:block!important;position:relative!important;width:100%!important;margin:0!important;padding:10px 16px!important;background:#000!important;text-align:center!important;font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.09em!important;text-transform:none!important;color:#8d8d8d!important;box-sizing:border-box!important}
 #pd-assina a{color:#fff!important;text-decoration:none!important;font-weight:600!important;letter-spacing:.09em!important;border:0!important;padding:0!important}
