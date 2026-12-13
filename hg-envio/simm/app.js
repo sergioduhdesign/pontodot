@@ -152,7 +152,7 @@ function agenda(){
   timer = setTimeout(function(){ timer = 0; go((curI + 1) % ROLL.length); agenda(); }, DS.msPorPessoa);
 }
 /* pausa por interação (volta sozinha só se a pessoa não pausou de propósito) */
-function pausa(on){ paused = on; var z = $('#pz'); z.textContent = on ? 'Continuar' : 'Pausar'; z.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) limpaTimer(); else agenda(); }
+function pausa(on){ paused = on; var z = $('#pz'); z.setAttribute('aria-label', on ? 'Retomar a troca automática' : 'Parar a troca automática'); z.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) limpaTimer(); else agenda(); }
 function manual(i){ go(i); $('#live').textContent = ROLL[i].nome + '. ' + ROLL[i].credencial; pausa(true); }
 $('#pz').addEventListener('click', function(){ pausa(!paused); });
 (function(){

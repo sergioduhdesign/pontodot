@@ -89,15 +89,18 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity var(--fade,300ms) ease}
 .pt img.on{opacity:1}
 .mini{font:400 14px/1.45 var(--tx);color:rgba(234,234,232,.85);text-wrap:pretty;margin-top:8px}
-.mb-c{display:flex;align-items:center;gap:14px;margin-top:12px}
-.dots{display:flex;gap:6px;flex:1;min-width:0}
-.dots li{flex:1}
+.mb-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:start;margin-top:12px}
+.dots{display:contents}
+.dots li{min-width:0}
 .dots button{position:relative;display:block;width:100%;aspect-ratio:1/1;overflow:hidden;opacity:.45;transition:opacity 300ms ease}
 .dots button img{display:block;width:100%;height:100%;object-fit:cover}
 .dots button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ac,#EAEAE8);opacity:0;transition:opacity 300ms ease}
 .dots button[aria-pressed=true]{opacity:1}
 .dots button[aria-pressed=true]::after{opacity:1}
-.pz{flex:none;padding:8px 12px;border:1px solid rgba(234,234,232,.6);font:700 11px/1 var(--tx);letter-spacing:.12em;text-transform:uppercase}
+.pz{display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;border:1px solid rgba(234,234,232,.6)}
+.pz i{display:block;margin:0;opacity:1;width:34%;height:34%;background:#EAEAE8}
+.pz[aria-pressed=true] i{background:none;width:0;height:0;border-style:solid;border-width:.55em 0 .55em .9em;border-color:transparent transparent transparent #EAEAE8;margin-left:.15em}
+.pz:hover{background:rgba(234,234,232,.12)}
 
 /* seções */
 .sec{padding:clamp(72px,10vw,160px) 0}
@@ -286,8 +289,9 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
   .pt{display:block;order:1;flex:1 1 0;min-height:0;width:100%}
   .mb{display:block;order:2;flex:none;padding-top:12px;text-align:left}
   .theme{font-size:clamp(20px,6vw,28px);margin-bottom:4px}
-  .lead{font-size:11px;margin:0;max-width:none}
-  .mini{min-height:4.4em}
+  .theme{min-height:1.1em}
+  .lead{font-size:11px;margin:0;max-width:none;min-height:2.7em}
+  .mini{min-height:5.9em}
   .more{margin-top:10px}
   .themes{grid-template-columns:1fr}
   .ed{grid-template-columns:1fr}
