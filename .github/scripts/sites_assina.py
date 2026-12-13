@@ -11,7 +11,7 @@ if ':' not in H: H += ':2083'
 BASE = 'https://%s/execute/' % H
 AUTH = 'Authorization: cpanel %s:%s' % (U, T)
 BAR = open(os.path.join(os.path.dirname(__file__), 'bloco-assina.html'), encoding='utf-8').read().strip()
-PULAR = {'pontodot.dev', 'pontodot.com.br', 'pontodot.app', 'catum.store', 'catum.work', 'catum.world', 'qrcode4.fun'}
+PULAR = {'pontodot.ai', 'pontodot.dev', 'pontodot.com.br', 'pontodot.app', 'catum.store', 'catum.work', 'catum.world', 'qrcode4.fun'}
 def api(m, f, post=None, **q):
     u = BASE + '%s/%s?%s' % (m, f, urllib.parse.urlencode(q))
     c = ['curl', '-sS', '--max-time', '90', '-H', AUTH, u]
@@ -39,7 +39,7 @@ for dom, root in sorted(sites):
     nomes = [f['file'] for f in (api('Fileman', 'list_files', dir=root, include_mime='0').get('data') or [])]
     wp = 'wp-config.php' in nomes or 'wp-content' in nomes
     tag = dom.replace('/', '_')
-    if wp:
+    if wp and MODO != 'conferir':
         if MODO == 'listar': print(dom, 'WP -> mu-plugin'); continue
         mu = root + '/wp-content/mu-plugins'
         if MODO == 'desfazer':
@@ -48,9 +48,12 @@ for dom, root in sorted(sites):
         php = "<?php\n/* Plugin Name: Pontodot assina\n   Barra discreta \"made by pontodot.dev\" no fim de todas as paginas. Para tirar: apague este arquivo. */\nadd_action('wp_footer', function(){ ?>\n" + BAR + "\n<?php }, 99999);\n"
         print(dom, 'WP mu-plugin', 'ok' if gravar(mu, 'pontodot-assina.php', php) else 'FALHOU')
         continue
+    if MODO == 'conferir':
+        r = subprocess.run(['curl', '-sL', '--max-time', '25', '-A', 'Mozilla/5.0', 'https://' + dom + '/'], capture_output=True, text=True)
+        print(dom, 'NO AR' if 'pontodot.dev' in r.stdout and 'made by' in r.stdout else 'sem barra', len(r.stdout)); continue
     htmls = [n for n in nomes if n.lower().endswith('.html') and not n.startswith('.')][:60]
     if not htmls:
-        print(dom, 'sem .html na raiz (n=%d) -> pulado' % len(nomes)); continue
+        print(dom, 'sem .html na raiz (n=%d) -> pulado' % len(nomes), nomes[:14]); continue
     for n in htmls:
         c = ler(root, n)
         if c is None: print(dom, n, 'nao leu'); continue
