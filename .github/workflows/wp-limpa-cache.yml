@@ -1,0 +1,19 @@
+name: WordPress — limpar cache (Elementor e página)
+on:
+  workflow_dispatch:
+    inputs:
+      pasta: { description: 'pasta do site na conta (ex.: imovelbooks.com.br)', required: true }
+      site: { description: 'endereço para acionar a limpeza (ex.: https://imovelbooks.com.br/)', required: true }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          PASTA: ${{ inputs.pasta }}
+        run: python3 .github/scripts/wp_limpa_cache.py
+      - name: Acionar
+        run: curl -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 60 -A "Mozilla/5.0" "${{ inputs.site }}?pdlimpa=$(date +%s)" || true
