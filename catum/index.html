@@ -500,7 +500,13 @@ function pintaChat(n){ const el = document.getElementById('chatLog'); if (!el ||
 async function falaCom(n, txt, semana){
   n.chat = n.chat || []; const antes = n.chat.slice(-8); n.chat.push({ de: 'eu', t: txt }); n.esperando = true; n.preso = Date.now() + 60000; pintaChat(n);
   let resp = '', erro = false, acao = null; const L = lug(n.onde);
-  if (VIS) { await new Promise(r => setTimeout(r, 500)); resp = ((semana || (n.c && n.c.bio) || n.linha || 'Oi!') + ' Para a gente conversar de verdade, entre na PD.').slice(0, 400); }
+  if (VIS) {   // visitante: conversa de verdade com o morador (sem login); se a rede falhar, vale a fala pronta
+    try { const r = await fetch('/pd-catum-fala.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitante: true, personagem: n.id, mensagem: txt, historico: antes, lugar: n.local ? nomeCena(CENA) : n.aula ? 'Escola Agêntica, em aula' : (L ? L.nome : 'na rua, a caminho de algum lugar'), semana }) });
+      const j = await r.json().catch(() => ({})); if (r.ok && j.reply) { resp = String(j.reply); acao = (j.acao && j.acao.lugar === 'escritorio') ? null : (j.acao || null); } else if (r.status === 429 && j.error) resp = j.error;
+    } catch(_) {}
+    if (!resp) resp = (semana || (n.c && n.c.bio) || n.linha || 'Oi!').slice(0, 400);
+  }
   else try { const { data: { session } } = await sb.auth.getSession();
     const r = await fetch('/pd-catum-fala.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
       body: JSON.stringify({ personagem: n.id, mensagem: txt, historico: antes, lugar: n.local ? nomeCena(CENA) : n.aula ? 'Escola Agêntica, em aula' : (L ? L.nome : 'na rua, a caminho de algum lugar'), semana }) });
