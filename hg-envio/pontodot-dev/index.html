@@ -411,8 +411,22 @@ try{var pm=location.pathname.match(/^\/(pt|en|es|fr|ar)\/?$/);q=location.search.
 if(L.indexOf(l)<0)l='en';window.PD_LANG=l;
 if(l!=='pt'){H.className+=' pdw';setTimeout(function(){H.className=H.className.replace(' pdw','')},2500)}})();
 </script>
-<!-- Meta Pixel Code -->
+<!-- Meta Pixel Code (só depois do aceite de cookies) -->
+<style>
+#pdck{position:fixed;left:18px;bottom:18px;z-index:59;max-width:300px;padding:12px 14px;background:rgba(14,14,14,.92);color:rgba(234,234,232,.82);border:1px solid rgba(255,255,255,.1);border-radius:14px;font:400 12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pdck p{margin:0 0 9px;text-wrap:pretty}
+#pdck div{display:flex;gap:6px;align-items:center}
+#pdck button{appearance:none;border:0;background:transparent;color:rgba(234,234,232,.7);font:500 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:7px 10px;border-radius:999px;cursor:pointer}
+#pdck button[data-v=granted]{background:rgba(255,255,255,.14);color:#fff;padding:7px 14px}
+#pdck button:hover{color:#fff}
+@media(max-width:640px){#pdck{left:12px;right:88px;bottom:12px;max-width:none}}
+</style>
 <script>
+(function(){
+var PX='1623018029577518',K='pd_consent',on=false;
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}}
+function start(){if(on)return;on=true;
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -421,20 +435,34 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1623018029577518');
+fbq('init', PX);
 fbq('track', 'PageView');
-/* eventos com o mesmo event_id no pixel e na API de Conversões (capi.php), para a Meta desduplicar */
-window.pdMeta=function(nome){try{var id=nome+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),c=document.cookie,g=function(k){var m=c.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
+setTimeout(function(){window.pdMeta('ViewContent')},800)}
+/* eventos com o mesmo event_id no pixel e na API de Conversões (capi.php), para a Meta desduplicar; sem aceite, não envia nada */
+window.pdMeta=function(nome){if(!on)return;try{var id=nome+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),c=document.cookie,g=function(k){var m=c.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
  fbq('track',nome,{},{eventID:id});
  var b=JSON.stringify({event_name:nome,event_id:id,url:location.origin+location.pathname,fbp:g('_fbp'),fbc:g('_fbc')});
  if(navigator.sendBeacon)navigator.sendBeacon('/capi.php',new Blob([b],{type:'text/plain'}));else fetch('/capi.php',{method:'POST',body:b,keepalive:true})}catch(e){}};
-window.pdMeta1=function(nome){window.__pdm=window.__pdm||{};if(window.__pdm[nome])return;window.__pdm[nome]=1;window.pdMeta(nome)};
-window.addEventListener('load',function(){setTimeout(function(){window.pdMeta('ViewContent')},800)});
+window.pdMeta1=function(nome){if(!on)return;window.__pdm=window.__pdm||{};if(window.__pdm[nome])return;window.__pdm[nome]=1;window.pdMeta(nome)};
+window.pdConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]');if(a)window.pdMeta('Contact')},true);
+var TX={pt:['Usamos cookies de medição da Meta para entender o que funciona no site. Você escolhe.','Aceitar','Recusar'],
+en:['We use Meta measurement cookies to understand what works on this site. It is your choice.','Accept','Decline'],
+es:['Usamos cookies de medición de Meta para entender qué funciona en el sitio. Tú eliges.','Aceptar','Rechazar'],
+fr:['Nous utilisons des cookies de mesure de Meta pour comprendre ce qui fonctionne sur le site. À vous de choisir.','Accepter','Refuser'],
+ar:['نستخدم ملفات تعريف الارتباط الخاصة بالقياس من Meta لنفهم ما ينجح في الموقع. القرار لك.','قبول','رفض']};
+function banner(){if(document.getElementById('pdck'))return;var l=window.PD_LANG||(/\.com\.br$/.test(location.hostname)?'pt':'en'),t=TX[l]||TX.en,b=document.createElement('div');
+ b.id='pdck';b.setAttribute('role','dialog');b.setAttribute('aria-live','polite');if(l==='ar')b.dir='rtl';
+ var p=document.createElement('p');p.textContent=t[0];var r=document.createElement('div');
+ [['granted',t[1]],['denied',t[2]]].forEach(function(x){var u=document.createElement('button');u.type='button';u.setAttribute('data-v',x[0]);u.textContent=x[1];r.appendChild(u)});
+ b.appendChild(p);b.appendChild(r);
+ b.addEventListener('click',function(e){var v=e.target&&e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;set(v);b.remove();if(v==='granted')start()});
+ document.body.appendChild(b)}
+var c=get();
+if(c==='granted')start();
+else if(!c){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(banner,1200)});else setTimeout(banner,1200)}
+})();
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1623018029577518&ev=PageView&noscript=1"
-/></noscript>
 <!-- End Meta Pixel Code -->
 </head>
 <body>
