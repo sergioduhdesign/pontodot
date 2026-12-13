@@ -1,0 +1,12 @@
+name: HostGator — mapa de sites (so le, nao altera nada)
+on: { workflow_dispatch: {} }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+        run: python3 .github/scripts/sites_mapa.py
