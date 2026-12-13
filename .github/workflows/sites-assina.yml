@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       modo: { description: "listar | aplicar | desfazer", default: "listar" }
+      extra: { description: "arquivos extras dominio:pasta/arquivo,...", default: "" }
       so: { description: "so estes dominios (separados por virgula); vazio = todos", default: "" }
 jobs:
   a:
@@ -15,4 +16,5 @@ jobs:
           T: ${{ secrets.CPANEL_TOKEN }}
           MODO: ${{ inputs.modo }}
           SO: ${{ inputs.so }}
+          EXTRA: ${{ inputs.extra }}
         run: python3 .github/scripts/sites_assina.py

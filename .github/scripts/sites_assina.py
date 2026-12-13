@@ -42,6 +42,13 @@ for dom, root in sorted(sites):
     nomes = [f['file'] for f in (api('Fileman', 'list_files', dir=root, include_mime='0').get('data') or [])]
     wp = 'wp-config.php' in nomes or 'wp-content' in nomes
     tag = dom.replace('/', '_')
+    for ex in [x for x in os.environ.get('EXTRA', '').split(',') if x.startswith(dom + ':')]:
+        sub, fn = os.path.split(ex.split(':', 1)[1]); c = ler(root + '/' + sub, fn)
+        if c and MODO == 'aplicar' and '</body>' in c.lower():
+            gravar(BKP, '%s__%s__%s' % (tag, sub.replace('/', '_'), fn), c)
+            c = re.sub(r'<!--pd-assina-->.*?<!--/pd-assina-->\n?', '', c, flags=re.S); i = c.lower().rfind('</body>')
+            print(dom, ex, 'assinado' if gravar(root + '/' + sub, fn, c[:i] + BAR + '\n' + c[i:]) else 'FALHOU')
+        else: print(dom, ex, 'nao aplicado')
     if wp and MODO != 'conferir':
         if MODO == 'listar': print(dom, 'WP -> mu-plugin'); continue
         mu = root + '/wp-content/mu-plugins'
