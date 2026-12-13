@@ -72,7 +72,17 @@ function heroLibera(){ if (!hv || !hv.getAttribute('src')) return; hv.pause(); h
   function startAudio(){ if (!bgm || wantOff || RM || sv || playerAberto()) return; var p = bgm.play(); if (p && p.then) p.then(label, label); }
   if (!RM && !sv) startAudio();
   label();
-  if (heroOk) { var go = function(){ if (inView) heroMonta(); }; if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', function(){ setTimeout(go, 300); }); }
+  if (heroOk) {
+    var go = function(){ if (inView) heroMonta(); };
+    /* o filme entra na primeira interação (mouse, rolagem, toque, tecla) ou em 6,5 s: assim o primeiro quadro da página aparece antes e não disputa banda com o filme */
+    var armar = function(){
+      var feito = false, evs = ['mousemove','pointerdown','keydown','touchstart','wheel','scroll'];
+      function rodar(){ if (feito) return; feito = true; evs.forEach(function(ev){ removeEventListener(ev, rodar, true); }); go(); }
+      evs.forEach(function(ev){ addEventListener(ev, rodar, {capture:true, passive:true}); });
+      setTimeout(rodar, 6500);
+    };
+    if (document.readyState === 'complete') armar(); else addEventListener('load', armar);
+  }
   ['pointerdown','keydown','touchend'].forEach(function(ev){ addEventListener(ev, function once(e){ if (e.target && e.target.closest && e.target.closest('#snd,#fPlay,#fbox')) return; if (inView && !on()) startAudio(); removeEventListener(ev, once, true); }, true); });
   snd.addEventListener('click', function(){ if (on()) { bgm.pause(); wantOff = true; } else { wantOff = false; bgm.play().then(label, label); } label(); });
   if (bgm) { bgm.addEventListener('play', label); bgm.addEventListener('pause', label); }
