@@ -98,8 +98,8 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .dots button[aria-pressed=true]{opacity:1}
 .dots button[aria-pressed=true]::after{opacity:1}
 .pz{display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;border:1px solid rgba(234,234,232,.6)}
-.pz i{display:block;margin:0;opacity:1;width:34%;height:34%;background:#EAEAE8}
-.pz[aria-pressed=true] i{background:none;width:0;height:0;border-style:solid;border-width:.55em 0 .55em .9em;border-color:transparent transparent transparent #EAEAE8;margin-left:.15em}
+.pz i{display:block;margin:0;opacity:1;width:34%;height:38%;background:linear-gradient(90deg,#EAEAE8 0 34%,transparent 34% 66%,#EAEAE8 66% 100%)}
+.pz[aria-pressed=true] i{width:34%;height:38%;background:#EAEAE8;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:.12em}
 .pz:hover{background:rgba(234,234,232,.12)}
 
 /* seções */
