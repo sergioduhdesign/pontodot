@@ -154,12 +154,12 @@ function agenda(){
 /* pausa por interação (volta sozinha só se a pessoa não pausou de propósito) */
 function pausa(on){ paused = on; var z = $('#pz'); z.textContent = on ? 'Continuar' : 'Pausar'; z.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) limpaTimer(); else agenda(); }
 function manual(i){ go(i); $('#live').textContent = ROLL[i].nome + '. ' + ROLL[i].credencial; pausa(true); }
-$('#pz').addEventListener('click', function(){ userPaused = !paused; pausa(!paused); });
+$('#pz').addEventListener('click', function(){ pausa(!paused); });
 (function(){
   var area = $('.mb'), pc = $('#pt');
   [area, pc].forEach(function(el){
-    el.addEventListener('pointerdown', function(){ if (!paused) pausa(true); });
-    el.addEventListener('focusin', function(){ if (!paused) pausa(true); });
+    el.addEventListener('pointerdown', function(e){ if (e.target.closest && e.target.closest('#pz')) return; if (!paused) pausa(true); });
+    el.addEventListener('focusin', function(e){ if (e.target.closest && e.target.closest('#pz')) return; if (!paused) pausa(true); });
   });
   document.addEventListener('visibilitychange', function(){ if (document.hidden) limpaTimer(); else agenda(); });
   new MutationObserver(agenda).observe(panel, {attributes:true, attributeFilter:['class']});
