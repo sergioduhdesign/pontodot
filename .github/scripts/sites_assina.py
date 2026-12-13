@@ -15,8 +15,11 @@ PULAR = {'pontodot.ai', 'pontodot.dev', 'pontodot.com.br', 'pontodot.app', 'catu
 def api(m, f, post=None, **q):
     u = BASE + '%s/%s?%s' % (m, f, urllib.parse.urlencode(q))
     c = ['curl', '-sS', '--max-time', '90', '-H', AUTH, u]
+    tmp = []
     if post:
-        for k, v in post.items(): c += ['--data-urlencode', '%s=%s' % (k, v)]
+        for k, v in post.items():
+            fn = '/tmp/_post_%s' % k; open(fn, 'w', encoding='utf-8', errors='surrogateescape').write(v); tmp.append(fn)
+            c += ['--data-urlencode', '%s@%s' % (k, fn)]
     r = subprocess.run(c, capture_output=True, text=True)
     try: return json.loads(r.stdout)
     except Exception: return {}
