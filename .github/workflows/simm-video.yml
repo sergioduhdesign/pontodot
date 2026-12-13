@@ -21,8 +21,8 @@ jobs:
           H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
           curl -sSL --max-time 900 -o /tmp/orig.mp4 "https://datastore.com.br/simmbrasil2027/img/retrospectiva-2026.mp4"
           ls -l /tmp/orig.mp4; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,bit_rate:format=duration -of default=nw=1 /tmp/orig.mp4
-          ffmpeg -v error -y -i /tmp/orig.mp4 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k /tmp/web.mp4
-          ffmpeg -v error -y -i /tmp/orig.mp4 -an -vf "scale=-2:'min(720,ih)',fps=24" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart /tmp/hero.mp4
+          ffmpeg -v error -y -i /tmp/orig.mp4 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -preset slow -crf 27 -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k /tmp/web.mp4
+          ffmpeg -v error -y -i /tmp/orig.mp4 -an -t 30 -vf "scale=-2:'min(720,ih)',fps=24" -c:v libx264 -preset slow -crf 30 -maxrate 1200k -bufsize 2400k -pix_fmt yuv420p -movflags +faststart /tmp/hero.mp4
           ls -l /tmp/web.mp4 /tmp/hero.mp4
           api() { curl -sS --max-time 600 -H "Authorization: cpanel $U:$T" "$@"; }
           HOME_DIR=$(api "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
