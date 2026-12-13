@@ -56,7 +56,7 @@ function playerAberto(){ return !!$('#edVid video, #fin video'); }
 var heroOk = !!FILME && !!hv && !RM && innerWidth > 860 && !(navigator.connection && navigator.connection.saveData);
 function heroMonta(){
   if (!heroOk || playerAberto()) return;
-  if (!hv.getAttribute('src')) { hv.src = FILME.mp4; hv.muted = true; }
+  if (!hv.getAttribute("src")) { hv.src = FILME.hero || FILME.mp4; hv.muted = true; }
   hv.play().catch(function(){});
 }
 function heroDesmonta(){ if (!hv) return; hv.pause(); }

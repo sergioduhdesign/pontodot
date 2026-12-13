@@ -5,7 +5,7 @@ window.SIMM = {
   consultaUrl: null,          // ex.: link de WhatsApp aprovado -> botão "Consultar ingressos"
   vendaAbertura: "12 de dezembro de 2026",
   /* Filme oficial (Data-Store-Evento-web.mp4, retrospectiva SIMM 2026): fundo da abertura no computador e primeiro filme do bloco 2026. No celular só carrega sob demanda. */
-  filme: { mp4: "img/retrospectiva-2026.mp4", titulo: "Retrospectiva SIMM Brasil 2026" },
+  filme: { mp4: "img/retrospectiva-2026.mp4", hero: "img/retrospectiva-2026-hero.mp4", titulo: "Retrospectiva SIMM Brasil 2026" },
   /* Ordem dos três rostos: no computador, Marcus | Faro | Demarzo; no celular, Faro | Marcus | Demarzo. A lista de Convidados segue "lista". */
   ordem: {
     desktop: ["marcus-araujo", "rodrigo-faro", "marcelo-demarzo"],

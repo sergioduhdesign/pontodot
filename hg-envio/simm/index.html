@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="logo/simbolo-br.svg">
 <link rel="preload" href="fonts/Santana-Black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Event","name":"SIMM Brasil 2027","description":"Congresso imobiliário da Datastore.","startDate":"2027-04-07","endDate":"2027-04-08","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Auditório do Sky Galleria","address":{"@type":"PostalAddress","addressLocality":"Campinas","addressRegion":"SP","addressCountry":"BR"}},"organizer":{"@type":"Organization","name":"Datastore","url":"https://datastore.com.br"},"image":"https://datastore.com.br/simmbrasil2027/img/og.jpg"}
 </script>
@@ -108,7 +108,7 @@
   
   
 </svg>
-    <audio id="bgm" src="img/trilha.mp3" loop preload="auto"></audio>
+    <audio id="bgm" src="img/trilha.mp3" loop preload="none"></audio>
     <button class="snd" id="snd" type="button" aria-pressed="false"><span>Som: ligar</span></button>
     <button class="snd pl" id="fPlay" type="button"><span>Assistir ao filme</span></button>
 
@@ -247,7 +247,10 @@
 <footer class="foot">
   <div class="wrap">
     <img class="f-logo" src="logo/simm-br-so-nome.svg" alt="SIMM BR 2027">
-    <div class="f-real"><span>Realização</span><a href="https://datastore.com.br" aria-label="Datastore"><img src="logo/datastore.png" alt="Datastore"></a></div>
+    <div class="f-cred">
+      <div class="f-real"><span>Realização</span><a href="https://datastore.com.br" aria-label="Datastore"><img src="logo/datastore.png" alt="Datastore"></a></div>
+      <div class="f-real"><span>Produção</span><a href="https://stratesign.com.br" target="_blank" rel="noopener" aria-label="Stratesign"><i class="strat" role="img" aria-label="Stratesign"></i></a></div>
+    </div>
     <p class="f-s">SIMM Brasil 2027 <i>/</i> 7 e 8 de abril de 2027 <i>/</i> Sky Galleria, Campinas, SP</p>
   </div>
 </footer>
@@ -264,7 +267,11 @@
   <button class="lb-n" id="lbN" aria-label="Próxima"></button>
 </div>
 
-<script src="config.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="app.js?v=30"></script>
+<!--pd-assina--><style>#pd-assina{display:block!important;position:relative!important;width:100%!important;margin:0!important;padding:10px 16px!important;background:#000!important;text-align:center!important;font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.09em!important;text-transform:none!important;color:#8d8d8d!important;box-sizing:border-box!important}
+#pd-assina a{color:#fff!important;text-decoration:none!important;font-weight:600!important;letter-spacing:.09em!important;border:0!important;padding:0!important}
+#pd-assina a:hover{text-decoration:underline!important;text-underline-offset:3px}
+#pd-assina span{color:#8d8d8d!important}</style><div id="pd-assina"><span>made by</span> <a href="https://pontodot.dev/" target="_blank" rel="noopener" title="Pontodot — sites e plataformas">pontodot.dev</a></div><!--/pd-assina-->
 </body>
 </html>
