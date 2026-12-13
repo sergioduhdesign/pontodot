@@ -100,53 +100,72 @@ $$('a[href="#convidados"]:not(.more)').forEach(function(a){
   });
 });
 
-/* ---------- três rostos: só fade, de vagar; trocam sozinhos quando o ponteiro está fora ---------- */
-var pt = $('#pt'), sel = $('#sel'), faces = $('.faces'), curI = 0, ims = [], CYCLE = 5500, hold = false, ROLL = [];
+/* ---------- destaques: no computador, a montagem dos cinco; no celular, retratos em rotação (2,2 s, troca suave de 300 ms) ---------- */
+var pt = $('#pt'), sel = $('#sel'), DS = S.destaques, curI = 0, ims = [], ROLL = [], paused = false, userPaused = false, timer = 0, modoCel = null;
 var narrow = function(){ return innerWidth <= 860; };
 function pessoa(id){ return S.pessoas.filter(function(p){ return p.id === id; })[0]; }
+function simmer(id){ return S.simmers.filter(function(p){ return p.id === id; })[0]; }
 function ordemDe(chave){ var o = (S.ordem && S.ordem[chave]) || S.pessoas.map(function(p){ return p.id; }); return o.map(pessoa).filter(Boolean); }
+var AD = ['#01B5B5','#E900BC','#F46201','#C7D502','#01B5B5'];
+/* computador */
+(function(){
+  var f = $('#mont'), l = $('#dkList');
+  f.innerHTML = '<img src="img/d/cinco-destaques-1536.webp" srcset="img/d/cinco-destaques-1100.webp 1100w, img/d/cinco-destaques-1536.webp 1536w" sizes="(max-width: 1500px) 70vw, 1100px" width="1536" height="1024" alt="' + DS.montagem.alt + '" decoding="async">';
+  DS.montagem.ordemLista.forEach(function(id, i){
+    var m = simmer(id), li = document.createElement('li'); li.style.setProperty('--ac', AD[i]);
+    li.innerHTML = '<b>' + m.nome + '</b><em>' + m.credencial + '</em>'; l.appendChild(li);
+  });
+})();
+/* celular: só monta (e só baixa) quando a tela é estreita */
+function limpaTimer(){ if (timer) { clearTimeout(timer); timer = 0; } }
 function buildRoll(){
-  ROLL = ordemDe(narrow() ? 'celular' : 'desktop'); pt.innerHTML = ''; sel.innerHTML = ''; ims = []; curI = 0; prog = 0;
+  limpaTimer(); pt.innerHTML = ''; sel.innerHTML = ''; ims = []; curI = 0; paused = false;
+  if (!narrow()) { ROLL = []; return; }
+  ROLL = DS.celular.map(simmer);
   ROLL.forEach(function(p, i){
-    var im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = 'img/p/' + p.id + (narrow() ? '-540' : '-1080') + '.webp';
+    var im = new Image(); im.alt = ''; im.decoding = 'async'; im.width = 1080; im.height = 1350;
+    im.src = 'img/d/' + p.id + '-720.webp'; im.srcset = 'img/d/' + p.id + '-720.webp 720w, img/d/' + p.id + '-1080.webp 1080w'; im.sizes = '100vw';
     if (i === 0) im.className = 'on';
     pt.appendChild(im); ims.push(im);
     var li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); b.style.setProperty('--ac', AC[S.pessoas.indexOf(p)]);
-    b.innerHTML = '<span>' + p.nome + '</span>';
-    b.addEventListener('mouseenter', function(){ if (!COARSE) { hold = true; go(i); prog = 0; } });
-    b.addEventListener('mouseleave', function(){ hold = false; prog = 0; });
-    b.addEventListener('click', function(){ go(i); });
-    b.addEventListener('focus', function(){ go(i); });
+    b.type = 'button'; b.setAttribute('aria-label', p.nome); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); b.style.setProperty('--ac', AD[i]);
+    b.addEventListener('click', function(){ manual(i); });
+    b.addEventListener('focus', function(){ pausa(true); });
     li.appendChild(b); sel.appendChild(li);
   });
-  fill(0, true);
+  fill(0); agenda();
 }
-function fill(i, now){
-  var p = ROLL[i];
-  $('#fTheme').textContent = p.tema; $('#fLead').textContent = p.frase;
-  var w = $('#who'); w.classList.remove('in'); setTimeout(function(){ $('#fName').textContent = p.nome + ' / ' + p.tema; $('#fBio').textContent = p.bio; w.classList.add('in'); }, (RM || now) ? 0 : 420);
+function fill(i){
+  var p = ROLL[i]; if (!p) return;
+  $('#fName').textContent = p.nome; $('#fLead').textContent = p.credencial; $('#fBio').textContent = p.previa;
   $$('button', sel).forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
-  $('#live').textContent = p.nome + '. ' + p.tema + '. ' + p.frase;
-  $('#fMore').onclick = function(ev){ ev.preventDefault(); openGuest(p.id); };
+  $('#fMore').onclick = function(ev){ var c = $('#sm-' + p.id); if (c) { ev.preventDefault(); pausa(true); openSimmer(p.id); } };
 }
 function go(i){
-  if (i === curI) return; var old = sel.children[curI]; if (old) old.firstChild.style.setProperty('--p', 0); curI = i; prog = 0; fill(i);
-  ims.forEach(function(m, k){ m.classList.toggle('on', k === i); });
+  if (i === curI || !ROLL.length) return; curI = i;
+  ims.forEach(function(m, k){ m.classList.toggle('on', k === i); }); fill(i);
 }
-var prog = 0, lastT = 0;
-function tick(t){
-  var dt = lastT ? Math.min(t - lastT, 100) : 0; lastT = t;
-  if (!hold && panel.classList.contains('on') && !document.hidden) {
-    prog += dt / CYCLE;
-    if (prog >= 1) { go((curI + 1) % ROLL.length); prog = 0; }
-  }
-  var cur = sel.children[curI]; if (cur) cur.firstChild.style.setProperty('--p', hold ? 1 : prog.toFixed(4));
-  requestAnimationFrame(tick);
+function agenda(){
+  limpaTimer();
+  if (paused || RM || !ROLL.length || document.hidden || !panel.classList.contains('on')) return;
+  timer = setTimeout(function(){ timer = 0; go((curI + 1) % ROLL.length); agenda(); }, DS.msPorPessoa);
 }
-buildRoll();
-(function(){ var modo = narrow(); addEventListener('resize', function(){ if (narrow() !== modo) { modo = narrow(); buildRoll(); } }); })();
-if (!RM) requestAnimationFrame(tick); else $$('button', sel)[0].style.setProperty('--p', 1);
+/* pausa por interação (volta sozinha só se a pessoa não pausou de propósito) */
+function pausa(on){ paused = on; var z = $('#pz'); z.textContent = on ? 'Continuar' : 'Pausar'; z.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) limpaTimer(); else agenda(); }
+function manual(i){ go(i); $('#live').textContent = ROLL[i].nome + '. ' + ROLL[i].credencial; pausa(true); }
+$('#pz').addEventListener('click', function(){ userPaused = !paused; pausa(!paused); });
+(function(){
+  var area = $('.mb'), pc = $('#pt');
+  [area, pc].forEach(function(el){
+    el.addEventListener('pointerdown', function(){ if (!paused) pausa(true); });
+    el.addEventListener('focusin', function(){ if (!paused) pausa(true); });
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) limpaTimer(); else agenda(); });
+  new MutationObserver(agenda).observe(panel, {attributes:true, attributeFilter:['class']});
+})();
+if (RM) { $('#pz').hidden = true; }
+modoCel = narrow(); buildRoll();
+addEventListener('resize', function(){ if (narrow() !== modoCel) { modoCel = narrow(); buildRoll(); } });
 
 /* ---------- gaveta do menu (celular) ---------- */
 (function(){
@@ -185,15 +204,42 @@ S.temas.forEach(function(t, i){
   d.innerHTML = '<h3>'+t[0]+'</h3><p>'+t[1]+'</p>'; th.appendChild(d);
 });
 
-/* ---------- simmers confirmados: só entra quem tem foto; sem nenhum card pronto, seção e menu ficam ocultos ---------- */
+/* ---------- simmers confirmados: 10 fichas; "Ler mais" abre o resto da bio no próprio cartão (280 ms) ---------- */
+function openSimmer(id){
+  var c = $('#sm-' + id); if (!c) return;
+  var s = $('#simmers'); if (s) s.hidden = false;
+  c.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block:'center'});
+  var b = $('.lm', c); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+}
 (function(){
-  var lista = (S.simmers || []).filter(function(m){ return m && m.foto; }), box = $('#simmersList'), sec = $('#simmers');
+  var lista = S.simmers || [], box = $('#simmersList'), sec = $('#simmers');
   if (!lista.length || !box || !sec) return;
   var AS = ['#01B5B5','#E900BC','#F46201','#C7D502'];
+  function fim(el, fn){ var done = false; function f(e){ if (e && e.target !== el) return; if (done) return; done = true; el.removeEventListener('transitionend', f); fn(); } el.addEventListener('transitionend', f); setTimeout(f, 340); }
   lista.forEach(function(m, i){
-    var d = document.createElement('article'); d.className = 'sm'; d.style.setProperty('--ac', AS[i % AS.length]);
-    d.innerHTML = '<div class="ph"><img src="' + m.foto + '" alt="' + m.nome + '" loading="lazy"></div><b>' + m.nome + '</b>' + (m.cargo ? '<em>' + m.cargo + '</em>' : '') + '<p>' + m.bio + '</p>';
+    var nome = m.titulo.split(' – ')[0], papel = m.titulo.slice(nome.length);
+    var d = document.createElement('article'); d.className = 'sm'; d.id = 'sm-' + m.id; d.style.setProperty('--ac', AS[i % AS.length]);
+    var temMais = m.resto && m.resto.length;
+    d.innerHTML = '<div class="ph"><img src="img/s/' + m.id + '-400.webp" srcset="img/s/' + m.id + '-400.webp 400w, img/s/' + m.id + '-640.webp 640w" sizes="(max-width: 860px) 92vw, 320px" width="640" height="640" alt="' + m.alt + '" loading="lazy" decoding="async"></div>' +
+      '<h3><span class="n">' + nome + '</span><span class="r">' + papel.replace(/^\s*–\s*/, '') + '</span></h3><em>' + m.credencial + '</em><p>' + m.previa + '</p>' +
+      (temMais ? '<div class="rest" id="rest-' + m.id + '" hidden>' + m.resto.map(function(t){ return '<p>' + t + '</p>'; }).join('') + '</div>' +
+        '<button type="button" class="lm" aria-expanded="false" aria-controls="rest-' + m.id + '">Ler mais</button>' : '');
     box.appendChild(d);
+    if (!temMais) return;
+    var btn = $('.lm', d), rest = $('.rest', d);
+    btn.addEventListener('click', function(){
+      var abre = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', abre ? 'true' : 'false'); btn.textContent = abre ? 'Ler menos' : 'Ler mais';
+      if (RM) { rest.hidden = !abre; rest.style.height = ''; return; }
+      if (abre) {
+        rest.hidden = false; rest.style.height = '0px'; rest.offsetHeight; rest.style.height = rest.scrollHeight + 'px';
+        fim(rest, function(){ rest.style.height = ''; });
+      } else {
+        rest.style.height = rest.scrollHeight + 'px'; rest.offsetHeight; rest.style.height = '0px';
+        fim(rest, function(){ if (btn.getAttribute('aria-expanded') !== 'true') { rest.hidden = true; rest.style.height = ''; } });
+        btn.focus();
+      }
+    });
   });
   sec.hidden = false; $$('[data-simmers]').forEach(function(x){ x.hidden = false; });
   var cl = $('#cells'); if (cl) cl.classList.add('n7');

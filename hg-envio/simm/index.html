@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="logo/simbolo-br.svg">
 <link rel="preload" href="fonts/Santana-Black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Event","name":"SIMM Brasil 2027","description":"Congresso imobiliário da Datastore.","startDate":"2027-04-07","endDate":"2027-04-08","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Auditório do Sky Galleria","address":{"@type":"PostalAddress","addressLocality":"Campinas","addressRegion":"SP","addressCountry":"BR"}},"organizer":{"@type":"Organization","name":"Datastore","url":"https://datastore.com.br"},"image":"https://datastore.com.br/simmbrasil2027/img/og.jpg"}
 </script>
@@ -121,17 +121,26 @@
     </div>
 
     <div class="panel" id="panel">
-      <div class="faces" aria-label="Convidados confirmados">
-        <div class="faces-l">
-          <h2>Um lugar.<br>Três rostos.</h2>
-          <p class="theme" id="fTheme">Demanda imobiliária</p>
-          <p class="lead" id="fLead"></p>
-          <a href="#convidados" class="more" id="fMore">Ler bio</a>
+      <div class="faces" aria-label="Destaques confirmados">
+        <!-- computador: montagem pronta dos cinco, inteira, sobre preto -->
+        <div class="dk-l">
+          <p class="kicker-s">Destaques</p>
+          <h2>Cinco nomes.<br>Um palco.</h2>
+          <a href="#simmers" class="more" data-simmers hidden>Ver todos os Simmers</a>
         </div>
+        <figure class="mont" id="mont"></figure>
+        <ol class="dk-r" id="dkList" aria-label="Quem está na imagem"></ol>
+        <!-- celular: retratos em rotação, com nome e mini-bio -->
         <div class="pt" id="pt" aria-hidden="true"></div>
-        <div class="selw">
-          <ol class="sel" id="sel" aria-label="Escolha o convidado"></ol>
-          <div class="who" id="who"><b id="fName"></b><p id="fBio"></p></div>
+        <div class="mb">
+          <p class="theme" id="fName"></p>
+          <p class="lead" id="fLead"></p>
+          <p class="mini" id="fBio"></p>
+          <div class="mb-c">
+            <ol class="dots" id="sel" aria-label="Escolha o destaque"></ol>
+            <button type="button" class="pz" id="pz" aria-pressed="false">Pausar</button>
+          </div>
+          <a href="#simmers" class="more" id="fMore">Ler bio</a>
         </div>
       </div>
     </div>
@@ -255,7 +264,7 @@
   <button class="lb-n" id="lbN" aria-label="Próxima"></button>
 </div>
 
-<script src="config.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
