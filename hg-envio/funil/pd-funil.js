@@ -42,7 +42,7 @@ var th=C.tema||{},css=
 '@media(max-width:640px){.pf-g{right:12px;bottom:12px}}';
 var st=el('style');st.textContent=css;D.head.appendChild(st);
 
-function meta(nome){try{if(window.pdMeta)return window.pdMeta(nome);if(window.sdMeta)return window.sdMeta(nome);if(window.SD&&window.SD.track)return window.SD.track(nome.toLowerCase());if(window.fbq)window.fbq('track',nome)}catch(e){}}
+function meta(nome){try{if(window.pdMeta)return window.pdMeta(nome);if(window.sdMeta)return window.sdMeta(nome);if(window.SD&&window.SD.track)return window.SD.track(nome==='Lead'?'lead':'whatsapp');if(window.fbq)window.fbq('track',nome)}catch(e){}}
 function utm(){try{var q=new URLSearchParams(location.search),o=[];['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=q.get(k);if(v)o.push(k.slice(4)+'='+v)});return o.join('|').slice(0,160)}catch(e){return ''}}
 
 /* ---------- formulário ---------- */

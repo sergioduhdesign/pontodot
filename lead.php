@@ -65,9 +65,13 @@ try {
 } catch (Throwable $e) { error_log('lead crm: ' . $e->getMessage()); $r = ['erro' => $e->getMessage()]; }
 if (!empty($r['erro'])) { error_log('lead: ' . $r['erro']); $sai(['erro' => $m('down')], 502); }
 $ja = empty($r['novos']);
+// responde já para a pessoa; os avisos saem depois (o push pode levar alguns segundos)
+http_response_code(200); echo json_encode(['ok' => true, 'ja' => $ja], JSON_UNESCAPED_UNICODE);
+ignore_user_abort(true);
+if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); else { @ob_end_flush(); @flush(); }
 // aviso à equipe: alarme na PD e push no app, como os leads da Meta
 $tit = 'Lead quente · ' . $nf; $corpo = mb_substr($nome, 0, 60) . ' fez o pré-cadastro' . ($interesse !== '' ? ' (' . mb_substr($interesse, 0, 80) . ')' : '') . '. WhatsApp +' . $zap . '. Veja em Vendas › Pessoas, lote Pré-cadastro · ' . $nf . '.';
 try { pdBetaAvisaAdmins($tit, $corpo, $zap); } catch (Throwable $e) {}
 try { if (is_file(__DIR__ . '/push-lib.php')) { require_once __DIR__ . '/push-lib.php';
     if (function_exists('sd_push_usuario')) foreach ((array)(sd_supabase('/rest/v1/profiles?role=eq.admin&active=eq.true&select=id')['body'] ?? []) as $p) if (!empty($p['id'])) @sd_push_usuario($p['id'], $tit, $corpo, '/vendas.html', 'pd-lead'); } } catch (Throwable $e) { error_log('lead push: ' . $e->getMessage()); }
-$sai(['ok' => true, 'ja' => $ja]);
+exit;
