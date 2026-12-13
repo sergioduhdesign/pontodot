@@ -520,7 +520,6 @@ footer .pers{flex:1 1 100%;color:#8d8d88;padding-bottom:18px;margin-bottom:8px;b
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LG=window.BETA_L||'pt',DIC=window.BETA_D||{},t=(s,v)=>{let r=DIC[s]||s;if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r};
-const ZAP='https://wa.me/5511976163494?text='+encodeURIComponent(t('Oi, Gigi! Quero saber do convite da Pontodot.'));
 const OS16=['zumi','nami','tumi','sumi','muru','gigi','kiro','koda','boku','brum','iro','nix','oru','raku','sago','taro'];
 
 /* 1. hero: as cenas da pasta de capas (as IAs com Dot e Muse), sorteadas a cada entrada e trocando sozinhas; a moldura segue a proporção da imagem */
@@ -679,7 +678,7 @@ function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span'
 function clearOpts(){zb.querySelectorAll('.zo,.zgo').forEach(function(n){n.remove()})}
 function opts(keys,go,termo){clearOpts();
  if(termo){var b=el('button','zgo ghost',t('Ir para o termo de compromisso'));b.type='button';b.addEventListener('click',function(){minimiza();document.getElementById('acordo').scrollIntoView({behavior:rm?'auto':'smooth'})});zb.appendChild(b)}
- if(go){var a=el('a','zgo',t('Continuar com a Gigi no WhatsApp'));a.href=ZAP;a.target='_blank';a.rel='noopener';zb.appendChild(a)}
+ /* botão de WhatsApp fora por enquanto: a Gigi atende aqui e o cadastro é pelo formulário da página */
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
 var MID={gigi:['gigi-atende.webp','Eu, no atendimento'],cafe:['gigi-cafe.webp','Recebendo com um café'],porta:['gigi-porta.webp','Na porta, de boas-vindas'],vila:['vila.webp','A Vila dos Criadores, em obra'],lotes:['lotes.webp','Os lotes das Casas Sede'],edificio:['edificio.webp','O Edifício Creators'],obra:['obra.webp','A obra em Catum'],catum:['catum-aerea.webp','Catum vista de cima'],turma:['class-2027.webp','Os 16 de Catum']};
 function mid(k){var m=MID[k];if(!m)return;var d=el('div','zm in zmd'),n=el('img');n.src='/invite/img/'+m[0];n.alt=t(m[1]);n.loading='lazy';n.addEventListener('load',function(){zb.scrollTop=zb.scrollHeight});d.appendChild(n);d.appendChild(el('small','zc',t(m[1])));zb.appendChild(d);if(sent.indexOf(k)<0)sent.push(k);zb.scrollTop=zb.scrollHeight}

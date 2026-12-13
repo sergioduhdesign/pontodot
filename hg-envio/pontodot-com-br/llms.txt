@@ -18,7 +18,6 @@ La Pontodot é um studio web e de branding brasileiro, desde 2011, agora com as 
 - AI and HI (human intelligence): connect external AIs (Claude, ChatGPT, Gemini), agentic school, Catum.
 
 ## Contact
-- WhatsApp: https://wa.me/5511976163494
 - E-mail: contato@pontodot.com.br
 - Early access (limited places): https://pontodot.ai/invite/
 

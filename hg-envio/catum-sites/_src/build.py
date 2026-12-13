@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import gerar  # rodape do ecossistema + barra made by pontodot.dev
 OUT = os.path.join(os.path.dirname(__file__), '..', 'out')
 AS = os.path.join(os.path.dirname(__file__), 'assets')
-ZAP = '5511976163494'
+ZAP = ''   # zap da PD fora dos sites por enquanto (a Gigi e o e-mail atendem)
 CSS = r'''
 :root{--ink:#121212;--mut:#5b5b5b;--ok:#22b765;--papel:#f6f2e7;--bd:#e4dfd0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -107,7 +107,6 @@ function gsend(ev){ev.preventDefault();var i=$('gi'),t=i.value.trim();if(!t)retu
   var r=(j&&j.reply)||D[lang].gerr;w.textContent=r;hist.push({role:'user',content:t},{role:'assistant',content:r});
   if(j&&(j.fila||j.zap)){var a=document.createElement('div');a.className='ac';
    if(j.fila){var b=document.createElement('button');b.type='button';b.textContent=D[lang].gfila;b.onclick=function(){gtoggle();var f=$('nome');if(f){f.scrollIntoView({block:'center'});f.focus()}};a.appendChild(b)}
-   if(j.zap){var z=document.createElement('a');z.target='_blank';z.rel='noopener';z.textContent=D[lang].gzap;z.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(D[lang].gzaptxt);a.appendChild(z)}
    $('gm').appendChild(a);$('gm').scrollTop=1e9}
  }).catch(function(){w.textContent=D[lang].gerr})}
 document.addEventListener('DOMContentLoaded',function(){
