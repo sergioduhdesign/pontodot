@@ -1,7 +1,7 @@
 /* SIMM Brasil 2027 — o que muda sem mexer no resto da página.
    Venda: preencher checkoutUrl (ou consultaUrl) quando a oferta 2027 estiver aprovada. */
 window.SIMM = {
-  checkoutUrl: null,          // ex.: "https://..."  -> botão "Comprar ingresso" vai direto para o checkout
+  checkoutUrl: "https://datastore.com.br/produto/simm-brasil-2027-foco-no-foco/",          // ex.: "https://..."  -> botão "Comprar ingresso" vai direto para o checkout
   consultaUrl: null,          // ex.: link de WhatsApp aprovado -> botão "Consultar ingressos"
   vendaAbertura: "12 de dezembro de 2026",
   /* Filme oficial (Data-Store-Evento-web.mp4, retrospectiva SIMM 2026): fundo da abertura no computador e primeiro filme do bloco 2026. No celular só carrega sob demanda. */
