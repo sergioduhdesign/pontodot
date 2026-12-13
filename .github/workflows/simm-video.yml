@@ -1,0 +1,31 @@
+name: SIMM 2027 — leve do filme (baixa do proprio site, comprime e devolve)
+# Gera img/retrospectiva-2026-web.mp4 (1080p, com som, para o player) e img/retrospectiva-2026-hero.mp4 (720p, mudo, para o fundo da capa). Nao apaga o original.
+on:
+  workflow_dispatch:
+    inputs:
+      destino: { description: "pasta do site a partir da home", required: true, default: "datastore.com.br/simmbrasil2027" }
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprimir e enviar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          DST: ${{ github.event.inputs.destino }}
+        run: |
+          set -e
+          [[ "$DST" =~ ^datastore\.com\.br/simmbrasil2027[A-Za-z0-9_-]*$ ]] || { echo "destino fora de simmbrasil2027*"; exit 1; }
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          curl -sSL --max-time 900 -o /tmp/orig.mp4 "https://datastore.com.br/simmbrasil2027/img/retrospectiva-2026.mp4"
+          ls -l /tmp/orig.mp4; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,bit_rate:format=duration -of default=nw=1 /tmp/orig.mp4
+          ffmpeg -v error -y -i /tmp/orig.mp4 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k /tmp/web.mp4
+          ffmpeg -v error -y -i /tmp/orig.mp4 -an -vf "scale=-2:'min(720,ih)',fps=24" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart /tmp/hero.mp4
+          ls -l /tmp/web.mp4 /tmp/hero.mp4
+          api() { curl -sS --max-time 600 -H "Authorization: cpanel $U:$T" "$@"; }
+          HOME_DIR=$(api "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          for f in web hero; do
+            R=$(api "https://$H/execute/Fileman/upload_files" -F "dir=$HOME_DIR/$DST/img" -F "overwrite=1" -F "file-1=@/tmp/$f.mp4;filename=retrospectiva-2026-$f.mp4" || echo '{}')
+            echo "$(echo "$R" | head -c 200)"
+          done
