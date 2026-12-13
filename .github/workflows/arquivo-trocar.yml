@@ -1,0 +1,20 @@
+name: Trocar texto em arquivo da conta (cPanel)
+on:
+  workflow_dispatch:
+    inputs:
+      caminho: { description: 'arquivo, relativo à pasta da conta (ex.: imovelbooks.com.br/2027/index.html)', required: true }
+      trocas: { description: 'JSON [[antigo, novo], ...]', required: true }
+      modo: { description: 'ver | aplicar', required: true, default: 'ver' }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          CAMINHO: ${{ inputs.caminho }}
+          TROCAS: ${{ inputs.trocas }}
+          MODO: ${{ inputs.modo }}
+        run: python3 .github/scripts/arquivo_trocar.py
