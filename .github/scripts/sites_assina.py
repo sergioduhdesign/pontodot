@@ -48,7 +48,7 @@ for dom, root in sorted(sites):
         if MODO == 'desfazer':
             r = api('Fileman', 'fileop', op='unlink', sourcefiles=mu + '/pontodot-assina.php', doupdate='1'); print(dom, 'WP mu-plugin removido', r.get('status')); continue
         api('Fileman', 'mkdir', path=root + '/wp-content', name='mu-plugins')
-        php = "<?php\n/* Plugin Name: Pontodot assina\n   Barra discreta \"made by pontodot.dev\" no fim de todas as paginas. Para tirar: apague este arquivo. */\nadd_action('wp_footer', function(){ ?>\n" + BAR + "\n<?php }, 99999);\n"
+        php = "<?php\n/* Plugin Name: Pontodot assina\n   Barra discreta \"made by pontodot.dev\" no fim das paginas (funciona mesmo em tema sem wp_footer). Para tirar: apague este arquivo. */\nadd_action('template_redirect', function(){\n  if (is_admin() || is_feed() || is_embed() || is_robots() || (function_exists('wp_doing_ajax') && wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)) return;\n  ob_start(function($h){\n    if (stripos($h, '</body>') === false || strpos($h, 'pd-assina') !== false) return $h;\n    $b = <<<'PDA'\n" + BAR + "\nPDA;\n    $i = strripos($h, '</body>');\n    return substr($h, 0, $i) . $b . \"\\n\" . substr($h, $i);\n  });\n}, 0);\n"
         print(dom, 'WP mu-plugin', 'ok' if gravar(mu, 'pontodot-assina.php', php) else 'FALHOU')
         continue
     if MODO == 'conferir':
@@ -66,7 +66,7 @@ for dom, root in sorted(sites):
             nc = re.sub(r'<!--pd-assina-->.*?<!--/pd-assina-->\n?', '', c, flags=re.S)
             if nc != c: print(dom, n, 'desfeito', gravar(root, n, nc))
             continue
-        if 'pd-assina' in c: print(dom, n, 'ja'); continue
+        c = re.sub(r'<!--pd-assina-->.*?<!--/pd-assina-->\n?', '', c, flags=re.S)
         i = c.lower().rfind('</body>')
         if i < 0: print(dom, n, 'sem </body> -> pulado'); continue
         gravar(BKP, '%s__%s' % (tag, n), c)
