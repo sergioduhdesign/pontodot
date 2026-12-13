@@ -1,6 +1,8 @@
 import json, os, shutil, html, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from conteudo import SITES, UI, L
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ecossistema'))
+import gerar  # rodape do ecossistema + barra made by pontodot.dev
 OUT = os.path.join(os.path.dirname(__file__), '..', 'out')
 AS = os.path.join(os.path.dirname(__file__), 'assets')
 ZAP = '5511976163494'
@@ -189,11 +191,12 @@ def page(key, s):
 %(steps)s%(form)s%(ok)s%(enj)s
 <div class="leg">%(legal)s</div>
 </section></main>
+%(rodape)s
 %(world)s
 <button id="gb" type="button" aria-label="Gigi"><img src="assets/gigi.webp" alt="Gigi" width="60" height="60"></button>
 <div id="gp" role="dialog" aria-label="Gigi"><div id="gh"><img src="assets/gigi.webp" alt="" width="34" height="34"><span data-k="gt">%(gt)s</span><button id="gx" type="button">&times;</button></div><div id="gm"></div><form id="gf" autocomplete="off"><input type="text" id="gi" data-ph="gph" placeholder="%(gph)s" maxlength="500"><button type="submit">&rarr;</button></form></div>
 <script>%(js)s</script>
-</body></html>''' % dict(title=html.escape(en['title']), meta=html.escape(en['meta'], True), dom=dom, hl=hl, nome=html.escape(s['nome']), ld=json.dumps(ld, ensure_ascii=False), css=CSS, langl=en['lang'], opts=opts, wm=wm, tag=en['tag'], h1=en['h1'], p=en['p'], steps=steps, form=form if True else '', ok=ok, enj=enj, legal=legal.replace('data-lang', 'data-lg'), world=world, gt=en['gt'], gph=en['gph'], js=js)
+</body></html>''' % dict(title=html.escape(en['title']), meta=html.escape(en['meta'], True), dom=dom, hl=hl, nome=html.escape(s['nome']), ld=json.dumps(ld, ensure_ascii=False), css=CSS, langl=en['lang'], opts=opts, wm=wm, tag=en['tag'], h1=en['h1'], p=en['p'], steps=steps, form=form if True else '', ok=ok, enj=enj, legal=legal.replace('data-lang', 'data-lg'), world=world, rodape=gerar.bloco_rodape(), gt=en['gt'], gph=en['gph'], js=js)
     # legal line: single language dynamic -> keep simple: replaced by JS below
     return h
 def main():
@@ -204,6 +207,7 @@ def main():
         for f in ('og.jpg', 'icon.png'):
             p = os.path.join(AS, f)
             if os.path.exists(p): shutil.copy(p, d + '/assets/' + f)
+        for f in ('pd-logo.svg', 'catum-logo.svg'): shutil.copy(os.path.join(os.path.dirname(os.path.abspath(gerar.__file__)), f), d + '/' + f)
         open(d + '/index.html', 'w', encoding='utf-8').write(page(key, s))
         dom = s['dominio']
         open(d + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://%s/sitemap.xml\n' % dom)
