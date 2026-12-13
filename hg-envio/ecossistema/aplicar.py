@@ -19,7 +19,7 @@ def rodape(pasta, arq='index.html'):
     n = re.search(r'<p class="nota pers".*?</p>', h, flags=re.S)
     if n:
         extra = n.group(0)
-        if 'style=' not in extra: extra = extra.replace('class="nota pers"', 'class="nota pers" style="margin:0 0 14px;color:rgba(243,241,234,.4);font-size:12px;line-height:1.55;max-width:78ch;text-wrap:pretty"')
+        extra = re.sub(r' style="[^"]*"', '', extra)
     h = limpa(h)
     bloco = gerar.bloco_rodape(extra)
     if m and re.search(r'<footer\b.*?</footer>', h, flags=re.S):
