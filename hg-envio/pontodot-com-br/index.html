@@ -411,6 +411,31 @@ try{q=location.search.match(/[?&]lang=([a-z]{2})/);if(q&&L.indexOf(q[1])>-1){l=q
 l='pt';window.PD_LANG='pt';try{localStorage.setItem('pd_lang','pt')}catch(e){}
 if(l!=='pt'){H.className+=' pdw';setTimeout(function(){H.className=H.className.replace(' pdw','')},2500)}})();
 </script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1623018029577518');
+fbq('track', 'PageView');
+/* eventos com o mesmo event_id no pixel e na API de Conversões (capi.php), para a Meta desduplicar */
+window.pdMeta=function(nome){try{var id=nome+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),c=document.cookie,g=function(k){var m=c.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
+ fbq('track',nome,{},{eventID:id});
+ var b=JSON.stringify({event_name:nome,event_id:id,url:location.origin+location.pathname,fbp:g('_fbp'),fbc:g('_fbc')});
+ if(navigator.sendBeacon)navigator.sendBeacon('/capi.php',new Blob([b],{type:'text/plain'}));else fetch('/capi.php',{method:'POST',body:b,keepalive:true})}catch(e){}};
+window.pdMeta1=function(nome){window.__pdm=window.__pdm||{};if(window.__pdm[nome])return;window.__pdm[nome]=1;window.pdMeta(nome)};
+window.addEventListener('load',function(){setTimeout(function(){window.pdMeta('ViewContent')},800)});
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]');if(a)window.pdMeta('Contact')},true);
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1623018029577518&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header class="hd">
@@ -813,7 +838,7 @@ function opts(keys,go){clearOpts();
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,T(Q[k]));b.type='button';b.addEventListener('click',function(){ask(T(Q[k]),Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
 function fala(r){if(ty)ty.remove();msg(T(r[0]),false);hist.push({de:'ia',t:r[0]});opts(r[1],r[2]);busy=false;idle();if(P.hidden)FB.classList.add('nt')}
 function idle(){clearTimeout(idleT);if(nudged>=2)return;idleT=setTimeout(function(){if(busy||P.hidden)return;nudged++;var q=T(nudged===1?'Ainda por aqui? Me conta o que você quer destravar que eu te mostro o caminho.':'Se preferir, eu continuo com você no WhatsApp da Pontodot.');msg(q,false);hist.push({de:'ia',t:q});opts(nudged===1?['servicos','atend']:['hum'],0)},45000)}
-function ask(t,pt){if(busy||!t.trim())return;busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+function ask(t,pt){if(busy||!t.trim())return;if(window.pdMeta1)pdMeta1('Lead');busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
  hist.push({de:'eu',t:t});var lc=local(pt||t);setTimeout(function(){fala(lc)},rm?0:650)}
 $('#zf',box).addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
 /* textos fixos do balão, refeitos a cada troca de idioma */
@@ -824,7 +849,7 @@ var FB=el('button','gz-b');FB.type='button';FB.setAttribute('aria-label','Conver
 document.body.appendChild(FL);textos();
 var first=true,tbT;
 function nudge(t){if(!P.hidden||!first)return;TB.lastChild.textContent=t;TB.hidden=false;FB.classList.add('nt');clearTimeout(tbT);tbT=setTimeout(function(){TB.hidden=true},13000)}
-function abre(){P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAttribute('aria-expanded','true');FB.classList.remove('nt');
+function abre(){if(window.pdMeta1)pdMeta1('Contact');P.hidden=false;TB.hidden=true;FL.classList.add('open');FB.setAttribute('aria-expanded','true');FB.classList.remove('nt');
  if(first){first=false;busy=true;msg(T('Oi! Eu sou a Gigi, IA de atendimento da Pontodot.'),false);
   var ty0=el('div','zm in zty');ty0.innerHTML='<i></i><i></i><i></i>';
   setTimeout(function(){zb.appendChild(ty0);zb.scrollTop=zb.scrollHeight},500);
