@@ -14,7 +14,6 @@ SITES = [
     ('ct', 'catum.world', 'd_world', True),
     ('ct', 'catum.store', 'd_store', True),
     ('ct', 'catum.work', 'd_work', True),
-    ('fx', 'qrcode4.fun', 'd_qr', False),
 ]
 T = {
  'pt': {'tag': 'Plataforma de trabalho criativo com IA, feita para agências e equipes.', 'g_pd': 'Pontodot', 'g_ct': 'Catum', 'g_fx': 'Ferramentas', 'cta': 'Abrir a plataforma',
@@ -100,7 +99,7 @@ def footer_html(legal_extra=''):
     return ('<div class="pdr" id="pd-rodape" role="contentinfo" aria-label="Pontodot"><div class="pdr-w">'
         '<div class="pdr-top"><a class="pdr-logo" href="https://pontodot.dev/" role="img" aria-label="Pontodot"></a>'
         '<div class="pdr-side"><p class="pdr-tag" data-pdr="tag"></p><a class="pdr-cta" href="https://pontodot.ai/" data-pdr="cta"></a></div></div>'
-        + blk('pd', 'Pontodot') + blk('ct', '<span class="catum-l" role="img" aria-label="Catum"></span>') + blk('fx', 'Tools') +
+        + blk('pd', 'Pontodot') + blk('ct', '<span class="catum-l" role="img" aria-label="Catum"></span>') +
         '<div class="pdr-leg"><div>' + legal_extra + '<p>&copy; 2026 Pontodot &middot; NOVA HORDA SERVICOS &amp; NEGOCIOS LTDA &middot; CNPJ 43.383.376/0001-35 &middot; <span data-pdr="rights"></span></p></div>'
         '<nav><a href="https://pontodot.ai/privacidade.html" data-pdr="priv">Privacidade</a><a href="https://pontodot.ai/termos.html" data-pdr="termos">Termos</a><a href="https://pontodot.ai/suporte.html" data-pdr="sup">Suporte</a></nav></div>'
         '</div></div>')
