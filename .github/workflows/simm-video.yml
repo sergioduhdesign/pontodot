@@ -16,6 +16,7 @@ jobs:
           DST: ${{ github.event.inputs.destino }}
         run: |
           set -e
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
           [[ "$DST" =~ ^datastore\.com\.br/simmbrasil2027[A-Za-z0-9_-]*$ ]] || { echo "destino fora de simmbrasil2027*"; exit 1; }
           H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
           curl -sSL --max-time 900 -o /tmp/orig.mp4 "https://datastore.com.br/simmbrasil2027/img/retrospectiva-2026.mp4"
