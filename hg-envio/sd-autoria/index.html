@@ -800,6 +800,9 @@ src="https://www.facebook.com/tr?id=967164569663563&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 </head>
 <body>
+<script>window.PD_FUNIL={funil:'autoria',lang:'pt',privacidade:'https://sd.sergioduh.com/privacidade.html',tema:{bg:'#0E0D0B',fg:'#F3F1EA',acc:'#ffffff',accFg:'#000000',raio:'0px'},form:{titulo:'Pré-cadastro do Setup de Autoria',texto:'Deixe seus dados. O Sérgio retorna em breve, pelo WhatsApp.',ok:'Recebido. O Sérgio retorna em breve pelo WhatsApp.'}};</script>
+<script src="pd-funil.js?v=1"></script>
+
 
 <header class="hero" id="topo">
  <div class="vstage" id="vstage" style="--p:url(autoria-poster.webp)">
@@ -1092,7 +1095,7 @@ function sc(){zb.scrollTop=zb.scrollHeight;if(lastIn&&lastIn.parentNode===zb){va
 function cedo(t){return said.length<3&&!/(whats|zap|falar com|humano|atendente|contrat|fechar|sergio|s\u00e9rgio)/i.test(t||'')}
 function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);if(!me)lastIn=d;sc();return d}
 function clearOpts(){$$('.zo,.zgo:not(.ghost)',zb).forEach(function(n){n.remove()})}
-function opts(keys,go){clearOpts();if(cedo(said[said.length-1])){keys=[];go=0}if(go){var a=el('a','zgo','Falar com o Sérgio no WhatsApp');a.href=wa(zapText());a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){track('wa_gigi')});zb.appendChild(a)}
+function opts(keys,go){clearOpts();if(cedo(said[said.length-1])){keys=[];go=0}if(go){var a;if(window.PDFunil){a=el('button','zgo','Fazer pré-cadastro');a.type='button';a.style.border='0';a.style.cursor='pointer';a.addEventListener('click',function(){PDFunil.abrir({interesse:'conversa com a Gigi',conversa:said.join(' | ').slice(0,880)})})}else{a=el('a','zgo','Falar com o Sérgio no WhatsApp');a.href=wa(zapText());a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){track('wa_gigi')})}zb.appendChild(a)}
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,Q[k]);b.type='button';b.addEventListener('click',function(){ask(Q[k])});o.appendChild(b)});zb.appendChild(o)}sc()}
 var MID={gigi:{t:'img',s:'gigi-atende.webp',c:'Eu, no atendimento'},gigi2:{t:'img',s:'gigi-cafe.webp',c:'Recebendo com um café'},gigi3:{t:'img',s:'gigi-aperto.webp',c:'Fechando um bom encontro'},gigi4:{t:'img',s:'gigi-porta.webp',c:'Na recepção da casa'},escola:{t:'img',s:'catum-escola-aula.webp',c:'Escola Agêntica de Catum'},jardim:{t:'img',s:'catum-escola-jardim.webp',c:'O jardim da Escola'},catum:{t:'vid',s:'catum-mundo.mp4',p:'catum-video.webp',c:'Catum por dentro'},filme:{t:'vid',s:'autoria-35s-mobile.mp4',p:'autoria-poster.webp',c:'Autoria dá trabalho. Ainda bem.'},abrir:{t:'btn'}},sent=[];
 function mid(k){var m=MID[k];if(!m)return;var d=el('div','zm in zmd'),n;

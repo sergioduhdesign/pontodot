@@ -723,6 +723,8 @@ else if(!c){if(document.readyState==='loading')document.addEventListener('DOMCon
 
 
 
+<script>window.PD_FUNIL={funil:'pontodot',privacidade:'https://pontodot.ai/privacidade.html',tema:{bg:'#0e0e0e',fg:'#f1efe9',acc:'#22b866',accFg:'#04130a',raio:'16px'}};</script>
+<script src="/pd-funil.js?v=1"></script>
 <script src="legendas.js?v=1"></script>
 <script>
 (function(){
@@ -862,12 +864,17 @@ var zb=$('#zb',box),zi=$('#zi',box),busy=false,ty,idleT,nudged=0;
 function msg(t,me){var d=el('div','zm '+(me?'out':'in'));d.appendChild(el('span','zt',t));d.appendChild(el('small','zh',hhmm()+(me?' ✓✓':'')));zb.appendChild(d);zb.scrollTop=zb.scrollHeight;return d}
 function clearOpts(){$$('.zo,.zgo',zb).forEach(function(n){n.remove()})}
 function opts(keys,go){clearOpts();
- if(go){var a=el('a','zgo',T('Continuar com a Gigi no WhatsApp'));a.href=ZAP+encodeURIComponent(T('Oi, Gigi! Vim pelo site da Pontodot.'));a.target='_blank';a.rel='noopener';zb.appendChild(a)}
+ if(go){var a;if(window.PDFunil){a=el('button','zgo',PDFunil.t('cad'));a.type='button';a.style.border='0';a.style.cursor='pointer';a.style.fontFamily='inherit';a.addEventListener('click',function(){PDFunil.abrir({interesse:'conversa com a Gigi',conversa:hist.filter(function(h){return h.de==='eu'}).map(function(h){return h.t}).join(' | ').slice(0,880)})})}else{a=el('a','zgo',T('Continuar com a Gigi no WhatsApp'));a.href=ZAP+encodeURIComponent(T('Oi, Gigi! Vim pelo site da Pontodot.'));a.target='_blank';a.rel='noopener'}zb.appendChild(a)}
  if(keys&&keys.length){var o=el('div','zo');keys.forEach(function(k){var b=el('button',null,T(Q[k]));b.type='button';b.addEventListener('click',function(){ask(T(Q[k]),Q[k])});o.appendChild(b)});zb.appendChild(o)}zb.scrollTop=zb.scrollHeight}
 function fala(r){if(ty)ty.remove();msg(T(r[0]),false);hist.push({de:'ia',t:r[0]});opts(r[1],r[2]);busy=false;idle();if(P.hidden)FB.classList.add('nt')}
 function idle(){clearTimeout(idleT);if(nudged>=2)return;idleT=setTimeout(function(){if(busy||P.hidden)return;nudged++;var q=T(nudged===1?'Ainda por aqui? Me conta o que você quer destravar que eu te mostro o caminho.':'Se preferir, eu continuo com você no WhatsApp da Pontodot.');msg(q,false);hist.push({de:'ia',t:q});opts(nudged===1?['servicos','atend']:['hum'],0)},45000)}
-function ask(t,pt){if(busy||!t.trim())return;if(window.pdMeta1)pdMeta1('Lead');busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
- hist.push({de:'eu',t:t});var lc=local(pt||t);setTimeout(function(){fala(lc)},rm?0:650)}
+function ask(t,pt){if(busy||!t.trim())return;busy=true;clearTimeout(idleT);clearOpts();msg(t,true);ty=el('div','zm in zty');ty.innerHTML='<i></i><i></i><i></i>';zb.appendChild(ty);zb.scrollTop=zb.scrollHeight;
+ var h0=hist.slice(-10);hist.push({de:'eu',t:t});var lc=local(pt||t),feito=false,ctl=window.AbortController?new AbortController():null;
+ function cai(){if(feito)return;feito=true;fala(lc)}
+ var to=setTimeout(function(){if(ctl)ctl.abort();cai()},22000);
+ /* a Gigi responde com o conhecimento dos serviços (IA); se a rede falhar, vale a resposta local */
+ fetch('https://sd.sergioduh.com/gigi-site.php',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({site:'pd',mensagem:t,historico:h0,lang:window.PD_LANG||'pt'}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(to);if(feito||!j||!j.reply)return cai();feito=true;fala([j.reply,[],(j.form||j.zap)?1:0])}).catch(function(){clearTimeout(to);cai()})}
 $('#zf',box).addEventListener('submit',function(e){e.preventDefault();var v=zi.value;zi.value='';ask(v)});
 /* textos fixos do balão, refeitos a cada troca de idioma */
 function textos(){$('.zap-h small',box).textContent=T('online');$('#zx',box).setAttribute('aria-label',T('Minimizar conversa'));zi.placeholder=T('Digite uma mensagem');zi.setAttribute('aria-label',T('Mensagem para a Gigi'));$('.zap-f button',box).setAttribute('aria-label',T('Enviar'));FB.setAttribute('aria-label',T('Conversar com a Gigi'))}
