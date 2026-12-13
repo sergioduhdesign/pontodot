@@ -1,4 +1,4 @@
-name: Pontodot — enviar capi.php (API de Conversões) para pontodot.dev e pontodot.com.br
+name: Pontodot — enviar capi.php (API de Conversões) para pontodot.dev e pontodot.com.br (public_html)
 # O "extrair" da PD não grava .php; este fluxo envia só o capi.php pela API do cPanel.
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
           A="Authorization: cpanel $U:$T"
           HOME_DIR=$(curl -sS --max-time 30 -H "$A" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
           falhas=0
-          for par in "pontodot-dev:pontodot.dev" "pontodot-com-br:pontodot.com.br"; do
+          for par in "pontodot-dev:pontodot.dev" "pontodot-com-br:public_html"; do
             src="hg-envio/${par%%:*}/capi.php"; dst="$HOME_DIR/${par##*:}"
             R=$(curl -sS --max-time 120 -H "$A" "https://$H/execute/Fileman/upload_files" -F "dir=$dst" -F "overwrite=1" -F "file-1=@$src;filename=capi.php" || echo '{}')
             ok=$(echo "$R" | python3 .github/scripts/up_ok.py); echo "$ok  ${par##*:}/capi.php"; [ "$ok" = "ok" ] || { falhas=$((falhas+1)); echo "$R" | head -c 300; }
