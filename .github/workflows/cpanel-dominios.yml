@@ -32,6 +32,8 @@ jobs:
           print('principal:',(d.get('main_domain') or {}).get('domain'))
           print('addons:',[ (x.get('domain'),x.get('documentroot')) if isinstance(x,dict) else x for x in (d.get('addon_domains') or [])])
           print('parked:',d.get('parked_domains'))
+          sd=api('DomainInfo','single_domain_data',domain='datastore.com.br').get('data') or {}
+          print('IP_DO_SERVIDOR:',sd.get('ip'), '| ns:', api('Variables','get_user_information').get('data',{}).get('dns') if False else '')
           if os.environ['ACAO']=='adicionar':
               for dom in os.environ['DOMS'].split():
                   sub=dom.replace('.','')
