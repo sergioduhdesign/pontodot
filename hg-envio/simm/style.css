@@ -3,7 +3,7 @@
 @font-face{font-family:Santana;src:url(fonts/Santana-Black.woff2) format("woff2");font-weight:900;font-display:swap}
 
 :root{
-  --k:#000; --c:#1A1814; --o:#EAEAE8; --p:#372171; --g:#01A71B;
+  --k:#000; --c:#1A1814; --o:#EAEAE8; --p:#372171; --g:#01A71B; --gh:#00861A;
   --gG:radial-gradient(ellipse at 38% 45%,#01A71B 0,#009327 88%);
   --gP:radial-gradient(ellipse at 66% 45%,#461F80 0,#372171 88%);
   --gC:radial-gradient(ellipse at 50% 45%,#38373A 0,#1A1814 90%);
@@ -40,12 +40,12 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .drawer{display:none}
 .buy{position:absolute;right:0;top:48px;width:calc(100% / 3);height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;color:#fff;text-decoration:none;font:900 clamp(18px,2vw,30px)/1 var(--hd);text-transform:uppercase;padding:0 clamp(12px,1.4vw,22px);transition:background .35s}
 .buy svg{width:.95em;height:.95em;flex:none;transition:transform .5s var(--ez)}
-.buy:hover{background:var(--g)}
+.buy:hover{background:var(--gh)}
 .neg-m{display:none}
 .sv3{font-family:Santana,sans-serif;font-size:427.83px;fill:#fff}.sv4,.sv5{fill:#fff}
 .buy:hover svg{transform:translate(4px,4px)}
 .buy.lg{position:static;width:auto;height:clamp(72px,9vw,120px);font-size:clamp(24px,3.4vw,52px);padding:0 clamp(24px,4vw,56px);gap:28px;background:#000}
-.buy.lg:hover{background:var(--g)}
+.buy.lg:hover{background:var(--gh)}
 
 /* abertura: filme em tela cheia + logo gigante em negativo */
 .open{height:300vh;position:relative}
@@ -324,3 +324,9 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
   .rv,.head h2,.head .num,.gi img,.m img,.lp-hero img{opacity:1!important;transform:none!important;clip-path:none!important}
   .gi{transform:none}
 }
+
+/* "HEY!" do lettering dos Simmers: uma forma só (img/hey.svg), a cor vem do texto em volta */
+.hey{display:inline-block;aspect-ratio:1197/590.6;background:currentColor;-webkit-mask:url(img/hey.svg) center/contain no-repeat;mask:url(img/hey.svg) center/contain no-repeat;vertical-align:middle}
+.c .hey{height:19px;color:#fff}
+.drawer a .hey{height:1em;color:inherit}
+.head h2 .hey{display:block;height:clamp(80px,13vw,210px);color:var(--g)}
