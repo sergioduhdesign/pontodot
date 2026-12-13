@@ -226,8 +226,9 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .faq details p{padding:0 44px clamp(22px,3vw,40px) calc(clamp(54px,8vw,130px) + 12px);max-width:48rem;font-size:clamp(17px,1.5vw,21px);line-height:1.5}
 
 /* bilheteria + rodapé */
+.close .big{max-width:none;margin-top:clamp(28px,4vw,52px);font-size:clamp(22px,2.5vw,40px);text-wrap:pretty}
 .close{padding-bottom:clamp(100px,12vw,180px)}
-.buy-row{display:flex;align-items:center;gap:clamp(18px,3vw,48px);flex-wrap:wrap;margin-top:clamp(32px,5vw,64px);padding-left:clamp(66px,calc(8vw + 12px),142px)}
+.buy-row{display:flex;align-items:center;gap:clamp(18px,3vw,48px);flex-wrap:wrap;margin-top:clamp(28px,4vw,52px);padding-left:clamp(66px,calc(8vw + 12px),142px)}
 .state{font:700 15px/1.4 var(--tx);max-width:22rem;opacity:.9}
 .foot{background:#000;border-top:1px solid rgba(234,234,232,.35);padding:clamp(40px,6vw,80px) 0 clamp(40px,6vw,56px)}
 .foot .wrap{display:grid;grid-template-columns:1fr auto;gap:24px 40px;align-items:end}
