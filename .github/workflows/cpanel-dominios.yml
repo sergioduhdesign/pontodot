@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       dominios: { description: "ex.: pontodot.dev pontodot.app", required: true }
+      pasta:    { description: "pasta da raiz do dominio (vazio = nome do dominio)", required: false, default: "" }
       acao:     { description: "adicionar | conferir", required: false, default: "adicionar" }
 jobs:
   d:
@@ -16,6 +17,7 @@ jobs:
           T: ${{ secrets.CPANEL_TOKEN }}
           DOMS: ${{ github.event.inputs.dominios }}
           ACAO: ${{ github.event.inputs.acao }}
+          PASTA: ${{ github.event.inputs.pasta }}
         run: |
           python3 - <<'PY'
           import json,os,subprocess,urllib.parse
@@ -37,7 +39,7 @@ jobs:
           if os.environ['ACAO']=='adicionar':
               for dom in os.environ['DOMS'].split():
                   sub=dom.replace('.','')
-                  q=urllib.parse.urlencode(dict(cpanel_jsonapi_user=U,cpanel_jsonapi_apiversion=2,cpanel_jsonapi_module='AddonDomain',cpanel_jsonapi_func='addaddondomain',newdomain=dom,subdomain=sub,dir=dom))
+                  q=urllib.parse.urlencode(dict(cpanel_jsonapi_user=U,cpanel_jsonapi_apiversion=2,cpanel_jsonapi_module='AddonDomain',cpanel_jsonapi_func='addaddondomain',newdomain=dom,subdomain=sub,dir=(os.environ.get('PASTA') or dom)))
                   rr=subprocess.run(['curl','-sS','--max-time','90','-H','Authorization: cpanel %s:%s'%(U,T),'https://%s/json-api/cpanel?%s'%(H,q)],capture_output=True,text=True)
                   print('ADD',dom,'->',rr.stdout[:420])
           print('SSL AutoSSL:',str(api('SSL','start_autossl_check'))[:200])
