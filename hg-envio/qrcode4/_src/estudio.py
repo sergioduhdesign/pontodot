@@ -20,6 +20,8 @@ TROCA = [('Gerar e guardar no Drive', 'Gerar e baixar'), ('Recortes que vão par
          ('Lendo a pasta MÍDIA no Drive…', 'Abrindo a galeria…'), ('Subindo para o Drive…', 'Guardando no navegador…'), ('Sai pela oficina e cai em cliente › ESTÚDIO › peça (1 a 3 min).', 'Abre numa janela: escolha Salvar como PDF.'),
          ('<title>Studio Design · Pontodot</title>', '<title>Estúdio · qrcode4.fun</title>'), ('Entre na PD primeiro.', 'Entre na sua conta do qrcode4.fun.'), ('Recortes → Drive', 'Gerar recortes'), ('e guarda no Drive', 'e baixa no seu computador')]
 for a, b in TROCA: h = h.replace(a, b)
+A = "const AREA=q.get('area')==='grafica'?'grafica':'digital';"
+assert A in h; h = h.replace(A, "const AREA='grafica';")   # no qrcode4.fun abre só o editor gráfico (impressos)
 # bancos do Drive, banco de mídia e biblioteca são da PD: ficam fora no qrcode4.fun
 i = h.find('<h3>Bancos no Drive'); j = h.find('<div id="mlib" class="grade"></div>', i)
 if i > 0 and j > i: h = h[:i] + '<div class="q4fora">' + h[i:j] + '<div id="mlib" class="grade"></div></div>' + h[j + len('<div id="mlib" class="grade"></div>'):]

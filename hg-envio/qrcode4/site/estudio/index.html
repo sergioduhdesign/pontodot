@@ -300,7 +300,7 @@ let OCUP=0,OCUP_T=null;const OCUP_TXT={'buscar':'Buscando no banco de mídia…'
 function ocupa(txt){OCUP++;const e=$('#ocupado');if(!e)return;$('#ocupadoTxt').textContent=txt||'Pensando…';e.classList.add('on');}
 function desocupa(){OCUP=Math.max(0,OCUP-1);if(!OCUP){const e=$('#ocupado');if(e)e.classList.remove('on');}}
 async function api(arq,b,signal){ocupa(OCUP_TXT[b&&b.acao]||'Pensando…');try{const r=await fetch('/'+arq,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ses.access_token},body:JSON.stringify(b),signal});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erro '+r.status);return j;}finally{desocupa();}}
-const q=new URLSearchParams(location.search);const AREA=q.get('area')==='grafica'?'grafica':'digital';
+const q=new URLSearchParams(location.search);const AREA='grafica';
 
 // ---------- boot
 async function boot(){
