@@ -1,0 +1,26 @@
+name: qrcode4.fun — e-mail do domínio
+# Cria o endereço noreply@qrcode4.fun como encaminhamento (sem senha) para o contato da casa
+# e confere a autenticação do domínio (DKIM e SPF), para o e-mail de senha nova não cair no spam.
+on:
+  workflow_dispatch:
+    inputs:
+      destino: { description: "para onde o noreply encaminha", required: false, default: "contato@pontodot.com.br" }
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          D: ${{ github.event.inputs.destino }}
+        run: |
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          A="Authorization: cpanel $U:$T"
+          chama() { echo "== $1"; curl -sS --max-time 60 -H "$A" "https://$H/execute/$1" "${@:2}" | python3 -c "import json,sys;d=json.load(sys.stdin);print('status',d.get('status'),'| erros',d.get('errors'));print(json.dumps(d.get('data'),ensure_ascii=False)[:1500])" || true; }
+          chama Email/add_forwarder --data-urlencode "domain=qrcode4.fun" --data-urlencode "email=noreply" --data-urlencode "fwdopt=fwd" --data-urlencode "fwdemail=$D"
+          chama Email/list_forwarders --data-urlencode "domain=qrcode4.fun"
+          chama EmailAuth/ensure_dkim_keys_exist --data-urlencode "domain=qrcode4.fun"
+          chama EmailAuth/validate_current_dkims --data-urlencode "domain=qrcode4.fun"
+          chama EmailAuth/validate_current_spfs --data-urlencode "domain=qrcode4.fun"
