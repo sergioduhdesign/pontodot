@@ -22,5 +22,9 @@ jobs:
           chama Email/add_forwarder --data-urlencode "domain=qrcode4.fun" --data-urlencode "email=noreply" --data-urlencode "fwdopt=fwd" --data-urlencode "fwdemail=$D"
           chama Email/list_forwarders --data-urlencode "domain=qrcode4.fun"
           chama EmailAuth/ensure_dkim_keys_exist --data-urlencode "domain=qrcode4.fun"
+          chama EmailAuth/enable_dkim --data-urlencode "domain=qrcode4.fun"
+          chama EmailAuth/install_spf_records --data-urlencode "domain=qrcode4.fun" --data-urlencode "record=v=spf1 +a +mx +ip4:162.241.63.41 ~all"
+          sleep 5
           chama EmailAuth/validate_current_dkims --data-urlencode "domain=qrcode4.fun"
           chama EmailAuth/validate_current_spfs --data-urlencode "domain=qrcode4.fun"
+          echo "== NS"; dig +short NS qrcode4.fun; echo "== TXT"; dig +short TXT qrcode4.fun; dig +short TXT default._domainkey.qrcode4.fun | head -c 80
