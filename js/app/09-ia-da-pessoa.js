@@ -392,6 +392,7 @@ function gadPhPoe(gad){   // celular: a caixa aberta sai do fluxo (tela cheia); 
 // seta de voltar (universal no celular): fecha a janela do topo; sem janela, fecha a caixa aberta
 function voltarTela(){
   if (document.getElementById('seoVeu')){ fecharSeo(); return; }
+  if (document.getElementById('qrVeu')){ fecharQr(); return; }
   if (document.getElementById('iasVeu')){ fecharIAs(); return; }
   if (document.getElementById('cpnVeu')){ fecharPainelCliente(); return; }
   if (document.getElementById('sbiVeu')){ fecharSocialBI(); return; }

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="/pd-tema.js?v=650"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0C0B">
+<title>QR Codes · Pontodot</title>
+<link rel="icon" href="assets/icon-pwa.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0B0C0B;--card:rgba(255,255,255,.045);--tx:rgba(255,255,255,.92);--mut:rgba(255,255,255,.55);--lin:rgba(255,255,255,.16);--acc:#fff;--acc-tx:#0B0C0B;--ok:#2fb36d;--verm:#DB2777;--ouro:#D97706;--r:18px;--veu:rgba(11,12,11,.5);--in:rgba(255,255,255,.06)}
+:root[data-theme=light]{--bg:#F6F5F1;--card:#fff;--tx:#1A1B1E;--mut:rgba(26,27,30,.58);--lin:rgba(26,27,30,.14);--acc:#1A1B1E;--acc-tx:#fff;--ok:#16a34a;--veu:rgba(246,245,241,.7);--in:rgba(26,27,30,.04)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html.emb,html.emb body{background:transparent!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+b{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;transition:background-color .2s,opacity .2s,transform .15s}
+button:active:not(:disabled){transform:scale(.97)}
+input,select,textarea{font:inherit;color:inherit}
+.hid{display:none!important}
+a{color:inherit}
+h1,h2,h3{text-wrap:balance}p,.d{text-wrap:pretty}
+#porta{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.pcx{background:var(--card);border:1px solid var(--lin);border-radius:var(--r);padding:28px;max-width:380px;width:100%;text-align:center}
+.pcx h2{margin:0 0 6px;font-size:21px;font-weight:600}.pcx p{margin:0 0 16px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.bt{border:0;border-radius:999px;padding:10px 18px;font-weight:600;background:var(--acc);color:var(--acc-tx);white-space:nowrap}
+.bt.sec{background:transparent;color:var(--tx);border:1px solid var(--lin)}
+.bt.mini{padding:7px 13px;font-size:12.5px}
+.bt:disabled{opacity:.45;cursor:default}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 14px;border-bottom:1px solid var(--lin);background:var(--veu);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.top .fl1{flex:1}.top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .sub{font-size:12px;color:var(--mut);margin-left:2px;white-space:nowrap}
+.btn.i{width:38px;height:38px;border:1px solid var(--lin);border-radius:9px;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+.btn.i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.i:hover{background:rgba(127,127,127,.12)}
+.corpo{max-width:1240px;margin:0 auto;padding:18px 16px 70px}
+.h2{margin:22px 0 8px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.mut{color:var(--mut)}.pequeno{font-size:12.5px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.busca{flex:1;min-width:180px;padding:9px 13px;border-radius:999px;border:1px solid var(--lin);background:var(--in);outline:none;font-size:14px}
+.chip{border:1px solid var(--lin);background:transparent;border-radius:999px;padding:6px 12px;font-size:12.5px}
+.chip.on{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cq{border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:12px;cursor:pointer;display:flex;gap:12px;align-items:center;text-align:left;width:100%}
+.cq:hover{border-color:var(--mut)}
+.cq .mini{width:72px;height:72px;border-radius:10px;background:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cq .mini canvas,.cq .mini svg,.cq .mini img{width:64px;height:64px}
+.cq .m{min-width:0;flex:1}.cq .n{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq .u{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq .v{font-weight:700;font-size:20px;line-height:1;text-align:right}.cq .v small{display:block;font-size:10.5px;font-weight:500;color:var(--mut);margin-top:3px}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid currentColor;margin-top:4px}
+.vazio{border:1px dashed var(--lin);border-radius:var(--r);padding:34px 20px;text-align:center;color:var(--mut)}
+.vazio b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media(max-width:900px){.edit{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.f label{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.f input,.f select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--lin);background:var(--in);outline:none;font-size:14px}
+.f input:focus,.f select:focus{border-color:var(--mut)}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cor{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;border:1px solid var(--lin);background:var(--in)}
+.cor input[type=color]{width:34px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+.cor span{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.formas{display:flex;gap:6px;flex-wrap:wrap}
+.forma{border:1px solid var(--lin);background:transparent;border-radius:10px;padding:7px 11px;font-size:12.5px}
+.forma.on{border-color:var(--tx);background:var(--in);font-weight:600}
+.prev{position:sticky;top:76px;border:1px solid var(--lin);border-radius:var(--r);background:var(--card);padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.prev .qr{width:100%;aspect-ratio:1;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.prev .qr canvas,.prev .qr svg{width:88%!important;height:auto!important}
+.link{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:12px;background:var(--in);font-size:13px}
+.link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+.baixar{display:flex;gap:8px;width:100%}.baixar .bt{flex:1;padding:9px 6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--lin)}
+.kk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.k{border:1px solid var(--lin);border-radius:14px;padding:12px 14px;background:var(--card)}.k small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.k b{font-size:24px;letter-spacing:-.02em}
+.barras{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 0 0;border-bottom:1px solid var(--lin)}
+.barras i{flex:1;background:var(--tx);opacity:.75;border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.barras i:hover{opacity:1}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+.hist{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--lin);font-size:13px}
+.hist .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:var(--acc-tx);padding:10px 18px;border-radius:999px;font-size:13.5px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+html.emb body{padding:68px 20px 28px}
+.folha{max-width:1240px;margin:0 auto;background:var(--card);border:1px solid var(--lin);border-radius:var(--r);box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+:root[data-theme=light] .folha{background:#fff}
+.folha .top{position:sticky;top:0;background:inherit;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 18px;min-height:64px}
+.folha .corpo{max-width:none;margin:0;padding:18px 22px 40px}
+html{scrollbar-width:thin}
+@media(max-width:999px){html.emb body{padding:calc(var(--safe,0px) + 60px) 0 0}.folha{border-radius:0;border:0;box-shadow:none;min-height:100vh}.folha .corpo{padding:14px 12px 60px}.prev{position:static}}
+</style>
+</head>
+<body>
+<div id="porta"><div class="pcx"><h2>QR Codes</h2><p>Carregando…</p></div></div>
+<div id="app" class="hid">
+  <div class="folha">
+  <div class="top">
+    <button class="btn i" id="btVolta" title="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h1 id="tit">QR Codes</h1><span class="sub" id="sub"></span>
+    <span class="fl1"></span><span id="topoAcoes" style="display:flex;gap:8px"></span>
+  </div>
+  <div class="corpo" id="cont"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js?v=qr1"></script>
+<script src="js/vendor/qr-code-styling-1.9.2.js"></script>
+<script>
+(function(){
+'use strict';
+try{
+  const R = document.documentElement, emb = self !== top; if (emb) R.classList.add('emb');
+  const sf = new URLSearchParams(location.search).get('safe'); if (sf) R.style.setProperty('--safe', Number(sf) + 'px');
+  R.setAttribute('data-theme', matchMedia('(max-width:999px)').matches ? 'dark' : 'light');   // desktop: caixa branca; celular (app): escuro
+}catch(e){}
+const $ = s => document.querySelector(s);
+const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+const semViuva = s => String(s).replace(/\s+(\S+)\s+(\S+)$/, ' $1 $2');
+const BASE = 'https://qrcode4.fun/c/';
+const curto = q => BASE + q.slug;
+const STATUS = { ativo: ['Ativo', 'var(--ok)'], pausado: ['Em pausa', 'var(--ouro)'], bloqueado: ['Bloqueado', 'var(--verm)'], arquivado: ['Arquivado', 'var(--mut)'] };
+const FORMAS = [['square', 'Quadrado'], ['rounded', 'Arredondado'], ['dots', 'Pontos'], ['classy', 'Clássico'], ['extra-rounded', 'Bem redondo']];
+const CANTOS = [['square', 'Reto'], ['extra-rounded', 'Redondo'], ['dot', 'Ponto']];
+const PADRAO = { cor: '#0B0C0B', fundo: '#FFFFFF', forma: 'square', canto: 'square', logo: '' };
+
+let QS = [], CLIS = [], PASTA = '', BUSCA = '', VIEW = 'lista', ED = null, EU = null, PAPEL = '';
+
+function porta(h){ $('#porta').classList.remove('hid'); $('#app').classList.add('hid'); $('#porta').innerHTML = '<div class="pcx">' + h + '</div>'; }
+function topo(titulo, sub, voltar, acoes){
+  $('#tit').textContent = titulo; $('#sub').textContent = sub || '';
+  $('#btVolta').onclick = voltar || fecha; $('#topoAcoes').innerHTML = acoes || '';
+}
+function fecha(){ try { parent.postMessage({ tipo: 'qr-fechar' }, '*'); } catch(e){} }
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (VIEW === 'lista') fecha(); else vLista(); });
+
+async function boot(){
+  if (!window.sb) return porta('<h2>QR Codes</h2><p>Não consegui carregar.</p>');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return porta('<h2>Entre na PD</h2><p>Os QR Codes abrem com a sua conta da plataforma.</p><button class="bt" onclick="location.href=\'/\'">Ir para a PD</button>');
+  EU = session.user.id;
+  const me = await sb.from('profiles').select('role').eq('id', EU).single();
+  PAPEL = (me.data && me.data.role) || '';
+  const [q, c] = await Promise.all([
+    sb.from('qr_codigos').select('*').neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
+    sb.from('clients').select('id,name,active').order('name')
+  ]);
+  if (q.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v207_qr.sql</b> no Supabase.</p>');
+  QS = q.data || []; CLIS = (c.data || []).filter(x => x.active !== false);
+  $('#porta').classList.add('hid'); $('#app').classList.remove('hid');
+  vLista();
+}
+const equipe = () => ['admin', 'team'].includes(PAPEL);
+const nomeCli = id => (CLIS.find(c => c.id === id) || {}).name || '';
+
+// ------------------------------------------------------------------ desenho do QR
+function opcoes(dados, est, tam){
+  const e = Object.assign({}, PADRAO, est || {});
+  const o = { width: tam, height: tam, type: 'canvas', data: dados, margin: Math.round(tam * .04),
+    qrOptions: { errorCorrectionLevel: e.logo ? 'H' : 'M' },
+    dotsOptions: { color: e.cor, type: e.forma },
+    backgroundOptions: { color: e.fundo },
+    cornersSquareOptions: { color: e.cor, type: e.canto },
+    cornersDotOptions: { color: e.cor, type: e.canto === 'square' ? 'square' : 'dot' } };
+  if (e.logo) { o.image = e.logo; o.imageOptions = { hideBackgroundDots: true, imageSize: .32, margin: Math.round(tam * .012), crossOrigin: 'anonymous' }; }
+  return o;
+}
+function desenha(el, dados, est, tam){ el.innerHTML = ''; const q = new QRCodeStyling(opcoes(dados, est, tam)); q.append(el); return q; }
+
+// ------------------------------------------------------------------ lista
+function vLista(){
+  VIEW = 'lista'; ED = null;
+  topo('QR Codes', QS.length ? QS.length + ' ativo' + (QS.length === 1 ? '' : 's') : '', fecha, equipe() ? '<button class="bt mini" id="btNovo">Novo QR</button>' : '');
+  if ($('#btNovo')) $('#btNovo').onclick = () => vEditor(null);
+  const pastas = [...new Set(QS.map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+  const b = BUSCA.toLowerCase();
+  const lst = QS.filter(q => (!PASTA || q.pasta === PASTA) && (!b || (q.nome + ' ' + q.destino + ' ' + q.slug + ' ' + nomeCli(q.client_id)).toLowerCase().includes(b)));
+  $('#cont').innerHTML =
+    (QS.length ? `<div class="bar"><input class="busca" id="busca" placeholder="Buscar por nome, destino ou cliente" value="${esc(BUSCA)}">` +
+      (pastas.length ? `<button class="chip ${PASTA ? '' : 'on'}" data-p="">Todas</button>` + pastas.map(p => `<button class="chip ${PASTA === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('') : '') + '</div>' : '') +
+    (lst.length ? '<div class="grade">' + lst.map(q => {
+      const st = STATUS[q.status] || STATUS.ativo;
+      return `<button class="cq" data-id="${q.id}"><div class="mini" data-qr="${q.id}"></div><div class="m"><div class="n">${esc(q.nome)}</div><div class="u">${esc(curto(q).replace('https://', ''))}</div><div class="u">${esc((q.destino || '').replace(/^https?:\/\//, ''))}</div>${q.status !== 'ativo' ? `<span class="pill" style="color:${st[1]}">${st[0]}</span>` : (q.client_id ? `<span class="pill" style="color:var(--mut)">${esc(nomeCli(q.client_id))}</span>` : '')}</div><div class="v">${Number(q.leituras || 0).toLocaleString('pt-BR')}<small>leituras</small></div></button>`;
+    }).join('') + '</div>'
+    : `<div class="vazio"><b>${QS.length ? 'Nada encontrado' : 'Nenhum QR ainda'}</b>${QS.length ? 'Tente outra busca.' : semViuva('Crie o primeiro: o QR impresso fica e o destino você troca quando quiser.')}${!QS.length && equipe() ? '<div style="margin-top:14px"><button class="bt" id="btNovo2">Criar QR</button></div>' : ''}</div>`);
+  if ($('#btNovo2')) $('#btNovo2').onclick = () => vEditor(null);
+  const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.chip').forEach(x => x.onclick = () => { PASTA = x.dataset.p; vLista(); });
+  document.querySelectorAll('.cq').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
+  document.querySelectorAll('[data-qr]').forEach(el => { const q = QS.find(z => z.id === el.dataset.qr); if (q) desenha(el, curto(q), q.estilo, 128); });
+}
+
+// ------------------------------------------------------------------ editor (novo ou existente)
+function vEditor(q){
+  VIEW = 'editor';
+  ED = q ? JSON.parse(JSON.stringify(q)) : { id: null, slug: '', nome: '', destino: '', pasta: PASTA || '', client_id: null, status: 'ativo', estilo: Object.assign({}, PADRAO), leituras: 0 };
+  ED.estilo = Object.assign({}, PADRAO, ED.estilo || {});
+  const novo = !ED.id, pode = equipe() || ED.dono === EU;
+  topo(novo ? 'Novo QR' : ED.nome, novo ? '' : curto(ED).replace('https://', ''), vLista,
+    pode ? `${!novo ? `<button class="bt sec mini" id="btSt">${ED.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>` : ''}<button class="bt mini" id="btSalva">${novo ? 'Criar QR' : 'Salvar'}</button>` : '');
+  const pastas = [...new Set(QS.map(x => x.pasta).filter(Boolean))];
+  const E = ED.estilo, dis = pode ? '' : 'disabled';
+  $('#cont').innerHTML = `<div class="edit"><div>
+    <div class="f"><label for="fNome">Nome</label><input id="fNome" ${dis} maxlength="120" placeholder="Ex.: Placa do stand, folder do lançamento" value="${esc(ED.nome)}"></div>
+    <div class="f"><label for="fDest">Para onde o QR leva</label><input id="fDest" ${dis} inputmode="url" placeholder="https://" value="${esc(ED.destino)}"></div>
+    <div class="par"><div class="f"><label for="fPasta">Pasta</label><input id="fPasta" ${dis} list="lPastas" maxlength="60" placeholder="Ex.: Lançamento X" value="${esc(ED.pasta || '')}"><datalist id="lPastas">${pastas.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>
+    <div class="f"><label for="fCli">Cliente</label><select id="fCli" ${dis}><option value="">Sem cliente</option>${CLIS.map(c => `<option value="${c.id}" ${ED.client_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+    <div class="h2">Desenho</div>
+    <div class="par"><div class="f"><label>Cor do código</label><div class="cor"><input type="color" id="fCor" ${dis} value="${E.cor}"><span id="tCor">${E.cor}</span></div></div>
+    <div class="f"><label>Fundo</label><div class="cor"><input type="color" id="fFundo" ${dis} value="${E.fundo}"><span id="tFundo">${E.fundo}</span></div></div></div>
+    <div class="f"><label>Pontos</label><div class="formas" id="fForma">${FORMAS.map(f => `<button class="forma ${E.forma === f[0] ? 'on' : ''}" data-v="${f[0]}" ${dis}>${f[1]}</button>`).join('')}</div></div>
+    <div class="f"><label>Cantos</label><div class="formas" id="fCanto">${CANTOS.map(f => `<button class="forma ${E.canto === f[0] ? 'on' : ''}" data-v="${f[0]}" ${dis}>${f[1]}</button>`).join('')}</div></div>
+    <div class="f"><label>Logo no meio</label><div class="logo">${E.logo ? `<img src="${E.logo}" alt="">` : ''}<button class="bt sec mini" id="btLogo" ${dis}>${E.logo ? 'Trocar logo' : 'Enviar logo'}</button>${E.logo ? `<button class="bt sec mini" id="btSemLogo" ${dis}>Tirar</button>` : ''}<input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hid"></div></div>
+    <div id="dados"></div>
+  </div>
+  <div class="prev"><div class="qr" id="prevQr"></div>
+    <div class="link"><span id="prevLink">${novo ? 'O link curto aparece ao criar' : esc(curto(ED))}</span>${novo ? '' : '<button class="bt sec mini" id="btCopia">Copiar</button>'}</div>
+    <div class="baixar"><button class="bt sec" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bSvg" ${novo ? 'disabled' : ''}>SVG</button><button class="bt sec" id="bPdf" ${novo ? 'disabled' : ''}>PDF</button></div>
+    <div class="mut pequeno" style="text-align:center">${novo ? semViuva('Crie o QR para baixar. O desenho fica salvo junto.') : semViuva('Teste com a câmera do celular antes de imprimir.')}</div>
+  </div></div>`;
+  const redesenha = () => desenha($('#prevQr'), novo ? BASE + 'xxxxxx' : curto(ED), ED.estilo, 640);
+  redesenha();
+  const cor = (id, k, t) => { const i = $(id); if (!i) return; i.oninput = () => { ED.estilo[k] = i.value.toUpperCase(); $(t).textContent = ED.estilo[k]; redesenha(); }; };
+  cor('#fCor', 'cor', '#tCor'); cor('#fFundo', 'fundo', '#tFundo');
+  const grupo = (id, k) => document.querySelectorAll(id + ' .forma').forEach(b => b.onclick = () => { ED.estilo[k] = b.dataset.v; document.querySelectorAll(id + ' .forma').forEach(x => x.classList.toggle('on', x === b)); redesenha(); });
+  grupo('#fForma', 'forma'); grupo('#fCanto', 'canto');
+  const caixaLogo = () => {
+    const l = document.querySelector('.logo'), L = ED.estilo.logo;
+    l.innerHTML = (L ? `<img src="${L}" alt="">` : '') + `<button class="bt sec mini" id="btLogo" ${dis}>${L ? 'Trocar logo' : 'Enviar logo'}</button>` + (L ? `<button class="bt sec mini" id="btSemLogo" ${dis}>Tirar</button>` : '') + '<input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hid">';
+    $('#btLogo').onclick = () => $('#fLogo').click();
+    if ($('#btSemLogo')) $('#btSemLogo').onclick = () => { ED.estilo.logo = ''; caixaLogo(); redesenha(); };
+    $('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { ED.estilo.logo = await logoPequeno(f); caixaLogo(); redesenha(); } catch(e){ toast('Não consegui ler essa imagem.'); } };
+  };
+  caixaLogo();
+  if ($('#btSalva')) $('#btSalva').onclick = salvar;
+  if ($('#btSt')) $('#btSt').onclick = () => mudaStatus(ED.status === 'ativo' ? 'pausado' : 'ativo');
+  if ($('#btCopia')) $('#btCopia').onclick = () => { navigator.clipboard.writeText(curto(ED)).then(() => toast('Link copiado.'), () => toast(curto(ED))); };
+  if (!novo){
+    $('#bPng').onclick = () => baixar('png'); $('#bSvg').onclick = () => baixar('svg'); $('#bPdf').onclick = pdf;
+    carregaDados();
+  }
+}
+function guardaCampos(){ const v = id => ($(id) || {}).value; ED.nome = v('#fNome') ?? ED.nome; ED.destino = v('#fDest') ?? ED.destino; ED.pasta = v('#fPasta') ?? ED.pasta; ED.client_id = v('#fCli') || null; }
+function logoPequeno(f){
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { const m = 240, k = Math.min(1, m / Math.max(im.naturalWidth || m, im.naturalHeight || m)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((im.naturalWidth || m) * k)); c.height = Math.max(1, Math.round((im.naturalHeight || m) * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/png')); }; im.onerror = no; im.src = r.result; };
+    r.onerror = no; r.readAsDataURL(f);
+  });
+}
+function destinoOk(u){ try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') && !/(^|\.)qrcode4\.fun$/i.test(x.hostname); } catch(e){ return false; } }
+
+async function salvar(){
+  guardaCampos();
+  let d = (ED.destino || '').trim(); if (d && !/^https?:\/\//i.test(d)) d = 'https://' + d;
+  if (!destinoOk(d)) return toast('Confira o link de destino.');
+  const linha = { nome: (ED.nome || '').trim() || 'QR sem nome', destino: d, pasta: (ED.pasta || '').trim() || null, client_id: ED.client_id || null, estilo: ED.estilo };
+  const b = $('#btSalva'); b.disabled = true;
+  try {
+    let r;
+    if (ED.id) r = await sb.from('qr_codigos').update(linha).eq('id', ED.id).select().single();
+    else r = await sb.from('qr_codigos').insert(Object.assign({ dono: EU }, linha)).select().single();
+    if (r.error) throw r.error;
+    const i = QS.findIndex(x => x.id === r.data.id); if (i >= 0) QS[i] = r.data; else QS.unshift(r.data);
+    toast(ED.id ? 'Salvo. O QR impresso já leva ao destino novo.' : 'QR criado.');
+    vEditor(r.data);
+  } catch(e){ toast('Não deu para salvar: ' + (e.message || e)); b.disabled = false; }
+}
+async function mudaStatus(st){
+  const r = await sb.from('qr_codigos').update({ status: st }).eq('id', ED.id).select().single();
+  if (r.error) return toast('Não deu: ' + r.error.message);
+  const i = QS.findIndex(x => x.id === r.data.id); if (i >= 0) QS[i] = r.data;
+  toast(st === 'ativo' ? 'QR reativado.' : 'QR em pausa: quem ler vê um aviso neutro.'); vEditor(r.data);
+}
+async function arquivar(){
+  if (!confirmaDupla()) return;
+  const r = await sb.from('qr_codigos').update({ status: 'arquivado' }).eq('id', ED.id).select().single();
+  if (r.error) return toast('Não deu: ' + r.error.message);
+  QS = QS.filter(x => x.id !== ED.id); toast('QR arquivado. O endereço não volta a ser usado.'); vLista();
+}
+let _arq = 0; function confirmaDupla(){ const b = $('#btArq'); if (Date.now() - _arq < 4000) return true; _arq = Date.now(); if (b) b.textContent = 'Clique de novo para arquivar'; return false; }
+
+// ------------------------------------------------------------------ leituras e histórico
+async function carregaDados(){
+  const el = $('#dados'); el.innerHTML = '<div class="h2">Leituras</div><div class="mut pequeno">Carregando…</div>';
+  const [r, h] = await Promise.all([ sb.rpc('qr_resumo', { p_qr: ED.id, p_dias: 30 }), sb.from('qr_destinos').select('destino,em').eq('qr_id', ED.id).order('em', { ascending: false }).limit(20) ]);
+  const R = r.data || { dias: [], aparelhos: {}, so: {}, unicos: 0 };
+  const dias = R.dias || [], max = Math.max(1, ...dias.map(d => d.n)), mes = dias.reduce((a, d) => a + d.n, 0);
+  const ap = R.aparelhos || {}, tot = Object.values(ap).reduce((a, n) => a + n, 0) || 1;
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  const hist = (h.data || []);
+  el.innerHTML = `<div class="h2">Leituras</div>
+    <div class="kk"><div class="k"><small>Total</small><b>${Number(ED.leituras || 0).toLocaleString('pt-BR')}</b></div><div class="k"><small>30 dias</small><b>${mes.toLocaleString('pt-BR')}</b></div><div class="k"><small>Pessoas no mês</small><b>${Number(R.unicos || 0).toLocaleString('pt-BR')}</b></div><div class="k"><small>Celular</small><b>${Math.round(100 * (ap.celular || 0) / tot)}%</b></div></div>
+    <div class="barras">${dias.map(d => `<i style="height:${Math.round(100 * d.n / max)}%" title="${fmt(d.dia)}: ${d.n}"></i>`).join('')}</div>
+    ${dias.length ? `<div class="eixo"><span>${fmt(dias[0].dia)}</span><span>${fmt(dias[dias.length - 1].dia)}</span></div>` : ''}
+    <div class="mut pequeno" style="margin-top:8px">${ED.ultima_leitura ? 'Última leitura em ' + new Date(ED.ultima_leitura).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : 'Ainda sem leituras.'} ${semViuva('Robôs e prévias de link não entram na conta.')}</div>
+    ${hist.length > 1 ? `<div class="h2">Destinos anteriores</div>` + hist.map((x, i) => `<div class="hist"><span class="u">${esc(x.destino.replace(/^https?:\/\//, ''))}</span><span class="mut pequeno">${new Date(x.em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>${i === 0 ? '<span class="pill" style="color:var(--ok);margin:0">Atual</span>' : (equipe() ? `<button class="bt sec mini" data-volta="${esc(x.destino)}">Voltar para este</button>` : '')}</div>`).join('') : ''}
+    ${equipe() ? `<div style="margin-top:26px"><button class="bt sec mini" id="btArq">Arquivar QR</button></div>` : ''}`;
+  el.querySelectorAll('[data-volta]').forEach(b => b.onclick = () => { $('#fDest').value = b.dataset.volta; salvar(); });
+  if ($('#btArq')) $('#btArq').onclick = arquivar;
+}
+
+// ------------------------------------------------------------------ arquivos
+function nomeArq(){ return (ED.nome || 'qr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'qr'; }
+async function baixar(tipo){
+  const q = new QRCodeStyling(Object.assign(opcoes(curto(ED), ED.estilo, 2048), { type: tipo === 'svg' ? 'svg' : 'canvas' }));
+  await q.download({ name: 'qr-' + nomeArq(), extension: tipo });
+}
+async function pdf(){
+  const q = new QRCodeStyling(opcoes(curto(ED), ED.estilo, 1400));
+  const blob = await q.getRawData('png');
+  const url = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  const corpo = `<div style="text-align:center;padding:10px 0 4px"><img src="${url}" style="width:78%;max-width:520px;border-radius:12px"></div>
+    <h2>Link impresso</h2><p style="font-size:16px;font-weight:600">${esc(curto(ED))}</p>
+    <h2>Destino atual</h2><p style="word-break:break-all">${esc(ED.destino)}</p>
+    <h2>Como usar</h2><p>Imprima com no mínimo 2 cm de lado e boa margem branca em volta. Teste uma peça com a câmera do celular antes da tiragem. O destino pode mudar depois sem reimprimir.</p>`;
+  try { if (self !== top && typeof parent.pdfDoc === 'function') return parent.pdfDoc(ED.nome, curto(ED).replace('https://', ''), nomeCli(ED.client_id), corpo, { rotulo: 'QR Code', nota: 'Gerado pela plataforma Pontodot · qrcode4.fun.' }); } catch(e){}
+  toast('Abra pela PD para gerar o PDF.');
+}
+
+boot().catch(e => porta('<h2>Ops</h2><p>' + esc(e.message || e) + '</p>'));
+})();
+</script>
+</body>
+</html>

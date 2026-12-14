@@ -207,6 +207,7 @@ function menuCheio(prep){
       ${ehAdmin() ? tl('<circle cx="8" cy="15" r="4"/><path d="M11 12.5 20 4M16 8l3 3M14 10l2 2"/>','Conectar IAs','abrirIAs()') : ''}
       ${tl('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/>', ehCliente() ? 'Meu painel' : 'Painel do cliente','abrirPainelCliente()')}
       ${seoEquipe() ? tl('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.4 11.6l2 2 3.6-4.2"/>','SEO','abrirSeo()') : ''}
+      ${seoEquipe() ? tl('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>','QR Codes','abrirQr()') : ''}
       ${tl('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>','Claro / escuro','alternarTema()')}
       <button class="mc-t mc-t-av" onclick="fecharMenuCheio();abrirPerfil()" aria-label="Sua conta">${avSrc}</button>
     </div>

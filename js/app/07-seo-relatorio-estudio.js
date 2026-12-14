@@ -109,6 +109,31 @@ function fecharSeo(){
   if (window._seoMenu){ document.removeEventListener('click', window._seoMenu, true); window._seoMenu = null; }
   if (!v) return; v.id = 'seoVeuSai'; v.style.opacity = '0'; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 450); SEOG.em = 0;
 }
+// QR Codes (qrcode4.fun): mesma moldura do SEO (véu z 40, iframe, seta de voltar, Escape, clique no menu do topo fecha)
+function abrirQr(){
+  if (!seoEquipe()) return;
+  try { document.querySelectorAll('.gad:not(.fechado):not(.fechando)').forEach(g => { const id = (g.dataset.fk || '').replace('gad-', ''); if (id){ gadsAbertos[id] = true; alternarAbertura(id); } }); } catch(e){}
+  let v = document.getElementById('qrVeu');
+  if (!v){
+    const cel = window.matchMedia && matchMedia('(max-width:999px)').matches, dia = document.documentElement.classList.contains('dia') && !cel;
+    let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
+    v = document.createElement('div'); v.id = 'qrVeu';
+    v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
+    const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) });
+    const f = document.createElement('iframe'); f.id = 'qrFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'qr.html?' + q.toString();
+    v.appendChild(f); document.body.appendChild(v);
+    if (!window._qrMsg){ window._qrMsg = true; window.addEventListener('message', e => { if (e.data && e.data.tipo === 'qr-fechar') fecharQr(); }); }
+    window._qrMenu = ev => { if (ev.target.closest && ev.target.closest('.cluster, #clMenu, .cl-menu, #btnVolta')) fecharQr(); };
+    document.addEventListener('click', window._qrMenu, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = '1'; }));
+  }
+  v.style.display = 'block';
+}
+function fecharQr(){
+  const v = document.getElementById('qrVeu');
+  if (window._qrMenu){ document.removeEventListener('click', window._qrMenu, true); window._qrMenu = null; }
+  if (!v) return; v.id = 'qrVeuSai'; v.style.opacity = '0'; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 450);
+}
 function abrirIAs(){
   if (!(window.REAL && perfil)) return;
   try { document.querySelectorAll('.gad:not(.fechado):not(.fechando)').forEach(g => { const id = (g.dataset.fk || '').replace('gad-', ''); if (id){ gadsAbertos[id] = true; alternarAbertura(id); } }); } catch(e){}
