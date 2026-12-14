@@ -109,8 +109,33 @@ function fecharSeo(){
   if (window._seoMenu){ document.removeEventListener('click', window._seoMenu, true); window._seoMenu = null; }
   if (!v) return; v.id = 'seoVeuSai'; v.style.opacity = '0'; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 450); SEOG.em = 0;
 }
+// caixa QR Codes na home: os mais lidos, com o logo do cliente; "Ver todos" no topo; clica e abre o QR
+async function carregarQrGad(){
+  if (QRG.carregando || !seoEquipe() || !sbR) return; QRG.carregando = true;
+  try {
+    const r = await sbR.from('qr_codigos').select('id,nome,slug,client_id,leituras,ultima_leitura,status').neq('status', 'arquivado').order('leituras', { ascending:false }).limit(200);
+    if (r.error) { QRG.erro = /qr_codigos/.test(r.error.message) ? 'Rode o migration_v207 (QR) no Supabase.' : r.error.message; QRG.d = null; }
+    else { QRG.d = r.data || []; QRG.erro = ''; }
+  } catch(e){ QRG.erro = String(e && e.message || e); }
+  QRG.carregando = false; QRG.em = Date.now(); try { renderBoard(); } catch(e){}
+}
+function htmlQrGad(){
+  if (!window.REAL) return gadCaixa('QR Codes', `<div class="nota">Entre na sua conta.</div>`);
+  if (!seoEquipe()) return gadCaixa('QR Codes', `<div class="nota">Disponível para a equipe.</div>`);
+  if (!QRG.d && !QRG.erro) { carregarQrGad(); return gadCaixa('QR Codes', `<div class="nota">Contando as leituras…</div>`); }
+  if (QRG.erro && !QRG.d) return gadCaixa('QR Codes', `<div class="nota" style="line-height:1.5">${esc(QRG.erro)}</div>`, ['Tentar de novo', 'QRG.erro="";QRG.d=null;renderBoard()']);
+  if (Date.now() - QRG.em > 90000 && !QRG.carregando) setTimeout(carregarQrGad, 0);
+  const lst = QRG.d, tot = lst.reduce((a, q) => a + Number(q.leituras || 0), 0);
+  const nomeCli = id => ((typeof clientesReais !== 'undefined' && Array.isArray(clientesReais) ? clientesReais : []).find(c => c.id === id) || {}).name || '';
+  const lin = q => `<button class="ads-linha" style="gap:9px" onclick="abrirQr('${q.id}')">${nomeCli(q.client_id) ? logoCliente(nomeCli(q.client_id), 34) : `<span class="av" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:rgba(127,127,127,.18)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2v2h-2zM19 14v.01M14 19h.01M17 19h3v-3"/></svg></span>`}
+      <div class="c"><div class="n">${esc(q.nome)}</div><div class="d">qrcode4.fun/c/${esc(q.slug)}${q.status !== 'ativo' ? ' · em pausa' : ''}</div></div>
+      <div class="v">${Number(q.leituras || 0).toLocaleString('pt-BR')}<small>leituras</small></div></button>`;
+  const ib = 'style="min-height:30px;padding:4px 11px;font-size:11.5px"';
+  return gadCaixa('QR Codes', `<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="nota" style="margin:0;flex:1">${lst.length} QR · ${tot.toLocaleString('pt-BR')} leituras</span><button class="btn" ${ib} onclick="abrirQr()">Ver todos</button></div>` +
+    (lst.length ? lst.slice(0, 6).map(lin).join('') : `<div class="nota" style="margin:2px 0">Nenhum QR ainda. <a href="#" onclick="abrirQr();return false">Criar o primeiro</a>.</div>`));
+}
 // QR Codes (qrcode4.fun): mesma moldura do SEO (véu z 40, iframe, seta de voltar, Escape, clique no menu do topo fecha)
-function abrirQr(){
+function abrirQr(qid){
   if (!seoEquipe()) return;
   try { document.querySelectorAll('.gad:not(.fechado):not(.fechando)').forEach(g => { const id = (g.dataset.fk || '').replace('gad-', ''); if (id){ gadsAbertos[id] = true; alternarAbertura(id); } }); } catch(e){}
   let v = document.getElementById('qrVeu');
@@ -119,7 +144,7 @@ function abrirQr(){
     let safe = 0; try { const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(t); safe = t.offsetHeight || 0; t.remove(); } catch(e){}
     v = document.createElement('div'); v.id = 'qrVeu';
     v.style.cssText = 'position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s ease;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:' + (dia ? 'rgba(244,243,239,.82)' : 'rgba(6,7,6,.84)');
-    const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) });
+    const q = new URLSearchParams({ v:String(window.SD_VERSAO || Date.now()), safe:String(safe) }); if (qid) q.set('id', qid);
     const f = document.createElement('iframe'); f.id = 'qrFrame'; f.setAttribute('allowtransparency', 'true'); f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent'; f.src = 'qr.html?' + q.toString();
     v.appendChild(f); document.body.appendChild(v);
     if (!window._qrMsg){ window._qrMsg = true; window.addEventListener('message', e => { if (e.data && e.data.tipo === 'qr-fechar') fecharQr(); }); }
@@ -132,7 +157,7 @@ function abrirQr(){
 function fecharQr(){
   const v = document.getElementById('qrVeu');
   if (window._qrMenu){ document.removeEventListener('click', window._qrMenu, true); window._qrMenu = null; }
-  if (!v) return; v.id = 'qrVeuSai'; v.style.opacity = '0'; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 450);
+  if (!v) return; v.id = 'qrVeuSai'; v.style.opacity = '0'; v.style.pointerEvents = 'none'; setTimeout(() => v.remove(), 450); QRG.em = 0;
 }
 function abrirIAs(){
   if (!(window.REAL && perfil)) return;

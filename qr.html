@@ -156,6 +156,8 @@ async function boot(){
   if (q.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v207_qr.sql</b> no Supabase.</p>');
   QS = q.data || []; CLIS = (c.data || []).filter(x => x.active !== false);
   $('#porta').classList.add('hid'); $('#app').classList.remove('hid');
+  const qid = new URLSearchParams(location.search).get('id'), alvo = qid && QS.find(x => x.id === qid);
+  if (alvo) return vEditor(alvo);
   vLista();
 }
 const equipe = () => ['admin', 'team'].includes(PAPEL);

@@ -602,6 +602,7 @@ const SAU_RELOGIOS = { 'pd-worker':['Relógio da PD',15], 'social-publish-worker
 const FING = { d:null, erro:'', carregando:false, em:0, m0:'', m1:'' };
 // ---------- SEO: caixa da home (resumo) + a ferramenta completa (seo.html) ----------
 const SEOG = { d:null, erro:'', carregando:false, em:0 };
+const QRG = { d:null, erro:'', carregando:false, em:0 };
 // ---------------------------------------------------------------------
 // ESTÚDIO — editor de peças (posts, stories, capas) dentro da PD. Abre por cima da home, como a Sala.
 // ---------------------------------------------------------------------
@@ -792,7 +793,8 @@ const GADGETS = {
   escola:    { nome:'Escola das IAs', admin:true, html:()=>htmlEscola() },   // só o admin vê, por enquanto
   saude:     { nome:'Saúde da plataforma', admin:true, html:()=>htmlSaudeGad() },   // só o admin: relógios, zap e erros num olhar
   financeiro:{ nome:'PD Wallet', admin:true, html:()=>htmlFinanceiroGad() },   // só o admin: resumo Casa e Empresa; abre a Wallet completa
-  seo:       { nome:'SEO', html:()=>htmlSeoGad() },   // equipe: notas dos sites dos clientes; abre a ferramenta completa
+  seo:       { nome:'SEO', html:()=>htmlSeoGad() },   
+  qr:        { nome:'QR Codes', html:()=>htmlQrGad() },   // equipe: QR dinâmicos (qrcode4.fun), os mais lidos; abre a ferramenta completa   // equipe: notas dos sites dos clientes; abre a ferramenta completa
   oficina:   { nome:'Saída de materiais', html:()=>htmlOficina() },
   estudio:   { nome:'Trabalho', html:()=>htmlEstudio() },
   ias:       { nome:'Inteligências de Catum', html:()=>htmlIAs() },
@@ -820,7 +822,7 @@ meusGadgets = meusGadgets.filter(id => id !== 'banco');
 // antes de ela existir (quem tirou de propósito não ganha de volta).
 try {
   const visto = JSON.parse(localStorage.getItem('sd_gadgets_vistos')||'[]');
-  for (const nova of ['minhaia','anuncios','publicacao','oficina','estudio','ias','saude','financeiro','seo']) {
+  for (const nova of ['minhaia','anuncios','publicacao','oficina','estudio','ias','saude','financeiro','seo','qr']) {
     if (!visto.includes(nova)) {
       if (!meusGadgets.includes(nova)) meusGadgets = [...meusGadgets, nova];
       visto.push(nova);
@@ -892,6 +894,7 @@ const ICONE_GAD = {
   publicacao:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
   financeiro:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',
   seo:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.4 11.6l2 2 3.6-4.2"/>',
+  qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM20.5 13.5v.01M13.5 20.5h.01M17 20.5h3.5V17"/>',
 };
 const icoGad = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONE_GAD[id]||ICONE_GAD.tarefas}</svg>`;
 // O quadradinho da SD mostra a CARINHA dela, com o mesmo canto arredondado
