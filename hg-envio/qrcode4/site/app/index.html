@@ -19,7 +19,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--lin)}
 .topo .w{display:flex;align-items:center;gap:10px;height:70px}
 .w{max-width:1180px;margin:0 auto;padding:0 16px}
-.marca{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}.marca img{height:44px;width:auto;margin-right:6px}.marca i{font-style:normal;color:var(--li)}
+.marca{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}.marca img{height:40px;width:40px;margin-right:8px;border-radius:8px}.marca i{font-style:normal;color:var(--li)}
 .vol{width:38px;height:38px;border-radius:10px;border:1px solid var(--lin);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .vol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tt{font-weight:700;font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -110,11 +110,11 @@ button.selo{border:0;cursor:pointer;font-family:inherit}button.selo.f{border:1px
 .eb{font-size:10px;font-weight:700;border:1px solid var(--lin);border-radius:999px;padding:2px 6px;color:var(--mu);white-space:nowrap}
 .h2 .bt{font-size:12.5px;letter-spacing:0;text-transform:none}
 html{scrollbar-width:thin}
-@media(max-width:420px){.marca{font-size:16px}.marca img{height:38px}}
+@media(max-width:420px){.marca{font-size:16px}.marca img{height:34px;width:34px}}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="101" height="50"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div><nav class="nav hid" id="nav"><div class="w"><button data-v="inicio">Início</button><button data-v="lista">QR codes</button><button data-v="clientes">Clientes</button><button data-v="estudio">Estúdio</button><button data-v="plano">Plano</button></div></nav></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f-icone.svg" alt="QR4F" width="40" height="40"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div><nav class="nav hid" id="nav"><div class="w"><button data-v="inicio">Início</button><button data-v="lista">QR codes</button><button data-v="clientes">Clientes</button><button data-v="estudio">Estúdio</button><button data-v="plano">Plano</button></div></nav></header>
 <main><div class="w" id="cont"></div></main>
 <div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
 <div class="toast" id="toast"></div>

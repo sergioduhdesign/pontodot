@@ -28,7 +28,10 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 .w{max-width:1120px;margin:0 auto;padding:0 18px}
 .topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .topo .w{display:flex;align-items:center;justify-content:space-between;height:76px}
-.marca{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none}.marca img{height:50px;width:auto;margin-right:6px}.marca i{font-style:normal;color:var(--li)}
+.marca{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none}.marca img{height:42px;width:42px;margin-right:8px;border-radius:8px}
+.marca{transition:opacity .35s ease,transform .35s ease}
+.logoHero{display:none;height:auto;width:min(100%,480px);margin:0 0 26px}
+@media(min-width:700px){.logoHero{display:block}.topo.solto .marca{opacity:0;transform:translateY(-6px);pointer-events:none}}.marca i{font-style:normal;color:var(--li)}
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s,opacity .2s}
 .bt:active{transform:scale(.97)}.bt.cl{background:var(--br);color:var(--pr)}.bt.es{background:var(--pr);color:var(--br)}.bt.li{background:var(--li);color:var(--pr)}.bt.lin{background:transparent;border:1.5px solid #cfcdc6;color:var(--pr)}.bt.pq{padding:9px 16px;font-size:14px}
 .bt:disabled{opacity:.45;cursor:default}
@@ -123,12 +126,13 @@ tr.pc td{font-weight:800;font-size:20px;letter-spacing:-.03em}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><a class="marca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="101" height="50"><span>qrcode<i>4</i>.fun</span></a><a class="bt cl pq" href="/app/">Entrar</a></div></header>
+<header class="topo"><div class="w"><a class="marca" href="/" id="marcaTopo"><img src="/img/qr4f-icone.svg" alt="QR4F" width="42" height="42"><span>qrcode<i>4</i>.fun</span></a><a class="bt cl pq" href="/app/">Entrar</a></div></header>
 
 <main>
 <section class="hero"><div class="w">
   <div>
-    <h1>Seu QR não pode <em>morrer.</em></h1>
+    <img class="logoHero" id="logoHero" src="/img/qr4f-h.svg" alt="QR4F · qrcode4.fun" width="480" height="203">
+    <h1 id="tHero">Seu QR não pode <em>morrer.</em></h1>
     <p class="sub">A IA desenha seu QR com a cara da sua marca e testa antes de você imprimir. Troca o link, o papel fica.</p>
   </div>
   <div class="gera" id="gera">
@@ -237,6 +241,11 @@ $('#tab').innerHTML = '<thead><tr><th style="text-align:left;padding-left:18px">
   + '<tr class="pc"><th scope="row">Valor por ano</th><td>US$ 0</td><td>US$ 79</td><td>US$ 199</td></tr>'
   + ITENS.map(it => `<tr><th scope="row">${it[0]}${it[4] ? '<span class="eb">em breve</span>' : ''}</th><td>${cel(it[1])}</td><td>${cel(it[2])}</td><td>${cel(it[3])}</td></tr>`).join('') + '</tbody>';
 document.querySelectorAll('h1,h2,h3,p,li').forEach(semViuva);
+(function(){ const lg = document.getElementById('logoHero'), t = document.getElementById('tHero'), topo = document.querySelector('.topo'); if (!lg || !t) return;
+  const mede = () => { const r = document.createRange(); r.selectNodeContents(t); let w = 0; for (const b of r.getClientRects()) w = Math.max(w, b.width); if (w) lg.style.width = Math.round(w) + 'px'; };
+  mede(); window.addEventListener('resize', mede); if (document.fonts && document.fonts.ready) document.fonts.ready.then(mede);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => topo.classList.toggle('solto', e.isIntersecting)), { rootMargin: '-60px 0px 0px 0px' }).observe(lg);
+})();
 
 // ---------------- gerador grátis (estático)
 let LOGO = null, LISTA = [], ESC = 'classico', LINK = '';
