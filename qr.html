@@ -150,7 +150,7 @@ async function boot(){
   const me = await sb.from('profiles').select('role').eq('id', EU).single();
   PAPEL = (me.data && me.data.role) || '';
   const [q, c] = await Promise.all([
-    sb.from('qr_codigos').select('*').neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
+    sb.from('qr_codigos').select('*').is('conta_id', null).neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
     sb.from('clients').select('id,name,active,logo_url').order('name')
   ]);
   if (q.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v207_qr.sql</b> no Supabase.</p>');

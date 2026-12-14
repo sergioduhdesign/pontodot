@@ -201,6 +201,7 @@ def page(key, s):
 def main():
     if os.path.isdir(OUT): shutil.rmtree(OUT)
     for key, s in SITES.items():
+        if s.get('dominio') == 'qrcode4.fun': continue   # o qrcode4.fun virou produto: o site mora em hg-envio/qrcode4/site
         d = os.path.join(OUT, s['dominio']); os.makedirs(d + '/assets')
         for f in ('catum.svg', 'pontodot.svg', 'pontodot-branco.svg', 'gigi.webp', 'voo.mp4', 'voo.jpg'): shutil.copy(os.path.join(AS, f), d + '/assets/' + f)
         for f in ('og.jpg', 'icon.png'):

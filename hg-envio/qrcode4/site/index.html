@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>qrcode4.fun · QR dinâmico com a cara da sua marca</title>
+<meta name="description" content="Gere um QR Code grátis na hora. Crie QR dinâmico: troque o destino sem reimprimir, veja as leituras e use a identidade da sua marca. Metade do preço.">
+<link rel="canonical" href="https://qrcode4.fun/">
+<meta name="theme-color" content="#0C0C0D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="qrcode4.fun · Seu QR não pode morrer.">
+<meta property="og:description" content="QR dinâmico com a sua marca. Troca o link, o papel fica.">
+<meta property="og:url" content="https://qrcode4.fun/">
+<meta property="og:image" content="https://qrcode4.fun/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"qrcode4.fun","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://qrcode4.fun/","offers":[{"@type":"Offer","name":"Grátis","price":"0","priceCurrency":"BRL"},{"@type":"Offer","name":"Pro","price":"399","priceCurrency":"BRL"},{"@type":"Offer","name":"Agência","price":"899","priceCurrency":"BRL"}],"publisher":{"@type":"Organization","name":"Pontodot","url":"https://pontodot.dev/"}}</script>
+<style>
+:root{--pr:#0C0C0D;--br:#F4F3F0;--mu:#8D8D88;--li:#D4FF3A;--ro:#FF3EA5;--az:#2F5BFF;--la:#FF6A1A;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pr);color:var(--br);font:16px/1.45 'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.035em;line-height:.98}p{text-wrap:pretty;margin:0}
+a{color:inherit}button,input{font:inherit;color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+.topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.topo .w{display:flex;align-items:center;justify-content:space-between;height:60px}
+.marca{font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none}.marca i{font-style:normal;color:var(--li)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s,opacity .2s}
+.bt:active{transform:scale(.97)}.bt.cl{background:var(--br);color:var(--pr)}.bt.li{background:var(--li);color:var(--pr)}.bt.lin{background:transparent;border:1.5px solid rgba(244,243,240,.35)}.bt.pq{padding:9px 16px;font-size:14px}
+.bt:disabled{opacity:.45;cursor:default}
+.hero{padding:34px 0 26px}
+.hero h1{font-size:clamp(46px,12.5vw,118px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--li)}
+.hero .sub{margin-top:16px;font-size:clamp(17px,4.4vw,21px);color:#cfcfca;max-width:30ch}
+.gera{margin-top:26px;background:var(--br);color:var(--pr);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+@media(min-width:900px){.hero .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}.gera{margin-top:0}}
+.campo{display:flex;gap:8px}.campo input{flex:1;min-width:0;border:1.5px solid #d8d6cf;border-radius:999px;padding:13px 16px;background:#fff;outline:none;font-size:16px}.campo input:focus{border-color:var(--pr)}
+.res{display:none;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}.res.on{display:grid}
+.qrbox{background:#fff;border-radius:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.qrbox img{max-width:86%;max-height:86%}
+.estilos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.estilos button{flex:0 0 auto;border:1.5px solid #d8d6cf;background:#fff;border-radius:12px;padding:5px;cursor:pointer;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.estilos button.on{border-color:var(--pr);box-shadow:0 0 0 1.5px var(--pr) inset}.estilos img{max-width:100%;max-height:100%}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pq{font-size:13.5px;color:#5b5b57}
+.nota{font-size:13.5px;background:#eae8e1;border-radius:14px;padding:11px 13px;color:#3b3b38}
+.nota a{font-weight:700}
+.cxs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 18px 40px}
+@media(min-width:760px){.cxs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cx{border-radius:var(--r);padding:24px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.cx h2{font-size:clamp(34px,8.6vw,54px);font-weight:800;max-width:11ch}
+.cx p{font-size:15.5px;max-width:30ch;margin-top:12px;font-weight:500}
+.cx.li{background:var(--li);color:var(--pr)}.cx.ro{background:var(--ro);color:var(--pr)}.cx.az{background:var(--az);color:#fff}.cx.la{background:var(--la);color:var(--pr)}
+.cx .exs{display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;margin:18px -6px -46px 0}
+.cx .exs img{width:44%;max-width:210px;height:auto;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.28);background:#fff;transform:rotate(-6deg)}
+.cx .exs img+img{width:34%;max-width:160px;transform:rotate(7deg);margin-bottom:22px}
+.planos{padding:20px 18px 50px}
+.planos h2.tt{font-size:clamp(34px,8vw,60px);font-weight:800;margin-bottom:18px}
+.pl{display:grid;gap:12px}@media(min-width:860px){.pl{grid-template-columns:repeat(3,1fr)}}
+.p{border:1.5px solid rgba(244,243,240,.16);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:14px}
+.p.dest{background:var(--br);color:var(--pr);border-color:var(--br)}
+.p h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.p .pr{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}.p .pr small{font-size:15px;font-weight:500;letter-spacing:0;opacity:.6}
+.p ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px}.p li{padding-left:20px;position:relative}.p li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--li)}
+.p.dest li:before{background:var(--pr)}
+.p .bt{margin-top:auto}
+.rod{border-top:1px solid rgba(244,243,240,.12);padding:26px 0 40px;font-size:13.5px;color:var(--mu)}
+.rod .w{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
+.rod a{text-decoration:none}.rod a:hover{color:var(--br)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}@media(min-width:700px){.modal{align-items:center}}
+.mcx{background:var(--br);color:var(--pr);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.mcx{border-radius:24px}}
+.mcx h3{font-size:26px;font-weight:800}.mcx p{font-size:14.5px;color:#4a4a46;margin:6px 0 14px}
+.mcx input[type=text],.mcx input[type=email],.mcx input[type=tel]{width:100%;border:1.5px solid #d8d6cf;border-radius:14px;padding:12px 14px;margin-bottom:9px;background:#fff;outline:none;font-size:16px}
+.mcx label.ck{display:flex;gap:9px;font-size:13px;color:#4a4a46;margin:4px 0 14px;align-items:flex-start}
+.mcx .linha{justify-content:space-between}
+.msg{font-size:14px;margin-top:10px;min-height:1em}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header class="topo"><div class="w"><a class="marca" href="/">qrcode<i>4</i>.fun</a><a class="bt cl pq" href="/app/">Entrar</a></div></header>
+
+<main>
+<section class="hero"><div class="w">
+  <div>
+    <h1>Seu QR não pode <em>morrer.</em></h1>
+    <p class="sub">QR dinâmico com a cara da sua marca. Troca o link, o papel fica.</p>
+  </div>
+  <div class="gera" id="gera">
+    <form class="campo" id="fGera" autocomplete="off"><input id="iLink" type="text" inputmode="url" placeholder="Cole o link aqui" aria-label="Link do QR"><button class="bt li" id="bGera" type="submit">Gerar</button></form>
+    <div class="res" id="res">
+      <div class="qrbox" id="qrbox"></div>
+      <div class="estilos" id="estilos" aria-label="Estilos"></div>
+      <div class="linha"><button class="bt cl" id="bBaixa" type="button" style="background:var(--pr);color:var(--br)">Baixar PNG</button><button class="bt lin" id="bLogo" type="button" style="color:var(--pr);border-color:#cfcdc6">Com a minha marca</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden></div>
+      <div class="nota" id="nota">Este QR é fixo. Para trocar o destino depois e ver quem leu, <a href="/app/#criar">crie um dinâmico grátis</a>.</div>
+    </div>
+    <p class="pq" id="pqGera">Grátis, sem cadastro. A gente testa a leitura antes de você baixar.</p>
+  </div>
+</div></section>
+
+<section class="w cxs">
+  <div class="cx li"><h2>Antes de imprimir 10 mil, teste um.</h2><p>Todo QR passa pela leitura aqui antes de ir pra gráfica.</p></div>
+  <div class="cx ro"><h2>Troca o link. O papel fica.</h2><p>Mudou o site, a campanha ou o vídeo? O QR impresso segue valendo.</p></div>
+  <div class="cx az"><h2>QR com a cara da marca.</h2><p>Sobe o logo. A gente desenha.</p><div class="exs"><img src="/img/ex-casa.webp" alt="QR em formato de casa" loading="lazy" width="210" height="210"><img src="/img/ex-reticula.webp" alt="QR com logo por baixo" loading="lazy" width="160" height="160"></div></div>
+  <div class="cx la"><h2>Metade do preço.</h2><p>Usa QR no seu domínio? A gente migra em um dia, com o mesmo QR impresso.</p></div>
+</section>
+
+<section class="w planos" id="planos">
+  <h2 class="tt">Planos</h2>
+  <div class="pl">
+    <div class="p"><h3>Grátis</h3><div class="pr">R$ 0</div><ul><li>1 QR dinâmico</li><li>1.000 leituras por mês</li><li>7 dias de histórico</li><li>QR com a sua marca</li></ul><a class="bt cl" href="/app/#criar">Criar conta</a></div>
+    <div class="p dest"><h3>Pro</h3><div class="pr">R$ 399<small> /ano</small></div><ul><li>50 QR dinâmicos</li><li>50 mil leituras por mês</li><li>12 meses de histórico</li><li>Seu domínio no QR</li><li>3 pessoas na conta</li></ul><button class="bt" style="background:var(--pr);color:var(--br)" data-plano="Pro">Quero o Pro</button></div>
+    <div class="p"><h3>Agência</h3><div class="pr">R$ 899<small> /ano</small></div><ul><li>250 QR dinâmicos</li><li>Clientes separados</li><li>Relatório com a sua marca</li><li>10 pessoas na conta</li></ul><button class="bt li" data-plano="Agência">Quero o Agência</button></div>
+  </div>
+</section>
+</main>
+
+<footer class="rod"><div class="w"><span>qrcode4.fun · <a href="mailto:contato@pontodot.com.br">contato@pontodot.com.br</a></span><span><a href="https://pontodot.ai/privacidade.html">Privacidade</a> · <a href="https://pontodot.ai/termos.html">Termos</a> · made by <a href="https://pontodot.dev/">pontodot.dev</a></span></div></footer>
+
+<div class="modal" id="mPlano" role="dialog" aria-modal="true" aria-labelledby="tPlano"><div class="mcx">
+  <h3 id="tPlano">Quero o Pro</h3><p>Deixe seus dados. A equipe chama você para ativar.</p>
+  <form id="fPlano" autocomplete="on">
+    <input type="text" name="nome" placeholder="Seu nome" required>
+    <input type="email" name="email" placeholder="E-mail" required>
+    <input type="text" name="doc" placeholder="CPF ou CNPJ" inputmode="numeric" required>
+    <input type="tel" name="whatsapp" placeholder="WhatsApp com DDD" required>
+    <input type="text" name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="ck"><input type="checkbox" name="aceite" required> <span>Aceito ser contatado por e-mail e WhatsApp sobre o qrcode4.fun, conforme a <a href="https://pontodot.ai/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <div class="linha"><button type="button" class="bt lin" id="bFecha" style="color:var(--pr);border-color:#cfcdc6">Agora não</button><button class="bt" style="background:var(--pr);color:var(--br)" type="submit">Enviar</button></div>
+    <div class="msg" id="mMsg"></div>
+  </form>
+</div></div>
+
+<script src="/js/qr-arte.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+// as duas últimas palavras descem juntas (só mexe no fim do texto e preserva os espaços entre partes)
+const semViuva = el => { let n = el.lastChild; while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.previousSibling; if (!n) return; if (n.nodeType === 1) return semViuva(n); n.textContent = n.textContent.replace(/(\S)\s+(\S+)(\s*)$/, '$1\u00a0$2$3'); };
+document.querySelectorAll('h1,h2,h3,p,li').forEach(semViuva);
+let LOGO = null, LISTA = [], ESC = 'classico', LINK = '';
+function normal(u){ u = (u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return u; }
+async function gera(){
+  LINK = normal($('#iLink').value); if (!LINK) { $('#iLink').focus(); return; }
+  $('#bGera').disabled = true; $('#pqGera').textContent = 'Desenhando e testando a leitura…';
+  try {
+    const r = await QRArte.gerar(LINK, LOGO, { modulo: 12 });
+    LISTA = r.estilos.filter(e => e.le);
+    if (!LISTA.some(e => e.id === ESC)) ESC = (LOGO && (LISTA.find(e => !['classico', 'invertido'].includes(e.id)) || {}).id) || (LISTA[0] || {}).id;
+    $('#estilos').innerHTML = LISTA.map(e => `<button type="button" data-v="${e.id}" class="${e.id === ESC ? 'on' : ''}" title="${e.nome}" style="background:${e.id === 'invertido' ? '#0C0C0D' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt="${e.nome}"></button>`).join('');
+    $('#estilos').querySelectorAll('button').forEach(b => b.onclick = () => { ESC = b.dataset.v; mostra(); });
+    $('#res').classList.add('on'); $('#pqGera').textContent = LISTA.length ? 'Todos os estilos acima passaram na leitura.' : 'Não consegui um QR que leia com esse link. Confira o endereço.';
+    mostra();
+  } catch(e){ $('#pqGera').textContent = 'Algo deu errado. Tente de novo.'; }
+  $('#bGera').disabled = false;
+}
+function mostra(){
+  const e = LISTA.find(x => x.id === ESC); if (!e) return;
+  $('#qrbox').style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff';
+  $('#qrbox').innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="Seu QR">`;
+  $('#estilos').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === ESC));
+}
+$('#fGera').onsubmit = ev => { ev.preventDefault(); gera(); };
+$('#bBaixa').onclick = async () => {
+  const e = await QRArte.desenhar(LINK, LOGO, ESC, 40); if (!e || !e.le) return;
+  const b = await e.png(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qrcode4fun-' + ESC + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('#bLogo').onclick = () => $('#fLogo').click();
+$('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ESC = ''; $('#bLogo').textContent = 'Trocar logo'; gera(); } catch(e){ $('#pqGera').textContent = e.message || 'Não consegui ler esse arquivo.'; } };
+
+// planos pagos: pré-cadastro (vai para a equipe)
+let PLANO = 'Pro';
+document.querySelectorAll('[data-plano]').forEach(b => b.onclick = () => { PLANO = b.dataset.plano; $('#tPlano').textContent = 'Quero o ' + PLANO; $('#mMsg').textContent = ''; $('#mPlano').classList.add('on'); setTimeout(() => $('#fPlano [name=nome]').focus(), 60); });
+const fecha = () => $('#mPlano').classList.remove('on');
+$('#bFecha').onclick = fecha; $('#mPlano').onclick = e => { if (e.target.id === 'mPlano') fecha(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
+$('#fPlano').onsubmit = async ev => {
+  ev.preventDefault(); const f = ev.target, d = Object.fromEntries(new FormData(f).entries());
+  const bt = f.querySelector('[type=submit]'); bt.disabled = true; $('#mMsg').textContent = 'Enviando…';
+  try {
+    const r = await fetch('https://sd.sergioduh.com/lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ funil: 'qrcode4', nome: d.nome, email: d.email, doc: d.doc, whatsapp: d.whatsapp, aceite: !!d.aceite, interesse: 'Plano ' + PLANO, site: d.site || '', lang: 'pt', ref: location.pathname + location.search }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.erro) throw new Error(j.erro || 'Não deu para enviar agora.');
+    $('#mMsg').textContent = 'Recebido. A equipe vai chamar você.'; f.reset(); setTimeout(fecha, 2200);
+  } catch(e){ $('#mMsg').textContent = e.message; }
+  bt.disabled = false;
+};
+})();
+</script>
+</body>
+</html>

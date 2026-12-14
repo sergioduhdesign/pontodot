@@ -1,0 +1,8 @@
+# qrcode4.fun
+
+> QR Code generator by Pontodot. Free static QR codes with no sign-up; dynamic QR codes whose destination can change after printing, with scan stats and brand-styled designs (logo shape, logo under the code, logo in the middle, badge). Every generated QR is scan-tested before download.
+
+Plans (BRL/year): Free (1 dynamic QR, 1,000 scans/month, 7-day history), Pro R$399 (50 dynamic QR, custom domain), Agency R$899 (250 dynamic QR, separate clients, branded reports).
+Operator: NOVA HORDA SERVICOS & NEGOCIOS LTDA (trade name Pontodot), CNPJ 43.383.376/0001-35.
+Contact: contato@pontodot.com.br
+Privacy: https://pontodot.ai/privacidade.html

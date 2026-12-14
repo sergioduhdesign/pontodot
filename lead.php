@@ -8,9 +8,9 @@ require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/pd-lib.php';
 require_once __DIR__ . '/pd-pessoas-lib.php';
 require_once __DIR__ . '/pd-beta-lib.php';
-const LEAD_FUNIS = ['autoria' => 'Autoria (SD)', 'pontodot' => 'Pontodot', 'strat' => 'Stratesign'];
+const LEAD_FUNIS = ['autoria' => 'Autoria (SD)', 'pontodot' => 'Pontodot', 'strat' => 'Stratesign', 'qrcode4' => 'qrcode4.fun'];
 const LEAD_ORIGENS = ['https://sd.sergioduh.com', 'https://sergioduh.com', 'https://www.sergioduh.com', 'https://pontodot.dev', 'https://www.pontodot.dev',
-    'https://pontodot.com.br', 'https://www.pontodot.com.br', 'https://pontodot.ai', 'https://www.pontodot.ai', 'https://stratesign.com.br', 'https://www.stratesign.com.br'];
+    'https://pontodot.com.br', 'https://www.pontodot.com.br', 'https://pontodot.ai', 'https://www.pontodot.ai', 'https://stratesign.com.br', 'https://www.stratesign.com.br', 'https://qrcode4.fun', 'https://www.qrcode4.fun'];
 $o = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($o !== '' && in_array($o, LEAD_ORIGENS, true)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); header('Access-Control-Allow-Headers: Content-Type'); header('Access-Control-Allow-Methods: POST, OPTIONS'); }
 header('Content-Type: application/json; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: no-store');

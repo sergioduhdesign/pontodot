@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /c/
+
+Sitemap: https://qrcode4.fun/sitemap.xml

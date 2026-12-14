@@ -113,7 +113,7 @@ function fecharSeo(){
 async function carregarQrGad(){
   if (QRG.carregando || !seoEquipe() || !sbR) return; QRG.carregando = true;
   try {
-    const r = await sbR.from('qr_codigos').select('id,nome,slug,client_id,leituras,ultima_leitura,status').neq('status', 'arquivado').order('leituras', { ascending:false }).limit(200);
+    const r = await sbR.from('qr_codigos').select('id,nome,slug,client_id,leituras,ultima_leitura,status').is('conta_id', null).neq('status', 'arquivado').order('leituras', { ascending:false }).limit(200);
     if (r.error) { QRG.erro = /qr_codigos/.test(r.error.message) ? 'Rode o migration_v207 (QR) no Supabase.' : r.error.message; QRG.d = null; }
     else { QRG.d = r.data || []; QRG.erro = ''; }
   } catch(e){ QRG.erro = String(e && e.message || e); }
