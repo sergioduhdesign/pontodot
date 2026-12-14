@@ -82,7 +82,7 @@ if ($acao === 'listar') {
 if ($acao === 'criar') {
     freio('criar', 40, 3600);
     $n = db('/rest/v1/qr_codigos?conta_id=eq.' . rawurlencode($c['id']) . '&status=in.(ativo,pausado)&select=id');
-    $lim = QR4_LIMITE[$c['plano']] ?? 1; if (count($n['body'] ?? []) >= $lim) erro($lim === 1 ? 'O plano grátis tem 1 QR dinâmico. Arquive o atual ou passe para o Pro.' : 'Você chegou ao limite de QR do seu plano.', 402);
+    $lim = QR4_LIMITE[$c['plano']] ?? 1; if (count($n['body'] ?? []) >= $lim) erro($lim === 1 ? 'O Free tem 1 QR dinâmico. Arquive o atual ou passe para o Pro AI.' : 'Você chegou ao limite de QR do seu plano.', 402);
     $est = is_array($b['estilo'] ?? null) ? $b['estilo'] : []; if (strlen(json_encode($est)) > 300000) erro('O logo está grande demais. Envie uma versão menor.');
     $r = db('/rest/v1/qr_codigos', 'POST', ['conta_id' => $c['id'], 'nome' => $limpa($b['nome'] ?? '', 120) ?: 'Meu QR', 'destino' => destino($b['destino'] ?? ''), 'pasta' => $limpa($b['pasta'] ?? '', 60) ?: null, 'estilo' => $est], 'return=representation');
     if ($r['code'] >= 300 || empty($r['body'][0]['id'])) erro('Não deu para criar o QR agora.', 500);

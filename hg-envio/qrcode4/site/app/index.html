@@ -64,7 +64,7 @@ main{padding:20px 0 70px}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/">qrcode<i>4</i>.fun</a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px"></span></div></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/logo.svg" alt="" width="38" height="38" style="vertical-align:middle;margin:-4px 2px 0 -6px">qrcode<i>4</i>.fun</a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px"></span></div></header>
 <main><div class="w" id="cont"></div></main>
 <div class="toast" id="toast"></div>
 <script src="/js/qr-arte.js"></script>
@@ -123,8 +123,8 @@ function vLista(){
   topo('', null, `<button class="bt sec pq" id="bSair">Sair</button>`);
   $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
   const lim = EU.limite || 1, ativos = QS.filter(q => q.status !== 'arquivado').length, cheio = ativos >= lim;
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Meus QR</h1><div class="s">${esc(EU.email)} · plano ${EU.plano === 'gratis' ? 'grátis' : esc(EU.plano)} · ${ativos} de ${lim}</div></div>${cheio ? '' : '<button class="bt li" id="bNovo">Novo QR</button>'}</div>
-    ${cheio && EU.plano === 'gratis' ? `<div class="aviso" style="margin-bottom:14px">${sv('O grátis tem 1 QR dinâmico. Para ter até 50, com seu domínio no QR,')} <a href="/#planos">conheça o Pro</a>.</div>` : ''}
+  $('#cont').innerHTML = `<div class="cab"><div><h1>Meus QR</h1><div class="s">${esc(EU.email)} · plano ${({ gratis: 'Free', pro: 'Pro AI', agencia: 'Studio AI' })[EU.plano] || esc(EU.plano)} · ${ativos} de ${lim}</div></div>${cheio ? '' : '<button class="bt li" id="bNovo">Novo QR</button>'}</div>
+    ${cheio && EU.plano === 'gratis' ? `<div class="aviso" style="margin-bottom:14px">${sv('O Free tem 1 QR dinâmico. Para ter até 50, com seu domínio no QR,')} <a href="/#planos">conheça o Pro AI</a>.</div>` : ''}
     ${QS.length ? '<div class="lst">' + QS.map(q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · em pausa' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${Number(q.leituras || 0).toLocaleString('pt-BR')}<small><br>leituras</small></div></button>`).join('') + '</div>'
       : `<div class="vazio"><b>Nenhum QR ainda</b>${sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}<div style="margin-top:14px"><button class="bt li" id="bNovo2">Criar QR</button></div></div>`}`;
   if ($('#bNovo')) $('#bNovo').onclick = () => vEditor(null);
@@ -208,7 +208,7 @@ async function dados(){
       <div class="kk"><div class="k"><small>No período</small><b>${tot.toLocaleString('pt-BR')}</b></div><div class="k"><small>Pessoas</small><b>${Number(R.unicos || 0).toLocaleString('pt-BR')}</b></div><div class="k"><small>Celular</small><b>${Math.round(100 * (ap.celular || 0) / ta)}%</b></div></div>
       <div class="barras">${d.map(x => `<i style="height:${Math.round(100 * x.n / mx)}%" title="${fmt(x.dia)}: ${x.n}"></i>`).join('')}</div>
       ${d.length ? `<div class="eixo"><span>${fmt(d[0].dia)}</span><span>${fmt(d[d.length - 1].dia)}</span></div>` : ''}
-      ${EU.plano === 'gratis' ? `<p class="pqt" style="margin-top:10px">${sv('No grátis você vê 7 dias. No Pro, 12 meses.')} <a href="/#planos">Ver planos</a></p>` : ''}
+      ${EU.plano === 'gratis' ? `<p class="pqt" style="margin-top:10px">${sv('No Free você vê 7 dias. No Pro AI, 12 meses.')} <a href="/#planos">Ver planos</a></p>` : ''}
       <div style="margin-top:22px"><button class="bt sec pq" id="bArq">Arquivar QR</button></div>`;
     let t0 = 0; $('#bArq').onclick = () => { if (Date.now() - t0 > 4000) { t0 = Date.now(); $('#bArq').textContent = 'Clique de novo para arquivar'; return; } status('arquivado'); };
   } catch(e){ el.innerHTML = ''; }
