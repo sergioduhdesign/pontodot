@@ -230,7 +230,7 @@ async function gerar(texto, logo, opcoes){
     if (so && so !== id) continue;
     if (!A && !['classico', 'invertido'].includes(id)) continue;
     let c = null; try { c = fn(Q, A, C); } catch(e){ c = null; } if (!c) continue;
-    out.push({ id, nome, canvas: c, le: le(c, texto), fator, folder: minimo(c, fator, 0.3), cartaz: minimo(c, fator, 1), placa: minimo(c, fator, 3),
+    out.push({ id, nome, canvas: c, le: (opcoes && opcoes.ler === false) ? null : le(c, texto), fator, folder: minimo(c, fator, 0.3), cartaz: minimo(c, fator, 1), placa: minimo(c, fator, 3),
       png: () => new Promise(ok => c.toBlob(ok, 'image/png')) });
   }
   return { cor: A ? A.cor : '#0B0C0B', clara: A ? A.clara : '#E8E6DF', estilos: out };

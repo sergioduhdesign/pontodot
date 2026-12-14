@@ -10,62 +10,91 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--pr:#0C0C0D;--br:#F4F3F0;--mu:#8D8D88;--li:#D4FF3A;--lin:rgba(244,243,240,.14);--cx:rgba(244,243,240,.05);--r:18px}
+:root{--pr:#0C0C0D;--br:#F4F3F0;--mu:#8D8D88;--li:#D4FF3A;--ro:#FF3EA5;--az:#2F5BFF;--la:#FF6A1A;--lin:rgba(244,243,240,.13);--cx:rgba(244,243,240,.045);--r:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--pr);color:var(--br);font:16px/1.45 'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{margin:0;background:var(--pr);color:var(--br);font:15.5px/1.45 'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.03em}p{text-wrap:pretty;margin:0}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 .hid{display:none!important}
-.topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--lin)}
-.topo .w{display:flex;align-items:center;gap:10px;height:58px}
-.w{max-width:980px;margin:0 auto;padding:0 16px}
-.marca{font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none}.marca i{font-style:normal;color:var(--li)}
-.vol{width:38px;height:38px;border-radius:10px;border:1px solid var(--lin);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--lin)}
+.topo .w{display:flex;align-items:center;gap:10px;height:60px}
+.w{max-width:1180px;margin:0 auto;padding:0 16px}
+.marca{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}.marca img{width:40px;height:40px;margin-left:-6px}.marca i{font-style:normal;color:var(--li)}
+.vol{width:38px;height:38px;border-radius:10px;border:1px solid var(--lin);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .vol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tt{font-weight:700;font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;background:var(--br);color:var(--pr)}
-.bt.li{background:var(--li)}.bt.sec{background:transparent;color:var(--br);border:1.5px solid var(--lin)}.bt.pq{padding:8px 14px;font-size:14px}
+.selo{font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:4px 9px;background:var(--li);color:var(--pr);white-space:nowrap}
+.selo.f{background:transparent;color:var(--mu);border:1px solid var(--lin)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;background:var(--br);color:var(--pr)}
+.bt.li{background:var(--li)}.bt.sec{background:transparent;color:var(--br);border:1.5px solid var(--lin)}.bt.pq{padding:8px 14px;font-size:13.5px}
+.bt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bt:disabled{opacity:.45;cursor:default}
-main{padding:20px 0 70px}
+main{padding:20px 0 80px}
 .auth{max-width:400px;margin:6vh auto 0}
 .auth h1{font-size:40px;font-weight:800;line-height:1}
 .auth p.s{color:#bdbdb7;margin:10px 0 20px}
 .abas{display:flex;gap:6px;margin-bottom:16px}.abas button{flex:1;border:1.5px solid var(--lin);background:transparent;border-radius:999px;padding:10px;cursor:pointer;font-weight:600}.abas button.on{background:var(--br);color:var(--pr);border-color:var(--br)}
-.f{display:grid;gap:6px;margin-bottom:12px}.f label{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:600}
-.f input,.f select{width:100%;border:1.5px solid var(--lin);border-radius:14px;padding:13px 14px;background:var(--cx);outline:none;font-size:16px}
+.f{display:grid;gap:6px;margin-bottom:12px;min-width:0}.f label{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.f input,.f select{width:100%;border:1.5px solid var(--lin);border-radius:14px;padding:12px 14px;background:var(--cx);outline:none;font-size:16px}
 .f input:focus{border-color:var(--br)}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ck{display:flex;gap:9px;font-size:13.5px;color:#bdbdb7;margin:6px 0 16px;align-items:flex-start}
 .msg{font-size:14px;margin-top:12px;min-height:1.2em;color:#ffb3d9}
 .hp{position:absolute;left:-9999px}
-.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-.cab h1{font-size:32px;font-weight:800}.cab .s{color:var(--mu);font-size:14px;margin-top:4px}
-.lst{display:grid;gap:10px}@media(min-width:720px){.lst{grid-template-columns:repeat(2,1fr)}}
-.q{display:flex;gap:12px;align-items:center;border:1px solid var(--lin);background:var(--cx);border-radius:var(--r);padding:11px;cursor:pointer;text-align:left;width:100%}
-.q .mi{width:66px;height:66px;border-radius:12px;background:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}.q .mi img{max-width:88%;max-height:88%}
-.q .m{flex:1;min-width:0}.q b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q small{display:block;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.q .n{text-align:right;font-weight:800;font-size:22px;line-height:1}.q .n small{font-weight:500;font-size:11px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.cab h1{font-size:30px;font-weight:800}.cab .s{color:var(--mu);font-size:13.5px;margin-top:4px}
+.kk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}@media(min-width:760px){.kk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.k{border:1px solid var(--lin);border-radius:16px;padding:12px 14px;background:var(--cx);min-width:0}.k small{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.k b{font-size:26px;letter-spacing:-.03em}
+.k b span{font-size:14px;color:var(--mu);font-weight:500}
+.grafo{border:1px solid var(--lin);border-radius:16px;padding:12px 14px;background:var(--cx);margin-bottom:16px}
+.grafo h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.barras{display:flex;align-items:flex-end;gap:3px;height:96px;border-bottom:1px solid var(--lin);margin-top:10px}.barras i{flex:1;background:var(--li);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.barras i:hover{opacity:1}
+.barras.h i{background:var(--az)}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
+.fer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.busca{flex:1;min-width:190px;padding:10px 14px;border-radius:999px;border:1.5px solid var(--lin);background:var(--cx);outline:none;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--lin);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.chip.on{background:var(--br);color:var(--pr);border-color:var(--br)}
+.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:700;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.grp img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:6px}
+.lst{display:grid;gap:10px}@media(min-width:720px){.lst{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1080px){.lst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q{display:flex;gap:12px;align-items:center;border:1px solid var(--lin);background:var(--cx);border-radius:var(--r);padding:10px;cursor:pointer;text-align:left;width:100%;min-width:0}
+.q:hover{border-color:rgba(244,243,240,.3)}
+.q .mi{width:62px;height:62px;border-radius:12px;background:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}.q .mi img{max-width:88%;max-height:88%}
+.q .m{flex:1;min-width:0}.q b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q small{display:block;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .n{text-align:right;font-weight:800;font-size:21px;line-height:1}.q .n small{font-weight:500;font-size:11px}
+.pau{color:var(--la)}
 .vazio{border:1.5px dashed var(--lin);border-radius:var(--r);padding:34px 18px;text-align:center;color:#bdbdb7}.vazio b{display:block;color:var(--br);font-size:19px;margin-bottom:6px}
-.ed{display:grid;gap:18px}@media(min-width:860px){.ed{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
-.prev{border:1px solid var(--lin);border-radius:var(--r);padding:14px;display:grid;gap:10px;background:var(--cx)}
-@media(min-width:860px){.prev{position:sticky;top:76px}}
+.ed{display:grid;gap:18px}@media(min-width:900px){.ed{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.prev{border:1px solid var(--lin);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:var(--cx);min-width:0}
+@media(min-width:900px){.prev{position:sticky;top:76px}}
 .qr{background:#fff;border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.qr img{max-width:90%;max-height:90%}
 .link{display:flex;align-items:center;gap:8px;background:rgba(244,243,240,.08);border-radius:12px;padding:8px 10px;font-size:13.5px}.link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
-.h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600;margin:20px 0 8px}
-.gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}
+.bx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600;margin:22px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
 .ce{border:1.5px solid var(--lin);border-radius:14px;background:var(--cx);padding:8px;display:grid;gap:6px;text-align:left;cursor:pointer}
 .ce.on{border-color:var(--li)}.ce .im{aspect-ratio:1;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.ce .im img{max-width:92%;max-height:92%}
 .ce b{font-size:13px}.ce small{font-size:11.5px;color:var(--mu);line-height:1.3}
-.kk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k{border:1px solid var(--lin);border-radius:14px;padding:10px 12px}.k small{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.k b{font-size:24px;letter-spacing:-.03em}
-.barras{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:1px solid var(--lin);margin-top:12px}.barras i{flex:1;background:var(--li);border-radius:3px 3px 0 0;min-height:2px}
-.eixo{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);margin-top:4px}
+.per{display:flex;gap:6px}.per button{border:1.5px solid var(--lin);background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--br)}.per button.on{background:var(--br);color:var(--pr)}
+.dist{display:grid;gap:6px;margin-top:8px}.dist div{display:grid;grid-template-columns:90px 1fr 40px;align-items:center;gap:8px;font-size:13px}.dist i{display:block;height:8px;border-radius:6px;background:var(--ro)}.dist span{color:var(--mu);text-align:right}
+.hist{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--lin);font-size:13.5px}.hist .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pqt{font-size:13px;color:var(--mu)}
-.aviso{border-radius:14px;background:var(--li);color:var(--pr);padding:12px 14px;font-size:14px;font-weight:500}.aviso a{font-weight:800}
+.aviso{border-radius:14px;background:var(--li);color:var(--pr);padding:12px 14px;font-size:14px;font-weight:500;margin-bottom:12px}.aviso a{font-weight:800}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}@media(min-width:700px){.modal{align-items:center}}
+.mcx{background:#151517;border:1px solid var(--lin);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:700px){.mcx{border-radius:22px}}
+.mcx h3{font-size:24px;font-weight:800}.mcx p{color:#bdbdb7;margin:6px 0 14px;font-size:14px}
+.tab{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.tab td,.tab th{border-top:1px solid var(--lin);padding:7px 6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}.tab th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--br);color:var(--pr);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
+html{scrollbar-width:thin}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/logo.svg" alt="" width="38" height="38" style="vertical-align:middle;margin:-4px 2px 0 -6px">qrcode<i>4</i>.fun</a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px"></span></div></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/logo.svg" alt="" width="40" height="40"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div></header>
 <main><div class="w" id="cont"></div></main>
+<div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
 <div class="toast" id="toast"></div>
 <script src="/js/qr-arte.js"></script>
 <script>
@@ -73,30 +102,47 @@ main{padding:20px 0 70px}
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const sv = s => String(s).replace(/\s+(\S+)\s*$/, ' $1');
-let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+const sv = s => String(s).replace(/(\S)\s+(\S+)\s*$/, '$1 $2');
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); };
 const BASE = 'https://qrcode4.fun/c/';
 const fmtCm = n => String(n).replace('.', ',') + ' cm';
-let EU = null, QS = [], ED = null, VIEW = '', LOGO = null, LISTA = [];
+const num = n => Number(n || 0).toLocaleString('pt-BR');
+const PLANO = { gratis: 'Free', pro: 'Pro AI', agencia: 'Studio AI' };
+const ICO = { mais: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', lote: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>', zip: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' };
+const carregaJs = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Não consegui carregar ' + src)); document.head.appendChild(s); });
+const jsPdf = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
+const jsZip = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
+let EU = null, QS = [], ED = null, VIEW = '', LOGO = null, LISTA = [], FCLI = '', FPASTA = '', BUSCA = '', PAINEL = null;
 
 async function api(acao, dados){
   const r = await fetch('/api.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ acao }, dados || {})) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && acao !== 'entrar') { EU = null; vAuth(); throw new Error(j.erro || 'Entre na sua conta.'); }
   if (!r.ok || j.erro) { const e = new Error(j.erro || 'Algo deu errado.'); e.code = r.status; throw e; }
+  if (j.conta) EU = j.conta;
   return j;
 }
 function topo(titulo, voltar, acoes){
   $('#tt').textContent = titulo || ''; $('#bVolta').classList.toggle('hid', !voltar); $('#aMarca').classList.toggle('hid', !!voltar);
   $('#bVolta').onclick = voltar || null; $('#acoes').innerHTML = acoes || '';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && VIEW === 'editor') vLista(); });
+const modal = h => { $('#modc').innerHTML = h; $('#mod').classList.add('on'); };
+const fechaModal = () => $('#mod').classList.remove('on');
+$('#mod').onclick = e => { if (e.target.id === 'mod') fechaModal(); };
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#mod').classList.contains('on')) return fechaModal(); if (VIEW === 'editor') vLista(); });
+const CACHE = {};
+function logoDe(est){ if (!est || !est.marcaLogo) return Promise.resolve(null); if (!CACHE[est.marcaLogo]) CACHE[est.marcaLogo] = QRArte.carregarUrl(est.marcaLogo); return CACHE[est.marcaLogo]; }
+function logoParaGuardar(c){ const m = 500, k = Math.min(1, m / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+const nomeArq = s => (s || 'qr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'qr';
+const baixaBlob = (b, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+const fmtDia = s => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+const barras = (d, cls) => { const mx = Math.max(1, ...d.map(x => x.n)); return `<div class="barras ${cls || ''}">${d.map(x => `<i style="height:${Math.round(100 * x.n / mx)}%" title="${x.t || fmtDia(x.dia)}: ${x.n}"></i>`).join('')}</div>`; };
 
 // ------------------------------------------------------------------ entrar / criar conta
 function vAuth(modo){
   VIEW = 'auth'; modo = modo || (location.hash === '#criar' ? 'criar' : 'entrar');
   topo('', null, '');
-  $('#cont').innerHTML = `<div class="auth"><h1>${modo === 'criar' ? sv('Crie seu QR que não morre.') : 'Entrar'}</h1><p class="s">${modo === 'criar' ? sv('Grátis: 1 QR dinâmico com a sua marca e as leituras dos últimos 7 dias.') : sv('Seus QR, leituras e destinos num lugar só.')}</p>
+  $('#cont').innerHTML = `<div class="auth"><h1>${modo === 'criar' ? sv('Crie seu QR que não morre.') : 'Entrar'}</h1><p class="s">${modo === 'criar' ? sv('Free: 1 QR dinâmico com a sua marca e as leituras dos últimos 7 dias.') : sv('Seus QR, leituras, clientes e destinos num lugar só.')}</p>
     <div class="abas"><button data-m="entrar" class="${modo === 'entrar' ? 'on' : ''}">Entrar</button><button data-m="criar" class="${modo === 'criar' ? 'on' : ''}">Criar conta</button></div>
     <form id="fA" autocomplete="on">
       ${modo === 'criar' ? '<div class="f"><label for="aN">Nome</label><input id="aN" name="nome" autocomplete="name"></div>' : ''}
@@ -110,51 +156,79 @@ function vAuth(modo){
   document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.m === 'criar' ? '#criar' : '#'); vAuth(b.dataset.m); });
   $('#fA').onsubmit = async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target).entries()); const bt = ev.target.querySelector('[type=submit]'); bt.disabled = true; $('#aMsg').textContent = '';
-    try { const r = await api(modo === 'criar' ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); EU = r.conta; history.replaceState(null, '', '#'); await carregar(); if (modo === 'criar' && !QS.length) vEditor(null); else vLista(); }
+    try { await api(modo === 'criar' ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); history.replaceState(null, '', '#'); await carregar(); if (modo === 'criar' && !QS.length) vEditor(null); else vLista(); }
     catch(e){ $('#aMsg').textContent = e.message; bt.disabled = false; }
   };
   setTimeout(() => { const i = $(modo === 'criar' ? '#aN' : '#aE'); if (i) i.focus(); }, 50);
 }
 
-// ------------------------------------------------------------------ lista
-async function carregar(){ QS = (await api('listar')).qrs || []; }
+// ------------------------------------------------------------------ painel e lista
+async function carregar(){ QS = (await api('listar')).qrs || []; api('painel').then(r => { PAINEL = r.painel; if (VIEW === 'lista') painel(); }).catch(() => {}); }
+function painel(){
+  const el = $('#painel'); if (!el) return; const P = PAINEL || { dias: [], total: 0, unicos: 0, celular: 0 };
+  const ativos = QS.filter(q => q.status === 'ativo').length;
+  el.innerHTML = `<div class="kk"><div class="k"><small>QR ativos</small><b>${num(ativos)}<span> / ${num(EU.limite)}</span></b></div><div class="k"><small>Leituras · ${(P.dias || []).length || 30} dias</small><b>${num(P.total)}</b></div><div class="k"><small>Pessoas</small><b>${num(P.unicos)}</b></div><div class="k"><small>No celular</small><b>${P.total ? Math.round(100 * P.celular / P.total) : 0}%</b></div></div>
+    ${(P.dias || []).length ? `<div class="grafo"><h3>Leituras de todos os QR</h3>${barras(P.dias)}<div class="eixo"><span>${fmtDia(P.dias[0].dia)}</span><span>${fmtDia(P.dias[P.dias.length - 1].dia)}</span></div></div>` : ''}`;
+}
 function vLista(){
   VIEW = 'lista'; ED = null;
-  topo('', null, `<button class="bt sec pq" id="bSair">Sair</button>`);
+  topo('', null, `<span class="selo ${EU.plano === 'gratis' ? 'f' : ''}">${PLANO[EU.plano] || EU.plano}</span><button class="bt sec pq" id="bSair">Sair</button>`);
   $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
-  const lim = EU.limite || 1, ativos = QS.filter(q => q.status !== 'arquivado').length, cheio = ativos >= lim;
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Meus QR</h1><div class="s">${esc(EU.email)} · plano ${({ gratis: 'Free', pro: 'Pro AI', agencia: 'Studio AI' })[EU.plano] || esc(EU.plano)} · ${ativos} de ${lim}</div></div>${cheio ? '' : '<button class="bt li" id="bNovo">Novo QR</button>'}</div>
-    ${cheio && EU.plano === 'gratis' ? `<div class="aviso" style="margin-bottom:14px">${sv('O Free tem 1 QR dinâmico. Para ter até 50, com seu domínio no QR,')} <a href="/#planos">conheça o Pro AI</a>.</div>` : ''}
-    ${QS.length ? '<div class="lst">' + QS.map(q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · em pausa' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${Number(q.leituras || 0).toLocaleString('pt-BR')}<small><br>leituras</small></div></button>`).join('') + '</div>'
-      : `<div class="vazio"><b>Nenhum QR ainda</b>${sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}<div style="margin-top:14px"><button class="bt li" id="bNovo2">Criar QR</button></div></div>`}`;
+  const ativos = QS.filter(q => q.status !== 'arquivado').length, cheio = ativos >= EU.limite;
+  const clientes = EU.studio ? [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
+  const pastas = EU.pro ? [...new Set(QS.filter(q => !FCLI || q.cliente === FCLI).map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
+  const b = BUSCA.toLowerCase();
+  const lst = QS.filter(q => (!FCLI || q.cliente === FCLI) && (!FPASTA || q.pasta === FPASTA) && (!b || [q.nome, q.destino, q.slug, q.pasta, q.cliente].join(' ').toLowerCase().includes(b)));
+  const card = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
+  let corpo = '';
+  if (!lst.length) corpo = `<div class="vazio"><b>${QS.length ? 'Nada encontrado' : 'Nenhum QR ainda'}</b>${QS.length ? 'Tente outra busca.' : sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}${QS.length ? '' : '<div style="margin-top:14px"><button class="bt li" id="bNovo2">Criar QR</button></div>'}</div>`;
+  else if (EU.studio && !FCLI && clientes.length) { const g = {}; lst.forEach(q => (g[q.cliente || ''] = g[q.cliente || ''] || []).push(q)); corpo = Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt')).map(k => `<div class="grp">${esc(k || 'Sem cliente')} · ${g[k].length}</div><div class="lst">${g[k].map(card).join('')}</div>`).join(''); }
+  else corpo = `<div class="lst">${lst.map(card).join('')}</div>`;
+  $('#cont').innerHTML = `<div class="cab"><div><h1>Meus QR</h1><div class="s">${esc(EU.nome || EU.email)} · ${num(ativos)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${EU.pro ? `<button class="bt sec pq" id="bZip" ${lst.length ? '' : 'disabled'}>${ICO.zip}Baixar todos</button><button class="bt sec pq" id="bLote">${ICO.lote}Lote por planilha</button>` : ''}${cheio ? '' : `<button class="bt li pq" id="bNovo">${ICO.mais}Novo QR</button>`}</div></div>
+    ${cheio && EU.plano === 'gratis' ? `<div class="aviso">${sv('O Free tem 1 QR dinâmico. Para ter até 50, lote por planilha e seu domínio no QR,')} <a href="/#planos">conheça o Pro AI</a>.</div>` : ''}
+    <div id="painel"></div>
+    ${QS.length ? `<div class="fer"><input class="busca" id="busca" placeholder="Buscar por nome, link${EU.studio ? ', cliente' : ''} ou pasta" value="${esc(BUSCA)}">${EU.studio && FCLI ? `<button class="bt sec pq" id="bRelCli">${ICO.pdf}Relatório de ${esc(FCLI)}</button>` : ''}</div>` : ''}
+    ${clientes.length ? `<div class="chips"><button class="chip ${FCLI ? '' : 'on'}" data-c="">Todos os clientes</button>${clientes.map(c => `<button class="chip ${FCLI === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${pastas.length ? `<div class="chips"><button class="chip ${FPASTA ? '' : 'on'}" data-p="">Todas as pastas</button>${pastas.map(p => `<button class="chip ${FPASTA === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
+    ${corpo}`;
+  painel();
   if ($('#bNovo')) $('#bNovo').onclick = () => vEditor(null);
   if ($('#bNovo2')) $('#bNovo2').onclick = () => vEditor(null);
-  document.querySelectorAll('.q').forEach(b => b.onclick = () => vEditor(QS.find(q => q.id === b.dataset.id)));
-  document.querySelectorAll('[data-qr]').forEach(async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
-    try { const lg = await logoDe(q.estilo); const e = await QRArte.desenhar(BASE + q.slug, lg, (q.estilo && q.estilo.variante) || 'classico', 5); if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`; } } catch(e){} });
+  if ($('#bLote')) $('#bLote').onclick = vLote;
+  if ($('#bZip')) $('#bZip').onclick = () => zipTodos(lst);
+  if ($('#bRelCli')) $('#bRelCli').onclick = () => relatorioCliente(FCLI, lst);
+  const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { FCLI = x.dataset.c; FPASTA = ''; vLista(); });
+  document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { FPASTA = x.dataset.p; vLista(); });
+  document.querySelectorAll('.q').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
+  const mini = async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
+    try { const lg = await logoDe(q.estilo); const r = await QRArte.gerar(BASE + q.slug, lg, { so: (q.estilo && q.estilo.variante) || 'classico', modulo: 4, ler: false }); const e = r.estilos[0]; if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`; } } catch(e){} };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); mini(x.target); } }), { rootMargin: '200px' }) : null;
+  document.querySelectorAll('[data-qr]').forEach(el => io ? io.observe(el) : mini(el));
 }
-const CACHE = {};
-function logoDe(est){ if (!est || !est.marcaLogo) return Promise.resolve(null); if (!CACHE[est.marcaLogo]) CACHE[est.marcaLogo] = QRArte.carregarUrl(est.marcaLogo); return CACHE[est.marcaLogo]; }
-function logoParaGuardar(c){ const m = 500, k = Math.min(1, m / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+async function desenhoFinal(q, lg, modulo){ let e = await QRArte.desenhar(BASE + q.slug, lg, (q.estilo && q.estilo.variante) || 'classico', modulo); if (!e || !e.le) e = await QRArte.desenhar(BASE + q.slug, null, 'classico', modulo); return e; }
 
-// ------------------------------------------------------------------ editor
+// ------------------------------------------------------------------ editor e leituras
 async function vEditor(q){
   VIEW = 'editor';
-  ED = q ? JSON.parse(JSON.stringify(q)) : { id: null, slug: '', nome: '', destino: '', status: 'ativo', estilo: { variante: 'classico' }, leituras: 0 };
+  ED = q ? JSON.parse(JSON.stringify(q)) : { id: null, slug: '', nome: '', destino: '', pasta: FPASTA || '', cliente: FCLI || '', status: 'ativo', estilo: { variante: 'classico' }, leituras: 0 };
   if (!ED.estilo || Array.isArray(ED.estilo)) ED.estilo = { variante: 'classico' };
   const novo = !ED.id;
   topo(novo ? 'Novo QR' : ED.nome, vLista, `${novo ? '' : `<button class="bt sec pq" id="bSt">${ED.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>`}<button class="bt li pq" id="bSalva">${novo ? 'Criar' : 'Salvar'}</button>`);
+  const clientes = [...new Set(QS.map(x => x.cliente).filter(Boolean))], pastas = [...new Set(QS.map(x => x.pasta).filter(Boolean))];
   $('#cont').innerHTML = `<div class="ed"><div>
-    <div class="f"><label for="eN">Nome</label><input id="eN" maxlength="120" placeholder="Ex.: Placa da loja" value="${esc(ED.nome)}"></div>
+    <div class="f"><label for="eN">Nome</label><input id="eN" maxlength="120" placeholder="Ex.: Placa do stand, folder do lançamento" value="${esc(ED.nome)}"></div>
     <div class="f"><label for="eD">Para onde o QR leva</label><input id="eD" inputmode="url" placeholder="https://" value="${esc(ED.destino)}"></div>
-    <div class="h2">Desenho</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="bt sec pq" id="bLogo">${ED.estilo.marcaLogo ? 'Trocar logo' : 'Usar minha marca'}</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden><span class="pqt">${sv('PNG, JPG, SVG ou PDF. Só aparece o que o celular lê.')}</span></div>
+    ${EU.pro ? `<div class="par">${EU.studio ? `<div class="f"><label for="eC">Cliente</label><input id="eC" list="lC" maxlength="80" placeholder="Ex.: Construtora X" value="${esc(ED.cliente || '')}"><datalist id="lC">${clientes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}<div class="f"><label for="eP">Pasta</label><input id="eP" list="lP" maxlength="60" placeholder="Ex.: Lançamento, Stand" value="${esc(ED.pasta || '')}"><datalist id="lP">${pastas.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div></div>` : ''}
+    <div class="h2">Desenho da IA</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="bt sec pq" id="bLogo">${ED.estilo.marcaLogo ? 'Trocar logo' : 'Usar minha marca'}</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden><span class="pqt">${sv('PNG, JPG, SVG ou PDF. A IA monta os estilos e só mostra o que o celular lê.')}</span></div>
     <div class="gm" id="gm" style="margin-top:12px"><div class="pqt">Montando…</div></div>
     <div id="dados"></div>
   </div>
   <div class="prev"><div class="qr" id="pq"></div>
     <div class="link"><span>${novo ? 'O link curto aparece ao criar' : esc(BASE + ED.slug)}</span>${novo ? '' : '<button class="bt sec pq" id="bCopia">Copiar</button>'}</div>
-    <button class="bt" id="bPng" ${novo ? 'disabled' : ''}>Baixar PNG</button>
+    <div class="bx"><button class="bt" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bPdf" ${novo || !EU.pro ? 'disabled' : ''} title="${EU.pro ? '' : 'Pro AI e Studio AI'}">${ICO.pdf}Relatório</button></div>
     <div class="pqt" id="tam" style="text-align:center"></div>
   </div></div>`;
   $('#bSalva').onclick = salvar;
@@ -162,14 +236,14 @@ async function vEditor(q){
   if ($('#bCopia')) $('#bCopia').onclick = () => navigator.clipboard.writeText(BASE + ED.slug).then(() => toast('Link copiado.'), () => toast(BASE + ED.slug));
   $('#bLogo').onclick = () => $('#fLogo').click();
   $('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ED.estilo.marcaLogo = logoParaGuardar(LOGO); CACHE[ED.estilo.marcaLogo] = Promise.resolve(LOGO); ED.estilo.variante = ''; $('#bLogo').textContent = 'Trocar logo'; montar(); } catch(e){ toast(e.message || 'Não consegui ler esse arquivo.'); } };
-  $('#bPng').onclick = baixar;
+  $('#bPng').onclick = baixarPng; $('#bPdf').onclick = () => relatorio(ED);
   LOGO = await logoDe(ED.estilo).catch(() => null);
   montar();
-  if (!novo) dados();
+  if (!novo) dados(Math.min(30, EU.dias));
   if (novo) setTimeout(() => $('#eN').focus(), 50);
 }
 async function montar(){
-  const g = $('#gm'); g.innerHTML = '<div class="pqt">Montando e testando a leitura…</div>';
+  const g = $('#gm'); g.innerHTML = '<div class="pqt">A IA está desenhando e testando a leitura…</div>';
   const r = await QRArte.gerar(ED.id ? BASE + ED.slug : BASE + 'xxxxxx', LOGO, { modulo: 10 });
   LISTA = r.estilos.filter(e => e.le);
   if (!LISTA.some(e => e.id === ED.estilo.variante)) ED.estilo.variante = (LOGO && (LISTA.find(e => !['classico', 'invertido'].includes(e.id)) || {}).id) || 'classico';
@@ -183,40 +257,142 @@ function prev(){
   $('#tam').textContent = 'Tamanho mínimo: ' + fmtCm(e.folder) + ' num folder, ' + fmtCm(e.cartaz) + ' num cartaz, ' + fmtCm(e.placa) + ' numa placa.';
 }
 async function salvar(){
-  const nome = $('#eN').value.trim(), destino = $('#eD').value.trim();
+  const v = id => ($(id) || {}).value, nome = (v('#eN') || '').trim(), destino = (v('#eD') || '').trim();
   if (!destino) { toast('Escreva para onde o QR leva.'); $('#eD').focus(); return; }
+  const dadosQr = { nome, destino, estilo: ED.estilo }; if ($('#eP')) dadosQr.pasta = v('#eP'); if ($('#eC')) dadosQr.cliente = v('#eC');
   const b = $('#bSalva'); b.disabled = true;
   try {
-    const r = ED.id ? await api('salvar', { id: ED.id, nome, destino, estilo: ED.estilo }) : await api('criar', { nome, destino, estilo: ED.estilo });
+    const r = ED.id ? await api('salvar', Object.assign({ id: ED.id }, dadosQr)) : await api('criar', dadosQr);
     const i = QS.findIndex(x => x.id === r.qr.id); if (i >= 0) QS[i] = r.qr; else QS.unshift(r.qr);
     toast(ED.id ? 'Salvo. O QR impresso já leva ao destino novo.' : 'QR criado. Baixe e teste com a câmera.');
     vEditor(r.qr);
-  } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402) setTimeout(() => location.href = '/#planos', 1800); }
+  } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402 && EU.plano === 'gratis') setTimeout(() => location.href = '/#planos', 1800); }
 }
-async function status(st){ try { await api('status', { id: ED.id, status: st }); ED.status = st; const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? 'QR reativado.' : st === 'pausado' ? 'Em pausa: quem ler vê um aviso.' : 'QR arquivado.'); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); vLista(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
-async function baixar(){
+async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? 'QR reativado.' : st === 'pausado' ? 'Em pausa: quem ler vê um aviso.' : 'QR arquivado.'); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); vLista(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
+async function baixarPng(){
   const e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40); if (!e || !e.le) return toast('Esse desenho não passou na leitura.');
-  const b = await e.png(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + (ED.nome || 'qrcode4fun').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png');
 }
-async function dados(){
+let RES = null;
+async function dados(dias){
   const el = $('#dados'); el.innerHTML = '<div class="h2">Leituras</div><div class="pqt">Carregando…</div>';
   try {
-    const r = await api('resumo', { id: ED.id }), R = r.resumo || { dias: [] }, d = R.dias || [], mx = Math.max(1, ...d.map(x => x.n)), tot = d.reduce((a, x) => a + x.n, 0);
-    const fmt = s => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-    const ap = R.aparelhos || {}, ta = Object.values(ap).reduce((a, n) => a + n, 0) || 1;
-    el.innerHTML = `<div class="h2">Leituras · últimos ${r.dias} dias</div>
-      <div class="kk"><div class="k"><small>No período</small><b>${tot.toLocaleString('pt-BR')}</b></div><div class="k"><small>Pessoas</small><b>${Number(R.unicos || 0).toLocaleString('pt-BR')}</b></div><div class="k"><small>Celular</small><b>${Math.round(100 * (ap.celular || 0) / ta)}%</b></div></div>
-      <div class="barras">${d.map(x => `<i style="height:${Math.round(100 * x.n / mx)}%" title="${fmt(x.dia)}: ${x.n}"></i>`).join('')}</div>
-      ${d.length ? `<div class="eixo"><span>${fmt(d[0].dia)}</span><span>${fmt(d[d.length - 1].dia)}</span></div>` : ''}
-      ${EU.plano === 'gratis' ? `<p class="pqt" style="margin-top:10px">${sv('No Free você vê 7 dias. No Pro AI, 12 meses.')} <a href="/#planos">Ver planos</a></p>` : ''}
+    const r = await api('resumo', { id: ED.id, dias }); RES = r; const R = r.resumo || { dias: [] }, d = R.dias || [];
+    const ap = R.aparelhos || {}, so = R.so || {}, ta = Object.values(ap).reduce((a, n) => a + n, 0) || 1, ts = Object.values(so).reduce((a, n) => a + n, 0) || 1;
+    const SO = { ios: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', linux: 'Linux', outro: 'Outros' }, AP = { celular: 'Celular', tablet: 'Tablet', computador: 'Computador', outro: 'Outros' };
+    const dist = (o, t, nomes) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div><span style="text-align:left;color:var(--br)">${nomes[k] || k}</span><i style="width:${Math.max(3, Math.round(100 * n / t))}%"></i><span>${Math.round(100 * n / t)}%</span></div>`).join('') || '<div class="pqt">Sem leituras no período.</div>';
+    const pers = [7, 30, 90, 365, 730].filter(x => x <= EU.dias);
+    const horas = (R.horas || []).map((n, h) => ({ n, t: h + 'h' }));
+    el.innerHTML = `<div class="h2">Leituras <span class="per">${pers.map(p => `<button data-d="${p}" class="${p === r.dias ? 'on' : ''}">${p >= 365 ? p / 365 * 12 + ' meses' : p + ' dias'}</button>`).join('')}</span></div>
+      <div class="kk"><div class="k"><small>No período</small><b>${num(R.total)}</b></div><div class="k"><small>Pessoas</small><b>${num(R.unicos)}</b></div><div class="k"><small>Este mês</small><b>${num(R.mes)}</b></div><div class="k"><small>Total</small><b>${num(ED.leituras)}</b></div></div>
+      <div class="grafo"><h3>Por dia</h3>${barras(d)}${d.length ? `<div class="eixo"><span>${fmtDia(d[0].dia)}</span><span>${fmtDia(d[d.length - 1].dia)}</span></div>` : ''}</div>
+      ${EU.pro ? `<div class="grafo"><h3>Por hora do dia</h3>${barras(horas, 'h')}<div class="eixo"><span>0h</span><span>12h</span><span>23h</span></div></div>
+      <div class="par"><div class="grafo"><h3>Aparelho</h3><div class="dist">${dist(ap, ta, AP)}</div></div><div class="grafo"><h3>Sistema</h3><div class="dist">${dist(so, ts, SO)}</div></div></div>` : `<p class="pqt">${sv('No Pro AI você vê 12 meses, horário de pico, aparelho e sistema.')} <a href="/#planos">Ver planos</a></p>`}
+      ${(r.historico || []).length > 1 ? `<div class="h2">Destinos anteriores</div>` + r.historico.map((x, i) => `<div class="hist"><span class="u">${esc(x.destino.replace(/^https?:\/\//, ''))}</span><span class="pqt">${new Date(x.em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>${i === 0 ? '<span class="selo">Atual</span>' : `<button class="bt sec pq" data-volta="${esc(x.destino)}">Voltar para este</button>`}</div>`).join('') : ''}
       <div style="margin-top:22px"><button class="bt sec pq" id="bArq">Arquivar QR</button></div>`;
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => dados(Number(b.dataset.d)));
+    el.querySelectorAll('[data-volta]').forEach(b => b.onclick = () => { $('#eD').value = b.dataset.volta; salvar(); });
     let t0 = 0; $('#bArq').onclick = () => { if (Date.now() - t0 > 4000) { t0 = Date.now(); $('#bArq').textContent = 'Clique de novo para arquivar'; return; } status('arquivado'); };
   } catch(e){ el.innerHTML = ''; }
 }
 
+// ------------------------------------------------------------------ relatório em PDF (Pro AI; no Studio AI, com a marca do cliente)
+async function relatorio(q){
+  if (!EU.pro) return toast('Relatório em PDF é do Pro AI e do Studio AI.');
+  toast('Montando o relatório…');
+  await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const r = (RES && ED && q.id === ED.id) ? RES : await api('resumo', { id: q.id, dias: Math.min(30, EU.dias) }); const R = r.resumo || { dias: [] };
+  const lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, 20);
+  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F');
+  doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text(q.nome || 'QR', 16, 22);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text((EU.studio && q.cliente ? q.cliente + ' · ' : '') + 'Relatório de leituras · últimos ' + r.dias + ' dias · ' + new Date().toLocaleDateString('pt-BR'), 16, 31);
+  if (EU.studio && lg) { const k = Math.min(30 / lg.width, 20 / lg.height); doc.setFillColor(255, 255, 255); doc.roundedRect(160, 10, 36, 26, 3, 3, 'F'); doc.addImage(lg.toDataURL('image/png'), 'PNG', 178 - lg.width * k / 2, 23 - lg.height * k / 2, lg.width * k, lg.height * k); }
+  if (e) doc.addImage(e.canvas.toDataURL('image/png'), 'PNG', 16, 54, 58, 58 * e.canvas.height / e.canvas.width);
+  doc.setTextColor(12, 12, 13); doc.setFontSize(9); doc.setTextColor(120);
+  const kv = [['Leituras no período', num(R.total)], ['Pessoas', num(R.unicos)], ['Este mês', num(R.mes)], ['Total', num(q.leituras)]];
+  kv.forEach(([k, v], i) => { const x = 84 + (i % 2) * 58, y = 58 + Math.floor(i / 2) * 26; doc.setTextColor(120); doc.setFontSize(8.5); doc.text(k.toUpperCase(), x, y); doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(v, x, y + 10); doc.setFont('helvetica', 'normal'); });
+  doc.setFontSize(9); doc.setTextColor(90); doc.text('Link impresso: ' + BASE + q.slug, 84, 112); doc.text(doc.splitTextToSize('Destino: ' + q.destino, 110), 84, 118);
+  const d = R.dias || [], mx = Math.max(1, ...d.map(x => x.n)), x0 = 16, y0 = 190, w = 178, h = 50, bw = w / Math.max(1, d.length);
+  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Leituras por dia', x0, y0 - h - 6); doc.setFont('helvetica', 'normal');
+  doc.setFillColor(47, 91, 255); d.forEach((x, i) => { const bh = h * x.n / mx; if (bh > 0) doc.rect(x0 + i * bw + bw * .15, y0 - bh, bw * .7, bh, 'F'); });
+  doc.setDrawColor(200); doc.line(x0, y0, x0 + w, y0); doc.setFontSize(8); doc.setTextColor(120); if (d.length) { doc.text(fmtDia(d[0].dia), x0, y0 + 5); doc.text(fmtDia(d[d.length - 1].dia), x0 + w, y0 + 5, { align: 'right' }); }
+  const ap = R.aparelhos || {}, ta = Object.values(ap).reduce((a, n) => a + n, 0) || 1;
+  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Aparelhos', x0, 208); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  Object.entries(ap).sort((a, b) => b[1] - a[1]).forEach(([k, n], i) => doc.text(({ celular: 'Celular', tablet: 'Tablet', computador: 'Computador' }[k] || 'Outros') + ': ' + Math.round(100 * n / ta) + '%', x0 + i * 50, 216));
+  doc.setFontSize(7.5); doc.setTextColor(150); doc.text(doc.splitTextToSize('Leituras contadas sem cookie e sem identificar quem leu; robôs e prévias de link não entram na conta. Gerado por qrcode4.fun, um produto Pontodot.', 178), 16, 284);
+  doc.save('relatorio-' + nomeArq(q.nome) + '.pdf');
+}
+async function relatorioCliente(cli, lst){
+  toast('Montando o relatório do cliente…');
+  await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const qs = lst.filter(q => q.cliente === cli), lg = await logoDe((qs.find(q => q.estilo && q.estilo.marcaLogo) || {}).estilo).catch(() => null);
+  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(cli, 16, 22);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(qs.length + ' QR · leituras totais · ' + new Date().toLocaleDateString('pt-BR'), 16, 31);
+  if (lg) { const k = Math.min(30 / lg.width, 20 / lg.height); doc.setFillColor(255, 255, 255); doc.roundedRect(160, 10, 36, 26, 3, 3, 'F'); doc.addImage(lg.toDataURL('image/png'), 'PNG', 178 - lg.width * k / 2, 23 - lg.height * k / 2, lg.width * k, lg.height * k); }
+  let y = 58; doc.setFontSize(8.5); doc.setTextColor(120); doc.text('QR', 16, y); doc.text('LEITURAS', 150, y); doc.text('STATUS', 175, y); y += 4; doc.setDrawColor(220);
+  const tot = qs.reduce((a, q) => a + Number(q.leituras || 0), 0);
+  for (const q of qs.sort((a, b) => b.leituras - a.leituras)) {
+    if (y > 270) { doc.addPage(); y = 20; }
+    doc.line(16, y, 194, y); y += 6; doc.setTextColor(12, 12, 13); doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); doc.text(String(q.nome).slice(0, 60), 16, y);
+    doc.setFont('helvetica', 'normal'); doc.text(num(q.leituras), 150, y); doc.text(q.status === 'ativo' ? 'ativo' : 'em pausa', 175, y);
+    doc.setFontSize(8.5); doc.setTextColor(120); doc.text((BASE + q.slug + ' · ' + q.destino).slice(0, 110), 16, y + 4.5); y += 8;
+  }
+  doc.line(16, y, 194, y); y += 7; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(12, 12, 13); doc.text('Total', 16, y); doc.text(num(tot), 150, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('Gerado por qrcode4.fun, um produto Pontodot.', 16, 288);
+  doc.save('relatorio-' + nomeArq(cli) + '.pdf');
+}
+
+// ------------------------------------------------------------------ todos os PNG num ZIP (Pro AI e Studio AI)
+async function zipTodos(lst){
+  if (!lst.length) return; toast('Preparando ' + lst.length + ' arquivos…');
+  await jsZip(); const z = new JSZip();
+  for (const q of lst) { try { const lg = await logoDe(q.estilo); const e = await desenhoFinal(q, lg, 30); if (e && e.le) z.file((q.cliente ? nomeArq(q.cliente) + '/' : '') + (q.pasta ? nomeArq(q.pasta) + '/' : '') + nomeArq(q.nome) + '-' + q.slug + '.png', await e.png()); } catch(e){} }
+  baixaBlob(await z.generateAsync({ type: 'blob' }), 'qrcode4fun-' + (FCLI ? nomeArq(FCLI) + '-' : '') + new Date().toISOString().slice(0, 10) + '.zip');
+}
+
+// ------------------------------------------------------------------ lote por planilha (Pro AI e Studio AI)
+function lerCsv(t){
+  t = t.replace(/^﻿/, ''); const sep = (t.split('\n')[0].match(/;/g) || []).length >= (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const linhas = []; let cel = '', lin = [], q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { cel += '"'; i++; } else if (c === '"') q = false; else cel += c; }
+    else if (c === '"') q = true; else if (c === sep) { lin.push(cel); cel = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; lin.push(cel); linhas.push(lin); lin = []; cel = ''; } else cel += c; }
+  if (cel !== '' || lin.length) { lin.push(cel); linhas.push(lin); }
+  const cab = (linhas.shift() || []).map(h => h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
+  const idx = k => cab.findIndex(h => h === k || h.startsWith(k));
+  const iN = idx('nome'), iD = Math.max(idx('destino'), idx('link'), idx('url')), iP = idx('pasta'), iC = idx('cliente');
+  if (iD < 0) throw new Error('A planilha precisa de uma coluna "destino" (ou "link").');
+  return linhas.filter(l => l.some(x => x.trim())).map(l => ({ nome: (l[iN] || '').trim(), destino: (l[iD] || '').trim(), pasta: iP >= 0 ? (l[iP] || '').trim() : '', cliente: iC >= 0 ? (l[iC] || '').trim() : '' }));
+}
+function vLote(){
+  let ITENS = [], LG = null;
+  const modelo = 'nome;destino;pasta' + (EU.studio ? ';cliente' : '') + '\nPlaca do stand;https://seusite.com.br/stand;Lançamento' + (EU.studio ? ';Construtora X' : '') + '\nFolder;https://seusite.com.br/folder;Lançamento' + (EU.studio ? ';Construtora X' : '') + '\n';
+  modal(`<h3>Lote por planilha</h3><p>${sv('Uma linha por QR. Colunas: nome, destino, pasta' + (EU.studio ? ' e cliente' : '') + '. Salve do Excel ou do Google Planilhas como CSV.')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt sec pq" id="lMod">Baixar modelo</button><button class="bt pq" id="lArq">Escolher planilha (CSV)</button><input type="file" id="lF" accept=".csv,text/csv,text/plain" hidden><button class="bt sec pq" id="lLogo">Usar minha marca</button><input type="file" id="lFL" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden></div>
+    <div id="lPrev" style="margin-top:12px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="bt sec pq" id="lFecha">Cancelar</button><button class="bt li pq" id="lCria" disabled>Criar QR</button></div>`);
+  $('#lMod').onclick = () => baixaBlob(new Blob(['﻿' + modelo], { type: 'text/csv;charset=utf-8' }), 'modelo-qrcode4fun.csv');
+  $('#lFecha').onclick = fechaModal; $('#lArq').onclick = () => $('#lF').click(); $('#lLogo').onclick = () => $('#lFL').click();
+  $('#lFL').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LG = await QRArte.carregar(f); $('#lLogo').textContent = 'Marca carregada'; } catch(e){ toast(e.message); } };
+  $('#lF').onchange = async ev => { const f = ev.target.files[0]; if (!f) return;
+    try { ITENS = lerCsv(await f.text()).slice(0, 250); const livre = EU.limite - QS.filter(q => q.status !== 'arquivado').length;
+      $('#lPrev').innerHTML = `<div class="pqt">${ITENS.length} QR na planilha · cabem ${Math.max(0, livre)} no seu plano.</div><div style="overflow:auto;max-height:240px"><table class="tab"><tr><th>Nome</th><th>Destino</th><th>Pasta</th>${EU.studio ? '<th>Cliente</th>' : ''}</tr>${ITENS.slice(0, 50).map(i => `<tr><td>${esc(i.nome)}</td><td>${esc(i.destino)}</td><td>${esc(i.pasta)}</td>${EU.studio ? `<td>${esc(i.cliente)}</td>` : ''}</tr>`).join('')}</table></div>`;
+      $('#lCria').disabled = !ITENS.length || ITENS.length > livre;
+    } catch(e){ $('#lPrev').innerHTML = `<div class="msg">${esc(e.message)}</div>`; } };
+  $('#lCria').onclick = async () => {
+    $('#lCria').disabled = true; $('#lCria').textContent = 'Criando…';
+    try {
+      const est = { variante: LG ? 'centro' : 'classico' }; if (LG) est.marcaLogo = logoParaGuardar(LG);
+      const r = await api('criar_lote', { itens: ITENS, estilo: est });
+      if (LG) CACHE[est.marcaLogo] = Promise.resolve(LG);
+      QS = (r.qrs || []).concat(QS); FCLI = ''; FPASTA = ''; BUSCA = ''; fechaModal(); toast(r.qrs.length + ' QR criados. Baixe todos no botão "Baixar todos".'); vLista();
+    } catch(e){ toast(e.message); $('#lCria').disabled = false; $('#lCria').textContent = 'Criar QR'; }
+  };
+}
+
 // ------------------------------------------------------------------ partida
 (async () => {
-  try { const r = await api('eu'); EU = r.conta; await carregar(); vLista(); }
+  try { await api('eu'); await carregar(); vLista(); }
   catch(e){ if (!EU) vAuth(); }
 })();
 })();
