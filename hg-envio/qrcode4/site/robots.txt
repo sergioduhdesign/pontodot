@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /app/
 Disallow: /c/
+Disallow: /estudio/
 
 Sitemap: https://qrcode4.fun/sitemap.xml

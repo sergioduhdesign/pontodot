@@ -76,6 +76,7 @@ ITENS = [
  (['Suporte', 'Support', 'Soporte', 'Assistance'], 'gigi', 'gigimail', 'prior'),
  (['Clientes separados', 'Separate clients', 'Clientes separados', 'Clients séparés'], 0, 0, 1),
  (['Relatório com a marca do cliente', 'Report with the client\'s brand', 'Informe con la marca del cliente', 'Rapport à la marque du client'], 0, 0, 1),
+ (['Estúdio de design: o editor da Pontodot com a marca do cliente', 'Design studio: the Pontodot editor with the client brand', 'Estudio de diseño: el editor de Pontodot con la marca del cliente', 'Studio de design : l\'éditeur Pontodot à la marque du client'], 0, 0, 1),
  (['Estúdio de impressão: etiquetas, adesivos, cartões e placas', 'Print studio: labels, stickers, cards and signs', 'Estudio de impresión: etiquetas, adhesivos, tarjetas y placas', 'Studio d\'impression : étiquettes, autocollants, cartes, panneaux'], 0, 0, 1),
  (['Seu domínio no QR (white label)', 'Your domain on the QR (white label)', 'Tu dominio en el QR (marca blanca)', 'Votre domaine sur le QR (marque blanche)'], 0, 'umdom', 'porcli', 1),
  (['Migração do seu QR oficial', 'Migrate your official QR', 'Migración de tu QR oficial', 'Migration de votre QR officiel'], 0, 1, 1, 1),

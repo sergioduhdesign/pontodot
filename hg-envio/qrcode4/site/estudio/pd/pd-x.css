@@ -1,0 +1,45 @@
+/* v468: sem bolinha, X chapado. PD · UM botão de fechar para a plataforma toda: círculo + X desenhado por CSS (centralizado de verdade, não depende de fonte/glifo) */
+.acao-cab[aria-label^="Fechar"],.modal-close,.x-chat,.esc-pop-x,#amoX,.tst-x,.gx,.cm-ib[aria-label^="Fechar"],button[aria-label="Fechar"],button[aria-label="Fechar janela"],button[aria-label="Fechar conversa"],button.pd-x{box-sizing:border-box!important;flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;
+  border:0!important;border-radius:12px!important;background:transparent!important;color:inherit!important;cursor:pointer;
+  display:inline-grid!important;place-items:center!important;font-size:0!important;line-height:0!important;transition:background .15s,transform .15s}
+.acao-cab[aria-label^="Fechar"]:hover,.modal-close:hover,.x-chat:hover,.esc-pop-x:hover,#amoX:hover,.tst-x:hover,.gx:hover,.cm-ib[aria-label^="Fechar"]:hover,button[aria-label="Fechar"]:hover,button[aria-label="Fechar janela"]:hover,button[aria-label="Fechar conversa"]:hover,button.pd-x:hover{background:rgba(127,127,127,.16)!important}
+.acao-cab[aria-label^="Fechar"]:active,.modal-close:active,.x-chat:active,.esc-pop-x:active,#amoX:active,.tst-x:active,.gx:active,.cm-ib[aria-label^="Fechar"]:active,button[aria-label="Fechar"]:active,button[aria-label="Fechar janela"]:active,button[aria-label="Fechar conversa"]:active,button.pd-x:active{transform:scale(.92)}
+.acao-cab[aria-label^="Fechar"]::before,.modal-close::before,.x-chat::before,.esc-pop-x::before,#amoX::before,.tst-x::before,.gx::before,.cm-ib[aria-label^="Fechar"]::before,button[aria-label="Fechar"]::before,button[aria-label="Fechar janela"]::before,button[aria-label="Fechar conversa"]::before,button.pd-x::before{content:""!important;display:block!important;width:18px;height:18px;background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+:is(.acao-cab,.modal-close,.x-chat,.esc-pop-x,#amoX,.tst-x,.gx,.cm-ib,button[aria-label^="Fechar"],button.pd-x):has(>svg,>img)::before{content:none!important;display:none!important}
+@media (pointer:coarse){.acao-cab[aria-label^="Fechar"],.modal-close,.x-chat,.esc-pop-x,#amoX,.tst-x,.gx,.cm-ib[aria-label^="Fechar"],button[aria-label="Fechar"],button[aria-label="Fechar janela"],button[aria-label="Fechar conversa"],button.pd-x{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
+
+/* ===== v470 · FERRAMENTAS (Estúdio, Copys, Locução, Vídeos, Cortes): mesma cara, mesmas cores, mesmo cabeçalho ===== */
+html.pd-tool{color-scheme:light dark;--rr:4px;--rr2:6px}
+@media(prefers-color-scheme:dark){html.pd-tool{--ink:#f2f2f0;--gray:#a3a3a0;--line:rgba(255,255,255,.12);--soft:#1b1c1e;--bg:#121212;--pano:#0c0c0d}}
+/* cantinhos levemente arredondados (~10%) em tudo que é botão, campo, chip, cartão */
+html.pd-tool :is(button,select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),.btn,.chip,.ic,.tag,.st,.aba,.menu,.f){border-radius:var(--rr)!important}
+html.pd-tool :is(.card,.take,.drop,.gaveta .sec,.cx,.caixa,.lado details,#lote,#pdSegura,.guia>div){border-radius:var(--rr2)!important}
+/* cabeçalho único dentro do shell da PD: 56px, mesmos recuos (pd à esquerda, X à direita), mesma cor */
+@media(max-width:999px){
+html.pd-tool.pd-emb .top{box-sizing:border-box!important;height:56px!important;min-height:56px!important;max-height:56px!important;padding:0 6px 0 58px!important;gap:4px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;overflow:hidden!important;scrollbar-width:none;background:var(--bg)!important;border-bottom:1px solid var(--line)!important}
+html.pd-tool.pd-emb .top::-webkit-scrollbar{display:none}
+html.pd-tool.pd-emb .top>*:not(.nome){flex:0 1 auto;min-width:0;align-self:center!important;margin-top:0!important;margin-bottom:0!important}
+html.pd-tool.pd-emb .top .sep,html.pd-tool.pd-emb .top #salvoEm{display:none!important}
+html.pd-tool.pd-emb:not(.pd-est) .top select{flex:1 1 0!important;width:auto!important;max-width:118px;min-width:44px!important;height:44px!important;min-height:44px!important;box-sizing:border-box}
+html.pd-tool.pd-emb:not(.pd-est) .top .nome{flex:1 1 0!important;min-width:56px!important;width:auto!important;height:44px!important;min-height:44px!important;box-sizing:border-box}
+html.pd-tool.pd-emb:not(.pd-est) .top .btn{height:44px!important;min-height:44px!important;box-sizing:border-box}
+html.pd-tool.pd-emb:not(.pd-est) .top .btn.i{width:42px!important;padding:0!important;flex:0 0 42px!important}html.pd-tool.pd-emb:not(.pd-est) .top .btn.i svg{width:22px!important;height:22px!important;stroke-width:1.5}
+html.pd-tool.pd-emb:not(.pd-est) .top #afinacao{width:130px!important;height:40px;box-sizing:border-box}
+html.pd-tool.pd-emb .top #pdIA{width:42px!important;height:44px!important;flex:0 0 42px!important;position:relative}
+html.pd-tool.pd-emb .top #pdIA::after{display:none!important}
+}
+/* o conteúdo que rola por baixo do pd (esquerda) e do X (direita) some em degradê, sem ficar sobreposto */
+
+/* ===== v563 · cabeçalho mobile das ferramentas em DUAS linhas (Copys, Locução, Vídeos, Cortes) =====
+   linha 1: PD · cliente · (formato) · nome   |   linha 2: tarefa · IA · ícones de ação (sem título; segurar mostra o nome embaixo) */
+@media(max-width:999px){
+html.pd-tool.pd-emb:not(.pd-est) .top{height:auto!important;min-height:0!important;max-height:none!important;flex-wrap:wrap!important;overflow:visible!important;padding:6px 8px!important;row-gap:6px!important;column-gap:6px!important;align-content:flex-start!important}
+html.pd-tool.pd-emb:not(.pd-est) .top::before{content:"";flex:0 0 46px;height:44px;order:-1}
+html.pd-tool.pd-emb:not(.pd-est) .top::after{content:"";flex:0 0 100%;height:0;order:1}
+html.pd-tool.pd-emb:not(.pd-est) .top>:not(select):not(.nome){order:2}
+html.pd-tool.pd-emb:not(.pd-est) .top #afinacao,html.pd-tool.pd-emb:not(.pd-est) .top #btnProf{display:none!important}
+html.pd-tool.pd-emb:not(.pd-est) .top .btn.s{height:36px!important;min-height:36px!important;padding:0 11px!important;font-size:12px!important}
+html.pd-tool.pd-emb:not(.pd-est) .top .btn.p{height:40px!important;min-height:40px!important;padding:0 13px!important}
+html.pd-tool.pd-emb:not(.pd-est) .top select#fmt{max-width:96px}
+html.pd-tool.pd-emb:not(.pd-est) #app{grid-template-rows:auto minmax(0,1fr)!important}
+}
