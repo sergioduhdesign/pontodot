@@ -25,7 +25,7 @@ jobs:
           DST="$HOME_DIR/$P"
           curl -sS --max-time 30 -H "$A" "https://$H/execute/Fileman/list_files?dir=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$DST")" | python3 -c "import json,sys;d=json.load(sys.stdin);print('pasta ok' if d.get('status') else 'pasta não encontrada: '+str(d.get('errors')));sys.exit(0 if d.get('status') else 1)"
           falhas=0
-          for par in "hg-envio/qrcode4/c.php:c.php" "hg-envio/qrcode4/api.php:api.php" "hg-envio/qrcode4/site/.htaccess:.htaccess"; do
+          for par in "hg-envio/qrcode4/c.php:c.php" "hg-envio/qrcode4/api.php:api.php" "hg-envio/qrcode4/stripe.php:stripe.php" "hg-envio/qrcode4/site/.htaccess:.htaccess"; do
             src="${par%%:*}"; nome="${par##*:}"
             R=$(curl -sS --max-time 120 -H "$A" "https://$H/execute/Fileman/upload_files" -F "dir=$DST" -F "overwrite=1" -F "file-1=@$src;filename=$nome" || echo '{}')
             ok=$(echo "$R" | python3 .github/scripts/up_ok.py); echo "$ok  $P/$nome"; [ "$ok" = "ok" ] || { falhas=$((falhas+1)); echo "$R" | head -c 300; }

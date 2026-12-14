@@ -61,3 +61,11 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.qr4_bi(uuid, int) from public, anon, authenticated;
 grant execute on function public.qr4_bi(uuid, int) to service_role;
+
+-- configuração do qrcode4.fun guardada pelo próprio servidor (ids de preço e segredo do aviso do Stripe)
+create table if not exists public.qr4_config (
+  chave      text primary key,
+  valor      jsonb not null,
+  atualizado_em timestamptz not null default now()
+);
+alter table public.qr4_config enable row level security;
