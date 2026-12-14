@@ -17,9 +17,9 @@ h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.03em}p{text-wrap:pretty;mar
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 .hid{display:none!important}
 .topo{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--lin)}
-.topo .w{display:flex;align-items:center;gap:10px;height:60px}
+.topo .w{display:flex;align-items:center;gap:10px;height:70px}
 .w{max-width:1180px;margin:0 auto;padding:0 16px}
-.marca{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}.marca img{height:30px;width:auto;margin-right:4px}.marca i{font-style:normal;color:var(--li)}
+.marca{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}.marca img{height:44px;width:auto;margin-right:6px}.marca i{font-style:normal;color:var(--li)}
 .vol{width:38px;height:38px;border-radius:10px;border:1px solid var(--lin);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .vol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tt{font-weight:700;font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,7 +67,7 @@ main{padding:20px 0 80px}
 .vazio{border:1.5px dashed var(--lin);border-radius:var(--r);padding:34px 18px;text-align:center;color:#bdbdb7}.vazio b{display:block;color:var(--br);font-size:19px;margin-bottom:6px}
 .ed{display:grid;gap:18px}@media(min-width:900px){.ed{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
 .prev{border:1px solid var(--lin);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:var(--cx);min-width:0}
-@media(min-width:900px){.prev{position:sticky;top:76px}}
+@media(min-width:900px){.prev{position:sticky;top:86px}}
 .qr{background:#fff;border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.qr img{max-width:90%;max-height:90%}
 .link{display:flex;align-items:center;gap:8px;background:rgba(244,243,240,.08);border-radius:12px;padding:8px 10px;font-size:13.5px}.link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
 .bx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -89,10 +89,11 @@ main{padding:20px 0 80px}
 .tab{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.tab td,.tab th{border-top:1px solid var(--lin);padding:7px 6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}.tab th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--br);color:var(--pr);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
 html{scrollbar-width:thin}
+@media(max-width:420px){.marca{font-size:16px}.marca img{height:38px}}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="69" height="34"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="101" height="50"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div></header>
 <main><div class="w" id="cont"></div></main>
 <div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
 <div class="toast" id="toast"></div>
