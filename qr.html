@@ -71,6 +71,11 @@ h1,h2,h3{text-wrap:balance}p,.d{text-wrap:pretty}
 .baixar{display:flex;gap:8px;width:100%}.baixar .bt{flex:1;padding:9px 6px}
 .logo{display:flex;align-items:center;gap:10px}
 .logo img{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--lin)}
+.gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ce{border:1px solid var(--lin);border-radius:14px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer}
+.ce:hover{border-color:var(--mut)}.ce.on{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx) inset}
+.ce .im{aspect-ratio:1;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.ce .im img{max-width:92%;max-height:92%}
+.ce b{font-size:13px}.ce small{font-size:11px;color:var(--mut);line-height:1.35}
 .kk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
 .k{border:1px solid var(--lin);border-radius:14px;padding:12px 14px;background:var(--card)}.k small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.k b{font-size:24px;letter-spacing:-.02em}
 .barras{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 0 0;border-bottom:1px solid var(--lin)}
@@ -107,6 +112,7 @@ html{scrollbar-width:thin}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase.js?v=qr1"></script>
 <script src="js/vendor/qr-code-styling-1.9.2.js"></script>
+<script src="js/qr-arte.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -124,7 +130,7 @@ const curto = q => BASE + q.slug;
 const STATUS = { ativo: ['Ativo', 'var(--ok)'], pausado: ['Em pausa', 'var(--ouro)'], bloqueado: ['Bloqueado', 'var(--verm)'], arquivado: ['Arquivado', 'var(--mut)'] };
 const FORMAS = [['square', 'Quadrado'], ['rounded', 'Arredondado'], ['dots', 'Pontos'], ['classy', 'Clássico'], ['extra-rounded', 'Bem redondo']];
 const CANTOS = [['square', 'Reto'], ['extra-rounded', 'Redondo'], ['dot', 'Ponto']];
-const PADRAO = { cor: '#0B0C0B', fundo: '#FFFFFF', forma: 'square', canto: 'square', logo: '' };
+const PADRAO = { modo: 'simples', variante: '', cor: '#0B0C0B', fundo: '#FFFFFF', forma: 'square', canto: 'square', logo: '' };
 
 let QS = [], CLIS = [], PASTA = '', BUSCA = '', VIEW = 'lista', ED = null, EU = null, PAPEL = '';
 
@@ -145,7 +151,7 @@ async function boot(){
   PAPEL = (me.data && me.data.role) || '';
   const [q, c] = await Promise.all([
     sb.from('qr_codigos').select('*').neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
-    sb.from('clients').select('id,name,active').order('name')
+    sb.from('clients').select('id,name,active,logo_url').order('name')
   ]);
   if (q.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v207_qr.sql</b> no Supabase.</p>');
   QS = q.data || []; CLIS = (c.data || []).filter(x => x.active !== false);
@@ -189,7 +195,9 @@ function vLista(){
   const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
   document.querySelectorAll('.chip').forEach(x => x.onclick = () => { PASTA = x.dataset.p; vLista(); });
   document.querySelectorAll('.cq').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
-  document.querySelectorAll('[data-qr]').forEach(el => { const q = QS.find(z => z.id === el.dataset.qr); if (q) desenha(el, curto(q), q.estilo, 128); });
+  document.querySelectorAll('[data-qr]').forEach(el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
+    if (q.estilo && q.estilo.modo === 'marca' && q.estilo.variante) { estiloAlta(q, 5).then(e => { if (e) { el.style.background = e.id === 'invertido' ? '#0B0C0B' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="" style="width:64px;height:64px;object-fit:contain">`; } }).catch(() => {}); }
+    else desenha(el, curto(q), q.estilo, 128); });
 }
 
 // ------------------------------------------------------------------ editor (novo ou existente)
@@ -208,11 +216,15 @@ function vEditor(q){
     <div class="par"><div class="f"><label for="fPasta">Pasta</label><input id="fPasta" ${dis} list="lPastas" maxlength="60" placeholder="Ex.: Lançamento X" value="${esc(ED.pasta || '')}"><datalist id="lPastas">${pastas.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>
     <div class="f"><label for="fCli">Cliente</label><select id="fCli" ${dis}><option value="">Sem cliente</option>${CLIS.map(c => `<option value="${c.id}" ${ED.client_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
     <div class="h2">Desenho</div>
+    <div class="formas" id="fModo" style="margin-bottom:14px"><button class="forma ${E.modo !== 'marca' ? 'on' : ''}" data-m="simples" ${dis}>Simples</button><button class="forma ${E.modo === 'marca' ? 'on' : ''}" data-m="marca" ${dis}>Com a marca</button></div>
+    <div id="dMarca" class="${E.modo === 'marca' ? '' : 'hid'}"></div>
+    <div id="dSimples" class="${E.modo === 'marca' ? 'hid' : ''}">
     <div class="par"><div class="f"><label>Cor do código</label><div class="cor"><input type="color" id="fCor" ${dis} value="${E.cor}"><span id="tCor">${E.cor}</span></div></div>
     <div class="f"><label>Fundo</label><div class="cor"><input type="color" id="fFundo" ${dis} value="${E.fundo}"><span id="tFundo">${E.fundo}</span></div></div></div>
     <div class="f"><label>Pontos</label><div class="formas" id="fForma">${FORMAS.map(f => `<button class="forma ${E.forma === f[0] ? 'on' : ''}" data-v="${f[0]}" ${dis}>${f[1]}</button>`).join('')}</div></div>
     <div class="f"><label>Cantos</label><div class="formas" id="fCanto">${CANTOS.map(f => `<button class="forma ${E.canto === f[0] ? 'on' : ''}" data-v="${f[0]}" ${dis}>${f[1]}</button>`).join('')}</div></div>
     <div class="f"><label>Logo no meio</label><div class="logo">${E.logo ? `<img src="${E.logo}" alt="">` : ''}<button class="bt sec mini" id="btLogo" ${dis}>${E.logo ? 'Trocar logo' : 'Enviar logo'}</button>${E.logo ? `<button class="bt sec mini" id="btSemLogo" ${dis}>Tirar</button>` : ''}<input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hid"></div></div>
+    </div>
     <div id="dados"></div>
   </div>
   <div class="prev"><div class="qr" id="prevQr"></div>
@@ -220,8 +232,21 @@ function vEditor(q){
     <div class="baixar"><button class="bt sec" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bSvg" ${novo ? 'disabled' : ''}>SVG</button><button class="bt sec" id="bPdf" ${novo ? 'disabled' : ''}>PDF</button></div>
     <div class="mut pequeno" style="text-align:center">${novo ? semViuva('Crie o QR para baixar. O desenho fica salvo junto.') : semViuva('Teste com a câmera do celular antes de imprimir.')}</div>
   </div></div>`;
-  const redesenha = () => desenha($('#prevQr'), novo ? BASE + 'xxxxxx' : curto(ED), ED.estilo, 640);
+  MARCA.logo = null; MARCA.lista = [];
+  const redesenha = () => {
+    if (ED.estilo.modo === 'marca') return prevMarca();
+    $('#prevQr').style.background = ''; desenha($('#prevQr'), novo ? BASE + 'xxxxxx' : curto(ED), ED.estilo, 640);
+  };
+  REDESENHA = redesenha;
   redesenha();
+  document.querySelectorAll('#fModo .forma').forEach(b => b.onclick = () => {
+    ED.estilo.modo = b.dataset.m; document.querySelectorAll('#fModo .forma').forEach(x => x.classList.toggle('on', x === b));
+    $('#dSimples').classList.toggle('hid', ED.estilo.modo === 'marca'); $('#dMarca').classList.toggle('hid', ED.estilo.modo !== 'marca');
+    if ($('#bSvg')) $('#bSvg').classList.toggle('hid', ED.estilo.modo === 'marca');
+    if (ED.estilo.modo === 'marca') montaMarca(); redesenha();
+  });
+  if (ED.estilo.modo === 'marca'){ if ($('#bSvg')) $('#bSvg').classList.add('hid'); montaMarca(); }
+  $('#fCli').addEventListener('change', () => { if (ED.estilo.modo === 'marca') montaMarca(true); });
   const cor = (id, k, t) => { const i = $(id); if (!i) return; i.oninput = () => { ED.estilo[k] = i.value.toUpperCase(); $(t).textContent = ED.estilo[k]; redesenha(); }; };
   cor('#fCor', 'cor', '#tCor'); cor('#fFundo', 'fundo', '#tFundo');
   const grupo = (id, k) => document.querySelectorAll(id + ' .forma').forEach(b => b.onclick = () => { ED.estilo[k] = b.dataset.v; document.querySelectorAll(id + ' .forma').forEach(x => x.classList.toggle('on', x === b)); redesenha(); });
@@ -241,6 +266,49 @@ function vEditor(q){
     $('#bPng').onclick = () => baixar('png'); $('#bSvg').onclick = () => baixar('svg'); $('#bPdf').onclick = pdf;
     carregaDados();
   }
+}
+// ------------------------------------------------------------------ QR com a identidade do cliente (motor em js/qr-arte.js)
+const MARCA = { logo: null, lista: [], cache: {} }; let REDESENHA = () => {};
+const textoQR = () => ED && ED.id ? curto(ED) : BASE + 'xxxxxx';
+async function logoDoEstilo(est){
+  if (!est || !est.marcaLogo) return null;
+  if (!MARCA.cache[est.marcaLogo]) MARCA.cache[est.marcaLogo] = QRArte.carregarUrl(est.marcaLogo);
+  return MARCA.cache[est.marcaLogo];
+}
+function logoParaGuardar(c){ const m = 500, k = Math.min(1, m / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+function montaMarca(trocouCliente){
+  const el = $('#dMarca'); if (!el) return;
+  const cl = CLIS.find(c => c.id === (($('#fCli') || {}).value || ED.client_id));
+  el.innerHTML = `<div class="logo">${cl && cl.logo_url ? `<button class="bt sec mini" id="btLogoCli">Usar o logo de ${esc(cl.name)}</button>` : ''}<button class="bt sec mini" id="btLogoM">${ED.estilo.marcaLogo ? 'Trocar logo' : 'Enviar logo'}</button><input type="file" id="fLogoM" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" class="hid"></div>
+    <div class="mut pequeno" style="margin-top:8px">${semViuva('PNG, JPG, SVG ou PDF. A plataforma monta os estilos com a cor e o desenho da marca e só mostra os que o celular lê.')}</div>
+    <div class="gm" id="gMarca"><div class="mut pequeno">Montando…</div></div>`;
+  $('#btLogoM').onclick = () => $('#fLogoM').click();
+  $('#fLogoM').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { usaLogo(await QRArte.carregar(f)); } catch(e){ toast(e.message || 'Não consegui ler esse arquivo.'); } };
+  if ($('#btLogoCli')) $('#btLogoCli').onclick = async () => { try { usaLogo(await QRArte.carregarUrl(cl.logo_url)); } catch(e){ toast('Não consegui abrir o logo do cliente. Envie o arquivo.'); } };
+  if (trocouCliente) return gerarMarca();
+  logoDoEstilo(ED.estilo).then(c => { MARCA.logo = c; gerarMarca(); }).catch(() => gerarMarca());
+}
+function usaLogo(c){ MARCA.logo = c; ED.estilo.marcaLogo = logoParaGuardar(c); MARCA.cache[ED.estilo.marcaLogo] = Promise.resolve(c); ED.estilo.variante = ''; gerarMarca(); if ($('#btLogoM')) $('#btLogoM').textContent = 'Trocar logo'; }
+async function gerarMarca(){
+  const g = $('#gMarca'); if (!g) return; g.innerHTML = '<div class="mut pequeno">Montando e testando a leitura…</div>';
+  let r; try { r = await QRArte.gerar(textoQR(), MARCA.logo, { modulo: 10 }); } catch(e){ g.innerHTML = '<div class="mut pequeno">' + esc(e.message || e) + '</div>'; return; }
+  MARCA.lista = r.estilos.filter(e => e.le);
+  if (!ED.estilo.variante || !MARCA.lista.some(e => e.id === ED.estilo.variante)) ED.estilo.variante = (MARCA.lista.find(e => !['classico', 'invertido'].includes(e.id)) || MARCA.lista[0] || {}).id || '';
+  g.innerHTML = MARCA.lista.map(e => `<button class="ce ${e.id === ED.estilo.variante ? 'on' : ''}" data-v="${e.id}"><div class="im" style="background:${e.id === 'invertido' ? '#0B0C0B' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt=""></div><b>${esc(e.nome)}</b><small>Folder ${fmtCm(e.folder)}<br>Cartaz ${fmtCm(e.cartaz)}</small></button>`).join('')
+    + (MARCA.logo ? '' : `<div class="mut pequeno" style="grid-column:1/-1">${semViuva('Envie o logo para ver os estilos com a marca.')}</div>`);
+  g.querySelectorAll('.ce').forEach(b => b.onclick = () => { ED.estilo.variante = b.dataset.v; g.querySelectorAll('.ce').forEach(x => x.classList.toggle('on', x === b)); prevMarca(); });
+  prevMarca();
+}
+const fmtCm = n => String(n).replace('.', ',') + '\u00a0cm';
+async function prevMarca(){
+  const el = $('#prevQr'); if (!el) return;
+  const e = MARCA.lista.find(x => x.id === ED.estilo.variante);
+  if (!e){ el.innerHTML = '<div class="mut pequeno" style="padding:20px;text-align:center;color:#666">Escolha um estilo</div>'; return; }
+  el.style.background = e.id === 'invertido' ? '#0B0C0B' : '#fff';
+  el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="" style="max-width:92%;max-height:92%">`;
+}
+async function estiloAlta(q, modulo){
+  const lg = await logoDoEstilo(q.estilo); return QRArte.desenhar(curto(q), lg, q.estilo.variante, modulo || 40);
 }
 function guardaCampos(){ const v = id => ($(id) || {}).value; ED.nome = v('#fNome') ?? ED.nome; ED.destino = v('#fDest') ?? ED.destino; ED.pasta = v('#fPasta') ?? ED.pasta; ED.client_id = v('#fCli') || null; }
 function logoPequeno(f){
@@ -305,16 +373,24 @@ async function carregaDados(){
 // ------------------------------------------------------------------ arquivos
 function nomeArq(){ return (ED.nome || 'qr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'qr'; }
 async function baixar(tipo){
+  if (ED.estilo.modo === 'marca'){
+    const e = await estiloAlta(ED, 40); if (!e) return toast('Escolha um estilo.');
+    if (!e.le) return toast('Esse desenho não passou na leitura. Escolha outro.');
+    const b = await e.png(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + nomeArq() + '-' + e.id + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return;
+  }
   const q = new QRCodeStyling(Object.assign(opcoes(curto(ED), ED.estilo, 2048), { type: tipo === 'svg' ? 'svg' : 'canvas' }));
   await q.download({ name: 'qr-' + nomeArq(), extension: tipo });
 }
 async function pdf(){
-  const q = new QRCodeStyling(opcoes(curto(ED), ED.estilo, 1400));
-  const blob = await q.getRawData('png');
+  let blob, tam = '';
+  if (ED.estilo.modo === 'marca'){ const e = await estiloAlta(ED, 30); if (!e) return toast('Escolha um estilo.'); blob = await e.png(); tam = `<h2>Tamanho mínimo de impressão</h2><p>Folder (lido a 30 cm): ${fmtCm(e.folder)} de largura · Cartaz (1 m): ${fmtCm(e.cartaz)} · Placa (3 m): ${fmtCm(e.placa)}.</p>`; }
+  else { const q = new QRCodeStyling(opcoes(curto(ED), ED.estilo, 1400)); blob = await q.getRawData('png'); }
   const url = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
   const corpo = `<div style="text-align:center;padding:10px 0 4px"><img src="${url}" style="width:78%;max-width:520px;border-radius:12px"></div>
     <h2>Link impresso</h2><p style="font-size:16px;font-weight:600">${esc(curto(ED))}</p>
     <h2>Destino atual</h2><p style="word-break:break-all">${esc(ED.destino)}</p>
+    ${tam}
     <h2>Como usar</h2><p>Imprima com no mínimo 2 cm de lado e boa margem branca em volta. Teste uma peça com a câmera do celular antes da tiragem. O destino pode mudar depois sem reimprimir.</p>`;
   try { if (self !== top && typeof parent.pdfDoc === 'function') return parent.pdfDoc(ED.nome, curto(ED).replace('https://', ''), nomeCli(ED.client_id), corpo, { rotulo: 'QR Code', nota: 'Gerado pela plataforma Pontodot · qrcode4.fun.' }); } catch(e){}
   toast('Abra pela PD para gerar o PDF.');
