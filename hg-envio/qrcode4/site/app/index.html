@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Meus QR · qrcode4.fun</title>
+<title>qrcode4.fun</title>
 <meta name="theme-color" content="#0C0C0D">
-<link rel="icon" href="/img/qr4f-icone.svg" type="image/svg+xml">
+<link rel="icon" href="/img/qr4f-icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -111,42 +111,216 @@ button.selo{border:0;cursor:pointer;font-family:inherit}button.selo.f{border:1px
 .h2 .bt{font-size:12.5px;letter-spacing:0;text-transform:none}
 html{scrollbar-width:thin}
 @media(max-width:420px){.marca{font-size:16px}.marca img{height:34px;width:34px}}
+
+#cont.entra{animation:entra .36s ease both}@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ce.chega{animation:chega .55s cubic-bezier(.2,.8,.2,1) both}.q,.fe,.cli{animation:chega .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chega{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+img.sur,.peca.sur{animation:fadein .28s ease both}img.sai{opacity:0;transform:scale(.98);transition:opacity .17s ease,transform .17s ease}@keyframes fadein{from{opacity:0}to{opacity:1}}
+.barras i{animation:cresce .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}@keyframes cresce{from{transform:scaleY(0)}to{transform:none}}
+.barras.r i{background:var(--ro)}
+.pensa{animation:pulsa 1.3s ease-in-out infinite}@keyframes pulsa{50%{opacity:.4}}
+.ce{transition:border-color .2s ease,transform .2s ease}.ce:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lk{background:none;border:0;padding:0;color:var(--li);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.aviso .lk{color:var(--pr)}
+form .lk{display:block;margin:14px auto 0;color:var(--mu);font-weight:600}
+.lgs{display:flex;gap:6px;margin-top:22px;justify-content:center}.cx .lgs{justify-content:flex-start;margin-top:4px}
+.lgs button{border:1.5px solid var(--lin);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--mu)}.lgs button.on{background:var(--br);color:var(--pr);border-color:var(--br)}
+.msg.ok{color:var(--li)}
+.bts{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;gap:12px}@media(min-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cx{border:1px solid var(--lin);background:var(--cx);border-radius:var(--r);padding:16px;min-width:0;animation:chega .45s cubic-bezier(.2,.8,.2,1) both}.cx h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:700;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}@media(max-width:520px){.two{grid-template-columns:1fr}}.qr2{background:#fff;border-radius:12px;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.qr2 img{width:100%}
+.chave{display:block;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:rgba(244,243,240,.08);border-radius:10px;padding:8px 10px;word-break:break-all;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.res code{font-family:ui-monospace,Menlo,monospace;font-size:16px;background:rgba(244,243,240,.08);border-radius:10px;padding:8px;text-align:center}
+.aviso2{border:1.5px dashed var(--lin);border-radius:14px;padding:12px 14px;color:#bdbdb7;font-size:14px;margin-bottom:12px}
+.k em{display:block;font-style:normal;font-size:12px;color:var(--mu);margin-top:2px}.k em.up{color:var(--li)}.k em.dn{color:var(--la)}
+.grafo.lk2{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.grafo.lk2:hover{border-color:rgba(244,243,240,.3)}
+.tab.rk tr[data-q]{cursor:pointer}.tab.rk tr[data-q]:hover td{background:rgba(244,243,240,.04)}.tab.rk td small{display:block;color:var(--mu);font-size:11.5px}.tab.rk td{max-width:none;white-space:normal}
+.bar{display:inline-block;width:60px;height:6px;border-radius:6px;background:rgba(244,243,240,.1);margin-right:8px;vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%;background:var(--li)}
+.tab.pl th small{display:block;font-size:11.5px;color:var(--mu);font-weight:500;text-transform:none;letter-spacing:0}.tab.pl tr.bt-l td{border-top:1px solid var(--lin);padding-top:12px}
+.dist .dn{text-align:left;color:var(--br)}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f-icone.svg" alt="QR4F" width="40" height="40"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div><nav class="nav hid" id="nav"><div class="w"><button data-v="inicio">Início</button><button data-v="lista">QR codes</button><button data-v="clientes">Clientes</button><button data-v="estudio">Estúdio</button><button data-v="plano">Plano</button></div></nav></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f-icone.svg" alt="QR4F" width="40" height="40"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div><nav class="nav hid" id="nav"><div class="w"></div></nav></header>
 <main><div class="w" id="cont"></div></main>
 <div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/js/qr-arte.js?v=2"></script>
 <script>
 (function(){
 'use strict';
+const LANGS = ['pt', 'en', 'es', 'fr'], LOC = { pt: 'pt-BR', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+const T = {
+  // navegação e topo
+  nInicio: ['Início', 'Home', 'Inicio', 'Accueil'], nQr: ['QR codes', 'QR codes', 'Códigos QR', 'QR codes'], nBi: ['Leituras', 'Scans', 'Lecturas', 'Scans'], nCli: ['Clientes', 'Clients', 'Clientes', 'Clients'],
+  nEst: ['Estúdio', 'Studio', 'Estudio', 'Studio'], nPlano: ['Plano', 'Plan', 'Plan', 'Forfait'], nConta: ['Conta', 'Account', 'Cuenta', 'Compte'], sair: ['Sair', 'Sign out', 'Salir', 'Déconnexion'],
+  verPlano: ['Ver o seu plano', 'See your plan', 'Ver tu plan', 'Voir votre forfait'], voltar: ['Voltar', 'Back', 'Volver', 'Retour'],
+  // entrar
+  entrar: ['Entrar', 'Sign in', 'Entrar', 'Connexion'], criarConta: ['Criar conta', 'Create account', 'Crear cuenta', 'Créer un compte'], criarGratis: ['Criar conta grátis', 'Create free account', 'Crear cuenta gratis', 'Créer un compte gratuit'],
+  tCriar: ['Crie seu QR que não morre.', 'Create a QR that never dies.', 'Crea tu QR que no muere.', 'Créez un QR qui ne meurt jamais.'],
+  sCriar: ['Free: 1 QR dinâmico com a sua marca e as leituras dos últimos 7 dias.', 'Free: 1 dynamic QR with your brand and the last 7 days of scans.', 'Free: 1 QR dinámico con tu marca y las lecturas de los últimos 7 días.', 'Free : 1 QR dynamique à votre image et les scans des 7 derniers jours.'],
+  sEntrar: ['Seus QR, leituras, clientes e destinos num lugar só.', 'Your QRs, scans, clients and links in one place.', 'Tus QR, lecturas, clientes y destinos en un solo lugar.', 'Vos QR, scans, clients et liens au même endroit.'],
+  nome: ['Nome', 'Name', 'Nombre', 'Nom'], email: ['E-mail', 'Email', 'Correo', 'E-mail'], senha: ['Senha', 'Password', 'Contraseña', 'Mot de passe'],
+  aceito: ['Li e aceito os {0} e a {1}.', 'I accept the {0} and the {1}.', 'Acepto los {0} y la {1}.', 'J\'accepte les {0} et la {1}.'],
+  termos: ['Termos de Uso', 'Terms of Use', 'Términos de Uso', 'Conditions d\'utilisation'], priv: ['Política de Privacidade', 'Privacy Policy', 'Política de Privacidad', 'Politique de confidentialité'],
+  esqueci: ['Esqueci a senha', 'Forgot password', 'Olvidé mi contraseña', 'Mot de passe oublié'],
+  tEsq: ['Senha nova', 'New password', 'Nueva contraseña', 'Nouveau mot de passe'],
+  sEsq: ['Escreva o e-mail da conta. Mandamos um link que vale por 1 hora.', 'Type your account email. We\'ll send a link valid for 1 hour.', 'Escribe el correo de tu cuenta. Enviamos un enlace válido por 1 hora.', 'Saisissez l\'e-mail du compte. Nous envoyons un lien valable 1 heure.'],
+  mandarLink: ['Mandar o link', 'Send the link', 'Enviar el enlace', 'Envoyer le lien'],
+  linkEnviado: ['Se esse e-mail tiver conta, o link chega em instantes. Confira também o spam.', 'If this email has an account, the link arrives shortly. Check spam too.', 'Si ese correo tiene cuenta, el enlace llega en instantes. Revisa también el spam.', 'Si cet e-mail a un compte, le lien arrive bientôt. Vérifiez aussi les spams.'],
+  sNova: ['Escolha a senha nova, com pelo menos 8 caracteres.', 'Choose a new password with at least 8 characters.', 'Elige la nueva contraseña, con al menos 8 caracteres.', 'Choisissez un mot de passe d\'au moins 8 caractères.'],
+  salvarSenha: ['Salvar senha', 'Save password', 'Guardar contraseña', 'Enregistrer'], senhaOk: ['Senha trocada. Entre com ela.', 'Password changed. Sign in with it.', 'Contraseña cambiada. Entra con ella.', 'Mot de passe changé. Connectez-vous.'],
+  t2fa: ['Verificação em 2 passos', 'Two-step verification', 'Verificación en 2 pasos', 'Vérification en 2 étapes'],
+  s2fa: ['Abra o app autenticador e digite o código de 6 números. Sem o celular, use um código de reserva.', 'Open your authenticator app and type the 6-digit code. Without your phone, use a backup code.', 'Abre tu app autenticadora y escribe el código de 6 números. Sin el móvil, usa un código de reserva.', 'Ouvrez votre application d\'authentification et saisissez le code à 6 chiffres. Sans téléphone, utilisez un code de secours.'],
+  codigo: ['Código', 'Code', 'Código', 'Code'], confirmar: ['Confirmar', 'Confirm', 'Confirmar', 'Confirmer'],
+  // painel e lista
+  seuPainel: ['Seu painel', 'Your dashboard', 'Tu panel', 'Votre tableau'], deQr: ['{0} de {1} QR', '{0} of {1} QR', '{0} de {1} QR', '{0} sur {1} QR'], leituraAte: ['leituras de até {0}', 'scans up to {0}', 'lecturas de hasta {0}', 'scans jusqu\'à {0}'],
+  meses: ['{0} meses', '{0} months', '{0} meses', '{0} mois'], diasN: ['{0} dias', '{0} days', '{0} días', '{0} jours'],
+  novoQr: ['Novo QR', 'New QR', 'Nuevo QR', 'Nouveau QR'], qrAtivos: ['QR ativos', 'Active QR', 'QR activos', 'QR actifs'], leituras: ['Leituras', 'Scans', 'Lecturas', 'Scans'],
+  leiturasN: ['Leituras · {0} dias', 'Scans · {0} days', 'Lecturas · {0} días', 'Scans · {0} jours'], pessoas: ['Pessoas', 'People', 'Personas', 'Personnes'], noCel: ['No celular', 'On mobile', 'En el móvil', 'Sur mobile'],
+  todosQr: ['Leituras de todos os QR', 'Scans of all QRs', 'Lecturas de todos los QR', 'Scans de tous les QR'], ferr: ['Ferramentas', 'Tools', 'Herramientas', 'Outils'],
+  maisLidos: ['Mais lidos', 'Most scanned', 'Más leídos', 'Les plus scannés'], verTodos: ['Ver todos', 'See all', 'Ver todos', 'Tout voir'],
+  nenhumQr: ['Nenhum QR ainda', 'No QR yet', 'Ningún QR todavía', 'Aucun QR pour l\'instant'], nenhumQrS: ['Crie o primeiro: o impresso fica e o destino você troca quando quiser.', 'Create the first one: the print stays, you change the link whenever you want.', 'Crea el primero: lo impreso queda y el destino lo cambias cuando quieras.', 'Créez le premier : l\'imprimé reste, vous changez le lien quand vous voulez.'],
+  fNovoD: ['Cole o link, suba a marca e a IA desenha e testa a leitura.', 'Paste the link, upload the brand: AI designs and tests the scan.', 'Pega el enlace, sube la marca y la IA diseña y prueba la lectura.', 'Collez le lien, ajoutez la marque : l\'IA dessine et teste le scan.'],
+  fLote: ['Lote por planilha', 'Bulk from spreadsheet', 'Lote por planilla', 'Lot par tableur'], fLoteD: ['Dezenas de QR de uma vez, a partir de um CSV.', 'Dozens of QRs at once from a CSV.', 'Decenas de QR de una vez desde un CSV.', 'Des dizaines de QR d\'un coup depuis un CSV.'],
+  fEst: ['Estúdio de impressão', 'Print studio', 'Estudio de impresión', 'Studio d\'impression'], fEstD: ['Etiquetas, adesivos, cartões e placas em PDF pronto para a gráfica.', 'Labels, stickers, cards and signs as print-ready PDF.', 'Etiquetas, adhesivos, tarjetas y placas en PDF listo para imprenta.', 'Étiquettes, autocollants, cartes et panneaux en PDF prêt à imprimer.'],
+  fCliD: ['Cada cliente com os seus QR, leituras e relatório com a marca dele.', 'Each client with their QRs, scans and branded report.', 'Cada cliente con sus QR, lecturas e informe con su marca.', 'Chaque client avec ses QR, ses scans et un rapport à sa marque.'],
+  fZip: ['Baixar todos', 'Download all', 'Descargar todos', 'Tout télécharger'], fZipD: ['Todos os PNG em alta num ZIP, separados por cliente e pasta.', 'All high-res PNGs in a ZIP, by client and folder.', 'Todos los PNG en alta en un ZIP, por cliente y carpeta.', 'Tous les PNG HD dans un ZIP, par client et dossier.'],
+  fBiD: ['Quem leu, quando, em que aparelho e quais QR rendem mais.', 'Who scanned, when, on which device and which QRs perform best.', 'Quién leyó, cuándo, en qué dispositivo y qué QR rinden más.', 'Qui a scanné, quand, sur quel appareil et quels QR performent.'],
+  fRel: ['Relatório da conta', 'Account report', 'Informe de la cuenta', 'Rapport du compte'], fRelD: ['Todos os QR e as leituras num PDF.', 'All QRs and scans in a PDF.', 'Todos los QR y lecturas en un PDF.', 'Tous les QR et scans dans un PDF.'],
+  busca: ['Buscar por nome, link, cliente ou pasta', 'Search by name, link, client or folder', 'Buscar por nombre, enlace, cliente o carpeta', 'Rechercher par nom, lien, client ou dossier'],
+  todosCli: ['Todos os clientes', 'All clients', 'Todos los clientes', 'Tous les clients'], todasPastas: ['Todas as pastas', 'All folders', 'Todas las carpetas', 'Tous les dossiers'], semCli: ['Sem cliente', 'No client', 'Sin cliente', 'Sans client'],
+  nada: ['Nada encontrado', 'Nothing found', 'Nada encontrado', 'Rien trouvé'], outraBusca: ['Tente outra busca.', 'Try another search.', 'Prueba otra búsqueda.', 'Essayez une autre recherche.'],
+  emPausa: ['em pausa', 'paused', 'en pausa', 'en pause'], relDe: ['Relatório de {0}', '{0} report', 'Informe de {0}', 'Rapport {0}'],
+  avisoFree: ['O Free tem 1 QR dinâmico. Para ter até 50, lote por planilha e 12 meses de leituras,', 'Free has 1 dynamic QR. For up to 50, bulk upload and 12 months of scans,', 'Free tiene 1 QR dinámico. Para hasta 50, carga por planilla y 12 meses de lecturas,', 'Free a 1 QR dynamique. Pour jusqu\'à 50, l\'import en lot et 12 mois de scans,'],
+  conheca: ['conheça o Pro AI', 'see Pro AI', 'conoce Pro AI', 'découvrez Pro AI'],
+  // editor
+  criar: ['Criar', 'Create', 'Crear', 'Créer'], salvar: ['Salvar', 'Save', 'Guardar', 'Enregistrer'], pausar: ['Pausar', 'Pause', 'Pausar', 'Mettre en pause'], reativar: ['Reativar', 'Resume', 'Reactivar', 'Réactiver'],
+  phNome: ['Ex.: Cartaz da loja, cardápio da mesa', 'E.g. store poster, table menu', 'Ej.: Cartel de la tienda, menú de la mesa', 'Ex. : affiche du magasin, menu de table'],
+  leva: ['Para onde o QR leva', 'Where the QR goes', 'A dónde lleva el QR', 'Où mène le QR'], cliente: ['Cliente', 'Client', 'Cliente', 'Client'], pasta: ['Pasta', 'Folder', 'Carpeta', 'Dossier'],
+  phCli: ['Ex.: Marca X', 'E.g. Brand X', 'Ej.: Marca X', 'Ex. : Marque X'], phPasta: ['Ex.: Campanha de verão, Evento', 'E.g. Summer campaign, Event', 'Ej.: Campaña de verano, Evento', 'Ex. : Campagne d\'été, Événement'],
+  desenhoIa: ['Desenho da IA', 'AI design', 'Diseño de la IA', 'Design de l\'IA'], usarMarca: ['Usar minha marca', 'Use my brand', 'Usar mi marca', 'Utiliser ma marque'], trocarLogo: ['Trocar logo', 'Change logo', 'Cambiar logo', 'Changer de logo'],
+  marcaD: ['PNG, JPG, SVG ou PDF. A IA monta os estilos e só mostra o que o celular lê.', 'PNG, JPG, SVG or PDF. AI builds the styles and only shows what phones can read.', 'PNG, JPG, SVG o PDF. La IA arma los estilos y solo muestra lo que el móvil lee.', 'PNG, JPG, SVG ou PDF. L\'IA crée les styles et ne montre que ce que le téléphone lit.'],
+  desenhando: ['A IA está desenhando e testando a leitura…', 'AI is designing and testing the scan…', 'La IA está diseñando y probando la lectura…', 'L\'IA dessine et teste le scan…'],
+  linkAoCriar: ['O link curto aparece ao criar', 'The short link appears when you create it', 'El enlace corto aparece al crear', 'Le lien court apparaît à la création'],
+  copiar: ['Copiar', 'Copy', 'Copiar', 'Copier'], copiado: ['Link copiado.', 'Link copied.', 'Enlace copiado.', 'Lien copié.'], relatorio: ['Relatório', 'Report', 'Informe', 'Rapport'],
+  tamMin: ['Tamanho mínimo: {0} num folder, {1} num cartaz, {2} numa placa.', 'Minimum size: {0} on a flyer, {1} on a poster, {2} on a sign.', 'Tamaño mínimo: {0} en un folleto, {1} en un cartel, {2} en una placa.', 'Taille minimale : {0} sur un flyer, {1} sur une affiche, {2} sur un panneau.'],
+  folderCm: ['Folder {0}', 'Flyer {0}', 'Folleto {0}', 'Flyer {0}'], cartazCm: ['Cartaz {0}', 'Poster {0}', 'Cartel {0}', 'Affiche {0}'],
+  escrevaDest: ['Escreva para onde o QR leva.', 'Type where the QR goes.', 'Escribe a dónde lleva el QR.', 'Indiquez où mène le QR.'],
+  salvo: ['Salvo. O QR impresso já leva ao destino novo.', 'Saved. The printed QR already goes to the new link.', 'Guardado. El QR impreso ya lleva al nuevo destino.', 'Enregistré. Le QR imprimé mène déjà au nouveau lien.'],
+  criado: ['QR criado. Baixe e teste com a câmera.', 'QR created. Download it and test with your camera.', 'QR creado. Descárgalo y pruébalo con la cámara.', 'QR créé. Téléchargez-le et testez avec l\'appareil photo.'],
+  reativado: ['QR reativado.', 'QR resumed.', 'QR reactivado.', 'QR réactivé.'], pausado: ['Em pausa: quem ler vê um aviso.', 'Paused: people who scan see a notice.', 'En pausa: quien lea ve un aviso.', 'En pause : les scans affichent un avis.'],
+  arquivado: ['QR arquivado.', 'QR archived.', 'QR archivado.', 'QR archivé.'], arquivar: ['Arquivar QR', 'Archive QR', 'Archivar QR', 'Archiver le QR'], arqDeNovo: ['Clique de novo para arquivar', 'Click again to archive', 'Haz clic de nuevo para archivar', 'Cliquez encore pour archiver'],
+  naoLeu: ['Esse desenho não passou na leitura.', 'This design did not pass the scan test.', 'Este diseño no pasó la lectura.', 'Ce design n\'a pas passé le test.'],
+  noPeriodo: ['No período', 'In period', 'En el período', 'Sur la période'], esteMes: ['Este mês', 'This month', 'Este mes', 'Ce mois-ci'], total: ['Total', 'Total', 'Total', 'Total'],
+  porDia: ['Por dia', 'Per day', 'Por día', 'Par jour'], porHora: ['Por hora do dia', 'By hour of day', 'Por hora del día', 'Par heure'], porSemana: ['Por dia da semana', 'By weekday', 'Por día de la semana', 'Par jour de la semaine'],
+  aparelho: ['Aparelho', 'Device', 'Dispositivo', 'Appareil'], sistema: ['Sistema', 'System', 'Sistema', 'Système'], semLeit: ['Sem leituras no período.', 'No scans in this period.', 'Sin lecturas en el período.', 'Aucun scan sur la période.'],
+  proMais: ['No Pro AI você vê 12 meses, horário de pico, aparelho e sistema.', 'Pro AI shows 12 months, peak hours, device and system.', 'En Pro AI ves 12 meses, hora pico, dispositivo y sistema.', 'Pro AI montre 12 mois, heures de pointe, appareil et système.'],
+  verPlanos: ['Ver planos', 'See plans', 'Ver planes', 'Voir les forfaits'], destAnt: ['Destinos anteriores', 'Previous links', 'Destinos anteriores', 'Liens précédents'], atual: ['Atual', 'Current', 'Actual', 'Actuel'], voltarEste: ['Voltar para este', 'Restore this', 'Volver a este', 'Revenir à celui-ci'],
+  // BI
+  tBi: ['Leituras', 'Scans', 'Lecturas', 'Scans'], sBi: ['Todas as leituras da conta, sem cookie e sem identificar quem leu. Robôs e prévias de link não entram.', 'All scans in your account, no cookies and no personal identification. Bots and link previews are excluded.', 'Todas las lecturas de la cuenta, sin cookies y sin identificar a nadie. Robots y vistas previas no cuentan.', 'Tous les scans du compte, sans cookie ni identification. Robots et aperçus exclus.'],
+  vsAnt: ['vs. período anterior', 'vs. previous period', 'vs. período anterior', 'vs. période précédente'], mediaDia: ['Média por dia', 'Daily average', 'Media por día', 'Moyenne par jour'], pico: ['Pico', 'Peak', 'Pico', 'Pic'], horaPico: ['Horário de pico', 'Peak hour', 'Hora pico', 'Heure de pointe'],
+  ranking: ['Ranking dos QR', 'QR ranking', 'Ranking de QR', 'Classement des QR'], porCli: ['Por cliente', 'By client', 'Por cliente', 'Par client'], share: ['Parte', 'Share', 'Parte', 'Part'],
+  csv: ['Planilha (CSV)', 'Spreadsheet (CSV)', 'Planilla (CSV)', 'Tableur (CSV)'], pdf: ['PDF', 'PDF', 'PDF', 'PDF'],
+  semana: [['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']],
+  ap_celular: ['Celular', 'Mobile', 'Móvil', 'Mobile'], ap_tablet: ['Tablet', 'Tablet', 'Tablet', 'Tablette'], ap_computador: ['Computador', 'Desktop', 'Ordenador', 'Ordinateur'], ap_outro: ['Outros', 'Other', 'Otros', 'Autres'],
+  bi_vazio: ['As leituras aparecem aqui assim que alguém apontar a câmera para um QR seu.', 'Scans show up here as soon as someone points a camera at one of your QRs.', 'Las lecturas aparecen aquí en cuanto alguien apunte la cámara a uno de tus QR.', 'Les scans apparaissent ici dès qu\'on pointe un appareil photo sur un de vos QR.'],
+  // clientes e estúdio
+  cliS: ['Um cliente nasce quando você escreve o nome dele num QR. A marca dele vem do logo usado nos QR.', 'A client is created when you type their name on a QR. Their brand comes from the logo used on the QRs.', 'Un cliente nace cuando escribes su nombre en un QR. Su marca viene del logo usado en los QR.', 'Un client est créé quand vous écrivez son nom sur un QR. Sa marque vient du logo des QR.'],
+  qrCliNovo: ['QR para um cliente novo', 'QR for a new client', 'QR para un cliente nuevo', 'QR pour un nouveau client'], verQr: ['Ver QR', 'See QRs', 'Ver QR', 'Voir les QR'], etiquetas: ['Etiquetas', 'Labels', 'Etiquetas', 'Étiquettes'],
+  nenhumCli: ['Nenhum cliente ainda', 'No clients yet', 'Ningún cliente todavía', 'Aucun client'], nenhumCliS: ['Crie um QR e preencha o campo Cliente.', 'Create a QR and fill in the Client field.', 'Crea un QR y completa el campo Cliente.', 'Créez un QR et remplissez le champ Client.'],
+  qrsLeit: ['{0} QR · {1} leituras', '{0} QR · {1} scans', '{0} QR · {1} lecturas', '{0} QR · {1} scans'],
+  estS: ['Escolha os QR e o formato. Sai um PDF A4 com linhas de corte, pronto para a gráfica ou a impressora.', 'Pick QRs and a format. You get an A4 PDF with cut lines, ready for the print shop or your printer.', 'Elige los QR y el formato. Sale un PDF A4 con líneas de corte, listo para la imprenta.', 'Choisissez les QR et le format. Vous obtenez un PDF A4 avec traits de coupe, prêt à imprimer.'],
+  gerarPdf: ['Gerar PDF', 'Generate PDF', 'Generar PDF', 'Générer le PDF'], formato: ['Formato', 'Format', 'Formato', 'Format'], texto: ['Texto', 'Text', 'Texto', 'Texte'], chamada: ['Chamada', 'Call to action', 'Llamada', 'Accroche'],
+  chamadaPad: ['Aponte a câmera', 'Point your camera', 'Apunta la cámara', 'Scannez-moi'], copias: ['Cópias de cada QR', 'Copies of each QR', 'Copias de cada QR', 'Copies de chaque QR'], nomeEmbaixo: ['Nome do QR embaixo', 'QR name below', 'Nombre del QR debajo', 'Nom du QR dessous'],
+  linhasCorte: ['Linhas de corte', 'Cut lines', 'Líneas de corte', 'Traits de coupe'], todos: ['Todos', 'All', 'Todos', 'Tous'], nenhum: ['Nenhum', 'None', 'Ninguno', 'Aucun'], semAtivo: ['Nenhum QR ativo aqui.', 'No active QR here.', 'Ningún QR activo aquí.', 'Aucun QR actif ici.'],
+  pecasFolhas: ['{0} peças · {1} folha(s) A4', '{0} pieces · {1} A4 sheet(s)', '{0} piezas · {1} hoja(s) A4', '{0} pièces · {1} feuille(s) A4'], escolhaUm: ['Escolha pelo menos um QR.', 'Pick at least one QR.', 'Elige al menos un QR.', 'Choisissez au moins un QR.'],
+  avisoPeq: ['Atenção: esse desenho pede QR de pelo menos {0}. Escolha um formato maior.', 'Heads up: this design needs at least {0}. Pick a bigger format.', 'Atención: este diseño pide al menos {0}. Elige un formato mayor.', 'Attention : ce design demande au moins {0}. Choisissez un format plus grand.'],
+  leBem: ['Lê bem nesse tamanho (mínimo {0}).', 'Scans well at this size (minimum {0}).', 'Se lee bien en este tamaño (mínimo {0}).', 'Se scanne bien à cette taille (minimum {0}).'],
+  pdfPronto: ['PDF pronto para imprimir.', 'PDF ready to print.', 'PDF listo para imprimir.', 'PDF prêt à imprimer.'], montando: ['Montando o PDF…', 'Building the PDF…', 'Armando el PDF…', 'Création du PDF…'],
+  f_adesivo: ['Adesivo 4,5 × 5 cm', 'Sticker 4.5 × 5 cm', 'Adhesivo 4,5 × 5 cm', 'Autocollant 4,5 × 5 cm'], f_etiqueta: ['Etiqueta 6 × 6,6 cm', 'Label 6 × 6.6 cm', 'Etiqueta 6 × 6,6 cm', 'Étiquette 6 × 6,6 cm'], f_cartao: ['Cartão 9 × 5 cm', 'Card 9 × 5 cm', 'Tarjeta 9 × 5 cm', 'Carte 9 × 5 cm'], f_display: ['Display A5', 'A5 display', 'Display A5', 'Présentoir A5'], f_placa: ['Placa A4', 'A4 sign', 'Placa A4', 'Panneau A4'],
+  porFolha: ['{0} por folha A4', '{0} per A4 sheet', '{0} por hoja A4', '{0} par feuille A4'], qrDe: ['QR de {0}', 'QR {0}', 'QR de {0}', 'QR de {0}'],
+  travaT: ['{0} é do {1}', '{0} is part of {1}', '{0} es de {1}', '{0} fait partie de {1}'],
+  travaS: ['Clientes separados, relatório com a marca de cada um e o Estúdio que monta etiquetas, adesivos, cartões e placas prontos para a gráfica.', 'Separate clients, branded reports and the Studio that builds print-ready labels, stickers, cards and signs.', 'Clientes separados, informe con la marca de cada uno y el Estudio que arma etiquetas, adhesivos, tarjetas y placas listas para imprimir.', 'Clients séparés, rapports à leur marque et le Studio qui crée étiquettes, autocollants, cartes et panneaux prêts à imprimer.'],
+  travaP: ['Até 50 QR, pastas, lote por planilha, 12 meses de leituras e relatório em PDF.', 'Up to 50 QRs, folders, bulk upload, 12 months of scans and PDF reports.', 'Hasta 50 QR, carpetas, carga por planilla, 12 meses de lecturas e informe en PDF.', 'Jusqu\'à 50 QR, dossiers, import en lot, 12 mois de scans et rapports PDF.'],
+  // plano e conta
+  seuPlano: ['Seu plano: {0}', 'Your plan: {0}', 'Tu plan: {0}', 'Votre forfait : {0}'], oQueTem: ['O que tem', 'What\'s included', 'Qué incluye', 'Inclus'], sim: ['Sim', 'Yes', 'Sí', 'Oui'], nao: ['Não', 'No', 'No', 'Non'], emBreve: ['em breve', 'soon', 'pronto', 'bientôt'],
+  porAno: ['por ano', 'per year', 'por año', 'par an'], assinar: ['Assinar {0}', 'Get {0}', 'Contratar {0}', 'Prendre {0}'], gerenciar: ['Gerenciar assinatura', 'Manage subscription', 'Gestionar suscripción', 'Gérer l\'abonnement'],
+  falar: ['Falar com a gente', 'Talk to us', 'Hablar con nosotros', 'Nous contacter'], seuAtual: ['Seu plano', 'Your plan', 'Tu plan', 'Votre forfait'],
+  renova: ['Renova em {0}', 'Renews on {0}', 'Se renueva el {0}', 'Renouvellement le {0}'], vaiAte: ['Vale até {0}', 'Valid until {0}', 'Vale hasta {0}', 'Valable jusqu\'au {0}'],
+  pagPend: ['Pagamento pendente. Atualize o cartão para não perder o plano.', 'Payment pending. Update your card to keep your plan.', 'Pago pendiente. Actualiza la tarjeta para no perder el plan.', 'Paiement en attente. Mettez à jour la carte pour garder le forfait.'],
+  abrindoPag: ['Abrindo o pagamento seguro…', 'Opening secure checkout…', 'Abriendo el pago seguro…', 'Ouverture du paiement sécurisé…'],
+  pagOk: ['Pagamento recebido. Seu plano liga em instantes.', 'Payment received. Your plan turns on in a moment.', 'Pago recibido. Tu plan se activa en instantes.', 'Paiement reçu. Votre forfait s\'active dans un instant.'], planoLigado: ['Plano {0} ligado. Bom trabalho!', '{0} is on. Enjoy!', 'Plan {0} activado. ¡Buen trabajo!', 'Forfait {0} activé. Bon travail !'],
+  tConta: ['Conta', 'Account', 'Cuenta', 'Compte'], idioma: ['Idioma', 'Language', 'Idioma', 'Langue'], trocarSenha: ['Trocar senha', 'Change password', 'Cambiar contraseña', 'Changer le mot de passe'],
+  senhaAtual: ['Senha atual', 'Current password', 'Contraseña actual', 'Mot de passe actuel'], senhaNova: ['Senha nova', 'New password', 'Nueva contraseña', 'Nouveau mot de passe'], senhaTrocada: ['Senha trocada.', 'Password changed.', 'Contraseña cambiada.', 'Mot de passe changé.'],
+  ligado: ['Ligada', 'On', 'Activada', 'Activée'], desligado: ['Desligada', 'Off', 'Desactivada', 'Désactivée'], ligar2fa: ['Ligar a verificação em 2 passos', 'Turn on two-step verification', 'Activar la verificación en 2 pasos', 'Activer la vérification en 2 étapes'],
+  desligar2fa: ['Desligar', 'Turn off', 'Desactivar', 'Désactiver'],
+  d2fa: ['Além da senha, a conta pede um código do app autenticador (Google Authenticator, 1Password, Authy, Microsoft Authenticator).', 'Besides your password, sign-in asks for a code from an authenticator app (Google Authenticator, 1Password, Authy, Microsoft Authenticator).', 'Además de la contraseña, se pide un código de la app autenticadora (Google Authenticator, 1Password, Authy, Microsoft Authenticator).', 'En plus du mot de passe, un code d\'application d\'authentification est demandé (Google Authenticator, 1Password, Authy, Microsoft Authenticator).'],
+  passo1: ['1. Aponte o app autenticador para este QR, ou digite a chave.', '1. Scan this QR with your authenticator app, or type the key.', '1. Escanea este QR con tu app autenticadora o escribe la clave.', '1. Scannez ce QR avec votre application ou saisissez la clé.'],
+  passo2: ['2. Digite o código de 6 números que aparece no app.', '2. Type the 6-digit code shown in the app.', '2. Escribe el código de 6 números que aparece en la app.', '2. Saisissez le code à 6 chiffres affiché.'],
+  reservaT: ['Guarde estes códigos de reserva', 'Save these backup codes', 'Guarda estos códigos de reserva', 'Conservez ces codes de secours'],
+  reservaS: ['Cada um entra uma vez, se você ficar sem o celular. Eles não aparecem de novo.', 'Each works once if you lose your phone. They won\'t be shown again.', 'Cada uno sirve una vez si te quedas sin el móvil. No se muestran de nuevo.', 'Chacun fonctionne une fois si vous perdez votre téléphone. Ils ne seront plus affichés.'],
+  baixarCod: ['Baixar códigos', 'Download codes', 'Descargar códigos', 'Télécharger les codes'], pronto: ['Pronto', 'Done', 'Listo', 'Terminé'], twoOk: ['Verificação em 2 passos ligada.', 'Two-step verification is on.', 'Verificación en 2 pasos activada.', 'Vérification en 2 étapes activée.'], twoOff: ['Verificação em 2 passos desligada.', 'Two-step verification is off.', 'Verificación en 2 pasos desactivada.', 'Vérification en 2 étapes désactivée.'],
+  seguranca: ['Segurança', 'Security', 'Seguridad', 'Sécurité'], assinatura: ['Assinatura', 'Subscription', 'Suscripción', 'Abonnement'], dados: ['Seus dados', 'Your details', 'Tus datos', 'Vos informations'],
+  semPag: ['A compra online abre em instantes. Fale com a gente pelo contato@pontodot.com.br.', 'Online checkout opens shortly. Write to contato@pontodot.com.br.', 'La compra en línea abre en breve. Escríbenos a contato@pontodot.com.br.', 'L\'achat en ligne ouvre bientôt. Écrivez à contato@pontodot.com.br.'],
+  lgpd: ['Seus dados e os das leituras seguem a {0}.', 'Your data and scan data follow our {0}.', 'Tus datos y los de las lecturas siguen la {0}.', 'Vos données et celles des scans suivent notre {0}.'],
+  // lote e diversos
+  loteS: ['Uma linha por QR. Colunas: nome, destino, pasta{0}. Salve do Excel ou do Google Planilhas como CSV.', 'One row per QR. Columns: name, destination, folder{0}. Save from Excel or Google Sheets as CSV.', 'Una fila por QR. Columnas: nombre, destino, carpeta{0}. Guarda desde Excel o Google Sheets como CSV.', 'Une ligne par QR. Colonnes : nom, destination, dossier{0}. Enregistrez depuis Excel ou Google Sheets en CSV.'],
+  eCliente: [' e cliente', ' and client', ' y cliente', ' et client'], baixarModelo: ['Baixar modelo', 'Download template', 'Descargar modelo', 'Télécharger le modèle'], escolherCsv: ['Escolher planilha (CSV)', 'Choose spreadsheet (CSV)', 'Elegir planilla (CSV)', 'Choisir le tableur (CSV)'],
+  marcaCarregada: ['Marca carregada', 'Brand loaded', 'Marca cargada', 'Marque chargée'], cancelar: ['Cancelar', 'Cancel', 'Cancelar', 'Annuler'], criarQr: ['Criar QR', 'Create QR', 'Crear QR', 'Créer les QR'], criando: ['Criando…', 'Creating…', 'Creando…', 'Création…'],
+  naPlanilha: ['{0} QR na planilha · cabem {1} no seu plano.', '{0} QR in the sheet · {1} fit in your plan.', '{0} QR en la planilla · caben {1} en tu plan.', '{0} QR dans le tableur · {1} possibles dans votre forfait.'],
+  colDest: ['A planilha precisa de uma coluna "destino" (ou "link").', 'The sheet needs a "destination" (or "link") column.', 'La planilla necesita una columna "destino" (o "link").', 'Le tableur doit avoir une colonne « destination » (ou « link »).'],
+  loteOk: ['{0} QR criados.', '{0} QR created.', '{0} QR creados.', '{0} QR créés.'], preparando: ['Preparando {0} arquivos…', 'Preparing {0} files…', 'Preparando {0} archivos…', 'Préparation de {0} fichiers…'],
+  montandoRel: ['Montando o relatório…', 'Building the report…', 'Armando el informe…', 'Création du rapport…'], relLeit: ['Relatório de leituras · últimos {0} dias · {1}', 'Scan report · last {0} days · {1}', 'Informe de lecturas · últimos {0} días · {1}', 'Rapport de scans · {0} derniers jours · {1}'],
+  todosOsQr: ['Todos os QR', 'All QRs', 'Todos los QR', 'Tous les QR'], linkImp: ['Link impresso: {0}', 'Printed link: {0}', 'Enlace impreso: {0}', 'Lien imprimé : {0}'], destinoP: ['Destino: {0}', 'Destination: {0}', 'Destino: {0}', 'Destination : {0}'],
+  rodapeRel: ['Leituras contadas sem cookie e sem identificar quem leu; robôs e prévias de link não entram na conta. Gerado por qrcode4.fun.', 'Scans counted without cookies or personal identification; bots and link previews excluded. Generated by qrcode4.fun.', 'Lecturas contadas sin cookies y sin identificar a nadie; robots y vistas previas no cuentan. Generado por qrcode4.fun.', 'Scans comptés sans cookie ni identification ; robots et aperçus exclus. Généré par qrcode4.fun.'],
+  ativo: ['ativo', 'active', 'activo', 'actif'], limite: ['Você chegou ao limite de QR do seu plano.', 'You reached your plan\'s QR limit.', 'Llegaste al límite de QR de tu plan.', 'Vous avez atteint la limite de QR.'],
+  peqLista: ['Abaixo do tamanho mínimo: {0}.', 'Below minimum size: {0}.', 'Por debajo del tamaño mínimo: {0}.', 'Sous la taille minimale : {0}.'],
+  erro: ['Algo deu errado.', 'Something went wrong.', 'Algo salió mal.', 'Une erreur est survenue.']
+};
+let LG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) return q; const s = localStorage.getItem('qr4lang'); if (LANGS.includes(s)) return s; } catch(e){} const n = (navigator.language || 'pt').slice(0, 2); return LANGS.includes(n) ? n : 'en'; })();
+const _ = (k, ...a) => { const v = T[k]; if (!v) return k; let s = v[LANGS.indexOf(LG)]; if (s == null) s = v[0]; if (typeof s !== 'string') return s; a.forEach((x, i) => { s = s.split('{' + i + '}').join(x); }); return s; };
+function mudaLingua(l){ if (!LANGS.includes(l)) return; LG = l; try { localStorage.setItem('qr4lang', l); } catch(e){} document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; if (window.QR4Gigi) QR4Gigi.recarrega(); }
+
 const $ = s => document.querySelector(s);
-const esc = x => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sv = s => String(s).replace(/(\S)\s+(\S+)\s*$/, '$1 $2');
-let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); };
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3800); };
 const BASE = 'https://qrcode4.fun/c/';
-const fmtCm = n => String(n).replace('.', ',') + ' cm';
-const num = n => Number(n || 0).toLocaleString('pt-BR');
+const num = n => Number(n || 0).toLocaleString(LOC[LG]);
+const fmtCm = n => Number(n).toLocaleString(LOC[LG]) + ' cm';
+const fmtDia = s => new Date(s + 'T12:00:00').toLocaleDateString(LOC[LG], { day: '2-digit', month: 'short' });
+const fmtData = s => new Date(s).toLocaleDateString(LOC[LG], { day: '2-digit', month: 'long', year: 'numeric' });
 const PLANO = { gratis: 'Free', pro: 'Pro AI', agencia: 'Studio AI' };
-const ICO = { estudio: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z" stroke-dasharray="2 2"/></svg>', cli: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg>', mais: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', lote: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>', zip: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' };
-const carregaJs = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Não consegui carregar ' + src)); document.head.appendChild(s); });
+const legal = p => (LG === 'pt' ? '' : '/' + LG) + '/legal/' + p + '.html';
+const periodo = d => d >= 365 ? _('meses', Math.round(d / 365) * 12) : _('diasN', d);
+const ICO = {
+  mais: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', lote: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>',
+  zip: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  estudio: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z" stroke-dasharray="2 2"/></svg>',
+  cli: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg>',
+  bi: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const carregaJs = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
 const jsPdf = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
 const jsZip = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
-let EU = null, QS = [], ED = null, VIEW = '', LOGO = null, LISTA = [], FCLI = '', FPASTA = '', BUSCA = '', PAINEL = null;
+let EU = null, QS = [], ED = null, VIEW = '', LOGO = null, LISTA = [], FCLI = '', FPASTA = '', BUSCA = '', PAINEL = null, BIDIAS = 30;
+const QUER = (() => { try { return new URLSearchParams(location.search).get('plano'); } catch(e){ return null; } })();
 
 async function api(acao, dados){
-  const r = await fetch('/api.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ acao }, dados || {})) });
+  const r = await fetch('/api.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ acao, lang: LG }, dados || {})) });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && acao !== 'entrar') { EU = null; vAuth(); throw new Error(j.erro || 'Entre na sua conta.'); }
-  if (!r.ok || j.erro) { const e = new Error(j.erro || 'Algo deu errado.'); e.code = r.status; throw e; }
+  if (r.status === 401 && !['entrar', 'entrar_2fa', 'senha_mudar', '2fa_desligar'].includes(acao)) { EU = null; vAuth(); throw new Error(j.erro || _('erro')); }
+  if (!r.ok || j.erro) { const e = new Error(j.erro || _('erro')); e.code = r.status; throw e; }
   if (j.conta) EU = j.conta;
   return j;
 }
+// troca de tela com fade (o conteúdo sobe um pouco ao entrar)
+function tela(html){ const c = $('#cont'); c.classList.remove('entra'); void c.offsetWidth; c.innerHTML = html; c.classList.add('entra'); }
 function topo(titulo, voltar, acoes){
   $('#tt').textContent = titulo || ''; $('#bVolta').classList.toggle('hid', !voltar); $('#aMarca').classList.toggle('hid', !!voltar);
-  $('#bVolta').onclick = voltar || null; $('#acoes').innerHTML = acoes || ''; $('#nav').classList.add('hid');
+  $('#bVolta').onclick = voltar || null; $('#bVolta').setAttribute('aria-label', _('voltar')); $('#acoes').innerHTML = acoes || ''; $('#nav').classList.add('hid');
 }
 const modal = h => { $('#modc').innerHTML = h; $('#mod').classList.add('on'); };
 const fechaModal = () => $('#mod').classList.remove('on');
@@ -157,368 +331,442 @@ function logoDe(est){ if (!est || !est.marcaLogo) return Promise.resolve(null); 
 function logoParaGuardar(c){ const m = 500, k = Math.min(1, m / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
 const nomeArq = s => (s || 'qr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'qr';
 const baixaBlob = (b, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-const fmtDia = s => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-const barras = (d, cls) => { const mx = Math.max(1, ...d.map(x => x.n)); return `<div class="barras ${cls || ''}">${d.map(x => `<i style="height:${Math.round(100 * x.n / mx)}%" title="${x.t || fmtDia(x.dia)}: ${x.n}"></i>`).join('')}</div>`; };
+const barras = (d, cls) => { const mx = Math.max(1, ...d.map(x => x.n)); return `<div class="barras ${cls || ''}">${d.map((x, i) => `<i style="height:${Math.round(100 * x.n / mx)}%;animation-delay:${Math.min(i * 12, 500)}ms" title="${esc(x.t || fmtDia(x.dia))}: ${x.n}"></i>`).join('')}</div>`; };
+async function desenhoFinal(q, lg, modulo){ let e = await QRArte.desenhar(BASE + q.slug, lg, (q.estilo && q.estilo.variante) || 'classico', modulo); if (!e || !e.le) e = await QRArte.desenhar(BASE + q.slug, null, 'classico', modulo); return e; }
+const selLingua = () => `<div class="lgs">${LANGS.map(l => `<button class="${l === LG ? 'on' : ''}" data-lg="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+function ligaLingua(depois){ document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { mudaLingua(b.dataset.lg); if (EU) api('idioma', { idioma: LG }).catch(() => {}); montaNav(); depois(); }); }
+function montaNav(){ $('#nav .w').innerHTML = [['inicio', 'nInicio'], ['lista', 'nQr'], ['bi', 'nBi'], ['clientes', 'nCli'], ['estudio', 'nEst'], ['plano', 'nPlano'], ['conta', 'nConta']].map(([v, k]) => `<button data-v="${v}">${_(k)}</button>`).join(''); }
 
-// ------------------------------------------------------------------ entrar / criar conta
+// ------------------------------------------------------------------ entrar / criar conta / senha / 2 fatores
 function vAuth(modo){
-  VIEW = 'auth'; modo = modo || (location.hash === '#criar' ? 'criar' : 'entrar');
-  topo('', null, '');
-  $('#cont').innerHTML = `<div class="auth"><h1>${modo === 'criar' ? sv('Crie seu QR que não morre.') : 'Entrar'}</h1><p class="s">${modo === 'criar' ? sv('Free: 1 QR dinâmico com a sua marca e as leituras dos últimos 7 dias.') : sv('Seus QR, leituras, clientes e destinos num lugar só.')}</p>
-    <div class="abas"><button data-m="entrar" class="${modo === 'entrar' ? 'on' : ''}">Entrar</button><button data-m="criar" class="${modo === 'criar' ? 'on' : ''}">Criar conta</button></div>
+  VIEW = 'auth'; modo = modo || (/criar/.test(location.hash) ? 'criar' : 'entrar');
+  topo('', null, ''); const cri = modo === 'criar';
+  tela(`<div class="auth"><h1>${cri ? sv(_('tCriar')) : _('entrar')}</h1><p class="s">${sv(cri ? _('sCriar') : _('sEntrar'))}</p>
+    <div class="abas"><button data-m="entrar" class="${!cri ? 'on' : ''}">${_('entrar')}</button><button data-m="criar" class="${cri ? 'on' : ''}">${_('criarConta')}</button></div>
     <form id="fA" autocomplete="on">
-      ${modo === 'criar' ? '<div class="f"><label for="aN">Nome</label><input id="aN" name="nome" autocomplete="name"></div>' : ''}
-      <div class="f"><label for="aE">E-mail</label><input id="aE" name="email" type="email" autocomplete="email" required></div>
-      <div class="f"><label for="aS">Senha</label><input id="aS" name="senha" type="password" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}" minlength="${modo === 'criar' ? 8 : 1}" required></div>
+      ${cri ? `<div class="f"><label for="aN">${_('nome')}</label><input id="aN" name="nome" autocomplete="name"></div>` : ''}
+      <div class="f"><label for="aE">${_('email')}</label><input id="aE" name="email" type="email" autocomplete="email" required></div>
+      <div class="f"><label for="aS">${_('senha')}</label><input id="aS" name="senha" type="password" autocomplete="${cri ? 'new-password' : 'current-password'}" minlength="${cri ? 8 : 1}" required></div>
       <input name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      ${modo === 'criar' ? '<label class="ck"><input type="checkbox" name="aceite" required> <span>Li e aceito os <a href="https://pontodot.ai/termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="https://pontodot.ai/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>' : ''}
-      <button class="bt li" type="submit" style="width:100%">${modo === 'criar' ? 'Criar conta grátis' : 'Entrar'}</button>
+      ${cri ? `<label class="ck"><input type="checkbox" name="aceite" required> <span>${_('aceito', `<a href="${legal('termos')}" target="_blank" rel="noopener">${_('termos')}</a>`, `<a href="${legal('privacidade')}" target="_blank" rel="noopener">${_('priv')}</a>`)}</span></label>` : ''}
+      <button class="bt li" type="submit" style="width:100%">${cri ? _('criarGratis') : _('entrar')}</button>
       <div class="msg" id="aMsg"></div>
-    </form></div>`;
-  document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.m === 'criar' ? '#criar' : '#'); vAuth(b.dataset.m); });
+      ${cri ? '' : `<button type="button" class="lk" id="bEsq">${_('esqueci')}</button>`}
+    </form>${selLingua()}</div>`);
+  document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', location.search + (b.dataset.m === 'criar' ? '#criar' : '#')); vAuth(b.dataset.m); });
+  ligaLingua(() => vAuth(modo));
+  if ($('#bEsq')) $('#bEsq').onclick = vEsqueci;
   $('#fA').onsubmit = async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target).entries()); const bt = ev.target.querySelector('[type=submit]'); bt.disabled = true; $('#aMsg').textContent = '';
-    try { await api(modo === 'criar' ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); history.replaceState(null, '', '#'); await carregar(); if (modo === 'criar' && !QS.length) vEditor(null); else vInicio(); }
+    try { const r = await api(cri ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); if (r.dois_fatores) return v2fa(); await depoisDeEntrar(cri); }
     catch(e){ $('#aMsg').textContent = e.message; bt.disabled = false; }
   };
-  setTimeout(() => { const i = $(modo === 'criar' ? '#aN' : '#aE'); if (i) i.focus(); }, 50);
+  setTimeout(() => { const i = $(cri ? '#aN' : '#aE'); if (i) i.focus(); }, 60);
+}
+async function depoisDeEntrar(novo){
+  if (EU && EU.idioma && LANGS.includes(EU.idioma) && !new URLSearchParams(location.search).get('lang')) { try { if (!localStorage.getItem('qr4lang')) mudaLingua(EU.idioma); } catch(e){} }
+  history.replaceState(null, '', location.pathname + '#'); await carregar(); montaNav();
+  if (QUER && ['pro', 'agencia'].includes(QUER) && EU.plano !== QUER) return assinar(QUER);
+  if (novo && !QS.length) vEditor(null); else vInicio();
+}
+function v2fa(){
+  VIEW = 'auth'; topo('', null, '');
+  tela(`<div class="auth"><h1>${_('t2fa')}</h1><p class="s">${sv(_('s2fa'))}</p><form id="f2"><div class="f"><label for="c2">${_('codigo')}</label><input id="c2" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></div><button class="bt li" style="width:100%">${_('confirmar')}</button><div class="msg" id="m2"></div></form></div>`);
+  $('#f2').onsubmit = async ev => { ev.preventDefault(); try { await api('entrar_2fa', { codigo: $('#c2').value }); await depoisDeEntrar(false); } catch(e){ $('#m2').textContent = e.message; if (e.code === 401 && /tempo|time|tiempo|délai/i.test(e.message)) setTimeout(() => vAuth('entrar'), 1500); } };
+  setTimeout(() => $('#c2').focus(), 60);
+}
+function vEsqueci(){
+  topo('', () => vAuth('entrar'), '');
+  tela(`<div class="auth"><h1>${_('tEsq')}</h1><p class="s">${sv(_('sEsq'))}</p><form id="fE"><div class="f"><label for="eE">${_('email')}</label><input id="eE" type="email" autocomplete="email" required></div><button class="bt li" style="width:100%">${_('mandarLink')}</button><div class="msg ok" id="mE"></div></form></div>`);
+  $('#fE').onsubmit = async ev => { ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true; try { await api('senha_pedir', { email: $('#eE').value }); $('#mE').textContent = _('linkEnviado'); } catch(e){ $('#mE').textContent = e.message; b.disabled = false; } };
+}
+function vSenhaNova(tok){
+  topo('', null, '');
+  tela(`<div class="auth"><h1>${_('tEsq')}</h1><p class="s">${sv(_('sNova'))}</p><form id="fN"><div class="f"><label for="nS">${_('senhaNova')}</label><input id="nS" type="password" autocomplete="new-password" minlength="8" required></div><button class="bt li" style="width:100%">${_('salvarSenha')}</button><div class="msg" id="mN"></div></form></div>`);
+  $('#fN').onsubmit = async ev => { ev.preventDefault(); try { await api('senha_trocar', { token: tok, senha: $('#nS').value }); history.replaceState(null, '', location.pathname + '#'); toast(_('senhaOk')); vAuth('entrar'); } catch(e){ $('#mN').textContent = e.message; } };
 }
 
-// ------------------------------------------------------------------ painel e lista
+// ------------------------------------------------------------------ casca: navegação de cima
+const ITENS = [
+  ['QR dinâmico|Dynamic QR|QR dinámico|QR dynamique', '1', '50', '250'],
+  ['IA desenha o QR com a sua marca|AI designs the QR with your brand|La IA diseña el QR con tu marca|L\'IA dessine le QR à votre marque', 1, 1, 1],
+  ['IA testa a leitura antes de baixar|AI tests the scan before download|La IA prueba la lectura antes de descargar|L\'IA teste le scan avant téléchargement', 1, 1, 1],
+  ['Troca de destino sem reimprimir|Change the link without reprinting|Cambia el destino sin reimprimir|Changez le lien sans réimprimer', 1, 1, 1],
+  ['Histórico de leituras|Scan history|Historial de lecturas|Historique des scans', 'd7', 'm12', 'm24'],
+  ['Leituras por hora, aparelho e sistema|Scans by hour, device and system|Lecturas por hora, dispositivo y sistema|Scans par heure, appareil et système', 0, 1, 1],
+  ['Destinos anteriores com volta em um clique|Previous links with one-click restore|Destinos anteriores con vuelta en un clic|Liens précédents restaurables en un clic', 0, 1, 1],
+  ['Pastas por campanha|Campaign folders|Carpetas por campaña|Dossiers par campagne', 0, 1, 1],
+  ['QR em lote por planilha|Bulk QR from spreadsheet|QR en lote por planilla|QR en lot par tableur', 0, 1, 1],
+  ['Baixar todos os PNG num ZIP|Download all PNGs in a ZIP|Descargar todos los PNG en un ZIP|Tous les PNG dans un ZIP', 0, 1, 1],
+  ['Relatório de leituras em PDF|PDF scan report|Informe de lecturas en PDF|Rapport de scans en PDF', 0, 1, 1],
+  ['Clientes separados|Separate clients|Clientes separados|Clients séparés', 0, 0, 1],
+  ['Relatório com a marca do cliente|Report with the client\'s brand|Informe con la marca del cliente|Rapport à la marque du client', 0, 0, 1],
+  ['Estúdio de impressão: etiquetas, adesivos, cartões e placas|Print studio: labels, stickers, cards and signs|Estudio de impresión: etiquetas, adhesivos, tarjetas y placas|Studio d\'impression : étiquettes, autocollants, cartes, panneaux', 0, 0, 1],
+  ['Verificação em 2 passos|Two-step verification|Verificación en 2 pasos|Vérification en 2 étapes', 1, 1, 1],
+  ['Atendimento da Gigi, a IA|Support from Gigi, the AI|Atención de Gigi, la IA|Assistance de Gigi, l\'IA', 1, 1, 1],
+  ['Seu domínio no QR (white label)|Your domain on the QR (white label)|Tu dominio en el QR (marca blanca)|Votre domaine sur le QR (marque blanche)', 0, '1', 'n', 1],
+  ['Pessoas na conta|People on the account|Personas en la cuenta|Personnes sur le compte', '1', '3', '10', 1],
+  ['API para os seus sistemas|API for your systems|API para tus sistemas|API pour vos systèmes', 0, 0, 1, 1]
+];
+const nomeItem = it => it[0].split('|')[LANGS.indexOf(LG)] || it[0].split('|')[0];
+const PRECO = { gratis: 'US$ 0', pro: 'US$ 79', agencia: 'US$ 199' };
+let VOLTA = () => vInicio();
+const VISTAS = () => ({ inicio: vInicio, lista: vLista, bi: vBi, clientes: vClientes, estudio: vEstudio, plano: vPlano, conta: vConta });
+function casca(v){
+  VIEW = v; VOLTA = VISTAS()[v] || vInicio;
+  topo('', null, `<button class="selo ${EU.plano === 'gratis' ? 'f' : ''}" id="bPlano" title="${esc(_('verPlano'))}">${PLANO[EU.plano] || EU.plano}</button><button class="bt sec pq" id="bSair">${_('sair')}</button>`);
+  $('#bPlano').onclick = vPlano;
+  $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
+  $('#nav').classList.remove('hid');
+  document.querySelectorAll('#nav [data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.onclick = () => VISTAS()[b.dataset.v](); });
+  const on = $('#nav button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  window.scrollTo(0, 0);
+}
+const cardQr = (q, i) => `<button class="q" data-id="${q.id}" style="animation-delay:${Math.min((i || 0) * 40, 400)}ms"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ` · <span class="pau">${_('emPausa')}</span>` : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>${_('leituras').toLowerCase()}</small></div></button>`;
+function ligaCards(){
+  document.querySelectorAll('.q[data-id]').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
+  const mini = async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
+    try { const lg = await logoDe(q.estilo); const r = await QRArte.gerar(BASE + q.slug, lg, { so: (q.estilo && q.estilo.variante) || 'classico', modulo: 4, ler: false }); const e = r.estilos[0]; if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="" class="sur">`; } } catch(e){} };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); mini(x.target); } }), { rootMargin: '200px' }) : null;
+  document.querySelectorAll('[data-qr]').forEach(el => io ? io.observe(el) : mini(el));
+}
+const clientesDe = () => [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, LG));
+const logoCli = c => { const q = QS.find(x => x.cliente === c && x.estilo && x.estilo.marcaLogo); return q ? q.estilo.marcaLogo : ''; };
+const trava = (plano, oque) => `<div class="vazio"><b>${esc(_('travaT', oque, plano))}</b>${sv(plano === 'Studio AI' ? _('travaS') : _('travaP'))}<div style="margin-top:14px"><button class="bt li" id="bVerPlano">${_('verPlanos')}</button></div></div>`;
+
 async function carregar(){ QS = (await api('listar')).qrs || []; api('painel').then(r => { PAINEL = r.painel; if (VIEW === 'inicio') painel(); }).catch(() => {}); }
 function painel(){
   const el = $('#painel'); if (!el) return; const P = PAINEL || { dias: [], total: 0, unicos: 0, celular: 0 };
-  const ativos = QS.filter(q => q.status === 'ativo').length;
-  el.innerHTML = `<div class="kk"><div class="k"><small>QR ativos</small><b>${num(ativos)}<span> / ${num(EU.limite)}</span></b></div><div class="k"><small>Leituras · ${(P.dias || []).length || 30} dias</small><b>${num(P.total)}</b></div><div class="k"><small>Pessoas</small><b>${num(P.unicos)}</b></div><div class="k"><small>No celular</small><b>${P.total ? Math.round(100 * P.celular / P.total) : 0}%</b></div></div>
-    ${(P.dias || []).length ? `<div class="grafo"><h3>Leituras de todos os QR</h3>${barras(P.dias)}<div class="eixo"><span>${fmtDia(P.dias[0].dia)}</span><span>${fmtDia(P.dias[P.dias.length - 1].dia)}</span></div></div>` : ''}`;
+  const ativos = QS.filter(q => q.status === 'ativo').length, nd = (P.dias || []).length || 30;
+  el.innerHTML = `<div class="kk"><div class="k"><small>${_('qrAtivos')}</small><b>${num(ativos)}<span> / ${num(EU.limite)}</span></b></div><div class="k"><small>${_('leiturasN', nd)}</small><b>${num(P.total)}</b></div><div class="k"><small>${_('pessoas')}</small><b>${num(P.unicos)}</b></div><div class="k"><small>${_('noCel')}</small><b>${P.total ? Math.round(100 * P.celular / P.total) : 0}%</b></div></div>
+    ${(P.dias || []).length ? `<button class="grafo lk2" id="gIr"><h3>${_('todosQr')}</h3>${barras(P.dias)}<div class="eixo"><span>${fmtDia(P.dias[0].dia)}</span><span>${fmtDia(P.dias[P.dias.length - 1].dia)}</span></div></button>` : ''}`;
+  if ($('#gIr')) $('#gIr').onclick = vBi;
 }
+
+// ------------------------------------------------------------------ início
+function vInicio(){
+  casca('inicio');
+  const T2 = [['novo', ICO.mais, 'novoQr', 'fNovoD', 0], ['bi', ICO.bi, 'nBi', 'fBiD', 0], ['lote', ICO.lote, 'fLote', 'fLoteD', 'pro'], ['estudio', ICO.estudio, 'fEst', 'fEstD', 'studio'], ['clientes', ICO.cli, 'nCli', 'fCliD', 'studio'], ['zip', ICO.zip, 'fZip', 'fZipD', 'pro']];
+  const pode = k => !k || (k === 'pro' ? EU.pro : EU.studio);
+  const top = QS.slice().sort((a, b) => b.leituras - a.leituras).slice(0, 6);
+  tela(`<div class="cab"><div><h1>${esc((EU.nome || '').split(' ')[0] || _('seuPainel'))}</h1><div class="s">${PLANO[EU.plano]} · ${_('deQr', num(QS.length), num(EU.limite))} · ${_('leituraAte', periodo(EU.dias))}</div></div><div class="bts"><button class="bt li pq" data-t="novo">${ICO.mais}${_('novoQr')}</button></div></div>
+    <div id="painel"></div>
+    <div class="h2">${_('ferr')}</div>
+    <div class="ferr">${T2.map(([k, i, n, d, p], j) => `<button class="fe ${pode(p) ? '' : 'trava'}" data-t="${k}" style="animation-delay:${j * 50}ms"><span class="ic">${i}</span><b>${_(n)}</b><small>${sv(_(d))}</small>${pode(p) ? '' : `<span class="tag">${p === 'pro' ? 'Pro AI' : 'Studio AI'}</span>`}</button>`).join('')}</div>
+    <div class="h2">${_('maisLidos')} ${QS.length ? `<button class="bt sec pq" id="bTodos">${_('verTodos')}</button>` : ''}</div>
+    ${top.length ? `<div class="lst">${top.map(cardQr).join('')}</div>` : `<div class="vazio"><b>${_('nenhumQr')}</b>${sv(_('nenhumQrS'))}</div>`}`);
+  painel(); ligaCards();
+  if ($('#bTodos')) $('#bTodos').onclick = vLista;
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const k = b.dataset.t, p = (T2.find(x => x[0] === k) || [])[4]; if (!pode(p)) return vPlano();
+    if (k === 'novo') { if (QS.length >= EU.limite) { toast(_('limite')); return vPlano(); } return vEditor(null); }
+    ({ bi: vBi, lote: vLote, estudio: vEstudio, clientes: vClientes, zip: () => zipTodos(QS) })[k]();
+  });
+}
+
+// ------------------------------------------------------------------ lista
 function vLista(){
   ED = null; casca('lista');
   const ativos = QS.filter(q => q.status !== 'arquivado').length, cheio = ativos >= EU.limite;
-  const clientes = EU.studio ? [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
-  const pastas = EU.pro ? [...new Set(QS.filter(q => !FCLI || q.cliente === FCLI).map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
+  const clientes = EU.studio ? clientesDe() : [];
+  const pastas = EU.pro ? [...new Set(QS.filter(q => !FCLI || q.cliente === FCLI).map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, LG)) : [];
   const b = BUSCA.toLowerCase();
   const lst = QS.filter(q => (!FCLI || q.cliente === FCLI) && (!FPASTA || q.pasta === FPASTA) && (!b || [q.nome, q.destino, q.slug, q.pasta, q.cliente].join(' ').toLowerCase().includes(b)));
-  const card = cardQr, _x = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
   let corpo = '';
-  if (!lst.length) corpo = `<div class="vazio"><b>${QS.length ? 'Nada encontrado' : 'Nenhum QR ainda'}</b>${QS.length ? 'Tente outra busca.' : sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}${QS.length ? '' : '<div style="margin-top:14px"><button class="bt li" id="bNovo2">Criar QR</button></div>'}</div>`;
-  else if (EU.studio && !FCLI && clientes.length) { const g = {}; lst.forEach(q => (g[q.cliente || ''] = g[q.cliente || ''] || []).push(q)); corpo = Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt')).map(k => `<div class="grp">${esc(k || 'Sem cliente')} · ${g[k].length}</div><div class="lst">${g[k].map(card).join('')}</div>`).join(''); }
-  else corpo = `<div class="lst">${lst.map(card).join('')}</div>`;
-  $('#cont').innerHTML = `<div class="cab"><div><h1>QR codes</h1><div class="s">${esc(EU.nome || EU.email)} · ${num(ativos)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${EU.pro ? `<button class="bt sec pq" id="bZip" ${lst.length ? '' : 'disabled'}>${ICO.zip}Baixar todos</button><button class="bt sec pq" id="bLote">${ICO.lote}Lote por planilha</button>` : ''}${cheio ? '' : `<button class="bt li pq" id="bNovo">${ICO.mais}Novo QR</button>`}</div></div>
-    ${cheio && EU.plano === 'gratis' ? `<div class="aviso">${sv('O Free tem 1 QR dinâmico. Para ter até 50, lote por planilha e seu domínio no QR,')} <a href="/#planos">conheça o Pro AI</a>.</div>` : ''}
-    ${QS.length ? `<div class="fer"><input class="busca" id="busca" placeholder="Buscar por nome, link${EU.studio ? ', cliente' : ''} ou pasta" value="${esc(BUSCA)}">${EU.studio && FCLI ? `<button class="bt sec pq" id="bRelCli">${ICO.pdf}Relatório de ${esc(FCLI)}</button>` : ''}</div>` : ''}
-    ${clientes.length ? `<div class="chips"><button class="chip ${FCLI ? '' : 'on'}" data-c="">Todos os clientes</button>${clientes.map(c => `<button class="chip ${FCLI === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-    ${pastas.length ? `<div class="chips"><button class="chip ${FPASTA ? '' : 'on'}" data-p="">Todas as pastas</button>${pastas.map(p => `<button class="chip ${FPASTA === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
-    ${corpo}`;
+  if (!lst.length) corpo = `<div class="vazio"><b>${QS.length ? _('nada') : _('nenhumQr')}</b>${QS.length ? _('outraBusca') : sv(_('nenhumQrS'))}${QS.length ? '' : `<div style="margin-top:14px"><button class="bt li" id="bNovo2">${_('novoQr')}</button></div>`}</div>`;
+  else if (EU.studio && !FCLI && clientes.length) { const g = {}; lst.forEach(q => (g[q.cliente || ''] = g[q.cliente || ''] || []).push(q)); corpo = Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, LG)).map(k => `<div class="grp">${esc(k || _('semCli'))} · ${g[k].length}</div><div class="lst">${g[k].map(cardQr).join('')}</div>`).join(''); }
+  else corpo = `<div class="lst">${lst.map(cardQr).join('')}</div>`;
+  tela(`<div class="cab"><div><h1>${_('nQr')}</h1><div class="s">${_('deQr', num(ativos), num(EU.limite))} · ${_('leituraAte', periodo(EU.dias))}</div></div>
+      <div class="bts">${EU.pro ? `<button class="bt sec pq" id="bZip" ${lst.length ? '' : 'disabled'}>${ICO.zip}${_('fZip')}</button><button class="bt sec pq" id="bLote">${ICO.lote}${_('fLote')}</button>` : ''}${cheio ? '' : `<button class="bt li pq" id="bNovo">${ICO.mais}${_('novoQr')}</button>`}</div></div>
+    ${cheio && EU.plano === 'gratis' ? `<div class="aviso">${sv(_('avisoFree'))} <button class="lk" id="bConheca">${_('conheca')}</button>.</div>` : ''}
+    ${QS.length ? `<div class="fer"><input class="busca" id="busca" placeholder="${esc(_('busca'))}" value="${esc(BUSCA)}">${EU.studio && FCLI ? `<button class="bt sec pq" id="bRelCli">${ICO.pdf}${esc(_('relDe', FCLI))}</button>` : ''}</div>` : ''}
+    ${clientes.length ? `<div class="chips"><button class="chip ${FCLI ? '' : 'on'}" data-c="">${_('todosCli')}</button>${clientes.map(c => `<button class="chip ${FCLI === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${pastas.length ? `<div class="chips"><button class="chip ${FPASTA ? '' : 'on'}" data-p="">${_('todasPastas')}</button>${pastas.map(p => `<button class="chip ${FPASTA === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
+    ${corpo}`);
   if ($('#bNovo')) $('#bNovo').onclick = () => vEditor(null);
   if ($('#bNovo2')) $('#bNovo2').onclick = () => vEditor(null);
+  if ($('#bConheca')) $('#bConheca').onclick = vPlano;
   if ($('#bLote')) $('#bLote').onclick = vLote;
   if ($('#bZip')) $('#bZip').onclick = () => zipTodos(lst);
-  if ($('#bRelCli')) $('#bRelCli').onclick = () => relatorioCliente(FCLI, lst);
-  const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
+  if ($('#bRelCli')) $('#bRelCli').onclick = () => relatorioCliente(FCLI, QS);
+  const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); $('#cont').classList.remove('entra'); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
   document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { FCLI = x.dataset.c; FPASTA = ''; vLista(); });
   document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { FPASTA = x.dataset.p; vLista(); });
   ligaCards();
 }
-async function desenhoFinal(q, lg, modulo){ let e = await QRArte.desenhar(BASE + q.slug, lg, (q.estilo && q.estilo.variante) || 'classico', modulo); if (!e || !e.le) e = await QRArte.desenhar(BASE + q.slug, null, 'classico', modulo); return e; }
 
-// ------------------------------------------------------------------ editor e leituras
+// ------------------------------------------------------------------ editor e leituras do QR
 async function vEditor(q){
   VIEW = 'editor';
   ED = q ? JSON.parse(JSON.stringify(q)) : { id: null, slug: '', nome: '', destino: '', pasta: FPASTA || '', cliente: FCLI || '', status: 'ativo', estilo: { variante: 'classico' }, leituras: 0 };
   if (!ED.estilo || Array.isArray(ED.estilo)) ED.estilo = { variante: 'classico' };
   const novo = !ED.id;
-  topo(novo ? 'Novo QR' : ED.nome, () => VOLTA(), `${novo ? '' : `<button class="bt sec pq" id="bSt">${ED.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>`}<button class="bt li pq" id="bSalva">${novo ? 'Criar' : 'Salvar'}</button>`);
-  const clientes = [...new Set(QS.map(x => x.cliente).filter(Boolean))], pastas = [...new Set(QS.map(x => x.pasta).filter(Boolean))];
-  $('#cont').innerHTML = `<div class="ed"><div>
-    <div class="f"><label for="eN">Nome</label><input id="eN" maxlength="120" placeholder="Ex.: Placa do stand, folder do lançamento" value="${esc(ED.nome)}"></div>
-    <div class="f"><label for="eD">Para onde o QR leva</label><input id="eD" inputmode="url" placeholder="https://" value="${esc(ED.destino)}"></div>
-    ${EU.pro ? `<div class="par">${EU.studio ? `<div class="f"><label for="eC">Cliente</label><input id="eC" list="lC" maxlength="80" placeholder="Ex.: Construtora X" value="${esc(ED.cliente || '')}"><datalist id="lC">${clientes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}<div class="f"><label for="eP">Pasta</label><input id="eP" list="lP" maxlength="60" placeholder="Ex.: Lançamento, Stand" value="${esc(ED.pasta || '')}"><datalist id="lP">${pastas.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div></div>` : ''}
-    <div class="h2">Desenho da IA</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="bt sec pq" id="bLogo">${ED.estilo.marcaLogo ? 'Trocar logo' : 'Usar minha marca'}</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden><span class="pqt">${sv('PNG, JPG, SVG ou PDF. A IA monta os estilos e só mostra o que o celular lê.')}</span></div>
-    <div class="gm" id="gm" style="margin-top:12px"><div class="pqt">Montando…</div></div>
+  topo(novo ? _('novoQr') : ED.nome, () => VOLTA(), `${novo ? '' : `<button class="bt sec pq" id="bSt">${ED.status === 'ativo' ? _('pausar') : _('reativar')}</button>`}<button class="bt li pq" id="bSalva">${novo ? _('criar') : _('salvar')}</button>`);
+  const clientes = clientesDe(), pastas = [...new Set(QS.map(x => x.pasta).filter(Boolean))];
+  tela(`<div class="ed"><div>
+    <div class="f"><label for="eN">${_('nome')}</label><input id="eN" maxlength="120" placeholder="${esc(_('phNome'))}" value="${esc(ED.nome)}"></div>
+    <div class="f"><label for="eD">${_('leva')}</label><input id="eD" inputmode="url" placeholder="https://" value="${esc(ED.destino)}"></div>
+    ${EU.pro ? `<div class="par">${EU.studio ? `<div class="f"><label for="eC">${_('cliente')}</label><input id="eC" list="lC" maxlength="80" placeholder="${esc(_('phCli'))}" value="${esc(ED.cliente || '')}"><datalist id="lC">${clientes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}<div class="f"><label for="eP">${_('pasta')}</label><input id="eP" list="lP" maxlength="60" placeholder="${esc(_('phPasta'))}" value="${esc(ED.pasta || '')}"><datalist id="lP">${pastas.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div></div>` : ''}
+    <div class="h2">${_('desenhoIa')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="bt sec pq" id="bLogo">${ED.estilo.marcaLogo ? _('trocarLogo') : _('usarMarca')}</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden><span class="pqt">${sv(_('marcaD'))}</span></div>
+    <div class="gm" id="gm" style="margin-top:12px"></div>
     <div id="dados"></div>
   </div>
   <div class="prev"><div class="qr" id="pq"></div>
-    <div class="link"><span>${novo ? 'O link curto aparece ao criar' : esc(BASE + ED.slug)}</span>${novo ? '' : '<button class="bt sec pq" id="bCopia">Copiar</button>'}</div>
-    <div class="bx"><button class="bt" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bPdf" ${novo || !EU.pro ? 'disabled' : ''} title="${EU.pro ? '' : 'Pro AI e Studio AI'}">${ICO.pdf}Relatório</button></div>
+    <div class="link"><span>${novo ? _('linkAoCriar') : esc(BASE + ED.slug)}</span>${novo ? '' : `<button class="bt sec pq" id="bCopia">${_('copiar')}</button>`}</div>
+    <div class="bx"><button class="bt" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bPdf" ${novo || !EU.pro ? 'disabled' : ''}>${ICO.pdf}${_('relatorio')}</button></div>
     <div class="pqt" id="tam" style="text-align:center"></div>
-  </div></div>`;
+  </div></div>`);
   $('#bSalva').onclick = salvar;
   if ($('#bSt')) $('#bSt').onclick = () => status(ED.status === 'ativo' ? 'pausado' : 'ativo');
-  if ($('#bCopia')) $('#bCopia').onclick = () => navigator.clipboard.writeText(BASE + ED.slug).then(() => toast('Link copiado.'), () => toast(BASE + ED.slug));
+  if ($('#bCopia')) $('#bCopia').onclick = () => navigator.clipboard.writeText(BASE + ED.slug).then(() => toast(_('copiado')), () => toast(BASE + ED.slug));
   $('#bLogo').onclick = () => $('#fLogo').click();
-  $('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ED.estilo.marcaLogo = logoParaGuardar(LOGO); CACHE[ED.estilo.marcaLogo] = Promise.resolve(LOGO); ED.estilo.variante = ''; $('#bLogo').textContent = 'Trocar logo'; montar(); } catch(e){ toast(e.message || 'Não consegui ler esse arquivo.'); } };
+  $('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ED.estilo.marcaLogo = logoParaGuardar(LOGO); CACHE[ED.estilo.marcaLogo] = Promise.resolve(LOGO); ED.estilo.variante = ''; $('#bLogo').textContent = _('trocarLogo'); montar(); } catch(e){ toast(e.message || _('erro')); } };
   $('#bPng').onclick = baixarPng; $('#bPdf').onclick = () => relatorio(ED);
   LOGO = await logoDe(ED.estilo).catch(() => null);
   montar();
   if (!novo) dados(Math.min(30, EU.dias));
-  if (novo) setTimeout(() => $('#eN').focus(), 50);
+  if (novo) setTimeout(() => $('#eN').focus(), 60);
 }
+// os desenhos entram um a um, de cima para baixo; a prévia troca com fade
 async function montar(){
-  const g = $('#gm'); g.innerHTML = '<div class="pqt">A IA está desenhando e testando a leitura…</div>';
+  const g = $('#gm'); g.innerHTML = `<div class="pqt pensa">${_('desenhando')}</div>`;
   const r = await QRArte.gerar(ED.id ? BASE + ED.slug : BASE + 'xxxxxx', LOGO, { modulo: 10 });
   LISTA = r.estilos.filter(e => e.le);
   if (!LISTA.some(e => e.id === ED.estilo.variante)) ED.estilo.variante = (LOGO && (LISTA.find(e => !['classico', 'invertido'].includes(e.id)) || {}).id) || 'classico';
-  g.innerHTML = LISTA.map(e => `<button class="ce ${e.id === ED.estilo.variante ? 'on' : ''}" data-v="${e.id}"><div class="im" style="background:${e.id === 'invertido' ? '#0C0C0D' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt=""></div><b>${esc(e.nome)}</b><small>Folder ${fmtCm(e.folder)}<br>Cartaz ${fmtCm(e.cartaz)}</small></button>`).join('');
-  g.querySelectorAll('.ce').forEach(b => b.onclick = () => { ED.estilo.variante = b.dataset.v; g.querySelectorAll('.ce').forEach(x => x.classList.toggle('on', x === b)); prev(); });
+  g.innerHTML = LISTA.map((e, i) => `<button class="ce chega ${e.id === ED.estilo.variante ? 'on' : ''}" data-v="${e.id}" style="animation-delay:${i * 110}ms"><div class="im" style="background:${e.id === 'invertido' ? '#0C0C0D' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt=""></div><b>${esc(nomeEstilo(e))}</b><small>${_('folderCm', fmtCm(e.folder))}<br>${_('cartazCm', fmtCm(e.cartaz))}</small></button>`).join('');
+  g.querySelectorAll('.ce').forEach(b => b.onclick = () => { if (ED.estilo.variante === b.dataset.v) return; ED.estilo.variante = b.dataset.v; g.querySelectorAll('.ce').forEach(x => x.classList.toggle('on', x === b)); prev(); });
   prev();
 }
+const nomeEstilo = e => ({ classico: ['Clássico preto', 'Classic black', 'Clásico negro', 'Classique noir'], invertido: ['Preto invertido', 'Inverted black', 'Negro invertido', 'Noir inversé'], silhueta: ['Contorno do logo', 'Logo outline', 'Contorno del logo', 'Contour du logo'], reticula: ['Logo por baixo', 'Logo underneath', 'Logo por debajo', 'Logo en dessous'], centro: ['Logo no meio', 'Logo in the middle', 'Logo en el centro', 'Logo au centre'], selo: ['Selo com logo', 'Logo badge', 'Sello con logo', 'Badge avec logo'] }[e.id] || [e.nome])[LANGS.indexOf(LG)] || e.nome;
 function prev(){
-  const e = LISTA.find(x => x.id === ED.estilo.variante); if (!e) return;
-  $('#pq').style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; $('#pq').innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`;
-  $('#tam').textContent = 'Tamanho mínimo: ' + fmtCm(e.folder) + ' num folder, ' + fmtCm(e.cartaz) + ' num cartaz, ' + fmtCm(e.placa) + ' numa placa.';
+  const e = LISTA.find(x => x.id === ED.estilo.variante); if (!e) return; const p = $('#pq'), src = e.canvas.toDataURL('image/png'), bg = e.id === 'invertido' ? '#0C0C0D' : '#fff';
+  const velha = p.querySelector('img');
+  const poe = () => { p.style.background = bg; p.innerHTML = `<img src="${src}" alt="" class="sur">`; };
+  if (velha) { velha.classList.add('sai'); setTimeout(poe, 170); } else poe();
+  $('#tam').textContent = _('tamMin', fmtCm(e.folder), fmtCm(e.cartaz), fmtCm(e.placa));
 }
 async function salvar(){
   const v = id => ($(id) || {}).value, nome = (v('#eN') || '').trim(), destino = (v('#eD') || '').trim();
-  if (!destino) { toast('Escreva para onde o QR leva.'); $('#eD').focus(); return; }
-  const dadosQr = { nome, destino, estilo: ED.estilo }; if ($('#eP')) dadosQr.pasta = v('#eP'); if ($('#eC')) dadosQr.cliente = v('#eC');
+  if (!destino) { toast(_('escrevaDest')); $('#eD').focus(); return; }
+  const dq = { nome, destino, estilo: ED.estilo }; if ($('#eP')) dq.pasta = v('#eP'); if ($('#eC')) dq.cliente = v('#eC');
   const b = $('#bSalva'); b.disabled = true;
   try {
-    const r = ED.id ? await api('salvar', Object.assign({ id: ED.id }, dadosQr)) : await api('criar', dadosQr);
+    const r = ED.id ? await api('salvar', Object.assign({ id: ED.id }, dq)) : await api('criar', dq);
     const i = QS.findIndex(x => x.id === r.qr.id); if (i >= 0) QS[i] = r.qr; else QS.unshift(r.qr);
-    toast(ED.id ? 'Salvo. O QR impresso já leva ao destino novo.' : 'QR criado. Baixe e teste com a câmera.');
-    vEditor(r.qr);
-  } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402 && EU.plano === 'gratis') setTimeout(() => location.href = '/#planos', 1800); }
+    toast(ED.id ? _('salvo') : _('criado')); vEditor(r.qr);
+  } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402) setTimeout(vPlano, 1500); }
 }
-async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? 'QR reativado.' : st === 'pausado' ? 'Em pausa: quem ler vê um aviso.' : 'QR arquivado.'); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); VOLTA(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
-async function baixarPng(){
-  const e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40); if (!e || !e.le) return toast('Esse desenho não passou na leitura.');
-  baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png');
-}
+async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? _('reativado') : st === 'pausado' ? _('pausado') : _('arquivado')); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); VOLTA(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
+async function baixarPng(){ const e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40); if (!e || !e.le) return toast(_('naoLeu')); baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png'); }
+const nomeAp = k => _('ap_' + k) !== 'ap_' + k ? _('ap_' + k) : k;
+const SO = { ios: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', linux: 'Linux' };
+const dist = (o, nomes) => { const t = Object.values(o).reduce((a, n) => a + n, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div><span class="dn">${esc(nomes(k))}</span><i style="width:${Math.max(3, Math.round(100 * n / t))}%"></i><span>${Math.round(100 * n / t)}%</span></div>`).join('') || `<div class="pqt">${_('semLeit')}</div>`; };
+const perBtns = (atual, fn) => `<span class="per">${[7, 30, 90, 365, 730].filter(x => x <= EU.dias).map(p => `<button data-d="${p}" class="${p === atual ? 'on' : ''}">${periodo(p)}</button>`).join('')}</span>`;
 let RES = null;
 async function dados(dias){
-  const el = $('#dados'); el.innerHTML = '<div class="h2">Leituras</div><div class="pqt">Carregando…</div>';
+  const el = $('#dados'); el.innerHTML = `<div class="h2">${_('leituras')}</div><div class="pqt pensa">…</div>`;
   try {
     const r = await api('resumo', { id: ED.id, dias }); RES = r; const R = r.resumo || { dias: [] }, d = R.dias || [];
-    const ap = R.aparelhos || {}, so = R.so || {}, ta = Object.values(ap).reduce((a, n) => a + n, 0) || 1, ts = Object.values(so).reduce((a, n) => a + n, 0) || 1;
-    const SO = { ios: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', linux: 'Linux', outro: 'Outros' }, AP = { celular: 'Celular', tablet: 'Tablet', computador: 'Computador', outro: 'Outros' };
-    const dist = (o, t, nomes) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div><span style="text-align:left;color:var(--br)">${nomes[k] || k}</span><i style="width:${Math.max(3, Math.round(100 * n / t))}%"></i><span>${Math.round(100 * n / t)}%</span></div>`).join('') || '<div class="pqt">Sem leituras no período.</div>';
-    const pers = [7, 30, 90, 365, 730].filter(x => x <= EU.dias);
     const horas = (R.horas || []).map((n, h) => ({ n, t: h + 'h' }));
-    el.innerHTML = `<div class="h2">Leituras <span class="per">${pers.map(p => `<button data-d="${p}" class="${p === r.dias ? 'on' : ''}">${p >= 365 ? p / 365 * 12 + ' meses' : p + ' dias'}</button>`).join('')}</span></div>
-      <div class="kk"><div class="k"><small>No período</small><b>${num(R.total)}</b></div><div class="k"><small>Pessoas</small><b>${num(R.unicos)}</b></div><div class="k"><small>Este mês</small><b>${num(R.mes)}</b></div><div class="k"><small>Total</small><b>${num(ED.leituras)}</b></div></div>
-      <div class="grafo"><h3>Por dia</h3>${barras(d)}${d.length ? `<div class="eixo"><span>${fmtDia(d[0].dia)}</span><span>${fmtDia(d[d.length - 1].dia)}</span></div>` : ''}</div>
-      ${EU.pro ? `<div class="grafo"><h3>Por hora do dia</h3>${barras(horas, 'h')}<div class="eixo"><span>0h</span><span>12h</span><span>23h</span></div></div>
-      <div class="par"><div class="grafo"><h3>Aparelho</h3><div class="dist">${dist(ap, ta, AP)}</div></div><div class="grafo"><h3>Sistema</h3><div class="dist">${dist(so, ts, SO)}</div></div></div>` : `<p class="pqt">${sv('No Pro AI você vê 12 meses, horário de pico, aparelho e sistema.')} <a href="/#planos">Ver planos</a></p>`}
-      ${(r.historico || []).length > 1 ? `<div class="h2">Destinos anteriores</div>` + r.historico.map((x, i) => `<div class="hist"><span class="u">${esc(x.destino.replace(/^https?:\/\//, ''))}</span><span class="pqt">${new Date(x.em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>${i === 0 ? '<span class="selo">Atual</span>' : `<button class="bt sec pq" data-volta="${esc(x.destino)}">Voltar para este</button>`}</div>`).join('') : ''}
-      <div style="margin-top:22px"><button class="bt sec pq" id="bArq">Arquivar QR</button></div>`;
+    el.innerHTML = `<div class="h2">${_('leituras')} ${perBtns(r.dias)}</div>
+      <div class="kk"><div class="k"><small>${_('noPeriodo')}</small><b>${num(R.total)}</b></div><div class="k"><small>${_('pessoas')}</small><b>${num(R.unicos)}</b></div><div class="k"><small>${_('esteMes')}</small><b>${num(R.mes)}</b></div><div class="k"><small>${_('total')}</small><b>${num(ED.leituras)}</b></div></div>
+      <div class="grafo"><h3>${_('porDia')}</h3>${barras(d)}${d.length ? `<div class="eixo"><span>${fmtDia(d[0].dia)}</span><span>${fmtDia(d[d.length - 1].dia)}</span></div>` : ''}</div>
+      ${EU.pro ? `<div class="grafo"><h3>${_('porHora')}</h3>${barras(horas, 'h')}<div class="eixo"><span>0h</span><span>12h</span><span>23h</span></div></div>
+      <div class="par"><div class="grafo"><h3>${_('aparelho')}</h3><div class="dist">${dist(R.aparelhos || {}, nomeAp)}</div></div><div class="grafo"><h3>${_('sistema')}</h3><div class="dist">${dist(R.so || {}, k => SO[k] || nomeAp('outro'))}</div></div></div>` : `<p class="pqt">${sv(_('proMais'))} <button class="lk" id="bVp">${_('verPlanos')}</button></p>`}
+      ${(r.historico || []).length > 1 ? `<div class="h2">${_('destAnt')}</div>` + r.historico.map((x, i) => `<div class="hist"><span class="u">${esc(x.destino.replace(/^https?:\/\//, ''))}</span><span class="pqt">${new Date(x.em).toLocaleDateString(LOC[LG], { day: '2-digit', month: 'short' })}</span>${i === 0 ? `<span class="selo">${_('atual')}</span>` : `<button class="bt sec pq" data-volta="${esc(x.destino)}">${_('voltarEste')}</button>`}</div>`).join('') : ''}
+      <div style="margin-top:22px"><button class="bt sec pq" id="bArq">${_('arquivar')}</button></div>`;
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => dados(Number(b.dataset.d)));
     el.querySelectorAll('[data-volta]').forEach(b => b.onclick = () => { $('#eD').value = b.dataset.volta; salvar(); });
-    let t0 = 0; $('#bArq').onclick = () => { if (Date.now() - t0 > 4000) { t0 = Date.now(); $('#bArq').textContent = 'Clique de novo para arquivar'; return; } status('arquivado'); };
+    if ($('#bVp')) $('#bVp').onclick = vPlano;
+    let t0 = 0; $('#bArq').onclick = () => { if (Date.now() - t0 > 4000) { t0 = Date.now(); $('#bArq').textContent = _('arqDeNovo'); return; } status('arquivado'); };
   } catch(e){ el.innerHTML = ''; }
 }
 
-// ------------------------------------------------------------------ relatório em PDF (Pro AI; no Studio AI, com a marca do cliente)
+// ------------------------------------------------------------------ BI: leituras da conta
+let BI = null;
+async function vBi(){
+  casca('bi'); BIDIAS = Math.min(BIDIAS, EU.dias);
+  tela(`<div class="cab"><div><h1>${_('tBi')}</h1><div class="s">${sv(_('sBi'))}</div></div><div class="bts">${EU.pro ? `<button class="bt sec pq" id="bCsv">${ICO.zip}${_('csv')}</button><button class="bt sec pq" id="bBiPdf">${ICO.pdf}${_('pdf')}</button>` : ''}</div></div>
+    <div class="h2" style="margin-top:0">${perBtns(BIDIAS)}</div><div id="biC"><div class="pqt pensa">…</div></div>`);
+  document.querySelectorAll('.per [data-d]').forEach(b => b.onclick = () => { BIDIAS = Number(b.dataset.d); vBi(); });
+  if ($('#bCsv')) $('#bCsv').onclick = biCsv; if ($('#bBiPdf')) $('#bBiPdf').onclick = biPdf;
+  try { const r = await api('bi', { dias: BIDIAS }); BI = r.bi || {}; BI.dias_n = r.dias; desenhaBi(); } catch(e){ $('#biC').innerHTML = `<div class="vazio">${esc(e.message)}</div>`; }
+}
+function desenhaBi(){
+  const B = BI, el = $('#biC'); if (!el) return; const d = B.dias || [], tot = B.total || 0;
+  const var_ = B.anterior ? Math.round(100 * (tot - B.anterior) / B.anterior) : null;
+  const picoD = d.reduce((a, x) => x.n > a.n ? x : a, { n: 0 }), horas = B.horas || [], hp = horas.indexOf(Math.max(...horas, 0));
+  const sem = _('semana'), semana = (B.semana || []).map((n, i) => ({ n, t: sem[i] }));
+  const qrs = B.qrs || [];
+  el.innerHTML = `<div class="kk"><div class="k"><small>${_('leituras')}</small><b>${num(tot)}</b>${var_ != null ? `<em class="${var_ >= 0 ? 'up' : 'dn'}">${var_ >= 0 ? '+' : ''}${var_}% ${_('vsAnt')}</em>` : ''}</div><div class="k"><small>${_('pessoas')}</small><b>${num(B.unicos)}</b></div><div class="k"><small>${_('mediaDia')}</small><b>${num(Math.round(10 * tot / Math.max(1, d.length)) / 10)}</b></div><div class="k"><small>${_('horaPico')}</small><b>${tot ? hp + 'h' : '–'}</b>${picoD.n ? `<em>${_('pico')}: ${fmtDia(picoD.dia)} (${num(picoD.n)})</em>` : ''}</div></div>
+    ${tot ? '' : `<div class="aviso2">${sv(_('bi_vazio'))}</div>`}
+    <div class="grafo"><h3>${_('porDia')}</h3>${barras(d)}${d.length ? `<div class="eixo"><span>${fmtDia(d[0].dia)}</span><span>${fmtDia(d[d.length - 1].dia)}</span></div>` : ''}</div>
+    ${EU.pro ? `<div class="par"><div class="grafo"><h3>${_('porHora')}</h3>${barras(horas.map((n, h) => ({ n, t: h + 'h' })), 'h')}<div class="eixo"><span>0h</span><span>12h</span><span>23h</span></div></div><div class="grafo"><h3>${_('porSemana')}</h3>${barras(semana, 'r')}<div class="eixo">${sem.map(s => `<span>${s}</span>`).join('')}</div></div></div>
+    <div class="par"><div class="grafo"><h3>${_('aparelho')}</h3><div class="dist">${dist(B.aparelhos || {}, nomeAp)}</div></div><div class="grafo"><h3>${_('sistema')}</h3><div class="dist">${dist(B.so || {}, k => SO[k] || nomeAp('outro'))}</div></div></div>` : `<p class="pqt">${sv(_('proMais'))} <button class="lk" id="bVp2">${_('verPlanos')}</button></p>`}
+    <div class="h2">${_('ranking')}</div>
+    ${qrs.length ? `<div class="grafo" style="overflow-x:auto"><table class="tab rk"><thead><tr><th>#</th><th>QR</th>${EU.studio ? `<th>${_('cliente')}</th>` : ''}<th>${_('leituras')}</th><th>${_('pessoas')}</th><th>${_('share')}</th></tr></thead><tbody>${qrs.map((q, i) => `<tr data-q="${q.id}"><td>${i + 1}</td><td><b>${esc(q.nome)}</b><small>/c/${esc(q.slug)}</small></td>${EU.studio ? `<td>${esc(q.cliente || '')}</td>` : ''}<td>${num(q.n)}</td><td>${num(q.u)}</td><td><span class="bar"><i style="width:${Math.round(100 * q.n / tot)}%"></i></span>${Math.round(100 * q.n / tot)}%</td></tr>`).join('')}</tbody></table></div>` : `<div class="pqt">${_('semLeit')}</div>`}
+    ${EU.studio && (B.clientes || []).filter(c => c.cliente).length ? `<div class="h2">${_('porCli')}</div><div class="grafo"><div class="dist">${dist(Object.fromEntries((B.clientes || []).map(c => [c.cliente || _('semCli'), c.n])), k => k)}</div></div>` : ''}`;
+  el.querySelectorAll('tr[data-q]').forEach(tr => tr.onclick = () => { const q = QS.find(x => x.id === tr.dataset.q); if (q) vEditor(q); });
+  if ($('#bVp2')) $('#bVp2').onclick = vPlano;
+}
+function biCsv(){
+  if (!BI) return; const L = [['qr', 'link', _('cliente'), _('leituras'), _('pessoas')]];
+  (BI.qrs || []).forEach(q => L.push([q.nome, BASE + q.slug, q.cliente || '', q.n, q.u]));
+  L.push([]); L.push([_('porDia'), _('leituras')]); (BI.dias || []).forEach(x => L.push([x.dia, x.n]));
+  const csv = '﻿' + L.map(l => l.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  baixaBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'leituras-qrcode4fun-' + BIDIAS + 'd-' + new Date().toISOString().slice(0, 10) + '.csv');
+}
+async function biPdf(){
+  if (!BI) return; toast(_('montandoRel')); await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 40, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text(_('tBi') + ' · qrcode4.fun', 16, 20);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(periodo(BIDIAS) + ' · ' + new Date().toLocaleDateString(LOC[LG]), 16, 29);
+  doc.setTextColor(12, 12, 13); const kv = [[_('leituras'), num(BI.total)], [_('pessoas'), num(BI.unicos)], [_('mediaDia'), num(Math.round(10 * (BI.total || 0) / Math.max(1, (BI.dias || []).length)) / 10)]];
+  kv.forEach(([k, v], i) => { doc.setFontSize(8.5); doc.setTextColor(120); doc.text(k.toUpperCase(), 16 + i * 60, 52); doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(v, 16 + i * 60, 62); doc.setFont('helvetica', 'normal'); });
+  const d = BI.dias || [], mx = Math.max(1, ...d.map(x => x.n)), x0 = 16, y0 = 120, w = 178, h = 42, bw = w / Math.max(1, d.length);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(_('porDia'), x0, 72); doc.setFillColor(47, 91, 255); d.forEach((x, i) => { const bh = h * x.n / mx; if (bh > 0) doc.rect(x0 + i * bw + bw * .15, y0 - bh, bw * .7, bh, 'F'); });
+  doc.setDrawColor(200); doc.line(x0, y0, x0 + w, y0); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120); if (d.length) { doc.text(fmtDia(d[0].dia), x0, y0 + 5); doc.text(fmtDia(d[d.length - 1].dia), x0 + w, y0 + 5, { align: 'right' }); }
+  let y = 136; doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(_('ranking'), x0, y); y += 7; doc.setFontSize(8.5); doc.setTextColor(120); doc.text('QR', x0, y); doc.text(_('leituras').toUpperCase(), 150, y); doc.text(_('pessoas').toUpperCase(), 175, y); y += 3;
+  for (const q of (BI.qrs || [])) { if (y > 280) { doc.addPage(); y = 20; } doc.setDrawColor(225); doc.line(x0, y, 194, y); y += 6; doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(String(q.nome).slice(0, 60) + (q.cliente ? '  · ' + q.cliente : ''), x0, y); doc.setFont('helvetica', 'normal'); doc.text(num(q.n), 150, y); doc.text(num(q.u), 175, y); y += 2; }
+  doc.setFontSize(7.5); doc.setTextColor(150); doc.text(doc.splitTextToSize(_('rodapeRel'), 178), 16, 288);
+  doc.save('leituras-qrcode4fun-' + BIDIAS + 'd.pdf');
+}
+
+// ------------------------------------------------------------------ relatórios em PDF
 async function relatorio(q){
-  if (!EU.pro) return toast('Relatório em PDF é do Pro AI e do Studio AI.');
-  toast('Montando o relatório…');
+  if (!EU.pro) return vPlano();
+  toast(_('montandoRel'));
   await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const r = (RES && ED && q.id === ED.id) ? RES : await api('resumo', { id: q.id, dias: Math.min(30, EU.dias) }); const R = r.resumo || { dias: [] };
   const lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, 20);
   doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F');
   doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text(q.nome || 'QR', 16, 22);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text((EU.studio && q.cliente ? q.cliente + ' · ' : '') + 'Relatório de leituras · últimos ' + r.dias + ' dias · ' + new Date().toLocaleDateString('pt-BR'), 16, 31);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text((EU.studio && q.cliente ? q.cliente + ' · ' : '') + _('relLeit', r.dias, new Date().toLocaleDateString(LOC[LG])), 16, 31);
   if (EU.studio && lg) { const k = Math.min(30 / lg.width, 20 / lg.height); doc.setFillColor(255, 255, 255); doc.roundedRect(160, 10, 36, 26, 3, 3, 'F'); doc.addImage(lg.toDataURL('image/png'), 'PNG', 178 - lg.width * k / 2, 23 - lg.height * k / 2, lg.width * k, lg.height * k); }
   if (e) doc.addImage(e.canvas.toDataURL('image/png'), 'PNG', 16, 54, 58, 58 * e.canvas.height / e.canvas.width);
-  doc.setTextColor(12, 12, 13); doc.setFontSize(9); doc.setTextColor(120);
-  const kv = [['Leituras no período', num(R.total)], ['Pessoas', num(R.unicos)], ['Este mês', num(R.mes)], ['Total', num(q.leituras)]];
+  const kv = [[_('noPeriodo'), num(R.total)], [_('pessoas'), num(R.unicos)], [_('esteMes'), num(R.mes)], [_('total'), num(q.leituras)]];
   kv.forEach(([k, v], i) => { const x = 84 + (i % 2) * 58, y = 58 + Math.floor(i / 2) * 26; doc.setTextColor(120); doc.setFontSize(8.5); doc.text(k.toUpperCase(), x, y); doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(v, x, y + 10); doc.setFont('helvetica', 'normal'); });
-  doc.setFontSize(9); doc.setTextColor(90); doc.text('Link impresso: ' + BASE + q.slug, 84, 112); doc.text(doc.splitTextToSize('Destino: ' + q.destino, 110), 84, 118);
+  doc.setFontSize(9); doc.setTextColor(90); doc.text(_('linkImp', BASE + q.slug), 84, 112); doc.text(doc.splitTextToSize(_('destinoP', q.destino), 110), 84, 118);
   const d = R.dias || [], mx = Math.max(1, ...d.map(x => x.n)), x0 = 16, y0 = 190, w = 178, h = 50, bw = w / Math.max(1, d.length);
-  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Leituras por dia', x0, y0 - h - 6); doc.setFont('helvetica', 'normal');
+  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(_('porDia'), x0, y0 - h - 6); doc.setFont('helvetica', 'normal');
   doc.setFillColor(47, 91, 255); d.forEach((x, i) => { const bh = h * x.n / mx; if (bh > 0) doc.rect(x0 + i * bw + bw * .15, y0 - bh, bw * .7, bh, 'F'); });
   doc.setDrawColor(200); doc.line(x0, y0, x0 + w, y0); doc.setFontSize(8); doc.setTextColor(120); if (d.length) { doc.text(fmtDia(d[0].dia), x0, y0 + 5); doc.text(fmtDia(d[d.length - 1].dia), x0 + w, y0 + 5, { align: 'right' }); }
   const ap = R.aparelhos || {}, ta = Object.values(ap).reduce((a, n) => a + n, 0) || 1;
-  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Aparelhos', x0, 208); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  Object.entries(ap).sort((a, b) => b[1] - a[1]).forEach(([k, n], i) => doc.text(({ celular: 'Celular', tablet: 'Tablet', computador: 'Computador' }[k] || 'Outros') + ': ' + Math.round(100 * n / ta) + '%', x0 + i * 50, 216));
-  doc.setFontSize(7.5); doc.setTextColor(150); doc.text(doc.splitTextToSize('Leituras contadas sem cookie e sem identificar quem leu; robôs e prévias de link não entram na conta. Gerado por qrcode4.fun, um produto Pontodot.', 178), 16, 284);
+  doc.setTextColor(12, 12, 13); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(_('aparelho'), x0, 208); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  Object.entries(ap).sort((a, b) => b[1] - a[1]).forEach(([k, n], i) => doc.text(nomeAp(k) + ': ' + Math.round(100 * n / ta) + '%', x0 + i * 50, 216));
+  doc.setFontSize(7.5); doc.setTextColor(150); doc.text(doc.splitTextToSize(_('rodapeRel'), 178), 16, 284);
   doc.save('relatorio-' + nomeArq(q.nome) + '.pdf');
 }
 async function relatorioCliente(cli, lst){
-  toast('Montando o relatório…');
+  toast(_('montandoRel'));
   await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const qs = cli ? lst.filter(q => q.cliente === cli) : lst.slice(), lg = cli ? await logoDe((qs.find(q => q.estilo && q.estilo.marcaLogo) || {}).estilo).catch(() => null) : null;
-  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(cli || 'Todos os QR', 16, 22);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(qs.length + ' QR · leituras totais · ' + new Date().toLocaleDateString('pt-BR'), 16, 31);
+  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(cli || _('todosOsQr'), 16, 22);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(qs.length + ' QR · ' + new Date().toLocaleDateString(LOC[LG]), 16, 31);
   if (lg) { const k = Math.min(30 / lg.width, 20 / lg.height); doc.setFillColor(255, 255, 255); doc.roundedRect(160, 10, 36, 26, 3, 3, 'F'); doc.addImage(lg.toDataURL('image/png'), 'PNG', 178 - lg.width * k / 2, 23 - lg.height * k / 2, lg.width * k, lg.height * k); }
-  let y = 58; doc.setFontSize(8.5); doc.setTextColor(120); doc.text('QR', 16, y); doc.text('LEITURAS', 150, y); doc.text('STATUS', 175, y); y += 4; doc.setDrawColor(220);
+  let y = 58; doc.setFontSize(8.5); doc.setTextColor(120); doc.text('QR', 16, y); doc.text(_('leituras').toUpperCase(), 150, y); y += 4; doc.setDrawColor(220);
   const tot = qs.reduce((a, q) => a + Number(q.leituras || 0), 0);
   for (const q of qs.sort((a, b) => b.leituras - a.leituras)) {
     if (y > 270) { doc.addPage(); y = 20; }
     doc.line(16, y, 194, y); y += 6; doc.setTextColor(12, 12, 13); doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); doc.text(String(q.nome).slice(0, 60), 16, y);
-    doc.setFont('helvetica', 'normal'); doc.text(num(q.leituras), 150, y); doc.text(q.status === 'ativo' ? 'ativo' : 'em pausa', 175, y);
+    doc.setFont('helvetica', 'normal'); doc.text(num(q.leituras), 150, y); doc.text(q.status === 'ativo' ? _('ativo') : _('emPausa'), 175, y);
     doc.setFontSize(8.5); doc.setTextColor(120); doc.text((BASE + q.slug + ' · ' + q.destino).slice(0, 110), 16, y + 4.5); y += 8;
   }
-  doc.line(16, y, 194, y); y += 7; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(12, 12, 13); doc.text('Total', 16, y); doc.text(num(tot), 150, y);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('Gerado por qrcode4.fun, um produto Pontodot.', 16, 288);
+  doc.line(16, y, 194, y); y += 7; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(12, 12, 13); doc.text(_('total'), 16, y); doc.text(num(tot), 150, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('qrcode4.fun', 16, 288);
   doc.save('relatorio-' + nomeArq(cli || 'conta') + '.pdf');
 }
-
-// ------------------------------------------------------------------ todos os PNG num ZIP (Pro AI e Studio AI)
 async function zipTodos(lst){
-  if (!lst.length) return; toast('Preparando ' + lst.length + ' arquivos…');
+  if (!EU.pro) return vPlano(); if (!lst.length) return; toast(_('preparando', lst.length));
   await jsZip(); const z = new JSZip();
   for (const q of lst) { try { const lg = await logoDe(q.estilo); const e = await desenhoFinal(q, lg, 30); if (e && e.le) z.file((q.cliente ? nomeArq(q.cliente) + '/' : '') + (q.pasta ? nomeArq(q.pasta) + '/' : '') + nomeArq(q.nome) + '-' + q.slug + '.png', await e.png()); } catch(e){} }
   baixaBlob(await z.generateAsync({ type: 'blob' }), 'qrcode4fun-' + (FCLI ? nomeArq(FCLI) + '-' : '') + new Date().toISOString().slice(0, 10) + '.zip');
 }
 
-// ------------------------------------------------------------------ lote por planilha (Pro AI e Studio AI)
+// ------------------------------------------------------------------ lote por planilha
 function lerCsv(t){
-  t = t.replace(/^﻿/, ''); const sep = (t.split('\n')[0].match(/;/g) || []).length >= (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  t = t.replace(/^﻿/, ''); const l0 = t.split('\n')[0]; const sep = (l0.match(/;/g) || []).length >= (l0.match(/,/g) || []).length ? ';' : ',';
   const linhas = []; let cel = '', lin = [], q = false;
   for (let i = 0; i < t.length; i++) { const c = t[i];
     if (q) { if (c === '"' && t[i + 1] === '"') { cel += '"'; i++; } else if (c === '"') q = false; else cel += c; }
     else if (c === '"') q = true; else if (c === sep) { lin.push(cel); cel = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; lin.push(cel); linhas.push(lin); lin = []; cel = ''; } else cel += c; }
   if (cel !== '' || lin.length) { lin.push(cel); linhas.push(lin); }
   const cab = (linhas.shift() || []).map(h => h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
-  const idx = k => cab.findIndex(h => h === k || h.startsWith(k));
-  const iN = idx('nome'), iD = Math.max(idx('destino'), idx('link'), idx('url')), iP = idx('pasta'), iC = idx('cliente');
-  if (iD < 0) throw new Error('A planilha precisa de uma coluna "destino" (ou "link").');
+  const idx = (...ks) => cab.findIndex(h => ks.some(k => h === k || h.startsWith(k)));
+  const iN = idx('nome', 'name', 'nombre', 'nom'), iD = idx('destino', 'destination', 'link', 'url', 'enlace', 'lien'), iP = idx('pasta', 'folder', 'carpeta', 'dossier'), iC = idx('cliente', 'client');
+  if (iD < 0) throw new Error(_('colDest'));
   return linhas.filter(l => l.some(x => x.trim())).map(l => ({ nome: (l[iN] || '').trim(), destino: (l[iD] || '').trim(), pasta: iP >= 0 ? (l[iP] || '').trim() : '', cliente: iC >= 0 ? (l[iC] || '').trim() : '' }));
 }
 function vLote(){
-  let ITENS = [], LG = null;
-  const modelo = 'nome;destino;pasta' + (EU.studio ? ';cliente' : '') + '\nPlaca do stand;https://seusite.com.br/stand;Lançamento' + (EU.studio ? ';Construtora X' : '') + '\nFolder;https://seusite.com.br/folder;Lançamento' + (EU.studio ? ';Construtora X' : '') + '\n';
-  modal(`<h3>Lote por planilha</h3><p>${sv('Uma linha por QR. Colunas: nome, destino, pasta' + (EU.studio ? ' e cliente' : '') + '. Salve do Excel ou do Google Planilhas como CSV.')}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt sec pq" id="lMod">Baixar modelo</button><button class="bt pq" id="lArq">Escolher planilha (CSV)</button><input type="file" id="lF" accept=".csv,text/csv,text/plain" hidden><button class="bt sec pq" id="lLogo">Usar minha marca</button><input type="file" id="lFL" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden></div>
+  if (!EU.pro) return vPlano();
+  let ITS = [], LG2 = null;
+  const cab = [_('nome'), 'destino', _('pasta')].concat(EU.studio ? [_('cliente')] : []).map(s => s.toLowerCase()).join(';');
+  const ex = (n, u) => [n, u, 'Campanha'].concat(EU.studio ? ['Marca X'] : []).join(';');
+  const modelo = cab + '\n' + ex('Cartaz', 'https://seusite.com/cartaz') + '\n' + ex('Folheto', 'https://seusite.com/folheto') + '\n';
+  modal(`<h3>${_('fLote')}</h3><p>${sv(_('loteS', EU.studio ? _('eCliente') : ''))}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt sec pq" id="lMod">${_('baixarModelo')}</button><button class="bt pq" id="lArq">${_('escolherCsv')}</button><input type="file" id="lF" accept=".csv,text/csv,text/plain" hidden><button class="bt sec pq" id="lLogo">${_('usarMarca')}</button><input type="file" id="lFL" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden></div>
     <div id="lPrev" style="margin-top:12px"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="bt sec pq" id="lFecha">Cancelar</button><button class="bt li pq" id="lCria" disabled>Criar QR</button></div>`);
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="bt sec pq" id="lFecha">${_('cancelar')}</button><button class="bt li pq" id="lCria" disabled>${_('criarQr')}</button></div>`);
   $('#lMod').onclick = () => baixaBlob(new Blob(['﻿' + modelo], { type: 'text/csv;charset=utf-8' }), 'modelo-qrcode4fun.csv');
   $('#lFecha').onclick = fechaModal; $('#lArq').onclick = () => $('#lF').click(); $('#lLogo').onclick = () => $('#lFL').click();
-  $('#lFL').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LG = await QRArte.carregar(f); $('#lLogo').textContent = 'Marca carregada'; } catch(e){ toast(e.message); } };
+  $('#lFL').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LG2 = await QRArte.carregar(f); $('#lLogo').textContent = _('marcaCarregada'); } catch(e){ toast(e.message); } };
   $('#lF').onchange = async ev => { const f = ev.target.files[0]; if (!f) return;
-    try { ITENS = lerCsv(await f.text()).slice(0, 250); const livre = EU.limite - QS.filter(q => q.status !== 'arquivado').length;
-      $('#lPrev').innerHTML = `<div class="pqt">${ITENS.length} QR na planilha · cabem ${Math.max(0, livre)} no seu plano.</div><div style="overflow:auto;max-height:240px"><table class="tab"><tr><th>Nome</th><th>Destino</th><th>Pasta</th>${EU.studio ? '<th>Cliente</th>' : ''}</tr>${ITENS.slice(0, 50).map(i => `<tr><td>${esc(i.nome)}</td><td>${esc(i.destino)}</td><td>${esc(i.pasta)}</td>${EU.studio ? `<td>${esc(i.cliente)}</td>` : ''}</tr>`).join('')}</table></div>`;
-      $('#lCria').disabled = !ITENS.length || ITENS.length > livre;
+    try { ITS = lerCsv(await f.text()).slice(0, 250); const livre = EU.limite - QS.filter(q => q.status !== 'arquivado').length;
+      $('#lPrev').innerHTML = `<div class="pqt">${_('naPlanilha', ITS.length, Math.max(0, livre))}</div><div style="overflow:auto;max-height:240px"><table class="tab"><tr><th>${_('nome')}</th><th>${_('leva')}</th><th>${_('pasta')}</th>${EU.studio ? `<th>${_('cliente')}</th>` : ''}</tr>${ITS.slice(0, 50).map(i => `<tr><td>${esc(i.nome)}</td><td>${esc(i.destino)}</td><td>${esc(i.pasta)}</td>${EU.studio ? `<td>${esc(i.cliente)}</td>` : ''}</tr>`).join('')}</table></div>`;
+      $('#lCria').disabled = !ITS.length || ITS.length > livre;
     } catch(e){ $('#lPrev').innerHTML = `<div class="msg">${esc(e.message)}</div>`; } };
   $('#lCria').onclick = async () => {
-    $('#lCria').disabled = true; $('#lCria').textContent = 'Criando…';
+    $('#lCria').disabled = true; $('#lCria').textContent = _('criando');
     try {
-      const est = { variante: LG ? 'centro' : 'classico' }; if (LG) est.marcaLogo = logoParaGuardar(LG);
-      const r = await api('criar_lote', { itens: ITENS, estilo: est });
-      if (LG) CACHE[est.marcaLogo] = Promise.resolve(LG);
-      QS = (r.qrs || []).concat(QS); FCLI = ''; FPASTA = ''; BUSCA = ''; fechaModal(); toast(r.qrs.length + ' QR criados. Baixe todos no botão "Baixar todos".'); vLista();
-    } catch(e){ toast(e.message); $('#lCria').disabled = false; $('#lCria').textContent = 'Criar QR'; }
+      const est = { variante: LG2 ? 'centro' : 'classico' }; if (LG2) est.marcaLogo = logoParaGuardar(LG2);
+      const r = await api('criar_lote', { itens: ITS, estilo: est }); if (LG2) CACHE[est.marcaLogo] = Promise.resolve(LG2);
+      QS = (r.qrs || []).concat(QS); FCLI = ''; FPASTA = ''; BUSCA = ''; fechaModal(); toast(_('loteOk', r.qrs.length)); vLista();
+    } catch(e){ toast(e.message); $('#lCria').disabled = false; $('#lCria').textContent = _('criarQr'); }
   };
-}
-
-// ------------------------------------------------------------------ casca: navegação de cima
-const ITENS = [
-  ['QR dinâmico', '1', '50', '250'],
-  ['IA desenha o QR com a sua marca', 1, 1, 1],
-  ['IA testa a leitura antes de baixar', 1, 1, 1],
-  ['Troca de destino sem reimprimir', 1, 1, 1],
-  ['Histórico de leituras', '7 dias', '12 meses', '24 meses'],
-  ['Leituras por hora, aparelho e sistema', 0, 1, 1],
-  ['Destinos anteriores com volta em um clique', 0, 1, 1],
-  ['Pastas por campanha', 0, 1, 1],
-  ['QR em lote por planilha', 0, 1, 1],
-  ['Baixar todos os PNG num ZIP', 0, 1, 1],
-  ['Relatório de leituras em PDF', 0, 1, 1],
-  ['Clientes separados', 0, 0, 1],
-  ['Relatório com a marca do cliente', 0, 0, 1],
-  ['Estúdio de impressão: etiquetas, adesivos, cartões e placas', 0, 0, 1],
-  ['Seu domínio no QR (white label)', 0, '1 domínio', 'Um por cliente', 1],
-  ['Pessoas na conta', '1', '3', '10', 1],
-  ['API para os seus sistemas', 0, 0, 1, 1]
-];
-let VOLTA = () => vInicio();
-function casca(v){
-  VIEW = v; VOLTA = { inicio: vInicio, lista: vLista, clientes: vClientes, estudio: vEstudio, plano: vPlano }[v] || vInicio;
-  topo('', null, `<button class="selo ${EU.plano === 'gratis' ? 'f' : ''}" id="bPlano" title="Ver o seu plano">${PLANO[EU.plano] || EU.plano}</button><button class="bt sec pq" id="bSair">Sair</button>`);
-  $('#bPlano').onclick = vPlano;
-  $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
-  $('#nav').classList.remove('hid');
-  document.querySelectorAll('#nav [data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.onclick = () => ({ inicio: vInicio, lista: vLista, clientes: vClientes, estudio: vEstudio, plano: vPlano })[b.dataset.v](); });
-  window.scrollTo(0, 0);
-}
-const cardQr = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
-function ligaCards(){
-  document.querySelectorAll('.q[data-id]').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
-  const mini = async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
-    try { const lg = await logoDe(q.estilo); const r = await QRArte.gerar(BASE + q.slug, lg, { so: (q.estilo && q.estilo.variante) || 'classico', modulo: 4, ler: false }); const e = r.estilos[0]; if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`; } } catch(e){} };
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); mini(x.target); } }), { rootMargin: '200px' }) : null;
-  document.querySelectorAll('[data-qr]').forEach(el => io ? io.observe(el) : mini(el));
-}
-const clientesDe = () => [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
-const logoCli = c => { const q = QS.find(x => x.cliente === c && x.estilo && x.estilo.marcaLogo); return q ? q.estilo.marcaLogo : ''; };
-const trava = (plano, o_que) => `<div class="vazio"><b>${esc(o_que)} é do ${plano}</b>${sv(plano === 'Studio AI' ? 'Clientes separados, relatório com a marca de cada um e o Estúdio que monta etiquetas, adesivos, cartões e placas prontos para a gráfica.' : 'Até 50 QR, pastas, lote por planilha, 12 meses de leituras e relatório em PDF.')}<div style="margin-top:14px"><button class="bt li" id="bVerPlano">Ver planos</button></div></div>`;
-
-// ------------------------------------------------------------------ início
-function vInicio(){
-  casca('inicio');
-  const T = [
-    ['novo', ICO.mais, 'Novo QR', 'Cole o link, suba a marca e a IA desenha e testa a leitura.', 0],
-    ['lote', ICO.lote, 'Lote por planilha', 'Dezenas de QR de uma vez, a partir de um CSV.', 'pro'],
-    ['estudio', ICO.estudio, 'Estúdio de impressão', 'Etiquetas, adesivos, cartões e placas em PDF pronto para a gráfica.', 'studio'],
-    ['clientes', ICO.cli, 'Clientes', 'Cada cliente com os seus QR, leituras e relatório com a marca dele.', 'studio'],
-    ['zip', ICO.zip, 'Baixar todos', 'Todos os PNG em alta num ZIP, separados por cliente e pasta.', 'pro'],
-    ['rel', ICO.pdf, 'Relatório da conta', 'Todos os QR e as leituras num PDF.', 'pro']
-  ];
-  const pode = k => !k || (k === 'pro' ? EU.pro : EU.studio);
-  const top = QS.slice().sort((a, b) => b.leituras - a.leituras).slice(0, 6);
-  $('#cont').innerHTML = `<div class="cab"><div><h1>${esc((EU.nome || '').split(' ')[0] || 'Seu painel')}</h1><div class="s">${PLANO[EU.plano]} · ${num(QS.length)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" data-t="novo">${ICO.mais}Novo QR</button></div></div>
-    <div id="painel"></div>
-    <div class="h2">Ferramentas</div>
-    <div class="ferr">${T.map(([k, i, n, d, p]) => `<button class="fe ${pode(p) ? '' : 'trava'}" data-t="${k}"><span class="ic">${i}</span><b>${n}</b><small>${sv(d)}</small>${pode(p) ? '' : `<span class="tag">${p === 'pro' ? 'Pro AI' : 'Studio AI'}</span>`}</button>`).join('')}</div>
-    <div class="h2">Mais lidos ${QS.length ? '<button class="bt sec pq" id="bTodos">Ver todos</button>' : ''}</div>
-    ${top.length ? `<div class="lst">${top.map(cardQr).join('')}</div>` : `<div class="vazio"><b>Nenhum QR ainda</b>${sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}</div>`}`;
-  painel(); ligaCards();
-  if ($('#bTodos')) $('#bTodos').onclick = vLista;
-  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
-    const k = b.dataset.t, p = (T.find(x => x[0] === k) || [])[4]; if (!pode(p)) return vPlano();
-    if (k === 'novo') { if (QS.length >= EU.limite) return toast('Você chegou ao limite de QR do seu plano.'); return vEditor(null); }
-    if (k === 'lote') return vLote(); if (k === 'estudio') return vEstudio(); if (k === 'clientes') return vClientes();
-    if (k === 'zip') return zipTodos(QS); if (k === 'rel') return relatorioCliente('', QS);
-  });
 }
 
 // ------------------------------------------------------------------ clientes (Studio AI)
 function vClientes(){
   casca('clientes');
-  if (!EU.studio) { $('#cont').innerHTML = `<div class="cab"><div><h1>Clientes</h1></div></div>` + trava('Studio AI', 'Clientes separados'); $('#bVerPlano').onclick = vPlano; return; }
+  if (!EU.studio) { tela(`<div class="cab"><div><h1>${_('nCli')}</h1></div></div>` + trava('Studio AI', _('nCli'))); $('#bVerPlano').onclick = vPlano; return; }
   const cs = clientesDe(), sem = QS.filter(q => !q.cliente);
-  const linha = c => { const qs = QS.filter(q => c === '' ? !q.cliente : q.cliente === c), lg = c ? logoCli(c) : '', lei = qs.reduce((a, q) => a + Number(q.leituras || 0), 0), pau = qs.filter(q => q.status === 'pausado').length;
-    return `<div class="cli"><div class="cl1"><div class="lg">${lg ? `<img src="${esc(lg)}" alt="">` : `<span>${esc((c || '?').slice(0, 2).toUpperCase())}</span>`}</div><div class="m"><b>${esc(c || 'Sem cliente')}</b><small>${qs.length} QR · ${num(lei)} leituras${pau ? ' · ' + pau + ' em pausa' : ''}</small></div></div>
-      <div class="cl2"><button class="bt sec pq" data-a="ver" data-c="${esc(c)}">Ver QR</button>${c ? `<button class="bt sec pq" data-a="rel" data-c="${esc(c)}">${ICO.pdf}Relatório</button><button class="bt sec pq" data-a="etq" data-c="${esc(c)}">${ICO.estudio}Etiquetas</button>` : ''}<button class="bt sec pq" data-a="zip" data-c="${esc(c)}">${ICO.zip}PNG</button><button class="bt li pq" data-a="novo" data-c="${esc(c)}">${ICO.mais}QR</button></div></div>`; };
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Clientes</h1><div class="s">${sv('Um cliente nasce quando você escreve o nome dele num QR. A marca dele vem do logo usado nos QR.')}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" id="bNovoCli">${ICO.mais}QR para um cliente novo</button></div></div>
-    ${cs.length || sem.length ? `<div class="clis">${cs.map(linha).join('')}${sem.length ? linha('') : ''}</div>` : '<div class="vazio"><b>Nenhum cliente ainda</b>Crie um QR e preencha o campo Cliente.</div>'}`;
-  $('#bNovoCli').onclick = () => { FCLI = ''; vEditor(null); setTimeout(() => { const i = $('#eC'); if (i) i.focus(); }, 80); };
+  const linha = (c, i) => { const qs = QS.filter(q => c === '' ? !q.cliente : q.cliente === c), lg = c ? logoCli(c) : '', lei = qs.reduce((a, q) => a + Number(q.leituras || 0), 0), pau = qs.filter(q => q.status === 'pausado').length;
+    return `<div class="cli" style="animation-delay:${(i || 0) * 50}ms"><div class="cl1"><div class="lg">${lg ? `<img src="${esc(lg)}" alt="">` : `<span>${esc((c || '?').slice(0, 2).toUpperCase())}</span>`}</div><div class="m"><b>${esc(c || _('semCli'))}</b><small>${_('qrsLeit', qs.length, num(lei))}${pau ? ' · ' + pau + ' ' + _('emPausa') : ''}</small></div></div>
+      <div class="cl2"><button class="bt sec pq" data-a="ver" data-c="${esc(c)}">${_('verQr')}</button>${c ? `<button class="bt sec pq" data-a="rel" data-c="${esc(c)}">${ICO.pdf}${_('relatorio')}</button><button class="bt sec pq" data-a="etq" data-c="${esc(c)}">${ICO.estudio}${_('etiquetas')}</button>` : ''}<button class="bt sec pq" data-a="zip" data-c="${esc(c)}">${ICO.zip}PNG</button><button class="bt li pq" data-a="novo" data-c="${esc(c)}">${ICO.mais}QR</button></div></div>`; };
+  tela(`<div class="cab"><div><h1>${_('nCli')}</h1><div class="s">${sv(_('cliS'))}</div></div><div class="bts"><button class="bt li pq" id="bNovoCli">${ICO.mais}${_('qrCliNovo')}</button></div></div>
+    ${cs.length || sem.length ? `<div class="clis">${cs.map(linha).join('')}${sem.length ? linha('', cs.length) : ''}</div>` : `<div class="vazio"><b>${_('nenhumCli')}</b>${_('nenhumCliS')}</div>`}`);
+  $('#bNovoCli').onclick = () => { FCLI = ''; vEditor(null).then(() => { const i = $('#eC'); if (i) i.focus(); }); };
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const c = b.dataset.c, qs = QS.filter(q => c === '' ? !q.cliente : q.cliente === c);
     ({ ver: () => { FCLI = c; FPASTA = ''; BUSCA = ''; vLista(); }, rel: () => relatorioCliente(c, QS), etq: () => { EST.cli = c; vEstudio(); }, zip: () => zipTodos(qs), novo: () => { FCLI = c; vEditor(null); } })[b.dataset.a](); });
 }
 
 // ------------------------------------------------------------------ estúdio de impressão (Studio AI)
 const FORMATOS = {
-  adesivo: { n: 'Adesivo 4,5 × 5 cm', d: '20 por folha A4', cw: 45, ch: 50, cols: 4, rows: 5, q: 34 },
-  etiqueta: { n: 'Etiqueta 6 × 6,6 cm', d: '12 por folha A4', cw: 60, ch: 66, cols: 3, rows: 4, q: 46 },
-  cartao: { n: 'Cartão 9 × 5 cm', d: '10 por folha A4', cw: 90, ch: 50, cols: 2, rows: 5, q: 38, lado: 1 },
-  display: { n: 'Display A5', d: '2 por folha A4', cw: 190, ch: 138, cols: 1, rows: 2, q: 92 },
-  placa: { n: 'Placa A4', d: '1 por folha', cw: 210, ch: 297, cols: 1, rows: 1, q: 150 }
+  adesivo: { cw: 45, ch: 50, cols: 4, rows: 5, q: 34 }, etiqueta: { cw: 60, ch: 66, cols: 3, rows: 4, q: 46 },
+  cartao: { cw: 90, ch: 50, cols: 2, rows: 5, q: 38, lado: 1 }, display: { cw: 190, ch: 138, cols: 1, rows: 2, q: 92 }, placa: { cw: 210, ch: 297, cols: 1, rows: 1, q: 150 }
 };
-const EST = { fmt: 'etiqueta', cli: '', sel: null, nome: true, chamada: 'Aponte a câmera', copias: 1, corte: true };
+const EST = { fmt: 'etiqueta', cli: '', sel: null, nome: true, chamada: null, copias: 1, corte: true };
 function vEstudio(){
   casca('estudio');
-  if (!EU.studio) { $('#cont').innerHTML = `<div class="cab"><div><h1>Estúdio de impressão</h1></div></div>` + trava('Studio AI', 'O Estúdio de impressão'); $('#bVerPlano').onclick = vPlano; return; }
+  if (!EU.studio) { tela(`<div class="cab"><div><h1>${_('fEst')}</h1></div></div>` + trava('Studio AI', _('fEst'))); $('#bVerPlano').onclick = vPlano; return; }
+  if (EST.chamada == null) EST.chamada = _('chamadaPad');
   const cs = clientesDe(), lst = QS.filter(q => q.status === 'ativo' && (!EST.cli || q.cliente === EST.cli));
   if (!EST.sel || EST.selCli !== EST.cli) { EST.sel = new Set(lst.map(q => q.id)); EST.selCli = EST.cli; }
-  const F = FORMATOS[EST.fmt], qtd = lst.filter(q => EST.sel.has(q.id)).length * EST.copias, porFolha = F.cols * F.rows;
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Estúdio de impressão</h1><div class="s">${sv('Escolha os QR e o formato. Sai um PDF A4 com linhas de corte, pronto para a gráfica ou a impressora.')}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" id="bGeraPdf" ${qtd ? '' : 'disabled'}>${ICO.pdf}Gerar PDF</button></div></div>
+  const F = FORMATOS[EST.fmt], qtd = lst.filter(q => EST.sel.has(q.id)).length * EST.copias, porF = F.cols * F.rows;
+  const re = () => { vEstudio(); $('#cont').classList.remove('entra'); };
+  tela(`<div class="cab"><div><h1>${_('fEst')}</h1><div class="s">${sv(_('estS'))}</div></div><div class="bts"><button class="bt li pq" id="bGeraPdf" ${qtd ? '' : 'disabled'}>${ICO.pdf}${_('gerarPdf')}</button></div></div>
     <div class="ed"><div>
-      <div class="h2">Formato</div>
-      <div class="fmts">${Object.entries(FORMATOS).map(([k, f]) => `<button class="ce ${k === EST.fmt ? 'on' : ''}" data-f="${k}"><b>${f.n}</b><small>${f.d} · QR de ${String(f.q / 10).replace('.', ',')} cm</small></button>`).join('')}</div>
-      <div class="h2">Texto</div>
-      <div class="par"><div class="f"><label for="sCh">Chamada</label><input id="sCh" maxlength="60" value="${esc(EST.chamada)}" placeholder="Ex.: Aponte a câmera"></div><div class="f"><label for="sCo">Cópias de cada QR</label><input id="sCo" type="number" min="1" max="100" value="${EST.copias}"></div></div>
-      <label class="ck"><input type="checkbox" id="sNo" ${EST.nome ? 'checked' : ''}> <span>Nome do QR embaixo</span></label>
-      <label class="ck"><input type="checkbox" id="sCo2" ${EST.corte ? 'checked' : ''}> <span>Linhas de corte</span></label>
-      <div class="h2">QR <span style="display:flex;gap:6px"><button class="bt sec pq" id="sTodos">Todos</button><button class="bt sec pq" id="sNenhum">Nenhum</button></span></div>
-      ${cs.length ? `<div class="chips"><button class="chip ${EST.cli ? '' : 'on'}" data-sc="">Todos os clientes</button>${cs.map(c => `<button class="chip ${EST.cli === c ? 'on' : ''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-      <div class="sel">${lst.map(q => `<label class="ck2"><input type="checkbox" data-s="${q.id}" ${EST.sel.has(q.id) ? 'checked' : ''}><span><b>${esc(q.nome)}</b><small>${esc(q.cliente ? q.cliente + ' · ' : '')}qrcode4.fun/c/${esc(q.slug)}</small></span></label>`).join('') || '<div class="pqt">Nenhum QR ativo aqui.</div>'}</div>
+      <div class="h2" style="margin-top:0">${_('formato')}</div>
+      <div class="fmts">${Object.entries(FORMATOS).map(([k, f]) => `<button class="ce ${k === EST.fmt ? 'on' : ''}" data-f="${k}"><b>${_('f_' + k)}</b><small>${_('porFolha', f.cols * f.rows)} · ${_('qrDe', fmtCm(f.q / 10))}</small></button>`).join('')}</div>
+      <div class="h2">${_('texto')}</div>
+      <div class="par"><div class="f"><label for="sCh">${_('chamada')}</label><input id="sCh" maxlength="60" value="${esc(EST.chamada)}"></div><div class="f"><label for="sCo">${_('copias')}</label><input id="sCo" type="number" min="1" max="100" value="${EST.copias}"></div></div>
+      <label class="ck"><input type="checkbox" id="sNo" ${EST.nome ? 'checked' : ''}> <span>${_('nomeEmbaixo')}</span></label>
+      <label class="ck"><input type="checkbox" id="sCo2" ${EST.corte ? 'checked' : ''}> <span>${_('linhasCorte')}</span></label>
+      <div class="h2">QR <span style="display:flex;gap:6px"><button class="bt sec pq" id="sTodos">${_('todos')}</button><button class="bt sec pq" id="sNenhum">${_('nenhum')}</button></span></div>
+      ${cs.length ? `<div class="chips"><button class="chip ${EST.cli ? '' : 'on'}" data-sc="">${_('todosCli')}</button>${cs.map(c => `<button class="chip ${EST.cli === c ? 'on' : ''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <div class="sel">${lst.map(q => `<label class="ck2"><input type="checkbox" data-s="${q.id}" ${EST.sel.has(q.id) ? 'checked' : ''}><span><b>${esc(q.nome)}</b><small>${esc(q.cliente ? q.cliente + ' · ' : '')}qrcode4.fun/c/${esc(q.slug)}</small></span></label>`).join('') || `<div class="pqt">${_('semAtivo')}</div>`}</div>
     </div>
-    <div class="prev"><div class="folha" id="sPrev"></div><div class="pqt" style="text-align:center" id="sInfo">${qtd} ${F.lado ? 'cartões' : 'peças'} · ${Math.max(1, Math.ceil(qtd / porFolha))} ${Math.ceil(qtd / porFolha) > 1 ? 'folhas' : 'folha'} A4</div><div class="pqt" id="sAviso" style="text-align:center"></div></div></div>`;
-  const re = () => vEstudio();
+    <div class="prev"><div class="folha" id="sPrev"></div><div class="pqt" style="text-align:center">${_('pecasFolhas', qtd, Math.max(1, Math.ceil(qtd / porF)))}</div><div class="pqt" id="sAviso" style="text-align:center"></div></div></div>`);
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { EST.fmt = b.dataset.f; re(); });
   document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { EST.cli = b.dataset.sc; re(); });
   document.querySelectorAll('[data-s]').forEach(b => b.onchange = () => { b.checked ? EST.sel.add(b.dataset.s) : EST.sel.delete(b.dataset.s); re(); });
@@ -529,19 +777,19 @@ function vEstudio(){
   previaEstudio(lst.find(q => EST.sel.has(q.id)));
 }
 async function previaEstudio(q){
-  const el = $('#sPrev'); if (!el) return; if (!q) { el.innerHTML = '<div class="pqt">Escolha pelo menos um QR.</div>'; return; }
+  const el = $('#sPrev'); if (!el) return; if (!q) { el.innerHTML = `<div class="pqt" style="color:#555">${_('escolhaUm')}</div>`; return; }
   const F = FORMATOS[EST.fmt], lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, 8);
   if (!e) return; const img = e.canvas.toDataURL('image/png'), pct = v => (100 * v / F.cw).toFixed(2) + '%';
   const txt = `${EST.nome ? `<b style="font-size:${Math.max(9, F.q / 3.6)}px">${esc(q.nome)}</b>` : ''}${EST.chamada ? `<small style="font-size:${Math.max(8, F.q / 4.6)}px">${esc(EST.chamada)}</small>` : ''}`;
-  el.innerHTML = `<div class="peca ${F.lado ? 'lado' : ''}" style="aspect-ratio:${F.cw}/${F.ch}"><img src="${img}" alt="" style="width:${pct(F.q)}">${txt ? `<div class="tx">${txt}</div>` : ''}</div>`;
-  const min = e.folder * 10; $('#sAviso').textContent = F.q < min ? 'Atenção: esse desenho pede QR de pelo menos ' + fmtCm(e.folder) + '. Escolha um formato maior.' : 'Lê bem nesse tamanho (mínimo ' + fmtCm(e.folder) + ').';
+  el.innerHTML = `<div class="peca sur ${F.lado ? 'lado' : ''}" style="aspect-ratio:${F.cw}/${F.ch}"><img src="${img}" alt="" style="width:${pct(F.q)}">${txt ? `<div class="tx">${txt}</div>` : ''}</div>`;
+  $('#sAviso').textContent = F.q < e.folder * 10 ? _('avisoPeq', fmtCm(e.folder)) : _('leBem', fmtCm(e.folder));
 }
 async function pdfEstudio(qs){
-  if (!qs.length) return; const F = FORMATOS[EST.fmt]; toast('Montando o PDF para impressão…');
+  if (!qs.length) return; const F = FORMATOS[EST.fmt]; toast(_('montando'));
   await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const itens = []; qs.forEach(q => { for (let i = 0; i < EST.copias; i++) itens.push(q); });
-  const imgs = {}, pequenos = new Set(), por = F.cols * F.rows, x0 = (210 - F.cols * F.cw) / 2, y0 = (297 - F.rows * F.ch) / 2, mod = F.q >= 80 ? 40 : 22;
-  for (const q of qs) { const lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, mod); if (!e) continue; imgs[q.id] = { d: e.canvas.toDataURL('image/png'), w: e.canvas.width, h: e.canvas.height }; if (F.q < e.folder * 10) pequenos.add(q.nome); }
+  const imgs = {}, peq = new Set(), por = F.cols * F.rows, x0 = (210 - F.cols * F.cw) / 2, y0 = (297 - F.rows * F.ch) / 2, mod = F.q >= 80 ? 40 : 22;
+  for (const q of qs) { const lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, mod); if (!e) continue; imgs[q.id] = { d: e.canvas.toDataURL('image/png'), w: e.canvas.width, h: e.canvas.height }; if (F.q < e.folder * 10) peq.add(q.nome); }
   itens.forEach((q, i) => {
     if (i && i % por === 0) doc.addPage(); const k = i % por, cx = x0 + (k % F.cols) * F.cw, cy = y0 + Math.floor(k / F.cols) * F.ch, im = imgs[q.id]; if (!im) return;
     if (EST.corte && F.cw < 210) { doc.setDrawColor(200); doc.setLineWidth(0.1); doc.setLineDashPattern([1, 1], 0); doc.rect(cx, cy, F.cw, F.ch); doc.setLineDashPattern([], 0); }
@@ -553,33 +801,87 @@ async function pdfEstudio(qs){
       if (EST.chamada) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(doc.splitTextToSize(EST.chamada, tw), tx, ty); ty += 6; }
       doc.setFontSize(7); doc.setTextColor(120); doc.text('qrcode4.fun/c/' + q.slug, tx, ty);
     } else {
-      const temTx = EST.nome || EST.chamada, blocoTx = temTx ? (EST.nome ? tn * .45 : 0) + (EST.chamada ? tc * .45 : 0) + 3 : 0, tot = h + blocoTx, top = cy + (F.ch - tot) / 2;
+      const bloco = (EST.nome || EST.chamada) ? (EST.nome ? tn * .45 : 0) + (EST.chamada ? tc * .45 : 0) + 3 : 0, top = cy + (F.ch - h - bloco) / 2;
       doc.addImage(im.d, 'PNG', cx + (F.cw - w) / 2, top, w, h, 'q' + q.id); let ty = top + h + 2;
       if (EST.nome) { doc.setFont('helvetica', 'bold'); doc.setFontSize(tn); ty += tn * .38; doc.text(doc.splitTextToSize(q.nome, F.cw - 6)[0], cx + F.cw / 2, ty, { align: 'center' }); }
       if (EST.chamada) { doc.setFont('helvetica', 'normal'); doc.setFontSize(tc); ty += tc * .45 + 1; doc.text(EST.chamada, cx + F.cw / 2, ty, { align: 'center' }); }
     }
   });
-  doc.save('impressao-' + EST.fmt + '-' + (EST.cli ? nomeArq(EST.cli) + '-' : '') + new Date().toISOString().slice(0, 10) + '.pdf');
-  if (pequenos.size) toast('PDF pronto. Abaixo do tamanho mínimo: ' + [...pequenos].slice(0, 3).join(', ') + '. Use um formato maior para esses.');
-  else toast('PDF pronto para imprimir.');
+  doc.save('qrcode4fun-' + EST.fmt + '-' + (EST.cli ? nomeArq(EST.cli) + '-' : '') + new Date().toISOString().slice(0, 10) + '.pdf');
+  toast(_('pdfPronto') + (peq.size ? ' ' + _('peqLista', [...peq].slice(0, 3).join(', ')) : ''));
 }
 
-// ------------------------------------------------------------------ plano
+// ------------------------------------------------------------------ plano e assinatura
+async function assinar(plano){
+  if (!EU.loja) { toast(_('semPag')); return vPlano(); }
+  toast(_('abrindoPag'));
+  try { const r = await api('assinar', { plano }); if (r.url) location.href = r.url; } catch(e){ toast(e.message); vPlano(); }
+}
+async function portal(){ try { const r = await api('portal'); if (r.url) location.href = r.url; } catch(e){ toast(e.message); } }
 function vPlano(){
   casca('plano');
   const col = { gratis: 1, pro: 2, agencia: 3 }[EU.plano] || 1, ativos = QS.filter(q => q.status !== 'arquivado').length;
-  const cel = v => v === 1 ? '<span class="ok">Sim</span>' : v === 0 ? '<span class="no">Não</span>' : esc(v);
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Seu plano: ${PLANO[EU.plano]}</h1><div class="s">${num(ativos)} de ${num(EU.limite)} QR dinâmicos · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">${EU.studio ? '' : '<a class="bt li pq" href="/#planos">Mudar de plano</a>'}<a class="bt sec pq" href="mailto:contato@pontodot.com.br?subject=qrcode4.fun">Falar com a gente</a></div></div>
-    <div class="grafo" style="overflow-x:auto"><table class="tab pl"><thead><tr><th>O que tem</th>${['Free', 'Pro AI', 'Studio AI'].map((n, i) => `<th class="${i + 1 === col ? 'on' : ''}">${n}</th>`).join('')}</tr></thead><tbody>
-      ${ITENS.map(it => `<tr><td>${esc(it[0])}${it[4] ? ' <span class="eb">em breve</span>' : ''}</td>${[1, 2, 3].map(i => `<td class="${i === col ? 'on' : ''}">${cel(it[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const cel = v => v === 1 ? `<span class="ok">${_('sim')}</span>` : v === 0 ? `<span class="no">${_('nao')}</span>` : v === 'd7' ? _('diasN', 7) : v === 'm12' ? _('meses', 12) : v === 'm24' ? _('meses', 24) : v === 'n' ? '∞' : esc(v);
+  const btn = (k, i) => i === col ? `<span class="selo">${_('seuAtual')}</span>` : k === 'gratis' ? '' : (EU.assinatura && ['active', 'trialing', 'past_due'].includes(EU.assinatura) ? `<button class="bt sec pq" data-port="1">${_('gerenciar')}</button>` : `<button class="bt ${k === 'agencia' ? 'li' : ''} pq" data-ass="${k}">${_('assinar', PLANO[k])}</button>`);
+  tela(`<div class="cab"><div><h1>${_('seuPlano', PLANO[EU.plano])}</h1><div class="s">${_('deQr', num(ativos), num(EU.limite))} · ${_('leituraAte', periodo(EU.dias))}${EU.plano_ate ? ' · ' + (EU.assinatura === 'active' ? _('renova', fmtData(EU.plano_ate)) : _('vaiAte', fmtData(EU.plano_ate))) : ''}</div></div><div class="bts">${EU.assinatura ? `<button class="bt sec pq" data-port="1">${_('gerenciar')}</button>` : ''}<a class="bt sec pq" href="mailto:contato@pontodot.com.br?subject=qrcode4.fun">${_('falar')}</a></div></div>
+    ${EU.assinatura === 'past_due' ? `<div class="aviso">${_('pagPend')} <button class="lk" data-port="1">${_('gerenciar')}</button></div>` : ''}
+    <div class="grafo" style="overflow-x:auto"><table class="tab pl"><thead><tr><th>${_('oQueTem')}</th>${['gratis', 'pro', 'agencia'].map((k, i) => `<th class="${i + 1 === col ? 'on' : ''}">${PLANO[k]}<small>${PRECO[k]}${k === 'gratis' ? '' : ' ' + _('porAno')}</small></th>`).join('')}</tr></thead><tbody>
+      ${ITENS.map(it => `<tr><td>${esc(nomeItem(it))}${it[4] ? ` <span class="eb">${_('emBreve')}</span>` : ''}</td>${[1, 2, 3].map(i => `<td class="${i === col ? 'on' : ''}">${cel(it[i])}</td>`).join('')}</tr>`).join('')}
+      <tr class="bt-l"><td></td>${['gratis', 'pro', 'agencia'].map((k, i) => `<td class="${i + 1 === col ? 'on' : ''}">${btn(k, i + 1)}</td>`).join('')}</tr></tbody></table></div>
+    <p class="pqt" style="margin-top:12px">${_('lgpd', `<a href="${legal('privacidade')}" target="_blank" rel="noopener">${_('priv')}</a>`)} · <a href="${legal('reembolso')}" target="_blank" rel="noopener">${LG === 'pt' ? 'Reembolso e cancelamento' : LG === 'es' ? 'Reembolso y cancelación' : LG === 'fr' ? 'Remboursement et résiliation' : 'Refunds and cancellation'}</a></p>`);
+  document.querySelectorAll('[data-ass]').forEach(b => b.onclick = () => assinar(b.dataset.ass));
+  document.querySelectorAll('[data-port]').forEach(b => b.onclick = portal);
+}
+
+// ------------------------------------------------------------------ conta: idioma, senha, 2 fatores, assinatura
+function vConta(){
+  casca('conta');
+  tela(`<div class="cab"><div><h1>${_('tConta')}</h1><div class="s">${esc(EU.nome || '')} · ${esc(EU.email)}</div></div></div>
+    <div class="cards">
+      <section class="cx"><h3>${_('idioma')}</h3>${selLingua()}</section>
+      <section class="cx"><h3>${_('assinatura')}</h3><p><b>${PLANO[EU.plano]}</b>${EU.plano_ate ? ' · ' + (EU.assinatura === 'active' ? _('renova', fmtData(EU.plano_ate)) : _('vaiAte', fmtData(EU.plano_ate))) : ''}</p><div class="bts" style="margin-top:10px"><button class="bt sec pq" id="cPlano">${_('nPlano')}</button>${EU.assinatura ? `<button class="bt sec pq" data-port="1">${_('gerenciar')}</button>` : ''}</div></section>
+      <section class="cx"><h3>${_('seguranca')} · ${_('t2fa')} <span class="selo ${EU.dois_fatores ? '' : 'f'}">${EU.dois_fatores ? _('ligado') : _('desligado')}</span></h3><p class="pqt">${sv(_('d2fa'))}</p><div id="c2fa" style="margin-top:10px">${EU.dois_fatores ? `<button class="bt sec pq" id="b2off">${_('desligar2fa')}</button>` : `<button class="bt li pq" id="b2on">${_('ligar2fa')}</button>`}</div></section>
+      <section class="cx"><h3>${_('trocarSenha')}</h3><form id="fS"><div class="par"><div class="f"><label for="sA">${_('senhaAtual')}</label><input id="sA" type="password" autocomplete="current-password" required></div><div class="f"><label for="sN">${_('senhaNova')}</label><input id="sN" type="password" autocomplete="new-password" minlength="8" required></div></div><button class="bt sec pq">${_('salvar')}</button></form></section>
+    </div>
+    <p class="pqt" style="margin-top:16px"><a href="${legal('termos')}" target="_blank" rel="noopener">${_('termos')}</a> · <a href="${legal('privacidade')}" target="_blank" rel="noopener">${_('priv')}</a></p>`);
+  ligaLingua(() => vConta());
+  $('#cPlano').onclick = vPlano; document.querySelectorAll('[data-port]').forEach(b => b.onclick = portal);
+  $('#fS').onsubmit = async ev => { ev.preventDefault(); try { await api('senha_mudar', { atual: $('#sA').value, nova: $('#sN').value }); toast(_('senhaTrocada')); ev.target.reset(); } catch(e){ toast(e.message); } };
+  if ($('#b2on')) $('#b2on').onclick = liga2fa;
+  if ($('#b2off')) $('#b2off').onclick = () => {
+    $('#c2fa').innerHTML = `<form id="f2o"><div class="par"><div class="f"><label for="oS">${_('senha')}</label><input id="oS" type="password" autocomplete="current-password" required></div><div class="f"><label for="oC">${_('codigo')}</label><input id="oC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div></div><button class="bt sec pq">${_('desligar2fa')}</button></form>`;
+    $('#f2o').onsubmit = async ev => { ev.preventDefault(); try { await api('2fa_desligar', { senha: $('#oS').value, codigo: $('#oC').value }); EU.dois_fatores = false; toast(_('twoOff')); vConta(); } catch(e){ toast(e.message); } };
+  };
+}
+async function liga2fa(){
+  try {
+    const r = await api('2fa_iniciar'), g = await QRArte.gerar(r.uri, null, { so: 'classico', modulo: 6, ler: false }), img = g.estilos[0] ? g.estilos[0].canvas.toDataURL('image/png') : '';
+    $('#c2fa').innerHTML = `<div class="two"><div class="qr2">${img ? `<img src="${img}" alt="">` : ''}</div><div><p class="pqt">${_('passo1')}</p><code class="chave">${esc(r.segredo.replace(/(.{4})/g, '$1 ').trim())}</code><p class="pqt" style="margin-top:10px">${_('passo2')}</p><form id="f2a" style="display:flex;gap:8px;margin-top:6px"><input id="a2" class="busca" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required><button class="bt li pq">${_('confirmar')}</button></form></div></div>`;
+    $('#f2a').onsubmit = async ev => { ev.preventDefault(); try { const x = await api('2fa_ativar', { codigo: $('#a2').value }); EU.dois_fatores = true;
+      modal(`<h3>${_('reservaT')}</h3><p>${sv(_('reservaS'))}</p><div class="res">${x.reserva.map(c => `<code>${c}</code>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="bt sec pq" id="rB">${_('baixarCod')}</button><button class="bt li pq" id="rOk">${_('pronto')}</button></div>`);
+      $('#rB').onclick = () => baixaBlob(new Blob(['qrcode4.fun · ' + EU.email + '\n\n' + x.reserva.join('\n') + '\n'], { type: 'text/plain' }), 'qrcode4fun-codigos-reserva.txt');
+      $('#rOk').onclick = () => { fechaModal(); toast(_('twoOk')); vConta(); };
+    } catch(e){ toast(e.message); } };
+    setTimeout(() => $('#a2').focus(), 60);
+  } catch(e){ toast(e.message); }
 }
 
 // ------------------------------------------------------------------ partida
 (async () => {
-  try { await api('eu'); await carregar(); vInicio(); }
-  catch(e){ if (!EU) vAuth(); }
+  mudaLingua(LG); montaNav();
+  const h = location.hash;
+  if (/^#senha=/.test(h)) return vSenhaNova(h.slice(7));
+  try {
+    await api('eu'); await carregar();
+    if (/assinatura=ok/.test(h)) { history.replaceState(null, '', location.pathname + '#'); toast(_('pagOk')); let n = 0; const antes = EU.plano; const t = setInterval(async () => { n++; try { await api('eu'); if (EU.plano !== antes || n > 10) { clearInterval(t); if (EU.plano !== antes) { toast(_('planoLigado', PLANO[EU.plano])); await carregar(); vInicio(); } } } catch(e){ clearInterval(t); } }, 3000); return vPlano(); }
+    if (/^#plano/.test(h)) return vPlano();
+    if (QUER && ['pro', 'agencia'].includes(QUER) && EU.plano !== QUER) return assinar(QUER);
+    vInicio();
+  } catch(e){ if (!EU) vAuth(); }
 })();
+
 })();
 </script>
+<script src="/js/qr4-gigi.js?v=1" defer></script>
 </body>
 </html>
