@@ -110,6 +110,9 @@ if ($acao === 'aprovacao') {   // manda pro cliente como a arte: lote de aprova�
             $linha['caption'] = mb_substr((string)($it['texto'] ?? ''), 0, 4000);
             $sub = (string)($it['subtitulo'] ?? $it['subheadline'] ?? $it['subtitle'] ?? (isset($it['titulo']) ? ($it['headline'] ?? '') : '')); if ($sub !== '') $linha['headline'] = mb_substr($sub, 0, 300); }
         $linhas[] = $linha; }
+    // envio em lote no banco exige as MESMAS chaves em todas as peças (PGRST102): quem não tem um campo (ex.: subtítulo só de blog) vai com null
+    $chaves = []; foreach ($linhas as $l) $chaves += array_fill_keys(array_keys($l), null);
+    foreach ($linhas as $k => $l) $linhas[$k] = array_merge($chaves, $l);
     $r = sd_supabase('/rest/v1/approval_items', 'POST', $linhas); if (($r['code'] ?? 500) >= 300 && strpos((string)($r['raw'] ?? ''), '23514') !== false) { foreach ($linhas as $k => $l) if (!in_array($l['kind'], ['blog', 'capa_site'], true)) $linhas[$k]['kind'] = 'material'; $r = sd_supabase('/rest/v1/approval_items', 'POST', $linhas);
         if (($r['code'] ?? 500) >= 300 && strpos((string)($r['raw'] ?? ''), '23514') !== false) sd_fail('O banco ainda não aceita peça de blog/capa do site: rode o SQL v162 no Supabase.', 500); }
     if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui criar as peças do lote: ' . mb_substr((string)($r['raw'] ?? ''), 0, 200), 500);
