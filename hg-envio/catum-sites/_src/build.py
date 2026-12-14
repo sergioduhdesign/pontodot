@@ -237,6 +237,9 @@ Header always set Permissions-Policy 'camera=(self "https://pontodot.ai"), micro
 </IfModule>
 DirectoryIndex index.html
 ''')
+        if dom == 'qrcode4.fun':   # link curto do QR dinâmico: qrcode4.fun/c/<código> -> c.php (enviado pelo fluxo "qrcode4.fun — enviar redirecionador")
+            h = open(d + '/.htaccess').read().replace('[L,R=301]\n', '[L,R=301]\nRewriteRule ^c/([A-Za-z0-9]{4,12})/?$ c.php?s=$1 [L,QSA]\n', 1)
+            open(d + '/.htaccess', 'w').write(h)
         shutil.make_archive(os.path.join(OUT, '..', 'zip-' + dom), 'zip', d)
         print(dom, os.path.getsize(os.path.join(OUT, '..', 'zip-' + dom + '.zip')))
 main()

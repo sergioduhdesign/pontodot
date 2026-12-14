@@ -1,0 +1,32 @@
+name: qrcode4.fun — enviar redirecionador
+# O "extrair" da PD não grava .php: este fluxo envia o c.php (link curto do QR dinâmico) e o .htaccess para a pasta do qrcode4.fun.
+on:
+  workflow_dispatch:
+    inputs:
+      pasta: { description: "pasta do domínio na conta (padrão: qrcode4.fun)", required: false, default: "qrcode4.fun" }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Enviar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          P: ${{ github.event.inputs.pasta }}
+        run: |
+          set -e
+          case "$P" in */*|*..*|"") echo "pasta inválida"; exit 1;; esac
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          A="Authorization: cpanel $U:$T"
+          HOME_DIR=$(curl -sS --max-time 30 -H "$A" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          DST="$HOME_DIR/$P"
+          curl -sS --max-time 30 -H "$A" "https://$H/execute/Fileman/list_files?dir=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$DST")" | python3 -c "import json,sys;d=json.load(sys.stdin);print('pasta ok' if d.get('status') else 'pasta não encontrada: '+str(d.get('errors')));sys.exit(0 if d.get('status') else 1)"
+          falhas=0
+          for par in "hg-envio/qrcode4/c.php:c.php" "hg-envio/catum-sites/out/qrcode4.fun/.htaccess:.htaccess"; do
+            src="${par%%:*}"; nome="${par##*:}"
+            R=$(curl -sS --max-time 120 -H "$A" "https://$H/execute/Fileman/upload_files" -F "dir=$DST" -F "overwrite=1" -F "file-1=@$src;filename=$nome" || echo '{}')
+            ok=$(echo "$R" | python3 .github/scripts/up_ok.py); echo "$ok  $P/$nome"; [ "$ok" = "ok" ] || { falhas=$((falhas+1)); echo "$R" | head -c 300; }
+          done
+          [ "$falhas" = "0" ]

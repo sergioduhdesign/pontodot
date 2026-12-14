@@ -1,0 +1,29 @@
+name: Supabase — rodar SQL da pasta sql/
+# Roda UM arquivo da pasta sql/ no banco da PD pela API de gestão do Supabase (mesmo efeito do SQL Editor → Run).
+# Usa os segredos que já existem: SUPABASE_ACCESS_TOKEN e SUPABASE_PROJECT_REF.
+on:
+  workflow_dispatch:
+    inputs:
+      arquivo: { description: "nome do arquivo dentro de sql/ (ex.: migration_v207_qr.sql)", required: true }
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Rodar
+        env:
+          TK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          ARQ: ${{ github.event.inputs.arquivo }}
+        run: |
+          set -e
+          case "$ARQ" in */*|*..*|"") echo "nome inválido"; exit 1;; esac
+          F="sql/$ARQ"; [ -f "$F" ] || { echo "não existe: $F"; exit 1; }
+          python3 - "$F" > corpo.json <<'PY'
+          import json,sys
+          print(json.dumps({"query": open(sys.argv[1], encoding="utf-8").read()}))
+          PY
+          C=$(curl -sS -o saida.json -w '%{http_code}' --max-time 120 -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
+              -H "Authorization: Bearer $TK" -H "Content-Type: application/json" --data @corpo.json)
+          echo "HTTP $C"; head -c 2000 saida.json; echo
+          [ "$C" -ge 200 ] && [ "$C" -lt 300 ]
