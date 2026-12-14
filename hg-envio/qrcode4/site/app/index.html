@@ -67,7 +67,7 @@ main{padding:20px 0 80px}
 .vazio{border:1.5px dashed var(--lin);border-radius:var(--r);padding:34px 18px;text-align:center;color:#bdbdb7}.vazio b{display:block;color:var(--br);font-size:19px;margin-bottom:6px}
 .ed{display:grid;gap:18px}@media(min-width:900px){.ed{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
 .prev{border:1px solid var(--lin);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:var(--cx);min-width:0}
-@media(min-width:900px){.prev{position:sticky;top:86px}}
+@media(min-width:900px){.prev{position:sticky;top:134px}}
 .qr{background:#fff;border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.qr img{max-width:90%;max-height:90%}
 .link{display:flex;align-items:center;gap:8px;background:rgba(244,243,240,.08);border-radius:12px;padding:8px 10px;font-size:13.5px}.link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
 .bx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -88,12 +88,33 @@ main{padding:20px 0 80px}
 .mcx h3{font-size:24px;font-weight:800}.mcx p{color:#bdbdb7;margin:6px 0 14px;font-size:14px}
 .tab{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.tab td,.tab th{border-top:1px solid var(--lin);padding:7px 6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}.tab th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--br);color:var(--pr);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
+.nav{border-top:1px solid var(--lin)}.nav .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;height:48px;align-items:center}.nav .w::-webkit-scrollbar{display:none}
+.nav button{background:none;border:0;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--mu);cursor:pointer;white-space:nowrap;font-size:14.5px}.nav button:hover{color:var(--br)}.nav button.on{background:var(--br);color:var(--pr)}
+button.selo{border:0;cursor:pointer;font-family:inherit}button.selo.f{border:1px solid var(--lin)}
+.ferr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:900px){.ferr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.fe{min-height:0;padding:13px}.fe small{display:none}.fe b{font-size:15px}.nav .w{gap:0;padding:0 8px}.nav button{padding:7px 10px;font-size:13.5px}}
+.fe{position:relative;border:1px solid var(--lin);background:var(--cx);border-radius:var(--r);padding:16px;text-align:left;cursor:pointer;display:grid;gap:6px;align-content:start;min-height:128px}.fe:hover{border-color:rgba(244,243,240,.35)}
+.fe .ic svg{width:24px;height:24px;fill:none;stroke:var(--li);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.fe b{font-size:17px;letter-spacing:-.02em}.fe small{color:#bdbdb7;font-size:13px;line-height:1.35}
+.fe.trava{opacity:.6}.fe.trava .ic svg{stroke:var(--mu)}.fe .tag{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;border:1px solid var(--lin);border-radius:999px;padding:3px 8px;color:var(--br)}
+.clis{display:grid;gap:10px}.cli{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--lin);background:var(--cx);border-radius:var(--r);padding:12px}
+.cl1{display:flex;gap:12px;align-items:center;min-width:0;flex:1}.cl1 .m{min-width:0}.cl1 b{display:block;font-size:17px}.cl1 small{color:var(--mu);font-size:13px}
+.cli .lg{width:56px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}.cli .lg img{max-width:82%;max-height:82%}.cli .lg span{color:var(--pr);font-weight:800}
+.cl2{display:flex;gap:6px;flex-wrap:wrap}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.sel{display:grid;gap:4px;max-height:360px;overflow:auto;border:1px solid var(--lin);border-radius:14px;padding:6px}
+.ck2{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}.ck2:hover{background:var(--cx)}.ck2 b{display:block;font-size:14px}.ck2 small{display:block;color:var(--mu);font-size:12px}
+.folha{background:#fff;border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:240px}
+.peca{width:100%;max-width:280px;border:1px dashed #c8c8c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#0C0C0D;text-align:center;padding:4px}
+.peca.lado{flex-direction:row;justify-content:flex-start;text-align:left;padding:0 6%}.peca .tx{display:grid;gap:2px}.peca .tx b{line-height:1.1}.peca .tx small{line-height:1.2}.peca.lado img{margin-right:6%}
+.tab.pl td,.tab.pl th{white-space:normal}.tab.pl th.on,.tab.pl td.on{background:rgba(212,255,58,.1)}.tab.pl th.on{color:var(--li)}.ok{color:var(--li);font-weight:700}.no{color:var(--mu)}
+.eb{font-size:10px;font-weight:700;border:1px solid var(--lin);border-radius:999px;padding:2px 6px;color:var(--mu);white-space:nowrap}
+.h2 .bt{font-size:12.5px;letter-spacing:0;text-transform:none}
 html{scrollbar-width:thin}
 @media(max-width:420px){.marca{font-size:16px}.marca img{height:38px}}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="101" height="50"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div></header>
+<header class="topo"><div class="w"><button class="vol hid" id="bVolta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><a class="marca" id="aMarca" href="/"><img src="/img/qr4f.svg" alt="QR4F" width="101" height="50"><span>qrcode<i>4</i>.fun</span></a><span class="tt" id="tt"></span><span id="acoes" style="display:flex;gap:8px;align-items:center"></span></div><nav class="nav hid" id="nav"><div class="w"><button data-v="inicio">Início</button><button data-v="lista">QR codes</button><button data-v="clientes">Clientes</button><button data-v="estudio">Estúdio</button><button data-v="plano">Plano</button></div></nav></header>
 <main><div class="w" id="cont"></div></main>
 <div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
 <div class="toast" id="toast"></div>
@@ -109,7 +130,7 @@ const BASE = 'https://qrcode4.fun/c/';
 const fmtCm = n => String(n).replace('.', ',') + ' cm';
 const num = n => Number(n || 0).toLocaleString('pt-BR');
 const PLANO = { gratis: 'Free', pro: 'Pro AI', agencia: 'Studio AI' };
-const ICO = { mais: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', lote: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>', zip: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' };
+const ICO = { estudio: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z" stroke-dasharray="2 2"/></svg>', cli: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></svg>', mais: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', lote: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>', zip: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' };
 const carregaJs = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Não consegui carregar ' + src)); document.head.appendChild(s); });
 const jsPdf = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
 const jsZip = () => carregaJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
@@ -125,12 +146,12 @@ async function api(acao, dados){
 }
 function topo(titulo, voltar, acoes){
   $('#tt').textContent = titulo || ''; $('#bVolta').classList.toggle('hid', !voltar); $('#aMarca').classList.toggle('hid', !!voltar);
-  $('#bVolta').onclick = voltar || null; $('#acoes').innerHTML = acoes || '';
+  $('#bVolta').onclick = voltar || null; $('#acoes').innerHTML = acoes || ''; $('#nav').classList.add('hid');
 }
 const modal = h => { $('#modc').innerHTML = h; $('#mod').classList.add('on'); };
 const fechaModal = () => $('#mod').classList.remove('on');
 $('#mod').onclick = e => { if (e.target.id === 'mod') fechaModal(); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#mod').classList.contains('on')) return fechaModal(); if (VIEW === 'editor') vLista(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#mod').classList.contains('on')) return fechaModal(); if (VIEW === 'editor') VOLTA(); });
 const CACHE = {};
 function logoDe(est){ if (!est || !est.marcaLogo) return Promise.resolve(null); if (!CACHE[est.marcaLogo]) CACHE[est.marcaLogo] = QRArte.carregarUrl(est.marcaLogo); return CACHE[est.marcaLogo]; }
 function logoParaGuardar(c){ const m = 500, k = Math.min(1, m / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
@@ -157,14 +178,14 @@ function vAuth(modo){
   document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.m === 'criar' ? '#criar' : '#'); vAuth(b.dataset.m); });
   $('#fA').onsubmit = async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target).entries()); const bt = ev.target.querySelector('[type=submit]'); bt.disabled = true; $('#aMsg').textContent = '';
-    try { await api(modo === 'criar' ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); history.replaceState(null, '', '#'); await carregar(); if (modo === 'criar' && !QS.length) vEditor(null); else vLista(); }
+    try { await api(modo === 'criar' ? 'cadastrar' : 'entrar', { nome: d.nome, email: d.email, senha: d.senha, aceite: !!d.aceite, site: d.site || '' }); history.replaceState(null, '', '#'); await carregar(); if (modo === 'criar' && !QS.length) vEditor(null); else vInicio(); }
     catch(e){ $('#aMsg').textContent = e.message; bt.disabled = false; }
   };
   setTimeout(() => { const i = $(modo === 'criar' ? '#aN' : '#aE'); if (i) i.focus(); }, 50);
 }
 
 // ------------------------------------------------------------------ painel e lista
-async function carregar(){ QS = (await api('listar')).qrs || []; api('painel').then(r => { PAINEL = r.painel; if (VIEW === 'lista') painel(); }).catch(() => {}); }
+async function carregar(){ QS = (await api('listar')).qrs || []; api('painel').then(r => { PAINEL = r.painel; if (VIEW === 'inicio') painel(); }).catch(() => {}); }
 function painel(){
   const el = $('#painel'); if (!el) return; const P = PAINEL || { dias: [], total: 0, unicos: 0, celular: 0 };
   const ativos = QS.filter(q => q.status === 'ativo').length;
@@ -172,28 +193,24 @@ function painel(){
     ${(P.dias || []).length ? `<div class="grafo"><h3>Leituras de todos os QR</h3>${barras(P.dias)}<div class="eixo"><span>${fmtDia(P.dias[0].dia)}</span><span>${fmtDia(P.dias[P.dias.length - 1].dia)}</span></div></div>` : ''}`;
 }
 function vLista(){
-  VIEW = 'lista'; ED = null;
-  topo('', null, `<span class="selo ${EU.plano === 'gratis' ? 'f' : ''}">${PLANO[EU.plano] || EU.plano}</span><button class="bt sec pq" id="bSair">Sair</button>`);
-  $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
+  ED = null; casca('lista');
   const ativos = QS.filter(q => q.status !== 'arquivado').length, cheio = ativos >= EU.limite;
   const clientes = EU.studio ? [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
   const pastas = EU.pro ? [...new Set(QS.filter(q => !FCLI || q.cliente === FCLI).map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')) : [];
   const b = BUSCA.toLowerCase();
   const lst = QS.filter(q => (!FCLI || q.cliente === FCLI) && (!FPASTA || q.pasta === FPASTA) && (!b || [q.nome, q.destino, q.slug, q.pasta, q.cliente].join(' ').toLowerCase().includes(b)));
-  const card = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
+  const card = cardQr, _x = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
   let corpo = '';
   if (!lst.length) corpo = `<div class="vazio"><b>${QS.length ? 'Nada encontrado' : 'Nenhum QR ainda'}</b>${QS.length ? 'Tente outra busca.' : sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}${QS.length ? '' : '<div style="margin-top:14px"><button class="bt li" id="bNovo2">Criar QR</button></div>'}</div>`;
   else if (EU.studio && !FCLI && clientes.length) { const g = {}; lst.forEach(q => (g[q.cliente || ''] = g[q.cliente || ''] || []).push(q)); corpo = Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt')).map(k => `<div class="grp">${esc(k || 'Sem cliente')} · ${g[k].length}</div><div class="lst">${g[k].map(card).join('')}</div>`).join(''); }
   else corpo = `<div class="lst">${lst.map(card).join('')}</div>`;
-  $('#cont').innerHTML = `<div class="cab"><div><h1>Meus QR</h1><div class="s">${esc(EU.nome || EU.email)} · ${num(ativos)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div>
+  $('#cont').innerHTML = `<div class="cab"><div><h1>QR codes</h1><div class="s">${esc(EU.nome || EU.email)} · ${num(ativos)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${EU.pro ? `<button class="bt sec pq" id="bZip" ${lst.length ? '' : 'disabled'}>${ICO.zip}Baixar todos</button><button class="bt sec pq" id="bLote">${ICO.lote}Lote por planilha</button>` : ''}${cheio ? '' : `<button class="bt li pq" id="bNovo">${ICO.mais}Novo QR</button>`}</div></div>
     ${cheio && EU.plano === 'gratis' ? `<div class="aviso">${sv('O Free tem 1 QR dinâmico. Para ter até 50, lote por planilha e seu domínio no QR,')} <a href="/#planos">conheça o Pro AI</a>.</div>` : ''}
-    <div id="painel"></div>
     ${QS.length ? `<div class="fer"><input class="busca" id="busca" placeholder="Buscar por nome, link${EU.studio ? ', cliente' : ''} ou pasta" value="${esc(BUSCA)}">${EU.studio && FCLI ? `<button class="bt sec pq" id="bRelCli">${ICO.pdf}Relatório de ${esc(FCLI)}</button>` : ''}</div>` : ''}
     ${clientes.length ? `<div class="chips"><button class="chip ${FCLI ? '' : 'on'}" data-c="">Todos os clientes</button>${clientes.map(c => `<button class="chip ${FCLI === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
     ${pastas.length ? `<div class="chips"><button class="chip ${FPASTA ? '' : 'on'}" data-p="">Todas as pastas</button>${pastas.map(p => `<button class="chip ${FPASTA === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
     ${corpo}`;
-  painel();
   if ($('#bNovo')) $('#bNovo').onclick = () => vEditor(null);
   if ($('#bNovo2')) $('#bNovo2').onclick = () => vEditor(null);
   if ($('#bLote')) $('#bLote').onclick = vLote;
@@ -202,11 +219,7 @@ function vLista(){
   const bi = $('#busca'); if (bi) bi.oninput = () => { BUSCA = bi.value; const pos = bi.selectionStart; vLista(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); };
   document.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { FCLI = x.dataset.c; FPASTA = ''; vLista(); });
   document.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { FPASTA = x.dataset.p; vLista(); });
-  document.querySelectorAll('.q').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
-  const mini = async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
-    try { const lg = await logoDe(q.estilo); const r = await QRArte.gerar(BASE + q.slug, lg, { so: (q.estilo && q.estilo.variante) || 'classico', modulo: 4, ler: false }); const e = r.estilos[0]; if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`; } } catch(e){} };
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); mini(x.target); } }), { rootMargin: '200px' }) : null;
-  document.querySelectorAll('[data-qr]').forEach(el => io ? io.observe(el) : mini(el));
+  ligaCards();
 }
 async function desenhoFinal(q, lg, modulo){ let e = await QRArte.desenhar(BASE + q.slug, lg, (q.estilo && q.estilo.variante) || 'classico', modulo); if (!e || !e.le) e = await QRArte.desenhar(BASE + q.slug, null, 'classico', modulo); return e; }
 
@@ -216,7 +229,7 @@ async function vEditor(q){
   ED = q ? JSON.parse(JSON.stringify(q)) : { id: null, slug: '', nome: '', destino: '', pasta: FPASTA || '', cliente: FCLI || '', status: 'ativo', estilo: { variante: 'classico' }, leituras: 0 };
   if (!ED.estilo || Array.isArray(ED.estilo)) ED.estilo = { variante: 'classico' };
   const novo = !ED.id;
-  topo(novo ? 'Novo QR' : ED.nome, vLista, `${novo ? '' : `<button class="bt sec pq" id="bSt">${ED.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>`}<button class="bt li pq" id="bSalva">${novo ? 'Criar' : 'Salvar'}</button>`);
+  topo(novo ? 'Novo QR' : ED.nome, () => VOLTA(), `${novo ? '' : `<button class="bt sec pq" id="bSt">${ED.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>`}<button class="bt li pq" id="bSalva">${novo ? 'Criar' : 'Salvar'}</button>`);
   const clientes = [...new Set(QS.map(x => x.cliente).filter(Boolean))], pastas = [...new Set(QS.map(x => x.pasta).filter(Boolean))];
   $('#cont').innerHTML = `<div class="ed"><div>
     <div class="f"><label for="eN">Nome</label><input id="eN" maxlength="120" placeholder="Ex.: Placa do stand, folder do lançamento" value="${esc(ED.nome)}"></div>
@@ -269,7 +282,7 @@ async function salvar(){
     vEditor(r.qr);
   } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402 && EU.plano === 'gratis') setTimeout(() => location.href = '/#planos', 1800); }
 }
-async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? 'QR reativado.' : st === 'pausado' ? 'Em pausa: quem ler vê um aviso.' : 'QR arquivado.'); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); vLista(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
+async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? 'QR reativado.' : st === 'pausado' ? 'Em pausa: quem ler vê um aviso.' : 'QR arquivado.'); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); VOLTA(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
 async function baixarPng(){
   const e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40); if (!e || !e.le) return toast('Esse desenho não passou na leitura.');
   baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png');
@@ -324,10 +337,10 @@ async function relatorio(q){
   doc.save('relatorio-' + nomeArq(q.nome) + '.pdf');
 }
 async function relatorioCliente(cli, lst){
-  toast('Montando o relatório do cliente…');
+  toast('Montando o relatório…');
   await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const qs = lst.filter(q => q.cliente === cli), lg = await logoDe((qs.find(q => q.estilo && q.estilo.marcaLogo) || {}).estilo).catch(() => null);
-  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(cli, 16, 22);
+  const qs = cli ? lst.filter(q => q.cliente === cli) : lst.slice(), lg = cli ? await logoDe((qs.find(q => q.estilo && q.estilo.marcaLogo) || {}).estilo).catch(() => null) : null;
+  doc.setFillColor(12, 12, 13); doc.rect(0, 0, 210, 44, 'F'); doc.setTextColor(244, 243, 240); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(cli || 'Todos os QR', 16, 22);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(qs.length + ' QR · leituras totais · ' + new Date().toLocaleDateString('pt-BR'), 16, 31);
   if (lg) { const k = Math.min(30 / lg.width, 20 / lg.height); doc.setFillColor(255, 255, 255); doc.roundedRect(160, 10, 36, 26, 3, 3, 'F'); doc.addImage(lg.toDataURL('image/png'), 'PNG', 178 - lg.width * k / 2, 23 - lg.height * k / 2, lg.width * k, lg.height * k); }
   let y = 58; doc.setFontSize(8.5); doc.setTextColor(120); doc.text('QR', 16, y); doc.text('LEITURAS', 150, y); doc.text('STATUS', 175, y); y += 4; doc.setDrawColor(220);
@@ -340,7 +353,7 @@ async function relatorioCliente(cli, lst){
   }
   doc.line(16, y, 194, y); y += 7; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(12, 12, 13); doc.text('Total', 16, y); doc.text(num(tot), 150, y);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('Gerado por qrcode4.fun, um produto Pontodot.', 16, 288);
-  doc.save('relatorio-' + nomeArq(cli) + '.pdf');
+  doc.save('relatorio-' + nomeArq(cli || 'conta') + '.pdf');
 }
 
 // ------------------------------------------------------------------ todos os PNG num ZIP (Pro AI e Studio AI)
@@ -391,9 +404,179 @@ function vLote(){
   };
 }
 
+// ------------------------------------------------------------------ casca: navegação de cima
+const ITENS = [
+  ['QR dinâmico', '1', '50', '250'],
+  ['IA desenha o QR com a sua marca', 1, 1, 1],
+  ['IA testa a leitura antes de baixar', 1, 1, 1],
+  ['Troca de destino sem reimprimir', 1, 1, 1],
+  ['Histórico de leituras', '7 dias', '12 meses', '24 meses'],
+  ['Leituras por hora, aparelho e sistema', 0, 1, 1],
+  ['Destinos anteriores com volta em um clique', 0, 1, 1],
+  ['Pastas por campanha', 0, 1, 1],
+  ['QR em lote por planilha', 0, 1, 1],
+  ['Baixar todos os PNG num ZIP', 0, 1, 1],
+  ['Relatório de leituras em PDF', 0, 1, 1],
+  ['Clientes separados', 0, 0, 1],
+  ['Relatório com a marca do cliente', 0, 0, 1],
+  ['Estúdio de impressão: etiquetas, adesivos, cartões e placas', 0, 0, 1],
+  ['Seu domínio no QR (white label)', 0, '1 domínio', 'Um por cliente', 1],
+  ['Pessoas na conta', '1', '3', '10', 1],
+  ['API para os seus sistemas', 0, 0, 1, 1]
+];
+let VOLTA = () => vInicio();
+function casca(v){
+  VIEW = v; VOLTA = { inicio: vInicio, lista: vLista, clientes: vClientes, estudio: vEstudio, plano: vPlano }[v] || vInicio;
+  topo('', null, `<button class="selo ${EU.plano === 'gratis' ? 'f' : ''}" id="bPlano" title="Ver o seu plano">${PLANO[EU.plano] || EU.plano}</button><button class="bt sec pq" id="bSair">Sair</button>`);
+  $('#bPlano').onclick = vPlano;
+  $('#bSair').onclick = async () => { try { await api('sair'); } catch(e){} EU = null; vAuth('entrar'); };
+  $('#nav').classList.remove('hid');
+  document.querySelectorAll('#nav [data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.onclick = () => ({ inicio: vInicio, lista: vLista, clientes: vClientes, estudio: vEstudio, plano: vPlano })[b.dataset.v](); });
+  window.scrollTo(0, 0);
+}
+const cardQr = q => `<button class="q" data-id="${q.id}"><div class="mi" data-qr="${q.id}"></div><div class="m"><b>${esc(q.nome)}</b><small>qrcode4.fun/c/${esc(q.slug)}${q.status === 'pausado' ? ' · <span class="pau">em pausa</span>' : ''}</small><small>${esc((q.destino || '').replace(/^https?:\/\//, ''))}</small></div><div class="n">${num(q.leituras)}<small><br>leituras</small></div></button>`;
+function ligaCards(){
+  document.querySelectorAll('.q[data-id]').forEach(x => x.onclick = () => vEditor(QS.find(q => q.id === x.dataset.id)));
+  const mini = async el => { const q = QS.find(z => z.id === el.dataset.qr); if (!q) return;
+    try { const lg = await logoDe(q.estilo); const r = await QRArte.gerar(BASE + q.slug, lg, { so: (q.estilo && q.estilo.variante) || 'classico', modulo: 4, ler: false }); const e = r.estilos[0]; if (e) { el.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; el.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="">`; } } catch(e){} };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); mini(x.target); } }), { rootMargin: '200px' }) : null;
+  document.querySelectorAll('[data-qr]').forEach(el => io ? io.observe(el) : mini(el));
+}
+const clientesDe = () => [...new Set(QS.map(q => q.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+const logoCli = c => { const q = QS.find(x => x.cliente === c && x.estilo && x.estilo.marcaLogo); return q ? q.estilo.marcaLogo : ''; };
+const trava = (plano, o_que) => `<div class="vazio"><b>${esc(o_que)} é do ${plano}</b>${sv(plano === 'Studio AI' ? 'Clientes separados, relatório com a marca de cada um e o Estúdio que monta etiquetas, adesivos, cartões e placas prontos para a gráfica.' : 'Até 50 QR, pastas, lote por planilha, 12 meses de leituras e relatório em PDF.')}<div style="margin-top:14px"><button class="bt li" id="bVerPlano">Ver planos</button></div></div>`;
+
+// ------------------------------------------------------------------ início
+function vInicio(){
+  casca('inicio');
+  const T = [
+    ['novo', ICO.mais, 'Novo QR', 'Cole o link, suba a marca e a IA desenha e testa a leitura.', 0],
+    ['lote', ICO.lote, 'Lote por planilha', 'Dezenas de QR de uma vez, a partir de um CSV.', 'pro'],
+    ['estudio', ICO.estudio, 'Estúdio de impressão', 'Etiquetas, adesivos, cartões e placas em PDF pronto para a gráfica.', 'studio'],
+    ['clientes', ICO.cli, 'Clientes', 'Cada cliente com os seus QR, leituras e relatório com a marca dele.', 'studio'],
+    ['zip', ICO.zip, 'Baixar todos', 'Todos os PNG em alta num ZIP, separados por cliente e pasta.', 'pro'],
+    ['rel', ICO.pdf, 'Relatório da conta', 'Todos os QR e as leituras num PDF.', 'pro']
+  ];
+  const pode = k => !k || (k === 'pro' ? EU.pro : EU.studio);
+  const top = QS.slice().sort((a, b) => b.leituras - a.leituras).slice(0, 6);
+  $('#cont').innerHTML = `<div class="cab"><div><h1>${esc((EU.nome || '').split(' ')[0] || 'Seu painel')}</h1><div class="s">${PLANO[EU.plano]} · ${num(QS.length)} de ${num(EU.limite)} QR · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" data-t="novo">${ICO.mais}Novo QR</button></div></div>
+    <div id="painel"></div>
+    <div class="h2">Ferramentas</div>
+    <div class="ferr">${T.map(([k, i, n, d, p]) => `<button class="fe ${pode(p) ? '' : 'trava'}" data-t="${k}"><span class="ic">${i}</span><b>${n}</b><small>${sv(d)}</small>${pode(p) ? '' : `<span class="tag">${p === 'pro' ? 'Pro AI' : 'Studio AI'}</span>`}</button>`).join('')}</div>
+    <div class="h2">Mais lidos ${QS.length ? '<button class="bt sec pq" id="bTodos">Ver todos</button>' : ''}</div>
+    ${top.length ? `<div class="lst">${top.map(cardQr).join('')}</div>` : `<div class="vazio"><b>Nenhum QR ainda</b>${sv('Crie o primeiro: o impresso fica e o destino você troca quando quiser.')}</div>`}`;
+  painel(); ligaCards();
+  if ($('#bTodos')) $('#bTodos').onclick = vLista;
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const k = b.dataset.t, p = (T.find(x => x[0] === k) || [])[4]; if (!pode(p)) return vPlano();
+    if (k === 'novo') { if (QS.length >= EU.limite) return toast('Você chegou ao limite de QR do seu plano.'); return vEditor(null); }
+    if (k === 'lote') return vLote(); if (k === 'estudio') return vEstudio(); if (k === 'clientes') return vClientes();
+    if (k === 'zip') return zipTodos(QS); if (k === 'rel') return relatorioCliente('', QS);
+  });
+}
+
+// ------------------------------------------------------------------ clientes (Studio AI)
+function vClientes(){
+  casca('clientes');
+  if (!EU.studio) { $('#cont').innerHTML = `<div class="cab"><div><h1>Clientes</h1></div></div>` + trava('Studio AI', 'Clientes separados'); $('#bVerPlano').onclick = vPlano; return; }
+  const cs = clientesDe(), sem = QS.filter(q => !q.cliente);
+  const linha = c => { const qs = QS.filter(q => c === '' ? !q.cliente : q.cliente === c), lg = c ? logoCli(c) : '', lei = qs.reduce((a, q) => a + Number(q.leituras || 0), 0), pau = qs.filter(q => q.status === 'pausado').length;
+    return `<div class="cli"><div class="cl1"><div class="lg">${lg ? `<img src="${esc(lg)}" alt="">` : `<span>${esc((c || '?').slice(0, 2).toUpperCase())}</span>`}</div><div class="m"><b>${esc(c || 'Sem cliente')}</b><small>${qs.length} QR · ${num(lei)} leituras${pau ? ' · ' + pau + ' em pausa' : ''}</small></div></div>
+      <div class="cl2"><button class="bt sec pq" data-a="ver" data-c="${esc(c)}">Ver QR</button>${c ? `<button class="bt sec pq" data-a="rel" data-c="${esc(c)}">${ICO.pdf}Relatório</button><button class="bt sec pq" data-a="etq" data-c="${esc(c)}">${ICO.estudio}Etiquetas</button>` : ''}<button class="bt sec pq" data-a="zip" data-c="${esc(c)}">${ICO.zip}PNG</button><button class="bt li pq" data-a="novo" data-c="${esc(c)}">${ICO.mais}QR</button></div></div>`; };
+  $('#cont').innerHTML = `<div class="cab"><div><h1>Clientes</h1><div class="s">${sv('Um cliente nasce quando você escreve o nome dele num QR. A marca dele vem do logo usado nos QR.')}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" id="bNovoCli">${ICO.mais}QR para um cliente novo</button></div></div>
+    ${cs.length || sem.length ? `<div class="clis">${cs.map(linha).join('')}${sem.length ? linha('') : ''}</div>` : '<div class="vazio"><b>Nenhum cliente ainda</b>Crie um QR e preencha o campo Cliente.</div>'}`;
+  $('#bNovoCli').onclick = () => { FCLI = ''; vEditor(null); setTimeout(() => { const i = $('#eC'); if (i) i.focus(); }, 80); };
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const c = b.dataset.c, qs = QS.filter(q => c === '' ? !q.cliente : q.cliente === c);
+    ({ ver: () => { FCLI = c; FPASTA = ''; BUSCA = ''; vLista(); }, rel: () => relatorioCliente(c, QS), etq: () => { EST.cli = c; vEstudio(); }, zip: () => zipTodos(qs), novo: () => { FCLI = c; vEditor(null); } })[b.dataset.a](); });
+}
+
+// ------------------------------------------------------------------ estúdio de impressão (Studio AI)
+const FORMATOS = {
+  adesivo: { n: 'Adesivo 4,5 × 5 cm', d: '20 por folha A4', cw: 45, ch: 50, cols: 4, rows: 5, q: 34 },
+  etiqueta: { n: 'Etiqueta 6 × 6,6 cm', d: '12 por folha A4', cw: 60, ch: 66, cols: 3, rows: 4, q: 46 },
+  cartao: { n: 'Cartão 9 × 5 cm', d: '10 por folha A4', cw: 90, ch: 50, cols: 2, rows: 5, q: 38, lado: 1 },
+  display: { n: 'Display A5', d: '2 por folha A4', cw: 190, ch: 138, cols: 1, rows: 2, q: 92 },
+  placa: { n: 'Placa A4', d: '1 por folha', cw: 210, ch: 297, cols: 1, rows: 1, q: 150 }
+};
+const EST = { fmt: 'etiqueta', cli: '', sel: null, nome: true, chamada: 'Aponte a câmera', copias: 1, corte: true };
+function vEstudio(){
+  casca('estudio');
+  if (!EU.studio) { $('#cont').innerHTML = `<div class="cab"><div><h1>Estúdio de impressão</h1></div></div>` + trava('Studio AI', 'O Estúdio de impressão'); $('#bVerPlano').onclick = vPlano; return; }
+  const cs = clientesDe(), lst = QS.filter(q => q.status === 'ativo' && (!EST.cli || q.cliente === EST.cli));
+  if (!EST.sel || EST.selCli !== EST.cli) { EST.sel = new Set(lst.map(q => q.id)); EST.selCli = EST.cli; }
+  const F = FORMATOS[EST.fmt], qtd = lst.filter(q => EST.sel.has(q.id)).length * EST.copias, porFolha = F.cols * F.rows;
+  $('#cont').innerHTML = `<div class="cab"><div><h1>Estúdio de impressão</h1><div class="s">${sv('Escolha os QR e o formato. Sai um PDF A4 com linhas de corte, pronto para a gráfica ou a impressora.')}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt li pq" id="bGeraPdf" ${qtd ? '' : 'disabled'}>${ICO.pdf}Gerar PDF</button></div></div>
+    <div class="ed"><div>
+      <div class="h2">Formato</div>
+      <div class="fmts">${Object.entries(FORMATOS).map(([k, f]) => `<button class="ce ${k === EST.fmt ? 'on' : ''}" data-f="${k}"><b>${f.n}</b><small>${f.d} · QR de ${String(f.q / 10).replace('.', ',')} cm</small></button>`).join('')}</div>
+      <div class="h2">Texto</div>
+      <div class="par"><div class="f"><label for="sCh">Chamada</label><input id="sCh" maxlength="60" value="${esc(EST.chamada)}" placeholder="Ex.: Aponte a câmera"></div><div class="f"><label for="sCo">Cópias de cada QR</label><input id="sCo" type="number" min="1" max="100" value="${EST.copias}"></div></div>
+      <label class="ck"><input type="checkbox" id="sNo" ${EST.nome ? 'checked' : ''}> <span>Nome do QR embaixo</span></label>
+      <label class="ck"><input type="checkbox" id="sCo2" ${EST.corte ? 'checked' : ''}> <span>Linhas de corte</span></label>
+      <div class="h2">QR <span style="display:flex;gap:6px"><button class="bt sec pq" id="sTodos">Todos</button><button class="bt sec pq" id="sNenhum">Nenhum</button></span></div>
+      ${cs.length ? `<div class="chips"><button class="chip ${EST.cli ? '' : 'on'}" data-sc="">Todos os clientes</button>${cs.map(c => `<button class="chip ${EST.cli === c ? 'on' : ''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <div class="sel">${lst.map(q => `<label class="ck2"><input type="checkbox" data-s="${q.id}" ${EST.sel.has(q.id) ? 'checked' : ''}><span><b>${esc(q.nome)}</b><small>${esc(q.cliente ? q.cliente + ' · ' : '')}qrcode4.fun/c/${esc(q.slug)}</small></span></label>`).join('') || '<div class="pqt">Nenhum QR ativo aqui.</div>'}</div>
+    </div>
+    <div class="prev"><div class="folha" id="sPrev"></div><div class="pqt" style="text-align:center" id="sInfo">${qtd} ${F.lado ? 'cartões' : 'peças'} · ${Math.max(1, Math.ceil(qtd / porFolha))} ${Math.ceil(qtd / porFolha) > 1 ? 'folhas' : 'folha'} A4</div><div class="pqt" id="sAviso" style="text-align:center"></div></div></div>`;
+  const re = () => vEstudio();
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { EST.fmt = b.dataset.f; re(); });
+  document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { EST.cli = b.dataset.sc; re(); });
+  document.querySelectorAll('[data-s]').forEach(b => b.onchange = () => { b.checked ? EST.sel.add(b.dataset.s) : EST.sel.delete(b.dataset.s); re(); });
+  $('#sTodos').onclick = () => { lst.forEach(q => EST.sel.add(q.id)); re(); }; $('#sNenhum').onclick = () => { EST.sel.clear(); re(); };
+  $('#sCh').onchange = () => { EST.chamada = $('#sCh').value.trim(); re(); }; $('#sCo').onchange = () => { EST.copias = Math.max(1, Math.min(100, parseInt($('#sCo').value, 10) || 1)); re(); };
+  $('#sNo').onchange = () => { EST.nome = $('#sNo').checked; re(); }; $('#sCo2').onchange = () => { EST.corte = $('#sCo2').checked; re(); };
+  $('#bGeraPdf').onclick = () => pdfEstudio(lst.filter(q => EST.sel.has(q.id)));
+  previaEstudio(lst.find(q => EST.sel.has(q.id)));
+}
+async function previaEstudio(q){
+  const el = $('#sPrev'); if (!el) return; if (!q) { el.innerHTML = '<div class="pqt">Escolha pelo menos um QR.</div>'; return; }
+  const F = FORMATOS[EST.fmt], lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, 8);
+  if (!e) return; const img = e.canvas.toDataURL('image/png'), pct = v => (100 * v / F.cw).toFixed(2) + '%';
+  const txt = `${EST.nome ? `<b style="font-size:${Math.max(9, F.q / 3.6)}px">${esc(q.nome)}</b>` : ''}${EST.chamada ? `<small style="font-size:${Math.max(8, F.q / 4.6)}px">${esc(EST.chamada)}</small>` : ''}`;
+  el.innerHTML = `<div class="peca ${F.lado ? 'lado' : ''}" style="aspect-ratio:${F.cw}/${F.ch}"><img src="${img}" alt="" style="width:${pct(F.q)}">${txt ? `<div class="tx">${txt}</div>` : ''}</div>`;
+  const min = e.folder * 10; $('#sAviso').textContent = F.q < min ? 'Atenção: esse desenho pede QR de pelo menos ' + fmtCm(e.folder) + '. Escolha um formato maior.' : 'Lê bem nesse tamanho (mínimo ' + fmtCm(e.folder) + ').';
+}
+async function pdfEstudio(qs){
+  if (!qs.length) return; const F = FORMATOS[EST.fmt]; toast('Montando o PDF para impressão…');
+  await jsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const itens = []; qs.forEach(q => { for (let i = 0; i < EST.copias; i++) itens.push(q); });
+  const imgs = {}, pequenos = new Set(), por = F.cols * F.rows, x0 = (210 - F.cols * F.cw) / 2, y0 = (297 - F.rows * F.ch) / 2, mod = F.q >= 80 ? 40 : 22;
+  for (const q of qs) { const lg = await logoDe(q.estilo).catch(() => null), e = await desenhoFinal(q, lg, mod); if (!e) continue; imgs[q.id] = { d: e.canvas.toDataURL('image/png'), w: e.canvas.width, h: e.canvas.height }; if (F.q < e.folder * 10) pequenos.add(q.nome); }
+  itens.forEach((q, i) => {
+    if (i && i % por === 0) doc.addPage(); const k = i % por, cx = x0 + (k % F.cols) * F.cw, cy = y0 + Math.floor(k / F.cols) * F.ch, im = imgs[q.id]; if (!im) return;
+    if (EST.corte && F.cw < 210) { doc.setDrawColor(200); doc.setLineWidth(0.1); doc.setLineDashPattern([1, 1], 0); doc.rect(cx, cy, F.cw, F.ch); doc.setLineDashPattern([], 0); }
+    const s = Math.min(F.q / im.w, F.q / im.h), w = im.w * s, h = im.h * s, tn = Math.max(6.5, Math.min(30, F.q / 4.2)), tc = tn * .78;
+    doc.setTextColor(12, 12, 13);
+    if (F.lado) {
+      const qx = cx + 6, qy = cy + (F.ch - h) / 2; doc.addImage(im.d, 'PNG', qx, qy, w, h, 'q' + q.id); const tx = qx + w + 5, tw = cx + F.cw - 6 - tx;
+      let ty = cy + F.ch / 2 - 4; if (EST.nome) { doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(doc.splitTextToSize(q.nome, tw), tx, ty); ty += 7; }
+      if (EST.chamada) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(doc.splitTextToSize(EST.chamada, tw), tx, ty); ty += 6; }
+      doc.setFontSize(7); doc.setTextColor(120); doc.text('qrcode4.fun/c/' + q.slug, tx, ty);
+    } else {
+      const temTx = EST.nome || EST.chamada, blocoTx = temTx ? (EST.nome ? tn * .45 : 0) + (EST.chamada ? tc * .45 : 0) + 3 : 0, tot = h + blocoTx, top = cy + (F.ch - tot) / 2;
+      doc.addImage(im.d, 'PNG', cx + (F.cw - w) / 2, top, w, h, 'q' + q.id); let ty = top + h + 2;
+      if (EST.nome) { doc.setFont('helvetica', 'bold'); doc.setFontSize(tn); ty += tn * .38; doc.text(doc.splitTextToSize(q.nome, F.cw - 6)[0], cx + F.cw / 2, ty, { align: 'center' }); }
+      if (EST.chamada) { doc.setFont('helvetica', 'normal'); doc.setFontSize(tc); ty += tc * .45 + 1; doc.text(EST.chamada, cx + F.cw / 2, ty, { align: 'center' }); }
+    }
+  });
+  doc.save('impressao-' + EST.fmt + '-' + (EST.cli ? nomeArq(EST.cli) + '-' : '') + new Date().toISOString().slice(0, 10) + '.pdf');
+  if (pequenos.size) toast('PDF pronto. Abaixo do tamanho mínimo: ' + [...pequenos].slice(0, 3).join(', ') + '. Use um formato maior para esses.');
+  else toast('PDF pronto para imprimir.');
+}
+
+// ------------------------------------------------------------------ plano
+function vPlano(){
+  casca('plano');
+  const col = { gratis: 1, pro: 2, agencia: 3 }[EU.plano] || 1, ativos = QS.filter(q => q.status !== 'arquivado').length;
+  const cel = v => v === 1 ? '<span class="ok">Sim</span>' : v === 0 ? '<span class="no">Não</span>' : esc(v);
+  $('#cont').innerHTML = `<div class="cab"><div><h1>Seu plano: ${PLANO[EU.plano]}</h1><div class="s">${num(ativos)} de ${num(EU.limite)} QR dinâmicos · leituras de até ${EU.dias >= 365 ? Math.round(EU.dias / 365) * 12 + ' meses' : EU.dias + ' dias'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">${EU.studio ? '' : '<a class="bt li pq" href="/#planos">Mudar de plano</a>'}<a class="bt sec pq" href="mailto:contato@pontodot.com.br?subject=qrcode4.fun">Falar com a gente</a></div></div>
+    <div class="grafo" style="overflow-x:auto"><table class="tab pl"><thead><tr><th>O que tem</th>${['Free', 'Pro AI', 'Studio AI'].map((n, i) => `<th class="${i + 1 === col ? 'on' : ''}">${n}</th>`).join('')}</tr></thead><tbody>
+      ${ITENS.map(it => `<tr><td>${esc(it[0])}${it[4] ? ' <span class="eb">em breve</span>' : ''}</td>${[1, 2, 3].map(i => `<td class="${i === col ? 'on' : ''}">${cel(it[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
 // ------------------------------------------------------------------ partida
 (async () => {
-  try { await api('eu'); await carregar(); vLista(); }
+  try { await api('eu'); await carregar(); vInicio(); }
   catch(e){ if (!EU) vAuth(); }
 })();
 })();
