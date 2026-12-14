@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>qrcode4.fun · QR personalizado com IA</title>
 <meta name="description" content="QR code for fun: a IA desenha seu QR com a cara da sua marca, testa a leitura antes de imprimir e deixa você trocar o destino sem reimprimir. Grátis para começar.">
-<link rel="canonical" href="https://qrcode4.fun/">
+<link rel="canonical" href="https://qrcode4.fun/"><link rel="alternate" hreflang="pt-BR" href="https://qrcode4.fun/"><link rel="alternate" hreflang="en" href="https://qrcode4.fun/en/"><link rel="alternate" hreflang="es" href="https://qrcode4.fun/es/"><link rel="alternate" hreflang="fr" href="https://qrcode4.fun/fr/"><link rel="alternate" hreflang="x-default" href="https://qrcode4.fun/en/">
 <meta name="theme-color" content="#0C0C0D">
-<meta property="og:type" content="website">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="qrcode4.fun · Seu QR não pode morrer.">
 <meta property="og:description" content="QR personalizado com IA. Troca o link, o papel fica.">
 <meta property="og:url" content="https://qrcode4.fun/">
-<meta property="og:image" content="https://qrcode4.fun/img/ex-casa.webp">
+<meta property="og:image" content="https://qrcode4.fun/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/qr4f-icone.svg" type="image/svg+xml">
+<link rel="icon" href="/img/qr4f-icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"qrcode4.fun","applicationCategory":"DesignApplication","operatingSystem":"Web","url":"https://qrcode4.fun/","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro AI","price":"79","priceCurrency":"USD"},{"@type":"Offer","name":"Studio AI","price":"199","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"Pontodot","url":"https://pontodot.dev/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "qrcode4.fun", "applicationCategory": "DesignApplication", "operatingSystem": "Web", "inLanguage": "pt-BR", "url": "https://qrcode4.fun/", "description": "QR code for fun: a IA desenha seu QR com a cara da sua marca, testa a leitura antes de imprimir e deixa você trocar o destino sem reimprimir. Grátis para começar.", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro AI", "price": "79", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Studio AI", "price": "199", "priceCurrency": "USD"}], "publisher": {"@type": "Organization", "name": "Pontodot", "url": "https://pontodot.dev/"}}</script>
+<script>(function(){try{if(localStorage.getItem('qr4lang'))return;var n=(navigator.language||'').slice(0,2),c="pt";var a={pt:'/',en:'/en/',es:'/es/',fr:'/fr/'};var q=a[n]?n:'en';if(q!==c&&c==='pt'&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)){localStorage.setItem('qr4lang',q);location.replace(a[q]+location.search+location.hash);}}catch(e){}})();</script>
 <style>
 :root{--pr:#0C0C0D;--br:#F4F3F0;--mu:#8D8D88;--li:#D4FF3A;--ro:#FF3EA5;--az:#2F5BFF;--la:#FF6A1A;--r:22px;--lin:rgba(244,243,240,.13)
   ;--grao:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -123,10 +124,22 @@ tr.pc td{font-weight:800;font-size:20px;letter-spacing:-.03em}
 .mcx .linha{justify-content:space-between}
 .msg{font-size:14px;margin-top:10px;min-height:1em}
 .hp{position:absolute;left:-9999px}
+
+.lgs{display:flex;gap:2px}.lgs a{font-size:12.5px;font-weight:700;text-decoration:none;color:var(--mu);padding:6px 8px;border-radius:999px}.lgs a.on{color:var(--br);background:rgba(244,243,240,.1)}.lgs a:hover{color:var(--br)}
+.topo .dir{display:flex;align-items:center;gap:10px}
+@media(max-width:520px){.topo .lgs a{padding:6px 5px;font-size:12px}.marca span{display:none}}
+.estilos button{opacity:0;transform:translateY(10px) scale(.94)}.estilos button.chega{animation:chega .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes chega{to{opacity:1;transform:none}}
+.qrbox img{transition:opacity .18s ease,transform .18s ease}.qrbox img.sai{opacity:0;transform:scale(.97)}.qrbox img.sur{animation:fadein .3s ease both}@keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.res.on{animation:fadein .35s ease both}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.vi{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv,.estilos button{opacity:1;transform:none;animation:none;transition:none}}
+.p .bt{width:100%}
+.rod .links{display:flex;flex-wrap:wrap;gap:6px 16px}
 </style>
 </head>
 <body>
-<header class="topo"><div class="w"><a class="marca" href="/" id="marcaTopo"><img src="/img/qr4f-icone.svg" alt="QR4F" width="42" height="42"><span>qrcode<i>4</i>.fun</span></a><a class="bt cl pq" href="/app/">Entrar</a></div></header>
+<header class="topo"><div class="w"><a class="marca" href="/" id="marcaTopo"><img src="/img/qr4f-icone.svg" alt="QR4F" width="42" height="42"><span>qrcode<i>4</i>.fun</span></a><div class="dir"><nav class="lgs" aria-label="Language"><a href="/" hreflang="pt-BR" class="on" data-lg="pt">PT</a><a href="/en/" hreflang="en" class="" data-lg="en">EN</a><a href="/es/" hreflang="es" class="" data-lg="es">ES</a><a href="/fr/" hreflang="fr" class="" data-lg="fr">FR</a></nav><a class="bt cl pq" href="/app/?lang=pt">Entrar</a></div></div></header>
 
 <main>
 <section class="hero"><div class="w">
@@ -139,135 +152,98 @@ tr.pc td{font-weight:800;font-size:20px;letter-spacing:-.03em}
     <form class="campo" id="fGera" autocomplete="off"><input id="iLink" type="text" inputmode="url" placeholder="Cole o link aqui" aria-label="Link do QR"><button class="bt li" id="bGera" type="submit">Gerar</button></form>
     <div class="res" id="res">
       <div class="qrbox" id="qrbox"></div>
-      <div class="estilos" id="estilos" aria-label="Estilos"></div>
+      <div class="estilos" id="estilos"></div>
       <div class="linha"><button class="bt es" id="bBaixa" type="button">Baixar PNG</button><button class="bt lin" id="bLogo" type="button">Com a minha marca</button><input type="file" id="fLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,application/pdf,.pdf,.svg" hidden></div>
-      <div class="nota" id="nota">Este QR é fixo. Para trocar o destino depois e ver quem leu, <a href="/app/#criar">crie um dinâmico grátis</a>.</div>
+      <div class="nota" id="nota">Este QR é fixo. Para trocar o destino depois e ver quem leu, <a href="/app/?lang=pt#criar">crie um dinâmico grátis</a>.</div>
     </div>
     <p class="pq" id="pqGera">Grátis, sem cadastro. Só aparece o estilo que o celular lê.</p>
   </div>
 </div></section>
 
 <section class="q4"><div class="w">
-  <div>
+  <div class="rv">
     <h2>qrcode<i>4</i>.fun é QR code <i>for</i> fun.</h2>
     <p class="ex4">O 4 do nome é o “for” em inglês. E são 4 passos: você cola o link, a IA faz o resto.</p>
   </div>
   <div class="passos">
-    <div class="ps a"><b>1</b><div><h3>Cola o link</h3><p>Site, cardápio, vídeo, WhatsApp, o que for.</p></div></div>
-    <div class="ps b"><b>2</b><div><h3>A IA desenha<span class="ia">IA</span></h3><p>Lê a sua marca e monta estilos com a cor, o logo e o formato dela.</p></div></div>
-    <div class="ps c"><b>3</b><div><h3>A IA testa<span class="ia">IA</span></h3><p>Lê cada QR em 3 tamanhos e diz o tamanho mínimo pra gráfica.</p></div></div>
-    <div class="ps d"><b>4</b><div><h3>Você troca quando quiser</h3><p>Muda o destino e vê quem leu, sem reimprimir nada.</p></div></div>
+    <div class="ps a rv"><b>1</b><div><h3>Cola o link</h3><p>Site, cardápio, vídeo, WhatsApp, o que for.</p></div></div>
+    <div class="ps b rv"><b>2</b><div><h3>A IA desenha<span class="ia">IA</span></h3><p>Lê a sua marca e monta estilos com a cor, o logo e o formato dela.</p></div></div>
+    <div class="ps c rv"><b>3</b><div><h3>A IA testa<span class="ia">IA</span></h3><p>Lê cada QR em 3 tamanhos e diz o tamanho mínimo pra gráfica.</p></div></div>
+    <div class="ps d rv"><b>4</b><div><h3>Você troca quando quiser</h3><p>Muda o destino e vê quem leu, sem reimprimir nada.</p></div></div>
   </div>
 </div></section>
 
 <section class="w cxs">
-  <div class="cx ro"><h2>Troca o link. O papel fica.</h2><p>Mudou o site, a campanha ou o vídeo? O QR impresso segue valendo.</p></div>
-  <div class="cx az"><h2>QR personalizado de verdade.</h2><p>Cor, logo, formato, textura. A IA desenha e o celular lê.</p><div class="exs"><div class="imp"><img src="/img/ex-casa.webp" alt="QR em formato de casa" loading="lazy" width="280" height="280"></div><div class="imp"><img src="/img/ex-reticula.webp" alt="QR com logo por baixo" loading="lazy" width="200" height="200"></div></div></div>
-  <div class="cx li"><h2>Lido antes de impresso.</h2><p>Se o celular não lê, você nem consegue baixar. Zero tiragem perdida.</p></div>
-  <div class="cx la"><h2>White label com precinho amigo.</h2><p>Sem dor de cabeça: você transfere seu QR oficial para a 4fun em dois cliques.</p></div>
+  <div class="cx ro rv"><h2>Troca o link. O papel fica.</h2><p>Mudou o site, a campanha ou o vídeo? O QR impresso segue valendo.</p></div>
+  <div class="cx az rv"><h2>QR personalizado de verdade.</h2><p>Cor, logo, formato, textura. A IA desenha e o celular lê.</p><div class="exs"><div class="imp"><img src="/img/ex-centro.webp" alt="QR com logo no meio" loading="lazy" width="280" height="280"></div><div class="imp"><img src="/img/ex-reticula.webp" alt="QR com logo por baixo" loading="lazy" width="200" height="200"></div></div></div>
+  <div class="cx li rv"><h2>Lido antes de impresso.</h2><p>Se o celular não lê, você nem consegue baixar. Zero tiragem perdida.</p></div>
+  <div class="cx la rv"><h2>White label com precinho amigo.</h2><p>Sem dor de cabeça: você transfere seu QR oficial para a 4fun em dois cliques.</p></div>
 </section>
 
 <section class="w planos" id="planos">
   <h2 class="tt">Comece agora</h2>
-  <p class="tsub">Valores em dólar, no plano anual.</p>
+  <p class="tsub">Valores em dólar, no plano anual. Cancele quando quiser.</p>
   <div class="pl" id="pl"></div>
   <div class="tw"><table id="tab" aria-label="Comparação dos planos"></table></div>
 </section>
 </main>
 
 <footer class="rod"><div class="w">
-  <div class="l1"><a class="pdl" href="https://pontodot.dev/" aria-label="Pontodot"><img src="/img/pontodot.svg" alt="pontodot" width="92" height="23"></a><span><a href="mailto:contato@pontodot.com.br">contato@pontodot.com.br</a> · <a href="https://pontodot.ai/privacidade.html">Privacidade</a> · <a href="https://pontodot.ai/termos.html">Termos</a></span></div>
-  <p class="legal">qrcode4.fun é um produto Pontodot, nome comercial de NOVA HORDA SERVIÇOS &amp; NEGÓCIOS LTDA, CNPJ 43.383.376/0001-35. Valores em dólar americano, no plano anual, provisórios até o lançamento oficial, sem impostos e sujeitos a câmbio. Itens marcados como “em breve” ainda não estão disponíveis. O QR dinâmico funciona enquanto o plano estiver ativo; ao cancelar, o QR segue redirecionando por 90 dias. Leituras contadas sem cookie e sem identificar quem leu; robôs e prévias de link não entram na conta. A leitura testada pela IA não substitui a prova impressa na gráfica. As marcas exibidas nos exemplos são de uso demonstrativo.</p>
+  <div class="l1"><a class="pdl" href="https://pontodot.dev/" aria-label="Pontodot"><img src="/img/pontodot.svg" alt="pontodot" width="92" height="23"></a><span class="links"><a href="mailto:contato@pontodot.com.br">contato@pontodot.com.br</a><a href="/legal/termos.html">Termos</a><a href="/legal/privacidade.html">Privacidade</a><a href="/legal/reembolso.html">Reembolso</a><a href="/legal/uso.html">Uso aceitável</a></span><nav class="lgs" aria-label="Language"><a href="/" hreflang="pt-BR" class="on" data-lg="pt">PT</a><a href="/en/" hreflang="en" class="" data-lg="en">EN</a><a href="/es/" hreflang="es" class="" data-lg="es">ES</a><a href="/fr/" hreflang="fr" class="" data-lg="fr">FR</a></nav></div>
+  <p class="legal">qrcode4.fun é um produto Pontodot, nome comercial de NOVA HORDA SERVIÇOS &amp; NEGÓCIOS LTDA, CNPJ 43.383.376/0001-35. Valores em dólar americano, cobrados por ano no cartão pelo Stripe; o banco do cartão pode cobrar IOF e câmbio. 7 dias para desistir com reembolso integral. Itens marcados como “em breve” ainda não estão disponíveis. Ao cancelar, o QR segue redirecionando por 90 dias. Leituras contadas sem cookie e sem identificar quem leu; robôs e prévias de link não entram na conta. A leitura testada pela IA não substitui a prova impressa na gráfica. As marcas exibidas nos exemplos são demonstrativas.</p>
 </div></footer>
-
-<div class="modal" id="mPlano" role="dialog" aria-modal="true" aria-labelledby="tPlano"><div class="mcx">
-  <h3 id="tPlano">Quero o Pro AI</h3><p>Deixe seus dados. A equipe chama você para ativar.</p>
-  <form id="fPlano" autocomplete="on">
-    <input type="text" name="nome" placeholder="Seu nome" required>
-    <input type="email" name="email" placeholder="E-mail" required>
-    <input type="text" name="doc" placeholder="CPF ou CNPJ" inputmode="numeric" required>
-    <input type="tel" name="whatsapp" placeholder="WhatsApp com DDD" required>
-    <input type="text" name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="ck"><input type="checkbox" name="aceite" required> <span>Aceito ser contatado por e-mail e WhatsApp sobre o qrcode4.fun, conforme a <a href="https://pontodot.ai/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
-    <div class="linha"><button type="button" class="bt lin" id="bFecha">Agora não</button><button class="bt es" type="submit">Enviar</button></div>
-    <div class="msg" id="mMsg"></div>
-  </form>
-</div></div>
 
 <script src="/js/qr-arte.js?v=2"></script>
 <script>
 (function(){
 'use strict';
-const $ = s => document.querySelector(s);
-// as duas últimas palavras descem juntas (só mexe no fim do texto e preserva os espaços entre partes)
-const semViuva = el => { let n = el.lastChild; while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.previousSibling; if (!n) return; if (n.nodeType === 1) return semViuva(n); n.textContent = n.textContent.replace(/(\S)\s+(\S+)(\s*)$/, '$1 $2$3'); };
-
-// ---------------- planos: o que cada um tem, sempre na mesma ordem (Free curto, Pro o dobro, Studio o triplo)
+const $ = s => document.querySelector(s), L = {"desenhando": "A IA está desenhando e testando a leitura…", "passaram": "Todos os estilos acima passaram no teste de leitura.", "nenhum": "Não consegui um QR que leia com esse link. Confira o endereço.", "erro": "Algo deu errado. Tente de novo.", "trocar": "Trocar logo", "arquivo": "Não consegui ler esse arquivo.", "seuqr": "Seu QR", "parasempre": "Para sempre", "porano": "por ano", "studiod": "por ano · studio gráfico agêntico", "criarGratis": "Criar conta grátis", "quero": "Assinar o {0}", "oquetem": "O que tem", "valorano": "Valor por ano", "embreve": "em breve", "ilimitado": "Ilimitado", "d7": "7 dias", "m12": "12 meses", "m24": "24 meses", "umdom": "1 domínio", "porcli": "Um por cliente", "gigi": "Gigi, a IA", "gigimail": "Gigi + e-mail", "prior": "Prioritário"}, APP = "/app/?lang=pt";
+const semViuva = el => { let n = el.lastChild; while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.previousSibling; if (!n) return; if (n.nodeType === 1) return semViuva(n); n.textContent = n.textContent.replace(/(\S)\s+(\S+)(\s*)$/, '$1\u00a0$2$3'); };
+try { document.querySelectorAll('[data-lg]').forEach(a => a.addEventListener('click', () => localStorage.setItem('qr4lang', a.dataset.lg))); } catch(e){}
 const OK = '<i class="s"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></i>', NAO = '<span class="n">—</span>';
-// [item, free, pro, studio, em breve?]  1 = tem, 0 = não tem, texto = quantidade
-const ITENS = [
-  ['QR fixo', 'Ilimitado', 'Ilimitado', 'Ilimitado'],
-  ['QR dinâmico', '1', '50', '250'],
-  ['Leituras por mês', '1.000', '50 mil', '250 mil'],
-  ['IA desenha o QR com a sua marca', 1, 1, 1],
-  ['IA testa a leitura antes de baixar', 1, 1, 1],
-  ['Troca de destino sem reimprimir', 1, 1, 1],
-  ['Histórico de leituras', '7 dias', '12 meses', '24 meses'],
-  ['Tamanho mínimo de impressão', 1, 1, 1],
-  ['Pastas por campanha', 0, 1, 1],
-  ['Pessoas na conta', '1', '3', '10'],
-  ['Seu domínio no QR (white label)', 0, '1 domínio', 'Um por cliente', 1],
-  ['Migração do seu QR oficial', 0, 1, 1, 1],
-  ['QR em lote por planilha', 0, 1, 1, 1],
-  ['Relatório de leituras em PDF', 0, 1, 1],
-  ['Suporte', 'Gigi, a IA', 'Gigi + e-mail', 'Prioritário'],
-  ['Clientes separados', 0, 0, 1],
-  ['Relatório com a sua marca', 0, 0, 1],
-  ['IA sugere destino, teste A/B e horário', 0, 0, 1, 1],
-  ['Estúdio de etiquetas e impressão em lote', 0, 0, 1, 1],
-  ['API para os seus sistemas', 0, 0, 1, 1]
-];
+const ITENS = [["QR fixo", "ilimitado", "ilimitado", "ilimitado"], ["QR dinâmico", "1", "50", "250"], ["IA desenha o QR com a sua marca", 1, 1, 1], ["IA testa a leitura antes de baixar", 1, 1, 1], ["Troca de destino sem reimprimir", 1, 1, 1], ["Tamanho mínimo de impressão", 1, 1, 1], ["Histórico de leituras", "d7", "m12", "m24"], ["Verificação em 2 passos", 1, 1, 1], ["Leituras por hora, aparelho e sistema", 0, 1, 1], ["Destinos anteriores com volta em um clique", 0, 1, 1], ["Pastas por campanha", 0, 1, 1], ["QR em lote por planilha", 0, 1, 1], ["Baixar todos os PNG num ZIP", 0, 1, 1], ["Relatório de leituras em PDF", 0, 1, 1], ["Suporte", "gigi", "gigimail", "prior"], ["Clientes separados", 0, 0, 1], ["Relatório com a marca do cliente", 0, 0, 1], ["Estúdio de impressão: etiquetas, adesivos, cartões e placas", 0, 0, 1], ["Seu domínio no QR (white label)", 0, "umdom", "porcli", 1], ["Migração do seu QR oficial", 0, 1, 1, 1], ["Pessoas na conta", "1", "3", "10", 1], ["API para os seus sistemas", 0, 0, 1, 1]];
+const val = v => typeof v === 'string' ? (L[v] || v) : v;
 const PLANOS = [
-  { nome: 'Free', ia: false, pr: 'US$ 0', pd: 'Para sempre', bt: '<a class="bt cl" href="/app/#criar">Criar conta grátis</a>', n: 5, k: 1 },
-  { nome: 'Pro', ia: true, pr: 'US$ 79', pd: 'por ano', bt: '<button class="bt es" data-plano="Pro AI">Quero o Pro AI</button>', n: 10, k: 2, cls: 'dest' },
-  { nome: 'Studio', ia: true, pr: 'US$ 199', pd: 'por ano · studio gráfico agêntico', bt: '<button class="bt li" data-plano="Studio AI">Quero o Studio AI</button>', n: 15, k: 3, cls: 'st' }
+  { nome: 'Free', ia: false, pr: 'US$ 0', pd: L.parasempre, bt: `<a class="bt cl" href="${APP}#criar">${L.criarGratis}</a>`, n: 6, k: 1 },
+  { nome: 'Pro', ia: true, pr: 'US$ 79', pd: L.porano, bt: `<a class="bt es" href="${APP}&plano=pro#criar">${L.quero.replace('{0}', 'Pro AI')}</a>`, n: 12, k: 2, cls: 'dest' },
+  { nome: 'Studio', ia: true, pr: 'US$ 199', pd: L.studiod, bt: `<a class="bt li" href="${APP}&plano=agencia#criar">${L.quero.replace('{0}', 'Studio AI')}</a>`, n: 18, k: 3, cls: 'st' }
 ];
-const txt = (it, k) => { const v = it[k]; return typeof v === 'string' ? it[0] + ': ' + v.toLowerCase() : it[0]; };
-const tem = (it, k) => it[k] !== 0;
-$('#pl').innerHTML = PLANOS.map(p => { const fora = p.k === 3 ? ['QR fixo', 'IA testa a leitura antes de baixar', 'Troca de destino sem reimprimir', 'Tamanho mínimo de impressão', 'Suporte'] : []; const lst = ITENS.filter(it => tem(it, p.k) && !fora.includes(it[0])).slice(0, p.n);
-  return `<div class="p ${p.cls || ''}"><h3>${p.nome}${p.ia ? '<span class="ia">AI</span>' : ''}</h3><div><div class="pr">${p.pr}</div><div class="pd">${p.pd}</div></div><ul>${lst.map(it => `<li>${txt(it, p.k)}${it[4] ? '<em>em breve</em>' : ''}</li>`).join('')}</ul>${p.bt}</div>`; }).join('');
-const cel = v => v === 1 ? OK : v === 0 ? NAO : v;
-$('#tab').innerHTML = '<thead><tr><th style="text-align:left;padding-left:18px">O que tem</th><th>Free</th><th class="ds">Pro AI</th><th class="ds">Studio AI</th></tr></thead><tbody>'
-  + '<tr class="pc"><th scope="row">Valor por ano</th><td>US$ 0</td><td>US$ 79</td><td>US$ 199</td></tr>'
-  + ITENS.map(it => `<tr><th scope="row">${it[0]}${it[4] ? '<span class="eb">em breve</span>' : ''}</th><td>${cel(it[1])}</td><td>${cel(it[2])}</td><td>${cel(it[3])}</td></tr>`).join('') + '</tbody>';
+const txt = (it, k) => { const v = it[k]; return typeof v === 'string' ? it[0] + ': ' + String(val(v)).toLowerCase() : it[0]; };
+$('#pl').innerHTML = PLANOS.map(p => { const fora = p.k === 3 ? [0, 3, 4, 5, 7] : []; const lst = ITENS.filter((it, j) => it[p.k] !== 0 && !fora.includes(j)).slice(0, p.n);
+  return `<div class="p ${p.cls || ''} rv"><h3>${p.nome}${p.ia ? '<span class="ia">AI</span>' : ''}</h3><div><div class="pr">${p.pr}</div><div class="pd">${p.pd}</div></div><ul>${lst.map(it => `<li>${txt(it, p.k)}${it[4] ? `<em>${L.embreve}</em>` : ''}</li>`).join('')}</ul>${p.bt}</div>`; }).join('');
+const cel = v => v === 1 ? OK : v === 0 ? NAO : val(v);
+$('#tab').innerHTML = `<thead><tr><th style="text-align:left;padding-left:18px">${L.oquetem}</th><th>Free</th><th class="ds">Pro AI</th><th class="ds">Studio AI</th></tr></thead><tbody>`
+  + `<tr class="pc"><th scope="row">${L.valorano}</th><td>US$ 0</td><td>US$ 79</td><td>US$ 199</td></tr>`
+  + ITENS.map(it => `<tr><th scope="row">${it[0]}${it[4] ? `<span class="eb">${L.embreve}</span>` : ''}</th><td>${cel(it[1])}</td><td>${cel(it[2])}</td><td>${cel(it[3])}</td></tr>`).join('') + '</tbody>';
 document.querySelectorAll('h1,h2,h3,p,li').forEach(semViuva);
+// entra devagar quando aparece na tela
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vi'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); }); } else document.querySelectorAll('.rv').forEach(el => el.classList.add('vi'));
 (function(){ const lg = document.getElementById('logoHero'), t = document.getElementById('tHero'), topo = document.querySelector('.topo'); if (!lg || !t) return;
   const mede = () => { const r = document.createRange(); r.selectNodeContents(t); let w = 0; for (const b of r.getClientRects()) w = Math.max(w, b.width); if (w) lg.style.width = Math.round(w) + 'px'; };
   mede(); window.addEventListener('resize', mede); if (document.fonts && document.fonts.ready) document.fonts.ready.then(mede);
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => topo.classList.toggle('solto', e.isIntersecting)), { rootMargin: '-60px 0px 0px 0px' }).observe(lg);
 })();
-
-// ---------------- gerador grátis (estático)
+// ---------------- gerador grátis (no navegador): os estilos entram um a um e a prévia troca com fade
 let LOGO = null, LISTA = [], ESC = 'classico', LINK = '';
 function normal(u){ u = (u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return u; }
 async function gera(){
   LINK = normal($('#iLink').value); if (!LINK) { $('#iLink').focus(); return; }
-  $('#bGera').disabled = true; $('#pqGera').textContent = 'A IA está desenhando e testando a leitura…';
+  $('#bGera').disabled = true; $('#pqGera').textContent = L.desenhando;
   try {
     const r = await QRArte.gerar(LINK, LOGO, { modulo: 12 });
     LISTA = r.estilos.filter(e => e.le);
     if (!LISTA.some(e => e.id === ESC)) ESC = (LOGO && (LISTA.find(e => !['classico', 'invertido'].includes(e.id)) || {}).id) || (LISTA[0] || {}).id;
-    $('#estilos').innerHTML = LISTA.map(e => `<button type="button" data-v="${e.id}" class="${e.id === ESC ? 'on' : ''}" title="${e.nome}" style="background:${e.id === 'invertido' ? '#0C0C0D' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt="${e.nome}"></button>`).join('');
-    $('#estilos').querySelectorAll('button').forEach(b => b.onclick = () => { ESC = b.dataset.v; mostra(); });
-    $('#res').classList.add('on'); $('#pqGera').textContent = LISTA.length ? 'Todos os estilos acima passaram no teste de leitura.' : 'Não consegui um QR que leia com esse link. Confira o endereço.';
-    mostra();
-  } catch(e){ $('#pqGera').textContent = 'Algo deu errado. Tente de novo.'; }
+    $('#estilos').innerHTML = LISTA.map(e => `<button type="button" data-v="${e.id}" class="${e.id === ESC ? 'on' : ''}" style="background:${e.id === 'invertido' ? '#0C0C0D' : '#fff'}"><img src="${e.canvas.toDataURL('image/png')}" alt=""></button>`).join('');
+    $('#estilos').querySelectorAll('button').forEach((b, i) => { setTimeout(() => b.classList.add('chega'), 90 * i); b.onclick = () => { if (ESC === b.dataset.v) return; ESC = b.dataset.v; mostra(); }; });
+    $('#res').classList.add('on'); $('#pqGera').textContent = LISTA.length ? L.passaram : L.nenhum;
+    mostra(true);
+  } catch(e){ $('#pqGera').textContent = L.erro; }
   $('#bGera').disabled = false;
 }
-function mostra(){
-  const e = LISTA.find(x => x.id === ESC); if (!e) return;
-  $('#qrbox').style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff';
-  $('#qrbox').innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="Seu QR">`;
+function mostra(primeira){
+  const e = LISTA.find(x => x.id === ESC); if (!e) return; const box = $('#qrbox'), velha = box.querySelector('img');
+  const poe = () => { box.style.background = e.id === 'invertido' ? '#0C0C0D' : '#fff'; box.innerHTML = `<img src="${e.canvas.toDataURL('image/png')}" alt="${L.seuqr}" class="sur">`; };
+  if (velha && !primeira) { velha.classList.add('sai'); setTimeout(poe, 180); } else poe();
   $('#estilos').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === ESC));
 }
 $('#fGera').onsubmit = ev => { ev.preventDefault(); gera(); };
@@ -276,26 +252,9 @@ $('#bBaixa').onclick = async () => {
   const b = await e.png(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qrcode4fun-' + ESC + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 $('#bLogo').onclick = () => $('#fLogo').click();
-$('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ESC = ''; $('#bLogo').textContent = 'Trocar logo'; gera(); } catch(e){ $('#pqGera').textContent = e.message || 'Não consegui ler esse arquivo.'; } };
-
-// ---------------- planos pagos: pré-cadastro (vai para a equipe)
-let PLANO = 'Pro AI';
-document.querySelectorAll('[data-plano]').forEach(b => b.onclick = () => { PLANO = b.dataset.plano; $('#tPlano').textContent = 'Quero o ' + PLANO; $('#mMsg').textContent = ''; $('#mPlano').classList.add('on'); setTimeout(() => $('#fPlano [name=nome]').focus(), 60); });
-const fecha = () => $('#mPlano').classList.remove('on');
-$('#bFecha').onclick = fecha; $('#mPlano').onclick = e => { if (e.target.id === 'mPlano') fecha(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
-$('#fPlano').onsubmit = async ev => {
-  ev.preventDefault(); const f = ev.target, d = Object.fromEntries(new FormData(f).entries());
-  const bt = f.querySelector('[type=submit]'); bt.disabled = true; $('#mMsg').textContent = 'Enviando…';
-  try {
-    const r = await fetch('https://sd.sergioduh.com/lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ funil: 'qrcode4', nome: d.nome, email: d.email, doc: d.doc, whatsapp: d.whatsapp, aceite: !!d.aceite, interesse: 'Plano ' + PLANO, site: d.site || '', lang: 'pt', ref: location.pathname + location.search }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.erro) throw new Error(j.erro || 'Não deu para enviar agora.');
-    $('#mMsg').textContent = 'Recebido. A equipe vai chamar você.'; f.reset(); setTimeout(fecha, 2200);
-  } catch(e){ $('#mMsg').textContent = e.message; }
-  bt.disabled = false;
-};
+$('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ESC = ''; $('#bLogo').textContent = L.trocar; gera(); } catch(e){ $('#pqGera').textContent = e.message || L.arquivo; } };
 })();
 </script>
+<script src="/js/qr4-gigi.js?v=1" defer></script>
 </body>
 </html>

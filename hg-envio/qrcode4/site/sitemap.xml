@@ -1,2 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://qrcode4.fun/</loc><lastmod>2026-12-14</lastmod></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://qrcode4.fun/</loc></url>
+<url><loc>https://qrcode4.fun/en/</loc></url>
+<url><loc>https://qrcode4.fun/es/</loc></url>
+<url><loc>https://qrcode4.fun/fr/</loc></url>
+<url><loc>https://qrcode4.fun/legal/termos.html</loc></url>
+<url><loc>https://qrcode4.fun/legal/privacidade.html</loc></url>
+<url><loc>https://qrcode4.fun/legal/reembolso.html</loc></url>
+<url><loc>https://qrcode4.fun/legal/uso.html</loc></url>
+<url><loc>https://qrcode4.fun/en/legal/termos.html</loc></url>
+<url><loc>https://qrcode4.fun/en/legal/privacidade.html</loc></url>
+<url><loc>https://qrcode4.fun/en/legal/reembolso.html</loc></url>
+<url><loc>https://qrcode4.fun/en/legal/uso.html</loc></url>
+<url><loc>https://qrcode4.fun/es/legal/termos.html</loc></url>
+<url><loc>https://qrcode4.fun/es/legal/privacidade.html</loc></url>
+<url><loc>https://qrcode4.fun/es/legal/reembolso.html</loc></url>
+<url><loc>https://qrcode4.fun/es/legal/uso.html</loc></url>
+<url><loc>https://qrcode4.fun/fr/legal/termos.html</loc></url>
+<url><loc>https://qrcode4.fun/fr/legal/privacidade.html</loc></url>
+<url><loc>https://qrcode4.fun/fr/legal/reembolso.html</loc></url>
+<url><loc>https://qrcode4.fun/fr/legal/uso.html</loc></url>
+</urlset>

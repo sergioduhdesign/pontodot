@@ -1,8 +1,24 @@
 # qrcode4.fun
 
-> QR Code generator by Pontodot. Free static QR codes with no sign-up; dynamic QR codes whose destination can change after printing, with scan stats and brand-styled designs (logo shape, logo under the code, logo in the middle, badge). Every generated QR is scan-tested before download.
+> QR code for fun. Dynamic QR codes designed by AI with your brand, scan-tested before download, with a short link you can redirect anytime without reprinting. A Pontodot product (NOVA HORDA SERVIÇOS & NEGÓCIOS LTDA, CNPJ 43.383.376/0001-35). Contact: contato@pontodot.com.br.
 
-Plans (BRL/year): Free (1 dynamic QR, 1,000 scans/month, 7-day history), Pro R$399 (50 dynamic QR, custom domain), Agency R$899 (250 dynamic QR, separate clients, branded reports).
-Operator: NOVA HORDA SERVICOS & NEGOCIOS LTDA (trade name Pontodot), CNPJ 43.383.376/0001-35.
-Contact: contato@pontodot.com.br
-Privacy: https://pontodot.ai/privacidade.html
+Languages: Portuguese (/), English (/en/), Spanish (/es/), French (/fr/).
+
+## Plans (USD, billed yearly by card via Stripe, cancel anytime, 7-day full refund on first subscription)
+- Free, US$ 0: 1 dynamic QR, AI design and scan test, change destination, 7 days of scan history.
+- Pro AI, US$ 79/year: 50 dynamic QR, 12 months of scans (hour, device, system), previous links with one-click restore, folders, bulk from CSV, download all PNGs as ZIP, PDF reports.
+- Studio AI, US$ 199/year: 250 dynamic QR, 24 months of scans, everything in Pro, separate clients, reports with each client's brand, print studio (labels, stickers, cards, A5 display, A4 sign as print-ready PDF).
+- Coming soon: custom domain on the QR (white label), team members, API, migration of an existing official QR.
+
+## How it works
+- Static QR generator on the home page, free, no sign-up.
+- Client area at /app/: sign up, create dynamic QR (qrcode4.fun/c/xxxxxx), upload a logo (PNG, JPG, SVG, PDF), pick a style that passed the scan test, download PNG, change the destination anytime.
+- Scans are counted without cookies and without storing IP addresses; bots and link previews are excluded.
+- Security: two-step verification (authenticator app and backup codes).
+- Support: Gigi, the AI assistant, on every page; humans at contato@pontodot.com.br.
+
+## Legal
+- Terms: https://qrcode4.fun/legal/termos.html (EN: /en/legal/termos.html)
+- Privacy: https://qrcode4.fun/legal/privacidade.html
+- Refunds and cancellation: https://qrcode4.fun/legal/reembolso.html
+- Acceptable use (no phishing, scams, malware or illegal content): https://qrcode4.fun/legal/uso.html
