@@ -399,8 +399,32 @@ body.swap #label,body.swap #lift{opacity:0!important}
   #mini{display:none!important}
   #commit .col{margin-left:calc(clamp(20px,4vw,56px) + 285px);width:min(480px,33vw)}
 }
+/* desempenho: o relógio só anima quando está à vista; no celular fica parado */
+body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open"] .prog.live,body[data-view="page"] .prog.live,body.menu-open .ringG,body.menu-open .prog.live{animation-play-state:paused}
+@media (max-width:760px){
+  .ringG,.prog.live,#hero .hint i{animation:none}
+  body.dim #clock,body.dim #center{filter:none}
+  #commit .col{-webkit-mask-image:none;mask-image:none}
+}
 @media (min-width:761px) and (max-height:680px){#navL{gap:3px}.nb{padding:4px 9px 3.5px}#hero .lead{top:calc(50% - 150px)}}
-@media (max-width:760px){#navL{display:none}#fx{top:auto;bottom:auto;display:none!important}body[data-view="page"] #fx{display:flex!important;top:calc(var(--navh,80px) + 8px);right:20px}}
+@media (max-width:760px){
+  #fx{display:none!important}
+  body[data-view="page"] #fx{display:flex!important;top:calc(var(--navh,80px) + 8px);right:20px}
+  /* celular: a mesma lista vira um trilho na base, que desliza com o dedo */
+  #navL{top:auto!important;left:0;right:0;bottom:0;z-index:32;flex-direction:row;align-items:center;gap:7px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#fff;border-top:1px solid var(--mist);transition:background-color var(--t-slow) var(--ease),border-color var(--t-slow) var(--ease),opacity var(--t-mid) var(--ease)}
+  #navL::-webkit-scrollbar{display:none}
+  #navL::after{content:"";flex:0 0 10px;height:1px}
+  .nb{flex:0 0 auto;padding:10px 13px 9.5px;font-size:10px;border-radius:4px}
+  .nb:hover,.nb:focus-visible,.nb.hov,body[data-view="open"] .nb.act{transform:none}
+  body[data-view="open"] #navL{background:var(--accent);border-top-color:color-mix(in srgb,var(--on) 40%,transparent)}
+  .nbk{order:-1;flex:0 0 auto;position:sticky;left:-16px;z-index:2;margin:0 4px 0 -16px;padding:10px 12px 10px 16px;font-size:10px;background:var(--accent);box-shadow:10px 0 12px -6px var(--accent)}
+  #hero .hint{display:none}
+  body[data-view="open"] #foot,#mini{display:none!important}
+  #commit .col{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+  #cookie{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+  body[data-view="home"] #pd-assina{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:3px}
+  body[data-view="open"] #pd-assina{padding-bottom:30px!important}
+}
 </style>
 <link rel="stylesheet" href="assets/geo.css">
 <!--GEO_HEAD-->
@@ -592,7 +616,7 @@ function buildClock(){
   tick();
   $("#mini").addEventListener("click",()=>location.hash="#/");
   // alt list
-  $("#altList").innerHTML=ordered.map(c=>`<li><a href="#/compromissos/${c.slug}"><i style="background:${c.hex}"></i><span>${String(c.n).padStart(2,"0")} · ${c.name}</span><small>${c.status}${c.pct?` · ${Math.round(c.pct*100)}%`:""}</small></a></li>`).join("");
+  $("#altList").innerHTML=ordered.map(c=>`<li><a href="#/compromissos/${c.slug}"><i style="background:${c.hex}"></i><span>${String(c.n).padStart(2,"0")} · ${c.name}</span><small>${c.status}${c.ver?` · ${c.ver}`:""}</small></a></li>`).join("");
 }
 document.addEventListener("pointerdown",e=>{if(mobile()&&hovered>=0&&opened===null&&!e.target.closest("#stage,#label"))unhover();});
 
@@ -1173,7 +1197,7 @@ function route(){
   if(!wasHome)playIntro();
 }
 window.closeAlt=()=>{$("#alt").classList.remove("on");};
-window.share=t=>{const u=location.href;if(navigator.share){navigator.share({title:t,url:u}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}};
+window.share=t=>{const h=location.hash||"";const u=/^#\/(compromissos\/[\w-]+|projeto|participe|manifesto)$/.test(h)?location.origin+h.slice(1):location.origin+"/";if(navigator.share){navigator.share({title:t,url:u}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}};
 window.geoCookie=v=>{try{localStorage.setItem("geo2030.cookies",v?"all":"necessary");}catch(e){}$("#cookie").classList.add("off");};
 try{if(localStorage.getItem("geo2030.cookies"))$("#cookie").classList.add("off");}catch(e){}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#manif").classList.contains("on")||$("#alt").classList.contains("on"))location.hash=prevHash==="#/manifesto"?"#/":prevHash;else if(opened)location.hash="#/";}});

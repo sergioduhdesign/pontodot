@@ -8,6 +8,7 @@ RewriteCond %{SERVER_PORT} ^80$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^robots\.txt$ seo.php?f=robots [L,QSA]
 RewriteRule ^sitemap\.xml$ seo.php?f=sitemap [L,QSA]
+RewriteRule ^(compromissos/[a-z0-9-]+|projeto|participe|manifesto)/?$ index.php?p=$1 [L,QSA]
 </IfModule>
 
 <FilesMatch "^(imgmap|\.tent)\.json$|^_config\.php$">

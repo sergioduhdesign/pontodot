@@ -188,14 +188,20 @@ function buildNav(){
   });
 }
 function placeNav(){
-  if(!navL||isMobile()) return;
+  if(!navL) return;
+  if(isMobile()){navL.style.top="";return;}
   var l=document.querySelector("#hero .lead"); if(!l) return;
   var r=l.getBoundingClientRect();
   navL.style.top=Math.round(r.bottom+26)+"px";
 }
 function syncNav(slug){
   if(!navL) return; var s=slug===undefined?opened:slug;
-  navL.querySelectorAll(".nb").forEach(function(b){b.classList.toggle("act",b.dataset.s===s);});
+  var at=null;
+  navL.querySelectorAll(".nb").forEach(function(b){var on=b.dataset.s===s;b.classList.toggle("act",on);if(on)at=b;});
+  if(isMobile()){
+    if(at){var x=at.offsetLeft-(navL.clientWidth-at.offsetWidth)/2;navL.scrollTo({left:Math.max(0,x),behavior:"smooth"});}
+    else navL.scrollTo({left:0,behavior:"smooth"});
+  }
 }
 /* com um aberto, o próximo entra em fade: o atual some, o novo acende e aparece */
 var swapT=0;
@@ -219,7 +225,7 @@ function swapTo(slug){
 }
 var _open=window.open;
 window.open=function(slug){
-  if(opened!==null&&opened!==slug&&bySlug[slug]&&!isMobile()){swapTo(slug);return;}
+  if(opened!==null&&opened!==slug&&bySlug[slug]){swapTo(slug);return;}
   _open(slug);var c=bySlug[slug];if(c&&opened===slug){label.innerHTML=labelHtml(c,true);}
   syncNav();
 };
