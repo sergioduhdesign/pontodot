@@ -1,512 +1,433 @@
 {
- "versao": 1,
- "atualizado": "2026-11-11T00:00:00Z",
+ "versao": 2,
+ "atualizado": "2026-12-15T13:30:00Z",
  "compromissos": {
   "1": {
    "name": "Educação ambiental",
    "status": "Em andamento",
-   "pct": 25,
-   "ver": "2 de 8 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
+   "pct": 16.7,
+   "ver": "2 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Pedra Bela e Joanópolis",
    "why": "Criar repertório para escolhas mais conscientes em escolas, comunidades, equipes, moradores e parceiros.",
-   "resp": "Formar a primeira turma de multiplicadores nas escolas de Pedra Bela e publicar o material educativo com licença aberta.",
-   "deadline": "Até março de 2027",
-   "now": "A equipe está revisando o plano das oficinas com a direção de duas escolas municipais. O material impresso foi aprovado internamente e segue para revisão técnica antes da impressão.",
-   "next": "Publicar o material educativo e confirmar a data da primeira oficina com a instituição responsável.",
-   "method": "Progresso calculado pela soma dos pesos dos marcos verificados: 2 de 8, com pesos 10 e 15 sobre um total de 100. Marcos em andamento não preenchem o arco. Última verificação em 28/08/2026 por verificador atribuído.",
+   "resp": "A educação ambiental integra os compromissos da Geoville com os territórios onde atua.",
+   "deadline": "",
+   "now": "Por meio de atividades realizadas nas escolas de Pedra Bela e Joanópolis, com a participação de Marcus Araújo e a utilização do livro “Meu Imóvel, Meu Mundinho”, a iniciativa aproxima as crianças de temas relacionados à moradia, ao meio ambiente e à responsabilidade com o lugar onde vivem.\n\n**ODS de referência:** 4 (meta 4.7) e 12 (meta 12.8).",
+   "next": "Publicar os registros individuais das ações em Pedra Bela e Joanópolis, com galerias por município, o livro e a cartilha de reflorestamento.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
    "who": [
-    "Geoville (gestão do programa)",
-    "Escolas municipais de Pedra Bela",
-    "Parceiro técnico em educação ambiental"
+    "Geoville",
+    "Marcus Araújo",
+    "Escolas de Pedra Bela e Joanópolis"
    ],
    "tl": [
     {
-     "d": "Set 2026",
-     "t": "**Pulso publicado.** Plano de oficinas revisado e calendário do primeiro semestre definido.",
+     "d": "Realizada",
+     "t": "**Ações nas escolas de Pedra Bela.** Atividades educativas com Marcus Araújo e o livro “Meu Imóvel, Meu Mundinho”, além de atividades com a cartilha de reflorestamento.",
      "soft": 0
     },
     {
-     "d": "Ago 2026",
-     "t": "**Marco verificado.** Diagnóstico com professores concluído. Parecer do parceiro técnico anexado.",
+     "d": "Realizada",
+     "t": "**Ações nas escolas de Joanópolis.** Atividades educativas com Marcus Araújo e o livro “Meu Imóvel, Meu Mundinho”, além de atividades com a cartilha de reflorestamento.",
      "soft": 0
     },
     {
-     "d": "Jul 2026",
-     "t": "**Marco verificado.** Escuta inicial com 3 escolas e definição dos temas prioritários.",
-     "soft": 0
-    },
-    {
-     "d": "Nov 2026",
-     "t": "Primeira oficina em escola. Aguardando autorização institucional.",
+     "d": "Em estruturação",
+     "t": "**Conteúdos sobre fauna, flora e paisagens** das regiões onde a Geoville atua, com a Serra da Canastra como primeiro núcleo.",
      "soft": 1
     }
    ],
    "ev": [
     {
-     "b": "Relatório de diagnóstico",
-     "t": "Documento revisado pelo parceiro técnico, com metodologia e amostra.",
-     "l": "Registro · verificado"
+     "b": "Registro fotográfico: Residencial Santa Maria, Pedra Bela",
+     "t": "Fotografias da ação com as escolas.",
+     "l": "Acervo Geoville · em curadoria"
     },
     {
-     "b": "Ata da escuta com professores",
-     "t": "Registro coletivo, sem dados identificáveis de menores.",
-     "l": "Registro · verificado"
-    }
-   ],
-   "fotos": [
-    {
-     "src": "img/escola.jpg",
-     "big": "img/escola.jpg",
-     "cap": "Escola municipal, Pedra Bela. Encontro de escuta com a equipe pedagógica, julho de 2026."
-    },
-    {
-     "src": "img/plantio_maos.jpg",
-     "big": "img/plantio_maos.jpg",
-     "cap": "Atividade prática de reconhecimento de espécies durante o diagnóstico."
-    }
-   ],
-   "gal": []
-  },
-  "2": {
-   "name": "Água",
-   "status": "Preparando",
-   "pct": 0,
-   "ver": "Nenhum marco verificado ainda",
-   "pulse": "Setembro de 2026",
-   "terr": "Serra da Canastra",
-   "why": "Cuidar de nascentes, cursos, consumo, drenagem e qualidade da água conforme a realidade de cada território.",
-   "resp": "Mapear necessidades e parceiros técnicos antes de definir a primeira meta. Não anunciar meta sem linha de base.",
-   "deadline": "Método e cronograma até dezembro de 2026",
-   "now": "Diagnóstico territorial e definição da linha de base na Serra da Canastra. Conversas em curso com um parceiro técnico para a leitura inicial de água e drenagem.",
-   "next": "Publicar método, território e cronograma. Só então o primeiro marco recebe peso.",
-   "method": "Este compromisso ainda não possui percentual. Mostrar um número sem método definido seria um dado fictício. O arco permanece neutro até o primeiro marco verificado.",
-   "who": [
-    "Geoville (responsabilidade direta)",
-    "Parceiro técnico em recursos hídricos (em definição)"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "**Pulso publicado.** Início do diagnóstico e da busca por parceiro técnico independente.",
-     "soft": 0
-    },
-    {
-     "d": "Dez 2026",
-     "t": "Publicação do método, do território e do cronograma.",
-     "soft": 1
-    },
-    {
-     "d": "1º sem 2027",
-     "t": "Primeiro ciclo de monitoramento.",
-     "soft": 1
-    }
-   ],
-   "ev": [
-    {
-     "b": "Termo de referência do diagnóstico",
-     "t": "Documento interno em revisão. Será publicado após validação do método.",
-     "l": "Aguardando"
-    }
-   ],
-   "fotos": [
-    {
-     "src": "img/canastra_rio.jpg",
-     "big": "img/canastra_rio.jpg",
-     "cap": "Curso d'água na Serra da Canastra. Registro de reconhecimento, agosto de 2026."
-    }
-   ],
-   "gal": []
-  },
-  "3": {
-   "name": "Arborização",
-   "status": "Em andamento",
-   "pct": 17,
-   "ver": "2 de 9 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Planejar, plantar e acompanhar árvores adequadas ao lugar, evitando ações simbólicas sem manutenção.",
-   "resp": "Executar o mapeamento das áreas, definir espécies nativas com parecer técnico e garantir manutenção por 12 meses após cada plantio.",
-   "deadline": "Primeiro ciclo até agosto de 2027",
-   "now": "O plano de plantio do primeiro ciclo está em revisão técnica. Foram definidas as espécies, as áreas e o calendário de manutenção em 3, 6 e 12 meses.",
-   "next": "Realizar o primeiro plantio orientado e registrar a linha de base de sobrevivência.",
-   "method": "2 de 9 marcos, pesos 8 e 9 sobre 100. Os marcos de sobrevivência (3, 6 e 12 meses) têm os maiores pesos e só serão computados com medição em campo.",
-   "who": [
-    "Geoville (execução e manutenção)",
-    "Escola municipal (missão de acompanhamento)",
-    "Parceiro técnico (parecer e verificação)"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "**Pulso publicado.** Plano de plantio em revisão técnica. Missão de acompanhamento aberta.",
-     "soft": 0
-    },
-    {
-     "d": "Ago 2026",
-     "t": "**Marco verificado.** Lista de espécies nativas com parecer do parceiro técnico.",
-     "soft": 0
-    },
-    {
-     "d": "Jun 2026",
-     "t": "**Marco verificado.** Mapeamento das áreas de plantio no loteamento e no entorno.",
-     "soft": 0
-    },
-    {
-     "d": "Out 2026",
-     "t": "Primeiro plantio orientado. Vagas para moradores e escola.",
-     "soft": 1
-    }
-   ],
-   "ev": [
-    {
-     "b": "Mapa das áreas de plantio",
-     "t": "Arquivo georreferenciado com localização pública aproximada.",
-     "l": "Entrega · verificada"
-    },
-    {
-     "b": "Parecer de espécies",
-     "t": "Relatório técnico com justificativa por área e regime de manutenção.",
-     "l": "Validação externa"
-    }
-   ],
-   "fotos": [
-    {
-     "src": "img/plantio.jpg",
-     "big": "img/plantio.jpg",
-     "cap": "Plantio piloto com moradores e escola, Pedra Bela. A sobrevivência das mudas será medida em 3, 6 e 12 meses."
-    },
-    {
-     "src": "img/vila.jpg",
-     "big": "img/vila.jpg",
-     "cap": "Área de entorno mapeada para o primeiro ciclo."
-    }
-   ],
-   "gal": [
-    {
-     "src": "img/plantio.jpg",
-     "big": "img/plantio.jpg",
-     "cap": "Plantio piloto com moradores e escola, Pedra Bela."
-    },
-    {
-     "src": "img/vila.jpg",
-     "big": "img/vila.jpg",
-     "cap": "Área de entorno mapeada para o primeiro ciclo."
-    },
-    {
-     "src": "img/escola.jpg",
-     "big": "img/escola.jpg",
-     "cap": "Encontro com a equipe pedagógica."
-    },
-    {
-     "src": "img/plantio_maos.jpg",
-     "big": "img/plantio_maos.jpg",
-     "cap": "Reconhecimento de espécies durante o diagnóstico."
-    }
-   ]
-  },
-  "4": {
-   "name": "Biodiversidade",
-   "status": "Aguardando evidência",
-   "pct": 8,
-   "ver": "1 de 7 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Serra da Canastra",
-   "why": "Reconhecer espécies, habitats e relações ecológicas locais antes de intervir.",
-   "resp": "Contratar o inventário inicial de fauna e flora e publicar seus resultados antes de qualquer intervenção na área.",
-   "deadline": "Inventário até maio de 2027",
-   "now": "O inventário de campo teve a primeira campanha concluída. O relatório está com o parceiro técnico e ainda não foi enviado para verificação.",
-   "next": "Receber o relatório da primeira campanha e submeter à verificação.",
-   "method": "1 de 7 marcos, peso 8 sobre 100. Este compromisso não abre missões públicas até o inventário indicar onde a participação é segura para o habitat.",
-   "who": [
-    "Geoville (financiamento)",
-    "Parceiro técnico em ecologia (execução e validação)"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "Primeira campanha de campo concluída. Relatório aguardando envio.",
-     "soft": 1
-    },
-    {
-     "d": "Jul 2026",
-     "t": "**Marco verificado.** Plano do inventário e delimitação das áreas de amostragem.",
-     "soft": 0
-    }
-   ],
-   "ev": [
-    {
-     "b": "Plano do inventário",
-     "t": "Método, áreas de amostragem e cronograma das campanhas.",
-     "l": "Registro · verificado"
-    },
-    {
-     "b": "Relatório da 1ª campanha",
-     "t": "Em elaboração pelo parceiro técnico.",
-     "l": "Aguardando evidência"
-    }
-   ],
-   "fotos": [
-    {
-     "src": "img/canastra_serra.jpg",
-     "big": "img/canastra_serra.jpg",
-     "cap": "Área de amostragem, Serra da Canastra."
-    }
-   ],
-   "gal": []
-  },
-  "5": {
-   "name": "Consumo consciente",
-   "status": "Em andamento",
-   "pct": 12,
-   "ver": "1 de 6 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Reduzir desperdício e melhorar escolhas de materiais, água, energia e produtos.",
-   "resp": "Revisar as compras da própria operação da Geoville antes de propor qualquer campanha aos moradores.",
-   "deadline": "Política de compras até fevereiro de 2027",
-   "now": "A revisão interna de compras da empresa foi concluída e verificada. A campanha prática para moradores está sendo desenhada a partir dos hábitos ouvidos nas rodas.",
-   "next": "Abrir a primeira prática de 30 dias com checklist e relato simples.",
-   "method": "1 de 6 marcos, peso 12 sobre 100. Práticas individuais só contam quando o relato passa por revisão amostral.",
-   "who": [
-    "Geoville (operação própria)",
-    "Moradores (prática individual)"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "**Pulso publicado.** Desenho da primeira prática doméstica de 30 dias.",
-     "soft": 0
-    },
-    {
-     "d": "Ago 2026",
-     "t": "**Marco verificado.** Levantamento das compras e fornecedores da operação Geoville.",
-     "soft": 0
-    }
-   ],
-   "ev": [
-    {
-     "b": "Levantamento de compras",
-     "t": "Planilha resumida, sem valores comerciais, com categorias e critérios.",
-     "l": "Registro · verificado"
+     "b": "Registro fotográfico: Boa Vista",
+     "t": "Fotografias da ação com as escolas.",
+     "l": "Acervo Geoville · em curadoria"
     }
    ],
    "fotos": [],
    "gal": []
   },
-  "6": {
-   "name": "Descarte responsável",
-   "status": "Verificado",
-   "pct": 33,
-   "ver": "3 de 6 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Dar destino adequado a resíduos específicos e tornar o processo compreensível.",
-   "resp": "Instalar e manter pontos de coleta de resíduos específicos e publicar o comprovante de destinação de cada lote.",
-   "deadline": "Contínuo, com prestação de contas mensal",
-   "now": "Dois pontos de coleta estão em operação. O primeiro lote de resíduos eletrônicos foi destinado com comprovante emitido pelo operador logístico.",
-   "next": "Publicar a rotina mensal de pesagem e abrir a campanha com a escola.",
-   "method": "3 de 6 marcos, pesos 10, 10 e 13 sobre 100. Cada lote destinado só entra no cálculo com comprovante do operador.",
+  "2": {
+   "name": "Água",
+   "status": "Em andamento",
+   "pct": 25.0,
+   "ver": "3 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Toledo/MG e empreendimentos Geoville",
+   "why": "Cuidar de nascentes, cursos, consumo, drenagem e qualidade da água conforme a realidade de cada território.",
+   "resp": "O planejamento dos recursos hídricos faz parte das práticas de infraestrutura dos empreendimentos da Geoville.",
+   "deadline": "",
+   "now": "A utilização de reservatórios próprios, nos empreendimentos em que essa solução é adotada, integra o planejamento do abastecimento e do uso da água. A infraestrutura de saneamento também integra a trajetória da Geoville: em Toledo, Minas Gerais, o Geoville 1 contou com a implantação de uma Estação de Tratamento de Esgoto, entregue à prefeitura em 2019. No loteamento Nova Oliveira, a solução adotada foi a interligação do empreendimento à rede de esgoto.\n\n**ODS de referência:** 6 (metas 6.3 e 6.4) e 12 (meta 12.8).",
+   "next": "Publicar os registros dos reservatórios, da ETE de Toledo e da interligação do Nova Oliveira, com fotografias e dados de cada estrutura.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
    "who": [
-    "Geoville (instalação e manutenção)",
-    "Operador logístico (destinação)",
-    "Moradores"
+    "Geoville"
    ],
    "tl": [
     {
-     "d": "Set 2026",
-     "t": "**Marco verificado.** Primeiro lote destinado. Comprovante e pesagem anexados.",
+     "d": "Prática informada",
+     "t": "**Reservatórios próprios de água.** Nos empreendimentos em que a solução é adotada, integram o planejamento do abastecimento e do uso da água.",
      "soft": 0
     },
     {
-     "d": "Ago 2026",
-     "t": "**Marco verificado.** Segundo ponto de coleta instalado no espaço comum.",
+     "d": "2019",
+     "t": "**Geoville 1, Toledo/MG: Estação de Tratamento de Esgoto.** Implantada no empreendimento e entregue à prefeitura em 2019, conforme os registros institucionais da empresa.",
      "soft": 0
     },
     {
-     "d": "Jul 2026",
-     "t": "**Marco verificado.** Primeiro ponto de coleta e comunicação de uso.",
+     "d": "Informada",
+     "t": "**Nova Oliveira: interligação à rede de esgoto.** Ampliação da estrutura necessária para alcançar o ponto de conexão do loteamento à rede.",
      "soft": 0
     },
     {
-     "d": "Nov 2026",
-     "t": "Campanha de coleta de óleo e pilhas com a escola.",
+     "d": "Proposta",
+     "t": "**Agenda de consumo consciente de água para os condomínios.** Permanece como proposta até a confirmação de seu desenvolvimento e aplicação.",
+     "soft": 1
+    }
+   ],
+   "ev": [],
+   "fotos": [],
+   "gal": []
+  },
+  "3": {
+   "name": "Arborização",
+   "status": "Em andamento",
+   "pct": 16.7,
+   "ver": "2 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Empreendimentos Geoville",
+   "why": "Planejar, plantar e acompanhar árvores adequadas ao lugar, evitando ações simbólicas sem manutenção.",
+   "resp": "A arborização e a valorização das espécies nativas integram as práticas ambientais da Geoville.",
+   "deadline": "",
+   "now": "A escolha da vegetação considera as características dos territórios, com preferência por espécies regionais e frutíferas que possam favorecer a presença da fauna local. As ações de reflorestamento contam com a participação da Da Serra Ambiental, parceira da Geoville nessa frente.\n\n**ODS de referência:** 11 e 15 (metas 15.1 e 15.5).",
+   "next": "Publicar registros por empreendimento, identificando local, espécie, etapa do plantio e período.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville",
+    "Da Serra Ambiental"
+   ],
+   "tl": [
+    {
+     "d": "Prática informada",
+     "t": "**Arborização das vias com espécies nativas.** Preferência por espécies regionais e frutíferas que favoreçam a presença da fauna local.",
+     "soft": 0
+    },
+    {
+     "d": "Em andamento",
+     "t": "**Reflorestamento com a Da Serra Ambiental.** A empresa é parceira da Geoville nas atividades de reflorestamento.",
+     "soft": 0
+    }
+   ],
+   "ev": [],
+   "fotos": [],
+   "gal": []
+  },
+  "4": {
+   "name": "Biodiversidade",
+   "status": "Em andamento",
+   "pct": 16.7,
+   "ver": "2 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Serra da Canastra",
+   "why": "Reconhecer espécies, habitats e relações ecológicas locais antes de intervir.",
+   "resp": "Conhecer a biodiversidade de um território é parte do processo de valorização e cuidado com suas características naturais.",
+   "deadline": "",
+   "now": "O GEO 2030 reúne conteúdos sobre a fauna, a flora e as paisagens das regiões onde a Geoville atua, aproximando moradores e comunidades do patrimônio natural que os cerca. A Serra da Canastra é o primeiro núcleo desse conteúdo. A arborização com espécies nativas e o reflorestamento são as ações já vinculadas a este compromisso.\n\n**ODS de referência:** 15 e 4 (meta 4.7).",
+   "next": "Publicar conteúdos educativos com fotografias identificadas de espécies, paisagens e ecossistemas.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville",
+    "Da Serra Ambiental"
+   ],
+   "tl": [
+    {
+     "d": "Prática informada",
+     "t": "**Arborização das vias com espécies nativas.** Preferência por espécies regionais e frutíferas que favoreçam a presença da fauna local.",
+     "soft": 0
+    },
+    {
+     "d": "Em andamento",
+     "t": "**Reflorestamento com a Da Serra Ambiental.** A empresa é parceira da Geoville nas atividades de reflorestamento.",
+     "soft": 0
+    },
+    {
+     "d": "Em estruturação",
+     "t": "**Conteúdos sobre fauna, flora e paisagens** das regiões onde a Geoville atua, com a Serra da Canastra como primeiro núcleo.",
      "soft": 1
     }
    ],
    "ev": [
     {
-     "b": "Comprovante de destinação",
-     "t": "Documento do operador logístico com peso e cadeia de destino do lote 01.",
-     "l": "Entrega · verificada"
-    },
-    {
-     "b": "Registro dos pontos de coleta",
-     "t": "Fotos padronizadas e localização.",
-     "l": "Registro · verificado"
+     "b": "Acervo do tour pela Serra da Canastra",
+     "t": "Imagens da Cachoeira Maria Augusta, do Vale da Babilônia, do Complexo do Baú e do Caminho do Céu.",
+     "l": "Acervo Geoville · em curadoria"
     }
    ],
+   "fotos": [],
+   "gal": []
+  },
+  "5": {
+   "name": "Consumo consciente",
+   "status": "Em andamento",
+   "pct": 8.3,
+   "ver": "1 ação registrada",
+   "pulse": "Dezembro de 2026",
+   "terr": "Empreendimentos Geoville",
+   "why": "Reduzir desperdício e melhorar escolhas de materiais, água, energia e produtos.",
+   "resp": "A orientação para o consumo consciente compõe os compromissos do GEO 2030.",
+   "deadline": "",
+   "now": "O uso responsável da água começa na infraestrutura: os reservatórios próprios, nos empreendimentos em que são adotados, integram o planejamento do abastecimento. A orientação aos moradores está em proposta, com uma agenda de consumo consciente de água para os condomínios.\n\n**ODS de referência:** 12 (meta 12.8).",
+   "next": "Confirmar o desenvolvimento da agenda de consumo consciente e publicar o material de orientação aos moradores.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville"
+   ],
+   "tl": [
+    {
+     "d": "Prática informada",
+     "t": "**Reservatórios próprios de água.** Nos empreendimentos em que a solução é adotada, integram o planejamento do abastecimento e do uso da água.",
+     "soft": 0
+    },
+    {
+     "d": "Proposta",
+     "t": "**Agenda de consumo consciente de água para os condomínios.** Permanece como proposta até a confirmação de seu desenvolvimento e aplicação.",
+     "soft": 1
+    },
+    {
+     "d": "Proposta",
+     "t": "**Cartilha de orientação sobre resíduos recicláveis.** Em proposta de desenvolvimento.",
+     "soft": 1
+    }
+   ],
+   "ev": [],
+   "fotos": [],
+   "gal": []
+  },
+  "6": {
+   "name": "Descarte responsável",
+   "status": "Em andamento",
+   "pct": 8.3,
+   "ver": "1 ação registrada",
+   "pulse": "Dezembro de 2026",
+   "terr": "Obras Geoville",
+   "why": "Dar destino adequado a resíduos específicos e tornar o processo compreensível.",
+   "resp": "O descarte responsável e o incentivo à reciclagem integram os compromissos do GEO 2030.",
+   "deadline": "",
+   "now": "As obras da Geoville realizam a destinação dos resíduos conforme as orientações das respectivas prefeituras. A orientação aos moradores está em proposta, com uma cartilha sobre resíduos recicláveis.\n\n**ODS de referência:** 11 (meta 11.6) e 12 (metas 12.5 e 12.8).",
+   "next": "Publicar os procedimentos de separação, coleta e destinação nas obras, com os registros disponíveis.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville"
+   ],
+   "tl": [
+    {
+     "d": "Prática informada",
+     "t": "**Destinação dos resíduos das obras** conforme as orientações das prefeituras de cada município.",
+     "soft": 0
+    },
+    {
+     "d": "Proposta",
+     "t": "**Cartilha de orientação sobre resíduos recicláveis.** Em proposta de desenvolvimento.",
+     "soft": 1
+    }
+   ],
+   "ev": [],
    "fotos": [],
    "gal": []
   },
   "7": {
    "name": "Reciclagem",
    "status": "Em andamento",
-   "pct": 20,
-   "ver": "2 de 7 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
+   "pct": 8.3,
+   "ver": "1 ação registrada",
+   "pulse": "Dezembro de 2026",
+   "terr": "Empreendimentos Geoville",
    "why": "Fortalecer separação, coleta e retorno de materiais à cadeia produtiva.",
-   "resp": "Formalizar parceria com cooperativa da região e registrar pesagem mensal do material recolhido.",
-   "deadline": "Rastreio mensal a partir de outubro de 2026",
-   "now": "Parceria com cooperativa de catadores formalizada. A primeira pesagem acontece em outubro, com planilha pública de acompanhamento.",
-   "next": "Publicar a primeira pesagem e o rastreio de destino.",
-   "method": "2 de 7 marcos, pesos 10 e 10 sobre 100.",
-   "who": [
-    "Geoville",
-    "Cooperativa de catadores da região"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "**Marco verificado.** Termo de parceria com a cooperativa assinado.",
-     "soft": 0
-    },
-    {
-     "d": "Jul 2026",
-     "t": "**Marco verificado.** Diagnóstico da separação atual nos espaços comuns.",
-     "soft": 0
-    },
-    {
-     "d": "Out 2026",
-     "t": "Primeira pesagem mensal.",
-     "soft": 1
-    }
-   ],
-   "ev": [
-    {
-     "b": "Termo de parceria",
-     "t": "Documento com papel, contribuição e prazo. Dados comerciais preservados.",
-     "l": "Registro · verificado"
-    }
-   ],
-   "fotos": [],
-   "gal": []
-  },
-  "8": {
-   "name": "Moradia sustentável",
-   "status": "Preparando",
-   "pct": 0,
-   "ver": "Nenhum marco verificado ainda",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Levar o cuidado para escolhas dentro de casa e para soluções urbanas possíveis.",
-   "resp": "Produzir e publicar um guia prático de eficiência, conforto e manutenção para as casas dos territórios piloto.",
-   "deadline": "Guia até abril de 2027",
-   "now": "Coleta de dúvidas reais dos moradores para orientar o conteúdo do guia. Nenhum marco concluído.",
-   "next": "Consolidar as dúvidas e definir os capítulos do guia.",
-   "method": "Sem percentual. O compromisso mostra estado, não número.",
-   "who": [
-    "Geoville",
-    "Moradores"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "Escuta de moradores sobre água, energia e materiais nas casas.",
-     "soft": 1
-    },
-    {
-     "d": "Abr 2027",
-     "t": "Publicação do guia.",
-     "soft": 1
-    }
-   ],
-   "ev": [],
-   "fotos": [
-    {
-     "src": "img/vila.jpg",
-     "big": "img/vila.jpg",
-     "cap": "Pedra Bela. As perguntas dos moradores orientam o guia."
-    }
-   ],
-   "gal": []
-  },
-  "9": {
-   "name": "Comunidade",
-   "status": "Em andamento",
-   "pct": 15,
-   "ver": "2 de 8 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Criar escuta, encontro e corresponsabilidade sem falar pelo território.",
-   "resp": "Manter rodas de escuta trimestrais e publicar o registro do que foi ouvido e do que a Geoville assumiu a partir delas.",
-   "deadline": "Contínuo",
-   "now": "Duas rodas de escuta realizadas. O registro público da segunda roda foi verificado e está disponível.",
-   "next": "Abrir a rede local de voluntariado com regras de exposição de imagem.",
-   "method": "2 de 8 marcos, pesos 8 e 7 sobre 100.",
-   "who": [
-    "Geoville",
-    "Moradores e instituições locais"
-   ],
-   "tl": [
-    {
-     "d": "Set 2026",
-     "t": "**Marco verificado.** Segunda roda de escuta e registro público.",
-     "soft": 0
-    },
-    {
-     "d": "Jun 2026",
-     "t": "**Marco verificado.** Primeira roda de escuta com moradores.",
-     "soft": 0
-    },
-    {
-     "d": "Dez 2026",
-     "t": "Terceira roda.",
-     "soft": 1
-    }
-   ],
-   "ev": [
-    {
-     "b": "Registro das rodas",
-     "t": "Síntese do que foi ouvido, com autorização dos participantes citados.",
-     "l": "Registro · verificado"
-    }
-   ],
-   "fotos": [
-    {
-     "src": "img/plantio.jpg",
-     "big": "img/plantio.jpg",
-     "cap": "Ação comunitária após a segunda roda de escuta."
-    },
-    {
-     "src": "img/escola.jpg",
-     "big": "img/escola.jpg",
-     "cap": "Encontro na escola municipal."
-    }
-   ],
-   "gal": []
-  },
-  "10": {
-   "name": "Espaços coletivos",
-   "status": "Não iniciado",
-   "pct": 0,
-   "ver": "Nenhum marco verificado ainda",
-   "pulse": "Setembro de 2026",
-   "terr": "Pedra Bela e Santa Maria",
-   "why": "Ativar, qualificar e preservar lugares de convivência.",
-   "resp": "Realizar o diagnóstico de uso dos espaços comuns antes de propor mobiliário ou programação.",
-   "deadline": "Diagnóstico até março de 2027",
-   "now": "Ainda não iniciado. Depende da conclusão da terceira roda de escuta para definir o método de diagnóstico.",
-   "next": "Definir o método de diagnóstico após a terceira roda de escuta.",
-   "method": "Sem percentual. Ainda não iniciado.",
+   "resp": "O incentivo à reciclagem integra os compromissos do GEO 2030.",
+   "deadline": "",
+   "now": "A utilização de materiais reciclados em itens institucionais, como as canetas da Geoville, faz parte das iniciativas informadas pela empresa. Uma cartilha de orientação sobre resíduos recicláveis está em proposta de desenvolvimento.\n\n**ODS de referência:** 12 (metas 12.5 e 12.8).",
+   "next": "Publicar o registro das canetas, com a identificação dos materiais utilizados, e a situação da cartilha.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
    "who": [
     "Geoville"
    ],
    "tl": [
     {
-     "d": "Mar 2027",
-     "t": "Diagnóstico de uso dos espaços comuns.",
+     "d": "Informada",
+     "t": "**Canetas institucionais produzidas com material reciclado.**",
+     "soft": 0
+    },
+    {
+     "d": "Proposta",
+     "t": "**Cartilha de orientação sobre resíduos recicláveis.** Em proposta de desenvolvimento.",
+     "soft": 1
+    }
+   ],
+   "ev": [],
+   "fotos": [],
+   "gal": []
+  },
+  "8": {
+   "name": "Moradia sustentável",
+   "status": "Em andamento",
+   "pct": 25.0,
+   "ver": "3 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Geoville 1 (Toledo/MG) e Nova Oliveira",
+   "why": "Levar o cuidado para escolhas dentro de casa e para soluções urbanas possíveis.",
+   "resp": "A infraestrutura de saneamento integra a trajetória da Geoville no desenvolvimento de seus empreendimentos.",
+   "deadline": "",
+   "now": "Em Toledo, Minas Gerais, o Geoville 1 contou com a implantação de uma Estação de Tratamento de Esgoto, entregue à prefeitura em 2019. No Nova Oliveira, a Geoville adotou uma solução voltada à interligação do empreendimento à rede de esgoto. Os reservatórios próprios de água completam as práticas de infraestrutura informadas.\n\n**ODS de referência:** 6, 11 e 12.",
+   "next": "Publicar os registros de infraestrutura e trechos do depoimento sobre arquitetura, planejamento dos espaços e integração com o território.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville"
+   ],
+   "tl": [
+    {
+     "d": "2019",
+     "t": "**Geoville 1, Toledo/MG: Estação de Tratamento de Esgoto.** Implantada no empreendimento e entregue à prefeitura em 2019, conforme os registros institucionais da empresa.",
+     "soft": 0
+    },
+    {
+     "d": "Informada",
+     "t": "**Nova Oliveira: interligação à rede de esgoto.** Ampliação da estrutura necessária para alcançar o ponto de conexão do loteamento à rede.",
+     "soft": 0
+    },
+    {
+     "d": "Prática informada",
+     "t": "**Reservatórios próprios de água.** Nos empreendimentos em que a solução é adotada, integram o planejamento do abastecimento e do uso da água.",
+     "soft": 0
+    },
+    {
+     "d": "Depoimento",
+     "t": "**Depoimento da Camila** sobre arquitetura, planejamento dos espaços e integração com o território. Em seleção de trechos.",
+     "soft": 1
+    }
+   ],
+   "ev": [
+    {
+     "b": "Captações dos empreendimentos",
+     "t": "Imagens e vídeos do Residencial Santa Maria, do Reserva do Lago e do Pontal do Sol.",
+     "l": "Acervo Geoville · em curadoria"
+    }
+   ],
+   "fotos": [],
+   "gal": []
+  },
+  "9": {
+   "name": "Comunidade",
+   "status": "Em andamento",
+   "pct": 41.7,
+   "ver": "5 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Serra da Canastra, Toledo/MG, Pedra Bela e Joanópolis",
+   "why": "Criar escuta, encontro e corresponsabilidade sem falar pelo território.",
+   "resp": "A relação com os territórios se estabelece por meio das pessoas, das escolas, da cultura e dos pequenos negócios de cada lugar.",
+   "deadline": "",
+   "now": "Na Serra da Canastra, a Geoville estabeleceu uma parceria com o artista plástico Carlos Lopes, de São João Batista do Glória, aproximando a produção artística regional da experiência dos compradores do Reserva Canastra. A participação de Leatrice, curadora da região, integra a aproximação com a identidade e os saberes locais. Em Toledo, o Café da Vó Chica recebeu um evento da empresa. Nas escolas de Pedra Bela e Joanópolis, as ações educativas aproximam as crianças do lugar onde vivem.\n\n**ODS de referência:** 4, 11 e 17.",
+   "next": "Publicar os vídeos de Carlos Lopes e de Leatrice e os registros do evento no Café da Vó Chica.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville",
+    "Carlos Lopes",
+    "Leatrice",
+    "Café da Vó Chica",
+    "Marcus Araújo"
+   ],
+   "tl": [
+    {
+     "d": "Registros de 21/10 e 30/10",
+     "t": "**Carlos Lopes: arte e identidade territorial.** Parceria com o artista plástico de São João Batista do Glória, com entrega de quadros aos compradores do Reserva Canastra.",
+     "soft": 0
+    },
+    {
+     "d": "Registro de 06/11",
+     "t": "**Leatrice: curadoria da Serra da Canastra.** Participação da curadora da região na aproximação da Geoville com a identidade e os saberes locais.",
+     "soft": 0
+    },
+    {
+     "d": "Realizada",
+     "t": "**Café da Vó Chica, Toledo/MG.** O estabelecimento recebeu um evento da Geoville, aproximando a atividade institucional da produção e do empreendedorismo local.",
+     "soft": 0
+    },
+    {
+     "d": "Realizada",
+     "t": "**Ações nas escolas de Pedra Bela.** Atividades educativas com Marcus Araújo e o livro “Meu Imóvel, Meu Mundinho”, além de atividades com a cartilha de reflorestamento.",
+     "soft": 0
+    },
+    {
+     "d": "Realizada",
+     "t": "**Ações nas escolas de Joanópolis.** Atividades educativas com Marcus Araújo e o livro “Meu Imóvel, Meu Mundinho”, além de atividades com a cartilha de reflorestamento.",
+     "soft": 0
+    },
+    {
+     "d": "Registro de 26/10",
+     "t": "**Quintal do Glória: produção regional.** Conteúdo de valorização dos saberes, sabores e tradições da Serra da Canastra.",
+     "soft": 1
+    },
+    {
+     "d": "Desde novembro de 2026",
+     "t": "**Cachoeiras da Serra da Canastra: mapeamento, sinalização e segurança.** Iniciativa em estruturação, em colaboração com o poder público local.",
+     "soft": 1
+    }
+   ],
+   "ev": [
+    {
+     "b": "Vídeo: Dia do Pintor",
+     "t": "Registro de Carlos Lopes, de 30/10.",
+     "l": "Acervo Geoville"
+    },
+    {
+     "b": "Vídeo: compradores recebendo o quadro",
+     "t": "Registro da entrega das obras, de 21/10.",
+     "l": "Acervo Geoville"
+    },
+    {
+     "b": "Vídeo: Leatrice",
+     "t": "Registro de 06/11 e entrevista gravada no tour pela Canastra.",
+     "l": "Acervo Geoville"
+    },
+    {
+     "b": "Vídeo: queijo Quintal do Glória",
+     "t": "Registro de 26/10.",
+     "l": "Acervo Geoville"
+    }
+   ],
+   "fotos": [],
+   "gal": []
+  },
+  "10": {
+   "name": "Espaços coletivos",
+   "status": "Em estruturação",
+   "pct": 0.0,
+   "ver": "Nenhuma ação registrada ainda",
+   "pulse": "Dezembro de 2026",
+   "terr": "Serra da Canastra",
+   "why": "Ativar, qualificar e preservar lugares de convivência.",
+   "resp": "Áreas de convivência, espaços naturais e segurança fazem parte deste compromisso, conforme o escopo de cada ação.",
+   "deadline": "",
+   "now": "Na Serra da Canastra, a Geoville está estruturando uma iniciativa em colaboração com o poder público local, voltada ao mapeamento, à sinalização e à segurança nas áreas das cachoeiras. O projeto integra as iniciativas em desenvolvimento do GEO 2030 e será acompanhado conforme a definição e execução de suas etapas.\n\n**ODS de referência:** 11.",
+   "next": "Definir escopo, etapas e participação da Geoville no projeto das cachoeiras e publicar o andamento.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
+   "who": [
+    "Geoville",
+    "Poder público local"
+   ],
+   "tl": [
+    {
+     "d": "Desde novembro de 2026",
+     "t": "**Cachoeiras da Serra da Canastra: mapeamento, sinalização e segurança.** Iniciativa em estruturação, em colaboração com o poder público local.",
+     "soft": 1
+    },
+    {
+     "d": "Depoimento",
+     "t": "**Depoimento da Camila** sobre arquitetura, planejamento dos espaços e integração com o território. Em seleção de trechos.",
      "soft": 1
     }
    ],
@@ -516,45 +437,67 @@
   },
   "11": {
    "name": "Parcerias locais",
-   "status": "Contínuo",
-   "pct": 30,
-   "ver": "3 de 10 marcos verificados",
-   "pulse": "Setembro de 2026",
-   "terr": "Todos os territórios",
+   "status": "Em andamento",
+   "pct": 41.7,
+   "ver": "5 ações registradas",
+   "pulse": "Dezembro de 2026",
+   "terr": "Serra da Canastra e Toledo/MG",
    "why": "Conectar conhecimento, recursos e capacidade de continuidade já presentes no território.",
-   "resp": "Formalizar cada parceria com papel, contribuição, conflito de interesse e prazo declarados.",
-   "deadline": "Contínuo",
-   "now": "Três parcerias formalizadas: cooperativa de catadores, parceiro técnico em ecologia e escolas municipais. Duas propostas em curadoria.",
-   "next": "Concluir a curadoria das duas propostas em análise.",
-   "method": "3 de 10 marcos, pesos 10 cada sobre 100.",
+   "resp": "A Geoville busca valorizar colaboradores, prestadores de serviços e fornecedores regionais, fortalecendo sua conexão com os municípios onde atua.",
+   "deadline": "",
+   "now": "A arte também é uma forma de conhecer e valorizar um território: a parceria com o artista plástico Carlos Lopes aproxima a produção regional dos compradores do Reserva Canastra. Leatrice, curadora da Serra da Canastra, participa da valorização do território. A Da Serra Ambiental atua nas atividades de reflorestamento. Em Toledo, o Café da Vó Chica recebeu um evento da empresa. Os produtores regionais, como o Quintal do Glória, fazem parte da identidade cultural e econômica da Canastra.\n\n**ODS de referência:** 8, 11 e 17.",
+   "next": "Publicar a apresentação de cada parceiro, com papel, período e registros da parceria.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
    "who": [
     "Geoville",
-    "Cooperativa",
-    "Parceiro técnico",
-    "Escolas municipais"
+    "Carlos Lopes",
+    "Leatrice",
+    "Da Serra Ambiental",
+    "Café da Vó Chica",
+    "Produtores regionais"
    ],
    "tl": [
     {
-     "d": "Set 2026",
-     "t": "**Marco verificado.** Termo com escolas municipais.",
+     "d": "Registros de 21/10 e 30/10",
+     "t": "**Carlos Lopes: arte e identidade territorial.** Parceria com o artista plástico de São João Batista do Glória, com entrega de quadros aos compradores do Reserva Canastra.",
      "soft": 0
     },
     {
-     "d": "Ago 2026",
-     "t": "**Marco verificado.** Termo com parceiro técnico em ecologia.",
+     "d": "Registro de 06/11",
+     "t": "**Leatrice: curadoria da Serra da Canastra.** Participação da curadora da região na aproximação da Geoville com a identidade e os saberes locais.",
      "soft": 0
     },
     {
-     "d": "Jul 2026",
-     "t": "**Marco verificado.** Termo com cooperativa.",
+     "d": "Em andamento",
+     "t": "**Reflorestamento com a Da Serra Ambiental.** A empresa é parceira da Geoville nas atividades de reflorestamento.",
      "soft": 0
+    },
+    {
+     "d": "Realizada",
+     "t": "**Café da Vó Chica, Toledo/MG.** O estabelecimento recebeu um evento da Geoville, aproximando a atividade institucional da produção e do empreendedorismo local.",
+     "soft": 0
+    },
+    {
+     "d": "Prática informada",
+     "t": "**Colaboradores e fornecedores regionais.** A Geoville busca valorizar profissionais, prestadores de serviços e fornecedores dos municípios onde atua.",
+     "soft": 0
+    },
+    {
+     "d": "Registro de 26/10",
+     "t": "**Quintal do Glória: produção regional.** Conteúdo de valorização dos saberes, sabores e tradições da Serra da Canastra.",
+     "soft": 1
+    },
+    {
+     "d": "Desde novembro de 2026",
+     "t": "**Cachoeiras da Serra da Canastra: mapeamento, sinalização e segurança.** Iniciativa em estruturação, em colaboração com o poder público local.",
+     "soft": 1
     }
    ],
    "ev": [
     {
-     "b": "Termos de parceria",
-     "t": "Papel, contribuição e prazo de cada parceiro.",
-     "l": "Registro · verificado"
+     "b": "Vídeos encaminhados pela Geoville",
+     "t": "Carlos Lopes, Leatrice e Quintal do Glória.",
+     "l": "Acervo Geoville"
     }
    ],
    "fotos": [],
@@ -563,39 +506,48 @@
   "12": {
    "name": "Cuidado com o futuro",
    "status": "Em andamento",
-   "pct": 10,
-   "ver": "1 de 6 marcos verificados",
-   "pulse": "Setembro de 2026",
+   "pct": 33.3,
+   "ver": "4 ações registradas",
+   "pulse": "Dezembro de 2026",
    "terr": "Todos os territórios",
    "why": "Garantir que ações deixem acompanhamento, responsáveis, memória e próximos passos.",
-   "resp": "Publicar a governança do programa, manter o histórico mensal do relógio e revisar metas com registro público.",
+   "resp": "Dar continuidade às iniciativas, à educação e às práticas socioambientais, com acompanhamento público.",
    "deadline": "Até 2030",
-   "now": "Governança e metodologia publicadas. O primeiro snapshot mensal do relógio foi gerado em setembro de 2026.",
-   "next": "Manter o pulso mensal e preparar a primeira revisão anual.",
-   "method": "1 de 6 marcos, peso 10 sobre 100.",
+   "now": "O GEO 2030 passa a reunir, em um só lugar, as iniciativas da Geoville e o andamento de cada uma. A Serra da Canastra é o território inicial do programa, que incorpora também registros de ações realizadas em outros municípios. Os Objetivos de Desenvolvimento Sustentável são a referência temática, com os ODS 11 e 12 como eixos prioritários.\n\n**ODS de referência:** 11, 12, 13 e 15.",
+   "next": "Manter a atualização mensal do site e revisar o estágio e os resultados de cada iniciativa até 2030.",
+   "method": "Cada ação registrada acende um doze avos do anel deste compromisso. O arco conta ações realizadas ou em andamento informadas pela Geoville. Não mede impacto nem conclusão. Propostas e iniciativas em estruturação aparecem na lista, mas não preenchem o arco.",
    "who": [
     "Geoville",
     "Joice Ferreira (autoria do projeto)"
    ],
    "tl": [
     {
-     "d": "Set 2026",
-     "t": "**Marco verificado.** Governança, metodologia e primeiro snapshot publicados.",
+     "d": "Realizada",
+     "t": "**Educação ambiental nas escolas** de Pedra Bela e Joanópolis.",
      "soft": 0
     },
     {
-     "d": "Set 2027",
-     "t": "Primeira revisão anual pública.",
+     "d": "2019",
+     "t": "**Geoville 1, Toledo/MG: Estação de Tratamento de Esgoto.** Implantada no empreendimento e entregue à prefeitura em 2019, conforme os registros institucionais da empresa.",
+     "soft": 0
+    },
+    {
+     "d": "Informada",
+     "t": "**Nova Oliveira: interligação à rede de esgoto.** Ampliação da estrutura necessária para alcançar o ponto de conexão do loteamento à rede.",
+     "soft": 0
+    },
+    {
+     "d": "Em andamento",
+     "t": "**Arborização com espécies nativas e reflorestamento** nos empreendimentos.",
+     "soft": 0
+    },
+    {
+     "d": "Desde novembro de 2026",
+     "t": "**Cachoeiras da Serra da Canastra: mapeamento, sinalização e segurança.** Iniciativa em estruturação, em colaboração com o poder público local.",
      "soft": 1
     }
    ],
-   "ev": [
-    {
-     "b": "Metodologia v1",
-     "t": "Critérios de progresso, evidência e revisão.",
-     "l": "Registro · verificado"
-    }
-   ],
+   "ev": [],
    "fotos": [],
    "gal": []
   }

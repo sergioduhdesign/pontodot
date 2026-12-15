@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       primeira: { description: "true = também envia conteudo/*.json e _config.php (só na 1ª vez)", required: false, default: "false" }
+      conteudo: { description: "true = também envia conteudo/compromissos.json (guarda antes a versão do ar em conteudo/historico)", required: false, default: "false" }
       conta:    { description: "código da outra conta (vazio = a conta da casa)", required: false, default: "" }
 jobs:
   d:
@@ -15,6 +16,7 @@ jobs:
           H: ${{ (github.event.inputs.conta != '' && secrets[format('CPANEL_{0}_HOST', github.event.inputs.conta)]) || secrets.CPANEL_HOST }}
           T: ${{ (github.event.inputs.conta != '' && secrets[format('CPANEL_{0}_TOKEN', github.event.inputs.conta)]) || secrets.CPANEL_TOKEN }}
           PRIMEIRA: ${{ github.event.inputs.primeira }}
+          CONTEUDO: ${{ github.event.inputs.conteudo }}
         run: |
           set -e
           H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
@@ -23,10 +25,19 @@ jobs:
           for d in admin assets img conteudo; do
             curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/mkdir" --data-urlencode "path=$BASE" --data-urlencode "name=$d" --data "permissions=0755" >/dev/null || true
           done
+          if [ "$CONTEUDO" = "true" ]; then
+            curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/mkdir" --data-urlencode "path=$BASE/conteudo" --data-urlencode "name=historico" --data "permissions=0755" >/dev/null || true
+            B="$(date -u +%Y%m%d-%H%M%S).json"
+            if curl -fsS --max-time 30 -o "/tmp/$B" "https://geo2030.com.br/conteudo/compromissos.json?x=$RANDOM" && python3 -c "import json,sys;json.load(open(sys.argv[1]))" "/tmp/$B"; then
+              R=$(curl -sS --max-time 60 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/upload_files" -F "dir=$BASE/conteudo/historico" -F "overwrite=1" -F "file-1=@/tmp/$B;filename=$B" || echo '{}')
+              echo "copia da versao do ar: $(echo "$R" | python3 .github/scripts/up_ok.py) historico/$B ($(wc -c < /tmp/$B) bytes, atualizado $(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('atualizado'))" /tmp/$B))"
+            else echo "sem copia: nao consegui ler a versao do ar"; exit 1; fi
+          fi
           n=0; falhas=0
           while IFS= read -r f; do
             rel="${f#$SRC/}"
             case "$rel" in
+              conteudo/compromissos.json) [ "$PRIMEIRA" = "true" ] || [ "$CONTEUDO" = "true" ] || continue;;
               _config.php|conteudo/*) [ "$PRIMEIRA" = "true" ] || continue;;
             esac
             dir="$BASE/$(dirname "$rel")"; [ "$(dirname "$rel")" = "." ] && dir="$BASE"

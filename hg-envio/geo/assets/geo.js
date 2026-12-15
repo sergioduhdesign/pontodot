@@ -5,7 +5,8 @@ var NS="http://www.w3.org/2000/svg", isMobile=function(){return innerWidth<760;}
 var pillsG=null, pills=[];
 
 /* ============ 1. FAIXAS NOS ANÉIS: nome + porcentagem, na cor da linha ============ */
-function pillText(c){return Math.round(c.pct*100)+"%";}
+function nAcoes(c){var m=/^(\d+)\s+aç/i.exec(String(c.ver||"").replace(/<[^>]+>/g,""));return m?+m[1]:0;}
+function pillText(c){var n=nAcoes(c);return n?(n+(n===1?" ação":" ações")):Math.round(c.pct*100)+"%";}
 function buildPills(){
   var svg=document.getElementById("clockSvg"); if(!svg||pillsG) return;
   pillsG=document.createElementNS(NS,"g"); pillsG.id="pills";
@@ -13,7 +14,7 @@ function buildPills(){
   RINGS.forEach(function(r,i){
     var c=byRing[i]; if(!c||!(c.pct>0)) return;
     var g=document.createElementNS(NS,"g"); g.setAttribute("class","pill"); g.setAttribute("tabindex","0"); g.setAttribute("role","link");
-    g.setAttribute("aria-label",c.name+(c.pct>0?", "+Math.round(c.pct*100)+"% verificado":"")); g.dataset.i=i;
+    g.setAttribute("aria-label",c.name+(c.pct>0?", "+pillText(c):"")); g.dataset.i=i;
     var rc=document.createElementNS(NS,"rect"); rc.setAttribute("fill",r.color); rc.setAttribute("rx","3.5"); rc.setAttribute("height","17");
     var tx=document.createElementNS(NS,"text"); tx.setAttribute("fill",c.on||"#fff");
     var t1=document.createElementNS(NS,"tspan"); t1.textContent=c.name;
@@ -68,7 +69,7 @@ window.wantHover=function(i){
 window.wantLeave=function(){clearTimeout(leaveTimer);leaveTimer=setTimeout(function(){unhover();},260);};
 
 function labelHtml(c,open){
-  var parts=open?[c.status,c.ver&&c.ver.toLowerCase()]:[c.status,c.pct>0?Math.round(c.pct*100)+"% verificado":"",c.pulse?"pulso de "+c.pulse.toLowerCase():"",isMobile()?"toque para abrir":""];
+  var parts=open?[c.status,c.ver&&c.ver.toLowerCase()]:[c.status,c.ver?c.ver.toLowerCase():"",c.pulse?"atualizado em "+c.pulse.toLowerCase():"",isMobile()?"toque para abrir":""];
   parts=parts.filter(Boolean);
   return c.name+(parts.length?'<span class="st">'+parts.join(" · ")+"</span>":"");
 }
@@ -127,13 +128,13 @@ window.renderCommit=function(c){
   var i=ordered.findIndex(function(x){return x.slug===c.slug;}),prev=ordered[(i+11)%12],next=ordered[(i+1)%12];
   var ms=MISSIONS.filter(function(m){return (c.mis||[]).indexOf(m.id)>=0;});
   var foot=document.getElementById("foot"); foot.hidden=false;
-  foot.innerHTML='<div>Estado<span>'+(c.status||"—")+'</span></div><div>Verificado<span>'+(c.pct?Math.round(c.pct*100)+"%":"—")+'</span></div><div>Último pulso<span>'+((c.pulse||"—").replace(" de "," "))+"</span></div>";
+  foot.innerHTML='<div>Estado<span>'+(c.status||"—")+'</span></div><div>Ações<span>'+(nAcoes(c)||"—")+'</span></div><div>Atualização<span>'+((c.pulse||"—").replace(" de "," "))+"</span></div>";
   var col=document.getElementById("commitCol"); col.scrollTop=0;
   var blocks=[];
   if(c.resp) blocks.push("<h3>O que a Geoville assumiu</h3><p>"+c.resp+(c.deadline?" <b>"+c.deadline+(/[.!?]$/.test(c.deadline)?"":".")+"</b>":"")+"</p>");
   if(c.now) blocks.push("<h3>O que está sendo feito agora</h3><p>"+c.now+"</p>");
-  if(c.tl&&c.tl.length) blocks.push('<h3>Linha do tempo</h3><ul class="tl">'+c.tl.map(function(t){return '<li class="'+(t.soft?"soft":"")+'">'+(t.d?"<time>"+t.d+"</time>":"")+t.t+"</li>";}).join("")+"</ul>");
-  if(c.ev&&c.ev.length) blocks.push('<h3>Evidências públicas</h3><div class="ev">'+c.ev.map(function(e){return "<div><b>"+e.b+"</b>"+e.t+(e.l?"<small>"+e.l+"</small>":"")+"</div>";}).join("")+"</div>");
+  if(c.tl&&c.tl.length) blocks.push('<h3>Iniciativas</h3><ul class="tl">'+c.tl.map(function(t){return '<li class="'+(t.soft?"soft":"")+'">'+(t.d?"<time>"+t.d+"</time>":"")+t.t+"</li>";}).join("")+"</ul>");
+  if(c.ev&&c.ev.length) blocks.push('<h3>Registros e acervo</h3><div class="ev">'+c.ev.map(function(e){return "<div><b>"+e.b+"</b>"+e.t+(e.l?"<small>"+e.l+"</small>":"")+"</div>";}).join("")+"</div>");
   if(c.who&&c.who.length) blocks.push("<h3>Quem participa</h3><p>"+c.who.join(" · ")+"</p>");
   if(ms.length) blocks.push('<h3>Missões abertas</h3><div class="mis">'+ms.map(function(m){return '<article><div><h4>'+m.t+'</h4><p>'+m.p+'</p></div><a class="btn" href="#/missoes/'+m.id+'">'+(m.st==="Aberta"?"Quero participar":m.st)+'</a><div class="meta"><span>'+m.who+"</span><span>"+m.fmt+"</span><span>"+m.when+"</span><span>"+m.vagas+"</span></div></article>";}).join("")+"</div>");
   /* fotos: distribuídas de forma uniforme ao longo dos blocos de texto */
