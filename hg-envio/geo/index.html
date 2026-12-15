@@ -491,7 +491,8 @@ body[data-view="open"] #filme,body[data-view="page"] #filme,body.manif #filme{di
 .ajuda .btn{background:var(--on);color:var(--accent);border-color:var(--on)}
 .ajuda .lead-status a{color:inherit}
 @media (min-width:761px){
-  .keeper{right:auto;transform:translateX(-50%);bottom:52px;white-space:nowrap}
+  .keeper{right:clamp(20px,4vw,56px);bottom:34px;white-space:nowrap}
+  body[data-view="home"] #pd-assina{left:4vw;right:0}
 }
 @media (max-width:760px){
   .nav{padding:0 7.3vw;height:14.6vw}.nav::after{left:7.3vw;right:7.3vw}
@@ -650,7 +651,7 @@ function layout(){
   const W=innerWidth,H=innerHeight,m=mobile();
   const navh=$("#nav").offsetHeight+4;document.documentElement.style.setProperty("--navh",navh+"px");
   const k=m?(W*0.40)/330:Math.min(H*0.335,W*0.19)/330;
-  const cx=m?W/2:W*0.52, cy=m?W*1.013:H*0.545;const kp=$(".keeper");if(kp)kp.style.left=m?"":cx+"px";
+  const cx=m?W/2:W*0.52, cy=m?W*1.013:H*0.545;
   const tr=`translate(${cx} ${cy}) scale(${k})`;
   clock.setAttribute("transform",tr);liftG.setAttribute("transform",tr);
   const sw=(m?2.4:3.1)/k;
