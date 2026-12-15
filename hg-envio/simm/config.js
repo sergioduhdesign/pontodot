@@ -21,7 +21,7 @@ window.SIMM = {
       bio: "Em conversa com Marcus, o apresentador leva a experiência dos palcos e da televisão para a venda de imóveis." },
     { id: "marcelo-demarzo", nome: "Prof. Marcelo Demarzo", tema: "Inteligência atencional",
       frase: "Como manter o foco em quem está falando com você?",
-      bio: "Médico, professor e pesquisador sênior em mindfulness e medicina do estilo de vida, com passagens pelas universidades de Oxford, Zaragoza e Melbourne. No SIMM Brasil 2027, mostra como a atenção plena ajuda quem lidera e vende a manter o foco, tomar decisões melhores e reduzir o desgaste." }
+      bio: "Médico (USP/Unifesp), professor e pesquisador sênior, referência global em mindfulness e medicina do estilo de vida, com passagens pelas universidades de Oxford, Zaragoza e Melbourne. No SIMM Brasil 2027, compartilha como a atenção plena e a inteligência atencional se traduzem em mais foco, decisões melhores e menos desgaste no dia a dia de quem lidera e vende." }
   ],
   /* SIMMERS CONFIRMADOS: 10 fichas (palestrantes e painelistas), na ordem do site. Fonte: pasta "SIMM Brasil 2027 • Destaques e Simmers do site" (revisão 2).
      Foto de cada um: img/s/<id>-400.webp e -640.webp (quadrada). Destaques (retrato 4:5): img/d/<id>-720.webp e -1080.webp. "resto" = demais parágrafos da bio (o primeiro é a prévia). */
@@ -61,9 +61,9 @@ window.SIMM = {
     "credencial": "Médico e professor da Escola Paulista de Medicina da Unifesp",
     "curto": "Prof. Marcelo Demarzo – Médico e professor da Escola Paulista de Medicina da Unifesp",
     "alt": "Retrato de Prof. Marcelo Demarzo",
-    "previa": "Marcelo Demarzo é médico, professor da Escola Paulista de Medicina da Unifesp e pesquisador sênior em mindfulness e medicina do estilo de vida.",
+    "previa": "Marcelo Demarzo é médico (USP/Unifesp), professor e pesquisador sênior, referência global em mindfulness e medicina do estilo de vida, com passagens pelas universidades de Oxford, Zaragoza e Melbourne.",
     "resto": [
-      "Com passagens pelas universidades de Oxford, Zaragoza e Melbourne, estuda a atenção plena. No SIMM Brasil 2027, mostra como essa prática ajuda quem lidera e vende a manter o foco, tomar decisões melhores e reduzir o desgaste."
+      "No SIMM Brasil 2027, compartilha como a atenção plena e a inteligência atencional se traduzem em mais foco, decisões melhores e menos desgaste no dia a dia de quem lidera e vende."
     ],
     "destaque": true,
     "ordemDestaque": 3
