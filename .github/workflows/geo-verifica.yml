@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           B=https://geo2030.com.br
-          for u in / /robots.txt /sitemap.xml /admin/ /admin/geo2030-modelo.xlsx /conteudo/compromissos.json /assets/geo.js /img/plantio.jpg /api.php?a=sessao /_config.php /conteudo/.tent.json /compromissos/agua /projeto /compromissos/nao-existe /img/og.jpg /media/filme-12-anos.mp4 /img/geoville-logo.png; do
+          for u in / /robots.txt /sitemap.xml /admin/ /admin/geo2030-modelo.xlsx /conteudo/compromissos.json /assets/geo.js /img/plantio.jpg /api.php?a=sessao /_config.php /conteudo/.tent.json /compromissos/agua /projeto /compromissos/nao-existe /img/og-12anos.jpg /media/filme-12-anos.mp4 /img/geoville-logo.png; do
             curl -s -o /dev/null -L --max-time 30 -w "%{http_code} %{size_download}B %{time_total}s  $u\n" "$B$u"
           done
           echo "== cabecalhos home"; curl -sI --max-time 30 -H "Accept-Encoding: gzip" $B/ | grep -iE "^HTTP|content-encoding|cache-control|content-type"

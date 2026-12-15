@@ -44,7 +44,7 @@ if (!is_file($dir . '/favicon.ico')) $h[] = '<link rel="icon" href="data:image/s
 $h[] = '<meta name="robots" content="' . e($robots) . '">';
 if (!empty($seo['theme_color'])) $h[] = '<meta name="theme-color" content="' . e($seo['theme_color']) . '">';
 $ogT = ($rota === '' ? trim($og['title'] ?? '') : '') ?: $titulo; $ogD = ($rota === '' ? trim($og['description'] ?? '') : '') ?: $desc;
-$ogI = $abs($pagImg) ?: $abs($og['image'] ?? '') ?: (is_file($dir . '/img/og.jpg') ? $origem . '/img/og.jpg' : '');
+$ogI = $abs($pagImg) ?: $abs($og['image'] ?? '') ?: (is_file($dir . '/img/og-12anos.jpg') ? $origem . '/img/og-12anos.jpg' : '');
 $h[] = '<meta property="og:type" content="' . e($og['type'] ?? 'website') . '">';
 $h[] = '<meta property="og:site_name" content="' . e($og['site_name'] ?? 'GEO2030') . '">';
 $h[] = '<meta property="og:locale" content="' . e($og['locale'] ?? 'pt_BR') . '">';
