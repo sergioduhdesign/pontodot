@@ -16,7 +16,8 @@ def api(m, f, post=None, **q):
     except Exception: return {}
 home = api('Variables', 'get_user_information').get('data', {}).get('home', '')
 cam = os.environ['CAMINHO'].strip('/'); d, f = (home + '/' + cam).rsplit('/', 1)
-if '..' in cam or f.endswith('.php'): sys.exit('caminho recusado')
+php_ok = os.environ.get('PHP_OK') == 'sim' and cam.startswith('datastore.com.br/wp-content/themes/datastore-2026/')
+if '..' in cam or (f.endswith('.php') and not php_ok): sys.exit('caminho recusado')
 txt = (api('Fileman', 'get_file_content', dir=d, file=f).get('data') or {}).get('content')
 if txt is None: sys.exit('não li o arquivo')
 trocas = json.loads(os.environ['TROCAS']); novo = txt
