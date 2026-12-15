@@ -1,18 +1,23 @@
-name: Drive — lote de imagens (link público) em WebP, como artefato
+name: Drive — lote de imagens (link público) em WebP, gravadas no repositório
 on:
   workflow_dispatch:
     inputs:
       lista: { description: "id=nome,id=nome (nome sem extensão)", required: true }
       larg:  { description: "largura máxima", required: false, default: "1600" }
+      dest:  { description: "pasta no repositório", required: true, default: "hg-envio/geo/img/acervo" }
+permissions:
+  contents: write
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - env: { LISTA: "${{ github.event.inputs.lista }}", LARG: "${{ github.event.inputs.larg }}" }
+      - uses: actions/checkout@v4
+      - env: { LISTA: "${{ github.event.inputs.lista }}", LARG: "${{ github.event.inputs.larg }}", DEST: "${{ github.event.inputs.dest }}" }
         run: |
+          case "$DEST" in hg-envio/*) ;; *) echo "destino inválido"; exit 1;; esac; case "$DEST" in *..*) echo "destino inválido"; exit 1;; esac
           case "$LARG" in *[!0-9]*) echo "largura inválida"; exit 1;; esac
           sudo apt-get -qq update >/dev/null; sudo apt-get -qq install -y imagemagick webp >/dev/null
-          mkdir out; falhas=0
+          mkdir -p out "$DEST"; falhas=0
           IFS=',' read -ra IT <<< "$LISTA"
           for it in "${IT[@]}"; do
             ID="${it%%=*}"; NOME=$(basename "${it#*=}" | tr -c 'A-Za-z0-9_-' '_' | sed 's/_$//')
@@ -22,5 +27,6 @@ jobs:
             convert src.bin -auto-orient -strip -resize "${LARG}x${LARG}>" -quality 80 "out/$NOME.webp" && echo "ok $NOME $(wc -c < out/$NOME.webp)" || { echo "falhou $NOME"; falhas=$((falhas+1)); }
           done
           echo "falhas: $falhas"
-      - uses: actions/upload-artifact@v4
-        with: { name: lote, path: out/, retention-days: 1 }
+          cp out/*.webp "$DEST"/ && rm -rf out src.bin
+          git config user.name "pontodot-bot"; git config user.email "bot@pontodot.dev"
+          git add "$DEST" && git commit -qm "Acervo do Drive em $DEST" && git pull -q --rebase && git push -q
