@@ -16,7 +16,7 @@ jobs:
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
           case "$U" in https://*) ;; *) echo "url inválida"; exit 1;; esac
-          if [ -z "$DEST" ]; then
+          if [ -z "$DEST" ] || [ "${VER#B64:}" != "$VER" ]; then
             curl -sSL --max-time 60 -A "$UA" "$U" -o /tmp/p.html -w "http %{http_code} final %{url_effective}\n"
             python3 - <<'PY'
           import re
@@ -36,8 +36,21 @@ jobs:
               for m in re.finditer(v,h,re.I):
                   print('TRECHO',re.sub(r'\s+',' ',h[max(0,m.start()-160):m.end()+260])); n+=1
                   if n>=14: break
+          if v=='CRU': print('CRU',re.sub(r'\s+',' ',h)[:6000])
+          d=os.environ.get('DEST','')
+          if v.startswith('B64:') :
+              import base64
+              m=re.search(r'class="'+re.escape(v[4:])+r'"[^>]*src="data:image/(\w+);base64,([^"]+)"',h)
+              print('B64',bool(m))
+              if m: open('/tmp/b64.'+m.group(1),'wb').write(base64.b64decode(m.group(2))); print('B64 ext',m.group(1))
           for x in sorted(set(re.findall(r'(?:src|href)=["\']([^"\']+\.js[^"\']*)',h)))[:30]: print('JS',x[:200])
           PY
+            if [ -n "$DEST" ]; then
+              case "$DEST" in hg-envio/*) ;; *) echo "destino inválido"; exit 1;; esac; case "$DEST" in *..*) echo "destino inválido"; exit 1;; esac
+              F=$(ls /tmp/b64.* | head -1); mkdir -p "$(dirname "$DEST")"; cp "$F" "$DEST"; file "$DEST"
+              git config user.name "pontodot-bot"; git config user.email "bot@pontodot.dev"
+              git add "$DEST" && git commit -qm "Arquivo público em $DEST" && git pull -q --rebase && git push -q
+            fi
           else
             case "$DEST" in hg-envio/*) ;; *) echo "destino inválido"; exit 1;; esac; case "$DEST" in *..*) echo "destino inválido"; exit 1;; esac
             mkdir -p "$(dirname "$DEST")"; curl -sSL --max-time 60 -A "$UA" "$U" -o "$DEST"; file "$DEST"; ls -la "$DEST"
