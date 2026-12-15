@@ -1,8 +1,8 @@
 <?php
 /**
  * Área do Cliente: conteúdos que entram sozinhos.
- * 1) Sucessometria: posts da categoria "sucessometria" deste site.
- * 2) Direto do Marcus: artigos novos da revista Futurologia do Morar (lidos da revista a cada 30 min).
+ * Direto do Marcus: artigos novos da revista Futurologia do Morar (lidos da revista a cada 30 min).
+ * (A seção Sucessometria foi retirada em 15/12/2026 a pedido: aqui entram só os artigos da revista.)
  * Aparece pelo gancho dts_area_cliente_feed, chamado em page-area-do-cliente.php. Criado em 15/12/2026.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -60,14 +60,6 @@ function dts_area_marcus_svg() {
 add_action( 'dts_area_cliente_feed', function () {
 	if ( ! is_user_logged_in() ) { return; }
 
-	$suc = new WP_Query( array(
-		'category_name'       => 'sucessometria',
-		'posts_per_page'      => 6,
-		'post_status'         => 'publish',
-		'ignore_sticky_posts' => true,
-	) );
-	$suc_cat  = get_category_by_slug( 'sucessometria' );
-	$suc_link = $suc_cat ? get_category_link( $suc_cat ) : '';
 	$fut      = dts_area_fut_posts( 6 );
 	?>
 	<style>
@@ -107,31 +99,6 @@ add_action( 'dts_area_cliente_feed', function () {
 	.dtsf-fim a{color:#335DA8;font-weight:700;text-decoration:none}
 	@media(max-width:860px){.dtsf-marcus{align-items:flex-start;gap:14px}.dtsf-marcus .dtsf-ma{height:34px}.dtsf-marcus h3{font-size:18px}.dtsf-corpo{padding:24px 20px 0}.dtsf-fim{margin:24px 20px 0}#dtsf-ler{padding:0}.dtsf-folha{border-radius:0;min-height:100vh}}
 	</style>
-
-	<?php if ( $suc->have_posts() ) : ?>
-	<div class="dtsf-sec">
-		<div class="dtsf-top">
-			<div class="cliente-feed-title">Sucessometria</div>
-			<?php if ( $suc_link ) : ?><a class="dtsf-todas" href="<?php echo esc_url( $suc_link ); ?>">Ver todas</a><?php endif; ?>
-		</div>
-		<div class="cliente-feed-grid">
-			<?php while ( $suc->have_posts() ) : $suc->the_post(); ?>
-			<a href="<?php the_permalink(); ?>" class="card-v">
-				<?php if ( has_post_thumbnail() ) : ?>
-					<?php the_post_thumbnail( 'large', array( 'class' => 'card-v-img', 'loading' => 'lazy' ) ); ?>
-				<?php else : ?>
-					<div class="card-v-img-placeholder" style="background:linear-gradient(135deg,var(--mid),var(--smoke));"></div>
-				<?php endif; ?>
-				<div class="card-v-body">
-					<div class="card-v-tag" style="color:var(--page-color)"><?php echo esc_html( get_the_date() ); ?></div>
-					<div class="card-v-title"><?php the_title(); ?></div>
-					<span class="card-v-cta" style="color:var(--page-color)">Ler artigo</span>
-				</div>
-			</a>
-			<?php endwhile; wp_reset_postdata(); ?>
-		</div>
-	</div>
-	<?php endif; ?>
 
 	<?php if ( $fut ) : $ma = dts_area_marcus_svg(); ?>
 	<div class="dtsf-sec" id="dtsf-fut">
