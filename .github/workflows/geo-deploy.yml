@@ -33,6 +33,10 @@ jobs:
               echo "copia da versao do ar: $(echo "$R" | python3 .github/scripts/up_ok.py) historico/$B ($(wc -c < /tmp/$B) bytes, atualizado $(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('atualizado'))" /tmp/$B))"
             else echo "sem copia: nao consegui ler a versao do ar"; exit 1; fi
           fi
+          while IFS= read -r sd; do
+            rel="${sd#$SRC/}"
+            curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/mkdir" --data-urlencode "path=$BASE/$(dirname "$rel")" --data-urlencode "name=$(basename "$rel")" --data "permissions=0755" >/dev/null || true
+          done < <(find "$SRC/img" -mindepth 1 -type d | sort)
           n=0; falhas=0
           while IFS= read -r f; do
             rel="${f#$SRC/}"

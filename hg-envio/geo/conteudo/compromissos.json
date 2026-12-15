@@ -1,6 +1,6 @@
 {
- "versao": 2,
- "atualizado": "2026-12-15T13:30:00Z",
+ "versao": 3,
+ "atualizado": "2026-12-15T13:45:00Z",
  "compromissos": {
   "1": {
    "name": "Educação ambiental",
@@ -39,18 +39,65 @@
    ],
    "ev": [
     {
-     "b": "Registro fotográfico: Residencial Santa Maria, Pedra Bela",
-     "t": "Fotografias da ação com as escolas.",
-     "l": "Acervo Geoville · em curadoria"
-    },
-    {
      "b": "Registro fotográfico: Boa Vista",
      "t": "Fotografias da ação com as escolas.",
      "l": "Acervo Geoville · em curadoria"
     }
    ],
-   "fotos": [],
-   "gal": []
+   "fotos": [
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb42-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb42.webp",
+     "cap": "Alunos com o livro distribuído na ação com as escolas, em Pedra Bela."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb31-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb31.webp",
+     "cap": "O livro utilizado nas atividades."
+    }
+   ],
+   "gal": [
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb11-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb11.webp",
+     "cap": "Abertura da atividade com os alunos."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb30-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb30.webp",
+     "cap": "Marcus Araújo conversa com as turmas."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb37-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb37.webp",
+     "cap": "Ação com as escolas em Pedra Bela."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb39-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb39.webp",
+     "cap": "Ação com as escolas em Pedra Bela."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb44-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb44.webp",
+     "cap": "Entrega dos livros aos alunos."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb45-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb45.webp",
+     "cap": "Entrega dos livros aos alunos."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb43-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb43.webp",
+     "cap": "Ação com as escolas em Pedra Bela."
+    },
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb46-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb46.webp",
+     "cap": "Equipe da escola e convidados ao fim da atividade."
+    }
+   ]
   },
   "2": {
    "name": "Água",
@@ -399,7 +446,13 @@
      "l": "Acervo Geoville"
     }
    ],
-   "fotos": [],
+   "fotos": [
+    {
+     "src": "img/acervo/escolas-pedra-bela/pb36-p.webp",
+     "big": "img/acervo/escolas-pedra-bela/pb36.webp",
+     "cap": "Ação com as escolas em Pedra Bela."
+    }
+   ],
    "gal": []
   },
   "10": {
