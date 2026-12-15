@@ -4,6 +4,7 @@ on:
     inputs:
       url:  { description: "página (listar) ou arquivo (baixar)", required: true }
       dest: { description: "vazio = só listar; caminho no repositório (hg-envio/...) = baixar", required: false, default: "" }
+      ver:  { description: "listar: expressão regular para mostrar trechos do código da página", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -11,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - env: { U: "${{ github.event.inputs.url }}", DEST: "${{ github.event.inputs.dest }}" }
+      - env: { U: "${{ github.event.inputs.url }}", DEST: "${{ github.event.inputs.dest }}", VER: "${{ github.event.inputs.ver }}" }
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
           case "$U" in https://*) ;; *) echo "url inválida"; exit 1;; esac
@@ -28,6 +29,14 @@ jobs:
               if re.search(r'logo|marca|brand|geoville',x,re.I): print('LOGO?',x[:300])
           print('total de imagens:',len(vistos)); print('svg inline:',len(re.findall(r'<svg',h)))
           for x in vistos[:25]: print('img',x[:200])
+          import os
+          v=os.environ.get('VER','')
+          if v:
+              n=0
+              for m in re.finditer(v,h,re.I):
+                  print('TRECHO',re.sub(r'\s+',' ',h[max(0,m.start()-160):m.end()+260])); n+=1
+                  if n>=14: break
+          for x in sorted(set(re.findall(r'(?:src|href)=["\']([^"\']+\.js[^"\']*)',h)))[:30]: print('JS',x[:200])
           PY
           else
             case "$DEST" in hg-envio/*) ;; *) echo "destino inválido"; exit 1;; esac; case "$DEST" in *..*) echo "destino inválido"; exit 1;; esac
