@@ -20,7 +20,7 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#ffffff; } }
 :root[data-theme="dark"]{ --bg:#ffffff; }
 *{box-sizing:border-box}
-html{height:100%}body{margin:0;min-height:100%}
+html{height:100%;scrollbar-gutter:stable}body{margin:0;min-height:100%}
 body{-webkit-tap-highlight-color:transparent;font-family:var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden;transition:background-color var(--t-slow) var(--ease),color var(--t-slow) var(--ease)}
 body[data-view="open"]{background:var(--accent);color:var(--on);overflow:auto}
 body[data-view="page"]{overflow:auto}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .track{letter-spacing:.32em;text-transform:uppercase;font-weight:400}
 
 /* ---------- nav ---------- */
-.nav{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 clamp(20px,4vw,56px);font-size:12px;letter-spacing:.3em;text-transform:uppercase;transition:color var(--t-slow) var(--ease)}
+.nav{position:fixed;inset:0 0 auto 0;z-index:55;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 clamp(20px,4vw,56px);font-size:12px;letter-spacing:.3em;text-transform:uppercase;transition:color var(--t-slow) var(--ease)}
 .nav::before{content:"";position:absolute;inset:0 0 -34px 0;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 55%,transparent);opacity:0;transition:opacity var(--t-slow) var(--ease)}
 body[data-view="page"] .nav::before{opacity:1}
 body[data-view="open"] .nav::before{background:linear-gradient(var(--accent) 55%,transparent);opacity:1}
@@ -408,8 +408,6 @@ body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open
 }
 @media (min-width:761px) and (max-height:680px){#navL{gap:3px}.nb{padding:4px 9px 3.5px}#hero .lead{top:calc(50% - 150px)}}
 @media (max-width:760px){
-  #fx{display:none!important}
-  body[data-view="page"] #fx{display:flex!important;top:calc(var(--navh,80px) + 8px);right:20px}
   /* celular: a mesma lista vira um trilho na base, que desliza com o dedo */
   #navL{top:auto!important;left:0;right:0;bottom:0;z-index:32;flex-direction:row;align-items:center;gap:7px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#fff;border-top:1px solid var(--mist);transition:background-color var(--t-slow) var(--ease),border-color var(--t-slow) var(--ease),opacity var(--t-mid) var(--ease)}
   #navL::-webkit-scrollbar{display:none}
@@ -424,6 +422,58 @@ body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open
   #cookie{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
   body[data-view="home"] #pd-assina{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:3px}
   body[data-view="open"] #pd-assina{padding-bottom:30px!important}
+}
+
+/* ---------- menu fixo, fechar fixo, véu de rolagem, logo, compartilhar, cadastro ---------- */
+body[data-view="page"] .nav::before,body[data-view="open"] .nav::before,body.manif .nav::before{bottom:-58px}
+body[data-view="page"] .nav::before{background:linear-gradient(var(--bg) 68%,transparent)}
+body[data-view="open"] .nav::before{background:linear-gradient(var(--accent) 68%,transparent)}
+body.manif .nav{color:#fff}
+body.manif .nav::before{background:linear-gradient(var(--ink) 68%,transparent);opacity:1}
+#fx{z-index:56}
+body.manif #fx{display:flex;color:#fff}
+body.menu-open #fx{display:none!important}
+#manif .tools{z-index:2}
+#manif::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:1;pointer-events:none;background:linear-gradient(to top,var(--ink) 42%,transparent)}
+#fadeB{display:none;position:fixed;left:0;right:0;bottom:0;height:96px;z-index:24;pointer-events:none;background:linear-gradient(to top,var(--bg) 18%,transparent)}
+body[data-view="page"] #fadeB{display:block}
+body[data-view="open"] #fadeB{display:block;background:linear-gradient(to top,var(--accent) 18%,transparent);transition:opacity 300ms var(--ease)}
+body.swap #fadeB{opacity:0}
+a.keeper{text-decoration:none;color:inherit}
+.keeper img{height:30px;width:auto;display:block;transition:opacity 300ms var(--ease)}
+a.keeper:hover img,a.keeper:focus-visible img{opacity:.5}
+#shr{display:none;position:fixed;inset:0;z-index:70;background:rgba(25,60,61,.55);align-items:center;justify-content:center;padding:20px}
+#shr.on{display:flex;animation:fadein 300ms var(--ease) both}
+#shr .cx{position:relative;background:#fff;color:var(--ink);width:min(420px,100%);padding:34px 34px 30px}
+#shr .kicker{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;margin:0 0 10px}
+#shr .tt{font-family:var(--serif);font-size:24px;line-height:1.25;margin:0 0 22px;max-width:18ch}
+#shr .op{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#shr .op a,#shr .op button{display:block;text-align:center;border:1px solid var(--ink);padding:13px 10px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;text-decoration:none;transition:background var(--t-fast),color var(--t-fast)}
+#shr .op a:hover,#shr .op button:hover{background:var(--ink);color:#fff}
+#shr .x{position:absolute;top:14px;right:16px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+#shr .x i{display:inline-block;width:16px;height:16px;position:relative}
+#shr .x i::before,#shr .x i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:1px;background:currentColor;transform:rotate(45deg)}
+#shr .x i::after{transform:rotate(-45deg)}
+.part{max-width:520px}
+.part textarea{resize:vertical;min-height:96px;line-height:1.6;border:1px solid var(--ink);padding:12px 14px}
+.part select{appearance:auto}
+.onde{border:0;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.onde legend{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;margin-bottom:12px;padding:0}
+.chip{cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 12px 7.5px;border-radius:3.5px;font-size:9.6px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;line-height:1.2;box-shadow:inset 0 0 0 1px var(--c);color:var(--ink);transition:background 250ms var(--ease),color 250ms var(--ease)}
+.chip input:checked+span{background:var(--c);color:var(--k)}
+.chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.lead-status{font-size:13px;line-height:1.6;margin-top:18px;max-width:46ch}
+.lead-status:empty{display:none}
+@media (max-width:760px){
+  .hit,#liftHit{pointer-events:none!important}
+  #fx,body[data-view="page"] #fx{top:calc(var(--navh,80px) + 8px);right:20px}
+  body[data-view="open"] #fx,body.manif #fx{display:flex!important}
+  body[data-view="open"] #fadeB{bottom:calc(58px + env(safe-area-inset-bottom,0px));height:54px}
+  body[data-view="page"] #fadeB{height:70px}
+  #shr{align-items:flex-end;padding:0}
+  #shr .cx{width:100%;padding:30px 20px calc(24px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 <link rel="stylesheet" href="assets/geo.css">
@@ -455,19 +505,11 @@ body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open
 <div id="hero">
   <p class="lead">Até 1º de setembro de 2030, cada compromisso cumprido completa este ciclo. <b>Com a terra, com o tempo e com as pessoas.</b></p>
   <p class="hint"><i></i><a href="#alt" id="altLink">Explore os compromissos</a></p>
-  <div class="keeper">Mantido por: <svg viewBox="260 443 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#E8D16F" fill-rule="evenodd" d="M337.2,565.2c10.3-4.7,29.2-8.3,37.1-24.7c7.9-16.4,15.3-26.1,6.4-53.6c-4.4-13.5-12.2-31.4-34.7-36.6
-					c-22.6-5.2-32.7-7.6-49.3,1.5c-14.8,8.1-29.1,23.2-32.5,34.9c-0.1,0.3-0.3,0.5-0.3,0.8c-0.1,0-0.1,0-0.2-0.1c0,0,0,0,0,0
-					c0,0.1,0.1,0.1,0.2,0.2c-0.1,0.2-0.1,0.4-0.2,0.7c-0.4,1.8-0.5,4.2-0.7,7.4c-0.1,0-0.2,0-0.3,0c0,0,0,0,0,0c0.1,0,0.2,0,0.3,0
-					c0,0.8-0.1,1.6-0.2,2.5c0,0.1,0,0.2,0,0.3c-0.9,11.8-0.4,27.8,16,47.2C299.2,569.7,326.9,569.8,337.2,565.2z"/><path fill="#41A27F" fill-rule="evenodd" d="M334.6,566.3c8.4-3.8,23.9-6.8,30.4-20.2c6.5-13.4,12.6-21.4,5.3-43.9c-3.6-11.1-10-25.7-28.5-30
-					c-18.5-4.2-26.8-6.2-40.4,1.2c-12.1,6.6-23.8,19-26.6,28.6c-0.1,0.2-0.2,0.4-0.3,0.6c0,0-0.1,0-0.2-0.1c0,0,0,0,0,0
-					c0,0.1,0.1,0.1,0.1,0.2c-0.1,0.2-0.1,0.4-0.2,0.5c-0.3,1.5-0.4,3.4-0.6,6c-0.1,0-0.1,0-0.2,0c0,0,0,0,0,0c0,0,0.2,0,0.2,0
-					c0,0.7-0.1,1.3-0.1,2.1c0,0.1,0,0.2,0,0.3c-0.7,9.7-0.4,22.8,13.1,38.7C303.6,570,326.2,570.1,334.6,566.3z"/><path fill="#193C3D" fill-rule="evenodd" d="M354.7,514.3c-4.3-5.1-9.3-15.4-19.9-17.3c-10.6-2-17.3-4.7-31.6,4.7c-7,4.6-16,11.9-15.5,25.5
-					c0.6,13.7,0.8,19.9,8.5,27.9c6.9,7.2,17.8,13,25,13.1c0.2,0,0.3,0.1,0.5,0.1c0,0,0,0.1,0,0.1c0,0,0,0,0,0c0,0,0.1-0.1,0.1-0.1
-					c0.1,0,0.3,0,0.4,0c1.1-0.1,2.5-0.4,4.3-0.8c0,0,0,0.1,0.1,0.1c0,0,0,0,0,0c0,0,0-0.1,0-0.2c0.5-0.1,1-0.2,1.5-0.3
-					c0.1,0,0.1,0,0.2-0.1c6.9-1.3,16-4.1,24.4-16.5C363.3,535.2,359,519.4,354.7,514.3z"/></svg> <span class="g">GEOVILLE<small>urbanismo</small></span></div>
+  <a class="keeper" href="https://geovilleurbanismo.com.br/" target="_blank" rel="noopener" title="Site da Geoville Urbanismo">Mantido por: <img src="img/geoville-logo.png" alt="Geoville Urbanismo" width="137" height="30"></a>
 </div>
 <nav id="navL" aria-label="Compromissos"></nav>
-<button id="fx" type="button" onclick="location.hash='#/'">fechar <i></i></button>
+<button id="fx" type="button" onclick="location.hash=document.body.classList.contains('manif')?(prevHash||'#/'):'#/'">fechar <i></i></button>
+<div id="fadeB" aria-hidden="true"></div>
 <div id="center"><div class="n"><span id="days">0000</span></div><div class="h" id="hms"></div><div class="u">até 1º de setembro de 2030</div></div>
 <div id="label"></div>
 
@@ -491,7 +533,6 @@ body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open
 
 <div id="manif" role="dialog" aria-label="Manifesto">
   <div class="glow"></div>
-  <button class="close" onclick="location.hash=prevHash">fechar <i></i></button>
   <p class="small" style="--i:0">Manifesto</p>
   <p style="--i:1">Quem cria um lugar interfere em uma paisagem, participa de uma comunidade e deixa consequências para o futuro.</p>
   <p style="--i:2">Por isso, morar não pode ser apenas ocupar. É preciso cuidar da água, da terra, das relações e daquilo que permanecerá depois de nós.</p>
@@ -1040,25 +1081,39 @@ P.projeto=()=>`
 
 P.participe=()=>`
 <p class="kicker">Participe</p>
-<h1>Missões pequenas, com dono, prazo e evidência.</h1>
+<h1>Um território se cuida com muitas mãos.</h1>
 <div class="cols narrow"><div>
 <p>A participação é aberta, mas nunca automática. Qualquer pessoa ou organização pode demonstrar interesse. A Geoville analisa aderência, segurança, conflito de interesse, capacidade e documentação antes de aprovar. Nada é publicado antes da curadoria.</p>
 </div><div>
 <p>A Geoville mantém a responsabilidade central do programa. A participação amplia capacidade, conhecimento e continuidade. Ela não transfere obrigações da empresa para moradores ou parceiros.</p>
 </div></div>
-<div class="note">As primeiras missões serão publicadas aqui quando as iniciativas tiverem escopo, responsável e prazo confirmados.</div>
-<h2>Como funciona a inscrição</h2>
+<h2>Quero participar</h2>
+<div class="cols"><form class="login part" id="fPart" onsubmit="return geoParticipa(event)" novalidate>
+<label class="field"><span>Nome</span><input name="nome" required autocomplete="name" placeholder="Como quer ser chamado"></label>
+<label class="field"><span>E-mail</span><input name="email" type="email" required autocomplete="email"></label>
+<label class="field"><span>WhatsApp com DDD</span><input name="telefone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+<label class="field"><span>Cidade</span><input name="cidade" autocomplete="address-level2"></label>
+<label class="field"><span>Como pretende participar</span><select name="perfil"><option>Pessoa</option><option>Morador ou cliente</option><option>Empresa</option><option>Organização social</option><option>Escola ou universidade</option><option>Poder público</option><option>Parceiro técnico</option></select></label>
+<fieldset class="onde"><legend>Onde quer dedicar seu tempo</legend>${ordered.map(c=>`<label class="chip"><input type="checkbox" name="onde" value="${c.name}"><span style="--c:${c.hex};--k:${c.on}">${c.name}</span></label>`).join("")}</fieldset>
+<label class="field"><span>Quanto tempo você tem</span><select name="tempo"><option>Ainda não sei</option><option>Ações pontuais</option><option>Algumas horas por mês</option><option>Um dia por mês</option><option>Toda semana</option></select></label>
+<label class="field"><span>Deixe algo que inspire</span><textarea name="inspira" rows="4" maxlength="600" placeholder="O que você gostaria de ver cuidado no lugar onde vive? Uma frase, uma ideia ou um sonho."></textarea></label>
+<label class="chk"><input type="checkbox" name="ok" required> Concordo em enviar meus dados à Geoville para contato sobre o GEO 2030.</label>
+<button class="btn solid" type="submit">Enviar para a Geoville</button>
+<p class="lead-status" id="partSt" role="status"></p>
+</form><div>
+<p>Escolha onde quer dedicar seu tempo e conte um pouco de você. A mensagem segue para a equipe da Geoville pelo WhatsApp, o mesmo canal de atendimento do site da empresa, com o assunto <b>Quero Participar do Geo2030 com a Geoville!</b></p>
+<p>O campo de inspiração é um convite. O que você escrever ajuda a equipe a entender o que move as pessoas de cada território.</p>
+<p style="font-size:12px;opacity:.75">Não pedimos CPF, documentos, endereço residencial ou data de nascimento.</p>
+</div></div>
+<h2>Como funciona</h2>
 <div class="cur">
-<div>Você escolhe um compromisso, território ou missão.</div>
-<div>A plataforma explica esforço, prazo, local, responsável, requisitos e evidência esperada.</div>
-<div>Você entra com e-mail verificado ou cria um cadastro mínimo. Pessoa física informa só o necessário.</div>
-<div>A inscrição fica em análise e não aparece publicamente.</div>
-<div>A curadoria aprova, pede complemento, coloca em espera ou recusa.</div>
-<div>Você recebe orientação, termo e canal de contato.</div>
-<div>Após a ação, a evidência é enviada e revisada antes de atualizar o relógio.</div>
+<div>Você escolhe um ou mais compromissos.</div>
+<div>Preenche o cadastro e deixa sua mensagem.</div>
+<div>O envio abre uma conversa com a Geoville no WhatsApp, já com seus dados.</div>
+<div>A equipe responde com as próximas ações no seu território.</div>
 <div>Você decide se seu nome, organização e imagem aparecem.</div>
 </div>
-<p style="margin-top:40px"><b>Menores de idade</b> não criam contas. Quando escolas participam, a relação é com a instituição e seus responsáveis. <b>Empresas e concorrentes</b> entram por contribuição concreta, com papéis e conflitos declarados. O espaço não é vitrine comercial nem selo de sustentabilidade.</p>`;
+<p style="margin-top:40px"><b>Menores de idade</b> não se cadastram. Quando escolas participam, a relação é com a instituição e seus responsáveis. <b>Empresas e concorrentes</b> entram por contribuição concreta, com papéis e conflitos declarados. O espaço não é vitrine comercial nem selo de sustentabilidade.</p>`;
 function missionCards(f){
   return MISSIONS.filter(m=>f==="Todos"||m.who.includes(f)).map(m=>{const c=bySlug[m.c];return `<article class="mcard" style="--c:${c.hex}"><small>${c.name}</small><h3>${m.t}</h3><p>${m.p}</p><span class="st ${m.st==="Aberta"?"open":""}">${m.st}</span><div class="meta"><span>${m.who}</span><span>${m.fmt}</span><span>${m.when}</span><span>${m.vagas}</span><span>Evidência: ${m.ev}</span></div><a class="btn solid" href="#/missoes/${m.id}">${m.st==="Aberta"?"Quero participar":"Avise-me"}</a></article>`;}).join("")||`<p>Nenhuma missão aberta para este perfil no momento.</p>`;
 }
@@ -1180,7 +1235,8 @@ window.apanMarcos=slug=>{const c=bySlug[slug];const rows=c.tl.map((t,i)=>`<tr><t
 function route(){
   const h=location.hash||"#/";
   body.classList.remove("menu-open");
-  $("#manif").classList.toggle("on",h==="#/manifesto");
+  $("#manif").classList.toggle("on",h==="#/manifesto");body.classList.toggle("manif",h==="#/manifesto");
+  document.querySelectorAll("#menu a").forEach(a=>a.getAttribute("href")==="#/manifesto"&&(h==="#/manifesto"?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")));
   if(h==="#/manifesto")return;
   $("#alt").classList.toggle("on",h==="#alt");
   if(h==="#alt")return;
@@ -1197,7 +1253,34 @@ function route(){
   if(!wasHome)playIntro();
 }
 window.closeAlt=()=>{$("#alt").classList.remove("on");};
-window.share=t=>{const h=location.hash||"";const u=/^#\/(compromissos\/[\w-]+|projeto|participe|manifesto)$/.test(h)?location.origin+h.slice(1):location.origin+"/";if(navigator.share){navigator.share({title:t,url:u}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}};
+window.geoParticipa=e=>{e.preventDefault();const f=e.target,st=$("#partSt");
+  const tel=f.telefone;tel.setCustomValidity("");const dg=tel.value.replace(/\D/g,"");if(!/^(?:\d{10,11}|55\d{10,11})$/.test(dg))tel.setCustomValidity("Informe um telefone válido com DDD.");
+  if(!f.reportValidity())return false;
+  const d=new FormData(f),onde=d.getAll("onde"),v=k=>String(d.get(k)||"").trim();
+  const msg=["*Quero Participar do Geo2030 com a Geoville!*","","Nome: "+v("nome"),"E-mail: "+v("email"),"WhatsApp: "+v("telefone"),v("cidade")?"Cidade: "+v("cidade"):"","Perfil: "+v("perfil"),"Onde quero dedicar tempo: "+(onde.length?onde.join(", "):"ainda não escolhi"),"Tempo disponível: "+v("tempo"),v("inspira")?"\nO que me inspira: "+v("inspira"):"","","Origem: https://geo2030.com.br/participe"].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
+  const url="https://api.whatsapp.com/send?phone=5511912355785&text="+encodeURIComponent(msg);
+  const lk=document.createElement("a");lk.href=url;lk.target="_blank";lk.rel="noopener noreferrer";document.body.appendChild(lk);lk.click();lk.remove();
+  st.innerHTML='Seus dados estão preenchidos na conversa. Envie a mensagem no WhatsApp para concluir. <a href="'+url.replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">Abrir conversa</a>';
+  return false;};
+window.shareUrl=()=>{const h=location.hash||"";return /^#\/(compromissos\/[\w-]+|projeto|participe|manifesto)$/.test(h)?location.origin+h.slice(1):location.origin+"/";};
+window.share=t=>{t=String(t).replace(/ · (GEO2030|Territórios que Cuidam)$/,"");const u=shareUrl(),E=encodeURIComponent,tx=t+" · GEO 2030, Territórios que Cuidam";
+  let m=$("#shr");if(!m){m=document.createElement("div");m.id="shr";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Compartilhar");document.body.appendChild(m);
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".x"))m.classList.remove("on");});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")m.classList.remove("on");});}
+  m.innerHTML='<div class="cx"><p class="kicker">Compartilhar</p><p class="tt"></p><div class="op">'
+    +'<a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text='+E(tx+"\n"+u)+'">WhatsApp</a>'
+    +'<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+E(u)+'">Facebook</a>'
+    +'<a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url='+E(u)+'">LinkedIn</a>'
+    +'<a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+E(tx)+'&url='+E(u)+'">X</a>'
+    +'<a href="mailto:?subject='+E(tx)+'&body='+E(tx+"\n\n"+u)+'">E-mail</a>'
+    +'<button type="button" class="cp">Copiar link</button>'
+    +(navigator.share?'<button type="button" class="mais">Mais opções</button>':'')
+    +'</div><button type="button" class="x">fechar <i></i></button></div>';
+  m.querySelector(".tt").textContent=t;
+  m.querySelector(".cp").onclick=ev=>{const b=ev.currentTarget,ok=()=>{b.textContent="Link copiado";setTimeout(()=>b.textContent="Copiar link",1800);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>prompt("Copie o link:",u));else{const i=document.createElement("input");i.value=u;document.body.appendChild(i);i.select();try{document.execCommand("copy");ok();}catch(_){ }i.remove();}};
+  const mb=m.querySelector(".mais");if(mb)mb.onclick=()=>navigator.share({title:tx,url:u}).catch(()=>{});
+  m.classList.add("on");};
 window.geoCookie=v=>{try{localStorage.setItem("geo2030.cookies",v?"all":"necessary");}catch(e){}$("#cookie").classList.add("off");};
 try{if(localStorage.getItem("geo2030.cookies"))$("#cookie").classList.add("off");}catch(e){}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#manif").classList.contains("on")||$("#alt").classList.contains("on"))location.hash=prevHash==="#/manifesto"?"#/":prevHash;else if(opened)location.hash="#/";}});
