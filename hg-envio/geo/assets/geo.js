@@ -162,8 +162,68 @@ window.renderCommit=function(c){
     gp.onclick=function(){step(-1);};gn.onclick=function(){step(1);};tr.addEventListener("scroll",function(){requestAnimationFrame(upd);},{passive:true});upd();
   }
 };
+/* ============ 3b. LISTA LATERAL: do centro para fora ============ */
+var navL=null;
+function lit(i,on){
+  var a=document.getElementById("ring"+i),p=document.getElementById("prog"+i);
+  if(a)a.classList.toggle("lit",!!on);
+  if(p&&G&&G.sw)p.style.strokeWidth=on?G.sw*2.1:G.sw;
+}
+function buildNav(){
+  navL=document.getElementById("navL"); if(!navL) return;
+  var h="";
+  for(var i=RINGS.length-1;i>=0;i--){
+    var c=byRing[i]; if(!c) continue; var k=nAcoes(c);
+    h+='<a class="nb" href="#/compromissos/'+c.slug+'" data-i="'+i+'" data-s="'+c.slug+'" style="--c:'+RINGS[i].color+";--k:"+(c.on||"#fff")+'">'+c.name+(k?"<small>"+k+(k===1?" ação":" ações")+"</small>":"")+"</a>";
+  }
+  h+='<a class="nbk" href="#/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Voltar</a>';
+  navL.innerHTML=h;
+  navL.querySelectorAll(".nb").forEach(function(b){
+    var i=+b.dataset.i;
+    b.addEventListener("pointerenter",function(){if(opened===null)lit(i,true);});
+    b.addEventListener("pointerleave",function(){lit(i,false);});
+    b.addEventListener("focus",function(){if(opened===null)lit(i,true);});
+    b.addEventListener("blur",function(){lit(i,false);});
+    b.addEventListener("click",function(){lit(i,false);});
+  });
+}
+function placeNav(){
+  if(!navL||isMobile()) return;
+  var l=document.querySelector("#hero .lead"); if(!l) return;
+  var r=l.getBoundingClientRect();
+  navL.style.top=Math.round(r.bottom+26)+"px";
+}
+function syncNav(slug){
+  if(!navL) return; var s=slug===undefined?opened:slug;
+  navL.querySelectorAll(".nb").forEach(function(b){b.classList.toggle("act",b.dataset.s===s);});
+}
+/* com um aberto, o próximo entra em fade: o atual some, o novo acende e aparece */
+var swapT=0;
+function swapTo(slug){
+  var c=bySlug[slug],r=RINGS[c.ring],hit=document.getElementById("liftHit");
+  body.classList.add("swap"); syncNav(slug); clearTimeout(swapT);
+  swapT=setTimeout(function(){
+    clock.querySelectorAll(".on").forEach(function(x){x.classList.remove("on");});
+    var a=document.getElementById("ring"+c.ring); if(a)a.classList.add("on"); var pg=document.getElementById("prog"+c.ring); if(pg)pg.classList.add("on");
+    hovered=c.ring; opened=slug;
+    lift.style.transition=hit.style.transition="none";
+    lift.setAttribute("d",r.d); lift.setAttribute("stroke",r.color); label.style.setProperty("--lc",r.color);
+    lift.classList.add("show","up");
+    body.style.setProperty("--accent",c.hex); body.style.setProperty("--on",c.on);
+    body.dataset.view="open"; body.classList.remove("dim"); body.classList.add("open-in");
+    applyLift(); placeLabel(); renderCommit(c);
+    label.innerHTML=labelHtml(c,true); label.classList.add("show");
+    scrollTo(0,0); document.title=c.name+" · GEO2030";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){lift.style.transition=hit.style.transition="";body.classList.remove("swap");});});
+  },400);
+}
 var _open=window.open;
-window.open=function(slug){_open(slug);var c=bySlug[slug];if(c&&opened===slug){label.innerHTML=labelHtml(c,true);}};
+window.open=function(slug){
+  if(opened!==null&&opened!==slug&&bySlug[slug]&&!isMobile()){swapTo(slug);return;}
+  _open(slug);var c=bySlug[slug];if(c&&opened===slug){label.innerHTML=labelHtml(c,true);}
+  syncNav();
+};
+addEventListener("hashchange",function(){setTimeout(function(){if(!body.classList.contains("swap"))syncNav();},40);});
 document.addEventListener("click",function(e){
   var f=e.target.closest&&e.target.closest("#commitCol figure[data-l]"); if(!f) return;
   var col=document.getElementById("commitCol"),list=f.dataset.l==="g"?col._g:col._f;
@@ -199,11 +259,11 @@ document.addEventListener("keydown",function(e){
 
 /* ============ início ============ */
 function init(){
-  tagHits();buildPills();
-  var run=function(){placePills();};
+  tagHits();buildNav();syncNav();
+  var run=function(){placeNav();};
   run();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
-  addEventListener("resize",schedulePills);
+  addEventListener("resize",function(){requestAnimationFrame(placeNav);});
   label.addEventListener("pointerenter",function(){clearTimeout(leaveTimer);});
   label.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&hovered>=0&&opened===null)wantLeave();});
   /* link direto para um compromisso: o script principal já abriu com o desenho antigo, refaz com o novo */
