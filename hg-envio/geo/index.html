@@ -408,20 +408,7 @@ body[data-view="open"] .ringG,body[data-view="page"] .ringG,body[data-view="open
 }
 @media (min-width:761px) and (max-height:680px){#navL{gap:3px}.nb{padding:4px 9px 3.5px}#hero .lead{top:calc(50% - 150px)}}
 @media (max-width:760px){
-  /* celular: a mesma lista vira um trilho na base, que desliza com o dedo */
-  #navL{top:auto!important;left:0;right:0;bottom:0;z-index:32;flex-direction:row;align-items:center;gap:7px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#fff;border-top:1px solid var(--mist);transition:background-color var(--t-slow) var(--ease),border-color var(--t-slow) var(--ease),opacity var(--t-mid) var(--ease)}
-  #navL::-webkit-scrollbar{display:none}
-  #navL::after{content:"";flex:0 0 10px;height:1px}
-  .nb{flex:0 0 auto;padding:10px 13px 9.5px;font-size:10px;border-radius:4px}
-  .nb:hover,.nb:focus-visible,.nb.hov,body[data-view="open"] .nb.act{transform:none}
-  body[data-view="open"] #navL{background:var(--accent);border-top-color:color-mix(in srgb,var(--on) 40%,transparent)}
-  .nbk{order:-1;flex:0 0 auto;position:sticky;left:-16px;z-index:2;margin:0 4px 0 -16px;padding:10px 12px 10px 16px;font-size:10px;background:var(--accent);box-shadow:10px 0 12px -6px var(--accent)}
-  #hero .hint{display:none}
-  body[data-view="open"] #foot,#mini{display:none!important}
-  #commit .col{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-  #cookie{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
-  body[data-view="home"] #pd-assina{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:3px}
-  body[data-view="open"] #pd-assina{padding-bottom:30px!important}
+}
 }
 
 /* ---------- menu fixo, fechar fixo, véu de rolagem, logo, compartilhar, cadastro ---------- */
@@ -475,6 +462,76 @@ a.keeper:hover img,a.keeper:focus-visible img{opacity:.5}
   #shr{align-items:flex-end;padding:0}
   #shr .cx{width:100%;padding:30px 20px calc(24px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- filme 12 anos, mantido por, compromisso sem ações, celular conforme o layout ---------- */
+#filme{position:fixed;top:calc(var(--navh,80px) + 2.4vw);right:clamp(20px,4vw,56px);width:23vw;z-index:14;padding:0;border-radius:.55vw;overflow:hidden;aspect-ratio:16/9;box-shadow:0 1.3vw 1.6vw -1vw rgba(25,60,61,.55);cursor:pointer;transition:opacity var(--t-mid) var(--ease),transform 400ms var(--ease),box-shadow 400ms var(--ease)}
+#filme img{display:block;width:100%;height:100%;object-fit:cover}
+#filme i{position:absolute;left:50%;top:50%;width:3.2vw;height:3.2vw;min-width:34px;min-height:34px;margin:0;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.92);opacity:0;transition:opacity 300ms var(--ease)}
+#filme i::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border:.5vw solid transparent;border-left:.85vw solid var(--ink);border-right-width:0}
+#filme:hover{transform:translateY(-2px)}#filme:hover i,#filme:focus-visible i{opacity:1}
+body.intro #filme{opacity:0;animation:fadein 1200ms var(--ease) 2200ms forwards}
+body.dim #filme{opacity:.3}
+body[data-view="open"] #filme,body[data-view="page"] #filme,body.manif #filme{display:none}
+#cine{display:none;position:fixed;inset:0;z-index:80;background:rgba(12,28,29,.94);align-items:center;justify-content:center;padding:4vw}
+#cine.on{display:flex;animation:fadein 300ms var(--ease) both}
+#cine video{width:min(1280px,100%);max-height:86vh;aspect-ratio:16/9;background:#000;border-radius:6px}
+#cine .x{position:absolute;top:22px;right:clamp(20px,4vw,56px);color:#fff;font-size:11px;letter-spacing:.3em;text-transform:uppercase;display:flex;gap:14px;align-items:center}
+#cine .x i{display:inline-block;width:22px;height:22px;position:relative}
+#cine .x i::before,#cine .x i::after{content:"";position:absolute;left:0;top:10px;width:22px;height:1px;background:currentColor;transform:rotate(45deg)}
+#cine .x i::after{transform:rotate(-45deg)}
+.nb.vazio{background:#E6E8E5;color:#8C9794}
+.nb.vazio:hover,.nb.vazio:focus-visible{background:var(--c);color:var(--k);filter:none}
+.ring.lit.cheio{stroke-opacity:1}
+.ajuda{margin-top:40px;max-width:520px}
+.ajuda h3{margin-top:0!important}
+.ajuda .field input,.ajuda .field textarea{color:inherit;border-color:currentColor}
+.ajuda .field input::placeholder,.ajuda .field textarea::placeholder{color:inherit;opacity:.6}
+.ajuda textarea{border:1px solid currentColor;padding:12px 14px;resize:vertical;min-height:96px;line-height:1.6;background:transparent}
+.ajuda .chk input{accent-color:currentColor}
+.ajuda .btn{background:var(--on);color:var(--accent);border-color:var(--on)}
+.ajuda .lead-status a{color:inherit}
+@media (min-width:761px){
+  .keeper{right:auto;transform:translateX(-50%);bottom:52px;white-space:nowrap}
+}
+@media (max-width:760px){
+  .nav{padding:0 7.3vw;height:14.6vw}.nav::after{left:7.3vw;right:7.3vw}
+  body[data-view="open"] .nav::before{bottom:-8px}
+  .page{padding-left:7vw;padding-right:7vw}
+  /* home: uma página que rola, nas medidas do layout */
+  body[data-view="home"]{overflow:auto}
+  body[data-view="home"] #stage,body[data-view="home"] #hero{position:absolute;inset:0 0 auto 0;height:252vw}
+  body[data-view="home"] #center{position:absolute}
+  #filme{position:absolute;top:19.8vw;right:7.5vw;width:41vw;border-radius:1.6vw;box-shadow:0 3vw 3.4vw -2.2vw rgba(25,60,61,.6)}
+  #filme i{display:none}
+  #hero .lead{top:160vw;left:10vw;width:64vw;font-size:2.45vw;line-height:1.95;transform:none}
+  #hero .hint{display:none}
+  .keeper{display:flex;left:50%;right:auto;bottom:auto;top:226vw;transform:translateX(-50%);white-space:nowrap;font-size:2.1vw}
+  .keeper img{height:6.4vw}
+  body[data-view="home"] #pd-assina{position:absolute;top:240vw;bottom:auto;padding:0 16px}
+  #navL{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-template-columns:40.8vw auto;justify-items:start;align-items:start;gap:1.25vw 0;left:9.7vw;right:5vw;z-index:32}
+  body[data-view="home"] #navL{position:absolute;top:187vw!important;bottom:auto}
+  body[data-view="open"] #navL{position:fixed;top:auto!important;bottom:calc(8.5vw + env(safe-area-inset-bottom,0px))}
+  .nb{padding:1.05vw 1.8vw 1vw;font-size:1.68vw;letter-spacing:.11em;border-radius:.9vw;gap:1.6vw}
+  .nb:hover,.nb:focus-visible,.nb.hov,body[data-view="open"] .nb.act{transform:none}
+  body[data-view="open"] .nb{background:color-mix(in srgb,var(--on) 26%,transparent);color:var(--on);box-shadow:none}
+  body[data-view="open"] .nb.act{background:var(--on);color:var(--accent)}
+  .nbk{display:none!important}
+  /* compromisso aberto: título no alto, X à direita, arco, texto que rola, menu fixo embaixo */
+  body[data-view="open"] #foot,#mini{display:none!important}
+  body[data-view="open"] #label{font-size:5.3vw;letter-spacing:.2em;font-weight:300;line-height:1.32;text-align:left;max-width:64vw}
+  body[data-view="open"] #label .st{display:none}
+  #commit .col{top:52vw;bottom:calc(40vw + env(safe-area-inset-bottom,0px));padding:3vw 6.6vw 22vw}
+  #commit .why{font-size:15.5px;line-height:1.45;margin-bottom:14px}
+  #commit p{font-size:12.5px;line-height:1.8}
+  #commit h3{font-size:9px;margin:30px 0 10px}
+  .tl li{font-size:12px}.next{font-size:17px}
+  body[data-view="open"] #fadeB{bottom:0;height:calc(64vw + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--accent) 66%,transparent)}
+  #fx,body[data-view="page"] #fx{top:calc(var(--navh,80px) + 3.4vw);right:8.5vw;font-size:0;gap:0}
+  #fx i{width:5.4vw;height:5.4vw}
+  #fx i::before,#fx i::after{width:7.4vw;left:-1vw;top:2.6vw;height:1.5px}
+  #cookie{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  body[data-view="open"] #pd-assina{padding-bottom:10px!important}
+}
 </style>
 <link rel="stylesheet" href="assets/geo.css">
 <!--GEO_HEAD-->
@@ -507,6 +564,7 @@ a.keeper:hover img,a.keeper:focus-visible img{opacity:.5}
   <p class="hint"><i></i><a href="#alt" id="altLink">Explore os compromissos</a></p>
   <a class="keeper" href="https://geovilleurbanismo.com.br/" target="_blank" rel="noopener" title="Site da Geoville Urbanismo">Mantido por: <img src="img/geoville-logo.png" alt="Geoville Urbanismo" width="137" height="30"></a>
 </div>
+<button id="filme" type="button" aria-label="Assistir ao filme Geoville 12 anos" onclick="geoFilme()"><img src="media/filme-12-anos-capa-p.webp" alt="Geoville 12 anos. O tempo encontra seu lugar." width="720" height="405" decoding="async"><i></i></button>
 <nav id="navL" aria-label="Compromissos"></nav>
 <button id="fx" type="button" onclick="location.hash=document.body.classList.contains('manif')?(prevHash||'#/'):'#/'">fechar <i></i></button>
 <div id="fadeB" aria-hidden="true"></div>
@@ -592,7 +650,7 @@ function layout(){
   const W=innerWidth,H=innerHeight,m=mobile();
   const navh=$("#nav").offsetHeight+4;document.documentElement.style.setProperty("--navh",navh+"px");
   const k=m?(W*0.40)/330:Math.min(H*0.335,W*0.19)/330;
-  const cx=m?W/2:W*0.52, cy=m?H*0.585:H*0.545;
+  const cx=m?W/2:W*0.52, cy=m?W*1.013:H*0.545;const kp=$(".keeper");if(kp)kp.style.left=m?"":cx+"px";
   const tr=`translate(${cx} ${cy}) scale(${k})`;
   clock.setAttribute("transform",tr);liftG.setAttribute("transform",tr);
   const sw=(m?2.4:3.1)/k;
@@ -603,7 +661,7 @@ function layout(){
   lift.style.transition=$("#liftHit").style.transition="none";applyLift();requestAnimationFrame(()=>lift.style.transition=$("#liftHit").style.transition="");
   placeLabel();
 }
-function target(){const {W,H,m,cx,cy}=G;if(!m)return {x:W*0.40,y:H*0.5,r:H*0.55,f:.42};if(opened!==null)return {x:W*0.5,y:H*0.20-W*0.75,r:W*0.75,f:1};return {x:cx,y:cy,r:Math.min(W*0.60,H*0.34),f:1};}
+function target(){const {W,H,m,cx,cy}=G;if(!m)return {x:W*0.40,y:H*0.5,r:H*0.55,f:.42};if(opened!==null)return {x:W*0.42,y:W*0.47-W*0.9,r:W*0.9,f:1};return {x:cx,y:cy,r:Math.min(W*0.60,H*0.34),f:1};}
 function applyLift(){
   if(hovered<0)return;
   G.P=target();const r=RINGS[hovered],{k,cx,cy,P,sw}=G;
@@ -615,12 +673,12 @@ function applyLift(){
   if(up){
     const S=(P.r/k)/r.ry, tx=(P.x-cx)/k-bx, ty=(P.y-cy)/k-by;
     lift.style.transform=hit.style.transform=`translate(${tx}px,${ty}px) scale(${S})`;
-    lift.style.strokeWidth=(G.m?9:13)/(k*S);hit.style.strokeWidth=44/(k*S);
+    lift.style.strokeWidth=(G.m?6:13)/(k*S);hit.style.strokeWidth=44/(k*S);
   }else{lift.style.transform=hit.style.transform="translate(0px,0px) scale(1)";lift.style.strokeWidth=sw;hit.style.strokeWidth=sw;}
 }
 function placeLabel(){
   const {m,W,H,cy}=G,P=target();
-  if(m){label.style.maxWidth="";label.style.left="50%";label.style.top=(opened!==null?H*0.29:cy)+"px";label.style.transform="translate(-50%,-50%)";}
+  if(m){label.style.maxWidth="";if(opened!==null){label.style.left=(W*0.068)+"px";label.style.top=(W*0.2)+"px";label.style.transform="none";}else{label.style.left="50%";label.style.top=cy+"px";label.style.transform="translate(-50%,-50%)";}}
   else{const l=P.x+P.r+44;label.style.left=l+"px";label.style.top=P.y+"px";label.style.transform="translate(0,-50%)";label.style.maxWidth=(W-l-24)+"px";}
 }
 
@@ -633,7 +691,7 @@ function buildClock(){
     const base=mk("path",{d:r.d,class:"ring",id:"ring"+i},g);
     base.style.setProperty("--L",r.L);base.style.setProperty("--c",r.color);base.style.setProperty("--d",(120+(11-i)*150)+"ms");
     if(c.pct>0){
-      const a=c.pct*r.L,s=r.hours[c.n%12];
+      const a=(mobile()?1:c.pct)*r.L,s=r.hours[c.n%12];
       const p=mk("path",{d:r.d,class:"prog",id:"prog"+i,stroke:r.color},g);
       p.setAttribute("stroke-dashoffset",-s);
       p.style.setProperty("--a",a);p.style.setProperty("--b",r.L-a);p.style.setProperty("--a2",a+14);p.style.setProperty("--b2",r.L-a-14);p.style.setProperty("--gd",(6+i*0.5)+"s");
@@ -1099,7 +1157,7 @@ P.participe=()=>`
 <label class="field"><span>Deixe algo que inspire</span><textarea name="inspira" rows="4" maxlength="600" placeholder="O que você gostaria de ver cuidado no lugar onde vive? Uma frase, uma ideia ou um sonho."></textarea></label>
 <label class="chk"><input type="checkbox" name="ok" required> Concordo em enviar meus dados à Geoville para contato sobre o GEO 2030.</label>
 <button class="btn solid" type="submit">Enviar para a Geoville</button>
-<p class="lead-status" id="partSt" role="status"></p>
+<p class="lead-status" role="status"></p>
 </form><div>
 <p>Escolha onde quer dedicar seu tempo e conte um pouco de você. A mensagem segue para a equipe da Geoville pelo WhatsApp, o mesmo canal de atendimento do site da empresa, com o assunto <b>Quero Participar do Geo2030 com a Geoville!</b></p>
 <p>O campo de inspiração é um convite. O que você escrever ajuda a equipe a entender o que move as pessoas de cada território.</p>
@@ -1253,15 +1311,30 @@ function route(){
   if(!wasHome)playIntro();
 }
 window.closeAlt=()=>{$("#alt").classList.remove("on");};
-window.geoParticipa=e=>{e.preventDefault();const f=e.target,st=$("#partSt");
+window.geoParticipa=e=>{e.preventDefault();const f=e.target,st=f.querySelector(".lead-status");
   const tel=f.telefone;tel.setCustomValidity("");const dg=tel.value.replace(/\D/g,"");if(!/^(?:\d{10,11}|55\d{10,11})$/.test(dg))tel.setCustomValidity("Informe um telefone válido com DDD.");
   if(!f.reportValidity())return false;
-  const d=new FormData(f),onde=d.getAll("onde"),v=k=>String(d.get(k)||"").trim();
-  const msg=["*Quero Participar do Geo2030 com a Geoville!*","","Nome: "+v("nome"),"E-mail: "+v("email"),"WhatsApp: "+v("telefone"),v("cidade")?"Cidade: "+v("cidade"):"","Perfil: "+v("perfil"),"Onde quero dedicar tempo: "+(onde.length?onde.join(", "):"ainda não escolhi"),"Tempo disponível: "+v("tempo"),v("inspira")?"\nO que me inspira: "+v("inspira"):"","","Origem: https://geo2030.com.br/participe"].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
-  const url="https://api.whatsapp.com/send?phone=5511912355785&text="+encodeURIComponent(msg);
+  const d=new FormData(f),onde=d.getAll("onde"),v=k=>String(d.get(k)||"").trim(),um=f.dataset.c||"";
+  const L=["*Quero Participar do Geo2030 com a Geoville!*",""];
+  if(um)L.push("Compromisso: "+um);
+  L.push("Nome: "+v("nome"),"E-mail: "+v("email"),"WhatsApp: "+v("telefone"));
+  if(v("cidade"))L.push("Cidade: "+v("cidade"));
+  if(v("perfil"))L.push("Perfil: "+v("perfil"));
+  if(!um)L.push("Onde quero dedicar tempo: "+(onde.length?onde.join(", "):"ainda não escolhi"));
+  if(v("tempo"))L.push("Tempo disponível: "+v("tempo"));
+  if(v("inspira"))L.push("",(um?"Como quero ajudar: ":"O que me inspira: ")+v("inspira"));
+  L.push("","Origem: https://geo2030.com.br/"+(um?"compromissos/"+(f.dataset.s||""):"participe"));
+  const url="https://api.whatsapp.com/send?phone=5511912355785&text="+encodeURIComponent(L.join("\n"));
   const lk=document.createElement("a");lk.href=url;lk.target="_blank";lk.rel="noopener noreferrer";document.body.appendChild(lk);lk.click();lk.remove();
-  st.innerHTML='Seus dados estão preenchidos na conversa. Envie a mensagem no WhatsApp para concluir. <a href="'+url.replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">Abrir conversa</a>';
+  if(st)st.innerHTML='Seus dados estão preenchidos na conversa. Envie a mensagem no WhatsApp para concluir. <a href="'+url.replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">Abrir conversa</a>';
   return false;};
+window.geoFilme=()=>{let m=$("#cine");if(!m){m=document.createElement("div");m.id="cine";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Filme Geoville 12 anos");
+    m.innerHTML='<button type="button" class="x" aria-label="Fechar">fechar <i></i></button><video controls playsinline preload="metadata" poster="media/filme-12-anos-capa.webp"></video>';document.body.appendChild(m);
+    const fe=()=>{const v=m.querySelector("video");v.pause();m.classList.remove("on");};
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".x"))fe();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("on"))fe();});}
+  const v=m.querySelector("video");if(!v.getAttribute("src"))v.setAttribute("src","media/filme-12-anos.mp4");
+  m.classList.add("on");const p=v.play();if(p&&p.catch)p.catch(()=>{});};
 window.shareUrl=()=>{const h=location.hash||"";return /^#\/(compromissos\/[\w-]+|projeto|participe|manifesto)$/.test(h)?location.origin+h.slice(1):location.origin+"/";};
 window.share=t=>{t=String(t).replace(/ · (GEO2030|Territórios que Cuidam)$/,"");const u=shareUrl(),E=encodeURIComponent,tx=t+" · GEO 2030, Territórios que Cuidam";
   let m=$("#shr");if(!m){m=document.createElement("div");m.id="shr";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Compartilhar");document.body.appendChild(m);
@@ -1293,7 +1366,7 @@ function playIntro(){
   body.classList.add("intro");clearTimeout(introT1);clearTimeout(introT2);
   clock.querySelectorAll(".prog").forEach(p=>p.classList.remove("live"));
   clock.querySelectorAll(".ring").forEach(p=>{p.style.transition="none";p.classList.remove("draw");void p.getBoundingClientRect();p.classList.add("draw");});
-  ["#center","#hero .lead","#hero .hint",".keeper"].forEach(s=>{const e=$(s);e.style.animation="none";void e.offsetWidth;e.style.animation="";});
+  ["#center","#hero .lead","#hero .hint",".keeper","#filme"].forEach(s=>{const e=$(s);e.style.animation="none";void e.offsetWidth;e.style.animation="";});
   requestAnimationFrame(()=>clock.querySelectorAll(".ring").forEach(p=>p.style.transition=""));
   introT1=setTimeout(()=>{clock.querySelectorAll(".ring").forEach(p=>p.classList.remove("draw"));clock.querySelectorAll(".prog").forEach(p=>p.classList.add("live"));},3300);
   introT2=setTimeout(()=>body.classList.remove("intro"),5600);

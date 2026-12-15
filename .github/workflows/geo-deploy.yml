@@ -22,7 +22,7 @@ jobs:
           H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
           HOME_DIR=$(curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
           BASE="$HOME_DIR/geo2030.com.br"; SRC=hg-envio/geo
-          for d in admin assets img conteudo; do
+          for d in admin assets img conteudo media; do
             curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/mkdir" --data-urlencode "path=$BASE" --data-urlencode "name=$d" --data "permissions=0755" >/dev/null || true
           done
           if [ "$CONTEUDO" = "true" ]; then
@@ -45,7 +45,7 @@ jobs:
               _config.php|conteudo/*) [ "$PRIMEIRA" = "true" ] || continue;;
             esac
             dir="$BASE/$(dirname "$rel")"; [ "$(dirname "$rel")" = "." ] && dir="$BASE"
-            R=$(curl -sS --max-time 120 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/upload_files" -F "dir=$dir" -F "overwrite=1" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
+            R=$(curl -sS --max-time 400 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/upload_files" -F "dir=$dir" -F "overwrite=1" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
             ok=$(echo "$R" | python3 .github/scripts/up_ok.py)
             echo "$ok  $rel"; n=$((n+1)); [ "$ok" = "ok" ] || falhas=$((falhas+1))
           done < <(find "$SRC" -type f | sort)

@@ -141,6 +141,20 @@ window.renderCommit=function(c){
   var F=c.fotos||[], B=blocks.length, slots={};
   F.forEach(function(f,j){var p=B?Math.min(B-1,Math.max(0,Math.round((j+1)*Math.min(B,5)/(F.length+1))-1)):-1;(slots[p]=slots[p]||[]).push(j);});
   var out=[];
+  if(!(c.pct>0)){
+    /* compromisso ainda sem ações registradas: só o convite para ajudar */
+    if(c.why) out.push('<p class="why">'+c.why+"</p>");
+    out.push('<form class="login ajuda" data-c="'+c.name.replace(/"/g,"&quot;")+'" data-s="'+c.slug+'" onsubmit="return geoParticipa(event)" novalidate><h3>Eu gostaria de ajudar neste compromisso</h3>'
+      +'<p>Este compromisso ainda não tem ações registradas. Se você quer ajudar a dar o primeiro passo, deixe seu contato e conte como.</p>'
+      +'<label class="field"><span>Nome</span><input name="nome" required autocomplete="name"></label>'
+      +'<label class="field"><span>E-mail</span><input name="email" type="email" required autocomplete="email"></label>'
+      +'<label class="field"><span>WhatsApp com DDD</span><input name="telefone" type="tel" required autocomplete="tel" inputmode="tel"></label>'
+      +'<label class="field"><span>Cidade</span><input name="cidade" autocomplete="address-level2"></label>'
+      +'<label class="field"><span>Como você gostaria de ajudar</span><textarea name="inspira" rows="4" maxlength="600"></textarea></label>'
+      +'<label class="chk"><input type="checkbox" name="ok" required> Concordo em enviar meus dados à Geoville para contato sobre o GEO 2030.</label>'
+      +'<button class="btn" type="submit">Enviar para a Geoville</button><p class="lead-status" role="status"></p></form>');
+    col.innerHTML=out.join(""); col._f=[]; col._g=[]; return;
+  }
   if(c.why) out.push('<p class="why">'+c.why+"</p>");
   if(c.terr) out.push('<p class="terr-l" style="font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.85;margin:-14px 0 28px">'+c.terr+"</p>");
   if(!B&&F.length) slots[-1]=F.map(function(_,j){return j;});
@@ -166,7 +180,7 @@ window.renderCommit=function(c){
 var navL=null;
 function lit(i,on){
   var a=document.getElementById("ring"+i),p=document.getElementById("prog"+i);
-  if(a)a.classList.toggle("lit",!!on);
+  if(a){a.classList.toggle("lit",!!on);a.classList.toggle("cheio",!!on&&!p);}
   if(p&&G&&G.sw)p.style.strokeWidth=on?G.sw*2.1:G.sw;
 }
 function buildNav(){
@@ -174,7 +188,7 @@ function buildNav(){
   var h="";
   for(var i=RINGS.length-1;i>=0;i--){
     var c=byRing[i]; if(!c) continue; var k=nAcoes(c);
-    h+='<a class="nb" href="#/compromissos/'+c.slug+'" data-i="'+i+'" data-s="'+c.slug+'" style="--c:'+RINGS[i].color+";--k:"+(c.on||"#fff")+'">'+c.name+(k?"<small>"+k+(k===1?" ação":" ações")+"</small>":"")+"</a>";
+    h+='<a class="nb'+(c.pct>0?"":" vazio")+'" href="#/compromissos/'+c.slug+'" data-i="'+i+'" data-s="'+c.slug+'" style="--c:'+RINGS[i].color+";--k:"+(c.on||"#fff")+'">'+c.name+(k?"<small>"+k+(k===1?" ação":" ações")+"</small>":"")+"</a>";
   }
   h+='<a class="nbk" href="#/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Voltar</a>';
   navL.innerHTML=h;
@@ -198,10 +212,6 @@ function syncNav(slug){
   if(!navL) return; var s=slug===undefined?opened:slug;
   var at=null;
   navL.querySelectorAll(".nb").forEach(function(b){var on=b.dataset.s===s;b.classList.toggle("act",on);if(on)at=b;});
-  if(isMobile()){
-    if(at){var x=at.offsetLeft-(navL.clientWidth-at.offsetWidth)/2;navL.scrollTo({left:Math.max(0,x),behavior:"smooth"});}
-    else navL.scrollTo({left:0,behavior:"smooth"});
-  }
 }
 /* com um aberto, o próximo entra em fade: o atual some, o novo acende e aparece */
 var swapT=0;
