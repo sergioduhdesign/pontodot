@@ -39,7 +39,25 @@ function dts_monitor_available_products($user_id,$purchased) {
     foreach ($purchased as $item) {
         if (!isset($urls[$item['url']])) { $items[]=$item;$urls[$item['url']]=true; }
     }
-    return $items;
+    // Do mais recente para o mais antigo: Monitor pela data da edição; os demais pela data do pedido.
+    $ts=array();
+    foreach ($items as $k=>$item) { $ts[$k]=dts_monitor_item_ts($item); }
+    $ord=array_keys($items);
+    usort($ord,function($a,$b) use ($ts){ return $ts[$a]===$ts[$b] ? $a-$b : ($ts[$a]>$ts[$b] ? -1 : 1); });
+    $out=array();
+    foreach ($ord as $k) { $out[]=$items[$k]; }
+    return $out;
+}
+function dts_monitor_item_ts($item) {
+    $slug=basename(untrailingslashit((string)wp_parse_url((string)($item['url'] ?? ''),PHP_URL_PATH)));
+    $pid=$slug ? (int)array_search($slug,dts_monitor_catalog(),true) : 0;
+    if (!$pid && $slug && function_exists('dts_get_product_id_for_page_slug')) { $pid=(int)dts_get_product_id_for_page_slug($slug); }
+    if ($pid && function_exists('wc_get_product')) {
+        $p=wc_get_product($pid);
+        if ($p && $p->get_price()!=='' && (float)$p->get_price()===0.0 && $p->get_date_created()) { return (int)$p->get_date_created()->getTimestamp(); }
+    }
+    if (preg_match('~^(\d{2})/(\d{2})/(\d{4})$~',(string)($item['date'] ?? ''),$m)) { return (int)mktime(12,0,0,(int)$m[2],(int)$m[1],(int)$m[3]); }
+    return 0;
 }
 add_filter('post_password_required',function($required,$post){
     if (!is_user_logged_in() || !($post instanceof WP_Post)) { return $required; }
