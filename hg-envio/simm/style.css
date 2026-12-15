@@ -339,3 +339,6 @@ i{font-style:normal;opacity:.55;margin:0 .35em}
 .drawer a .sim{height:1.05em;color:inherit}
 .head h2 .sim{display:inline-block;height:.9em;vertical-align:-.04em;margin-right:.08em;color:var(--g)}
 #simmers .head h2{max-width:none}
+
+/* aviso de que vêm mais nomes: em letra de título, para ninguém achar que a lista acabou */
+.note.maior{font:900 clamp(26px,3.6vw,58px)/1.02 var(--hd);text-transform:uppercase;letter-spacing:-.005em;opacity:1;max-width:20ch;text-wrap:balance;margin-top:clamp(36px,5vw,72px)}

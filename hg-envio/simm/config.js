@@ -16,7 +16,7 @@ window.SIMM = {
     { id: "marcus-araujo", nome: "Marcus Araujo", tema: "Demanda imobiliária",
       frase: "Onde as famílias querem morar e o que conseguem comprar?",
       bio: "Anfitrião do SIMM, Marcus apresenta a leitura da Datastore sobre a demanda imobiliária para 2027." },
-    { id: "rodrigo-faro", nome: "Rodrigo Faro", tema: "Atenção e confiança",
+    { id: "rodrigo-faro", nome: "Rodrigo Faro", tema: "Produtividade e confiança",
       frase: "Como conquistar a atenção de quem está à sua frente?",
       bio: "Em conversa com Marcus, o apresentador leva a experiência dos palcos e da televisão para a venda de imóveis." },
     { id: "marcelo-demarzo", nome: "Prof. Marcelo Demarzo", tema: "Inteligência atencional",
@@ -44,10 +44,10 @@ window.SIMM = {
     "id": "marcus-araujo",
     "nome": "Marcus Araujo",
     "titulo": "Marcus Araujo – Palestrante confirmado.",
-    "credencial": "Anfitrião do SIMM e diretor da Datastore",
-    "curto": "Marcus Araujo – Anfitrião do SIMM e diretor da Datastore",
+    "credencial": "Anfitrião do SIMM e fundador da Datastore",
+    "curto": "Marcus Araujo – Anfitrião do SIMM e fundador da Datastore",
     "alt": "Retrato de Marcus Araujo",
-    "previa": "Marcus Araujo é o anfitrião do SIMM. À frente da Datastore, estuda o mercado imobiliário brasileiro desde 1994.",
+    "previa": "Marcus Araujo é o anfitrião do SIMM. À frente da Datastore, estuda o mercado imobiliário brasileiro desde 1994, atingindo em 2026 a marca de R$ 1,5 trilhão em VGV imobiliário pesquisado.",
     "resto": [
       "Em Campinas, apresenta o que as pesquisas de demanda revelam sobre a distância entre o imóvel que uma família procura e o que ela consegue comprar. Essa diferença orienta decisões de quem escolhe onde lançar, o que construir e como vender."
     ],
