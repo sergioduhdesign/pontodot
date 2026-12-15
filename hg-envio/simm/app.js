@@ -223,7 +223,10 @@ function openSimmer(id){
   var b = $('.lm', c); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
 }
 (function(){
-  var lista = S.simmers || [], box = $('#simmersList'), sec = $('#simmers');
+  /* ordem das fichas: os destaques primeiro (na ordem do config); os demais em ordem alfabética, sem contar título (Prof., Dr.) */
+  var semTit = function(n){ return String(n || '').replace(/^(prof|profa|dr|dra)\.?\s+/i, ''); };
+  var todos = S.simmers || [], lista = todos.filter(function(p){ return p.destaque; }).concat(todos.filter(function(p){ return !p.destaque; }).sort(function(x, y){ return semTit(x.nome).localeCompare(semTit(y.nome), 'pt', { sensitivity: 'base' }); }));
+  var box = $('#simmersList'), sec = $('#simmers');
   if (!lista.length || !box || !sec) return;
   var AS = ['#01B5B5','#E900BC','#F46201','#C7D502'];
   function fim(el, fn){ var done = false; function f(e){ if (e && e.target !== el) return; if (done) return; done = true; el.removeEventListener('transitionend', f); fn(); } el.addEventListener('transitionend', f); setTimeout(f, 340); }
