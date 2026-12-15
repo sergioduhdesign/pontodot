@@ -1,0 +1,26 @@
+name: Drive — lote de imagens (link público) em WebP, como artefato
+on:
+  workflow_dispatch:
+    inputs:
+      lista: { description: "id=nome,id=nome (nome sem extensão)", required: true }
+      larg:  { description: "largura máxima", required: false, default: "1600" }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { LISTA: "${{ github.event.inputs.lista }}", LARG: "${{ github.event.inputs.larg }}" }
+        run: |
+          case "$LARG" in *[!0-9]*) echo "largura inválida"; exit 1;; esac
+          sudo apt-get -qq update >/dev/null; sudo apt-get -qq install -y imagemagick webp >/dev/null
+          mkdir out; falhas=0
+          IFS=',' read -ra IT <<< "$LISTA"
+          for it in "${IT[@]}"; do
+            ID="${it%%=*}"; NOME=$(basename "${it#*=}" | tr -c 'A-Za-z0-9_-' '_' | sed 's/_$//')
+            case "$ID" in *[!A-Za-z0-9_-]*) echo "id inválido: $ID"; falhas=$((falhas+1)); continue;; esac
+            curl -sSL --max-time 300 "https://drive.usercontent.google.com/download?id=$ID&export=download&confirm=t" -o src.bin
+            if file src.bin | grep -qi "html"; then echo "nao publico: $NOME"; falhas=$((falhas+1)); continue; fi
+            convert src.bin -auto-orient -strip -resize "${LARG}x${LARG}>" -quality 80 "out/$NOME.webp" && echo "ok $NOME $(wc -c < out/$NOME.webp)" || { echo "falhou $NOME"; falhas=$((falhas+1)); }
+          done
+          echo "falhas: $falhas"
+      - uses: actions/upload-artifact@v4
+        with: { name: lote, path: out/, retention-days: 1 }
