@@ -110,7 +110,7 @@ function htmlPublicacao(){
     <div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><span class="nota" style="margin:0;flex:1"></span>
       <button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" onclick="conferirFila()">Conferir fila</button>
       <button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" onclick="abrirListaPub('fila')">Ver todos</button></div>
-    <div style="display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap">${num(d.hoje,'sai hoje','hoje')}${num(d.fila,'na fila','fila')}${num((d.publicados||[]).length,'publicados','publicados')}${num(d.nErros,'com erro','erro')}${d.foraDaFila!=null?num(d.foraDaFila,'sem data','fora'):''}${d.antigos ? num(d.antigos,'perdidas','antigos') : ''}</div>
+    <div style="display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap">${num(d.hoje,'sai hoje','hoje')}${num(d.fila,'na fila','fila')}${num((d.publicados||[]).length,'publicados','publicados')}${num(d.nErros,'com erro','erro')}${d.foraDaFila!=null?num(d.foraDaFila,'sem data','fora'):''}${d.antigos ? num(d.antigos,'não realizadas','antigos') : ''}</div>
     ${erros}${rel}
     ${!d.fila && !d.nErros && !rel ? '<div class="nota" style="padding:2px">Fila vazia — aprove um lote e agende, ou ligue o "agendar sozinho".</div>' : ''}`);
 }

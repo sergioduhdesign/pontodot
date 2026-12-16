@@ -514,10 +514,10 @@ const mini = (c) => c.erro ? `<span class="rd" title="${esc(c.erro)}">${netIco(c
 const rdLinha = c => `<div class="ads-linha" style="cursor:pointer;gap:9px" onclick="abrirSocialConta('${esc(c.id)}')">${socAvatar(c, 30)}<div class="c"><div class="n">${esc(c.nome || '')}</div>
   <div class="d">${esc(socProd(c) || 'Empresa toda')}${c.erro ? ' · ' + esc(c.erro) : ''}</div></div><div class="v" style="display:flex;gap:10px;align-items:center">${netIco(c.plataforma, 17)}${c.erro ? '' : `<span>${nf(c.interacoes || 0)}<small>interações</small></span>`}</div></div>`;
 // ---------------------------------------------------------------- FILA (o que vai sair, o que saiu, o que falhou)
-const FILA_SUBS = [['fila','Na fila'],['hoje','Hoje'],['publicados','Publicados'],['erro','Com erro'],['fora','Sem data'],['antigos','Perdidas']];
+const FILA_SUBS = [['fila','Na fila'],['hoje','Hoje'],['publicados','Publicados'],['erro','Com erro'],['fora','Sem data'],['antigos','Não realizadas']];
 const FILA_NOTA = {
   fora: 'Peças já aprovadas que ainda não têm data de publicação, por isso não entraram na fila. Defina a data no aprovador e elas entram sozinhas.',
-  antigos: 'Peças aprovadas cuja data de publicação já passou sem terem sido postadas. O publicador nunca posta nada velho, para não bagunçar o planejamento. Dê uma data nova no aprovador para ela voltar à fila.',
+  antigos: 'Publicações não realizadas: peças aprovadas cuja data e hora já passaram sem que fossem postadas. Motivo: o publicador nunca posta nada velho, para não bagunçar o planejamento do cliente. Para recolocar na fila, dê uma nova data e horário no aprovador. Peças já publicadas não aparecem aqui.',
   erro: 'Posts que o publicador tentou e a Meta recusou, ou que passaram da hora. O motivo aparece em cada um.',
   publicados: 'O que já saiu nas redes pelo publicador.',
 };

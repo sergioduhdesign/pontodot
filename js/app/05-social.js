@@ -166,7 +166,7 @@ function filaItens(tipo){
   return L;
 }
 function filaCard(x){
-  const st = { agendado:'agendado', publicando:'publicando', publicado:'publicado', erro:'erro' }[x.status] || x.status;
+  const st = { agendado:'agendado', publicando:'publicando', publicado:'publicado', erro:'erro', perdida:'não realizada' }[x.status] || x.status;
   const cor = x.status === 'erro' ? 'var(--rosa)' : x.status === 'publicado' ? 'var(--verde,#1f8a55)' : 'inherit';
   return `<div class="fc" onclick="this.classList.toggle('aberto')">
     <div class="th">${x.arte ? `<img src="${esc(x.arte)}" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.remove()">` : `<span>${x.k === 'peca' ? esc(String(x.lugar || '').slice(0, 4)) : netIco(x.plat, 22)}</span>`}</div>
