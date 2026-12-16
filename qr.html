@@ -112,7 +112,7 @@ html{scrollbar-width:thin}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase.js?v=qr1"></script>
 <script src="js/vendor/qr-code-styling-1.9.2.js"></script>
-<script src="js/qr-arte.js?v=3"></script>
+<script src="js/qr-arte.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -376,8 +376,8 @@ async function carregaDados(){
 function nomeArq(){ return (ED.nome || 'qr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'qr'; }
 async function baixar(tipo){
   if (ED.estilo.modo === 'marca'){
-    const e = await estiloAlta(ED, 40); if (!e) return toast('Escolha um estilo.');
-    if (!e.le) return toast('Esse desenho não passou na leitura. Escolha outro.');
+    let e = await estiloAlta(ED, 40); if (!e) return toast('Escolha um estilo.');
+    let tro = false; if (!e.le) { const c = await QRArte.desenhar(curto(ED), null, 'classico', 40); if (!c || !c.le) return toast('Esse desenho não passou na leitura. Escolha outro.'); toast('Esse desenho não leu em tamanho de impressão; baixei o Clássico, que sempre lê.'); e = c; }
     const b = await e.png(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + nomeArq() + '-' + e.id + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     return;
   }

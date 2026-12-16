@@ -197,7 +197,7 @@ function classico(Q, A, C, inverte){
   const Z = 4, T = Q.N + 2 * Z, c = tela(T * C), x = c.getContext('2d'), fundo = inverte ? '#0B0C0B' : '#FFFFFF', tinta = inverte ? '#FFFFFF' : '#0B0C0B';
   x.fillStyle = fundo; x.fillRect(0, 0, c.width, c.height); x.fillStyle = tinta;
   for (let y = 0; y < Q.N; y++) for (let k = 0; k < Q.N; k++) if (Q.escuro(k, y)) x.fillRect((k + Z) * C, (y + Z) * C, C, C);
-  c._qr = Q.N * C; c._inv = !!inverte; return c;
+  c._qr = Q.N * C; c._inv = !!inverte; c._Q = Q; c._Z = Z; c._C = C; return c;
 }
 
 // ------------------------------------------------------------------ 4) conferência de leitura
@@ -231,11 +231,23 @@ async function gerar(texto, logo, opcoes){
     if (!A && !['classico', 'invertido'].includes(id)) continue;
     let c = null; try { c = fn(Q, A, C); } catch(e){ c = null; } if (!c) continue;
     out.push({ id, nome, canvas: c, le: (opcoes && opcoes.ler === false) ? null : le(c, texto), fator, folder: minimo(c, fator, 0.3), cartaz: minimo(c, fator, 1), placa: minimo(c, fator, 3),
-      png: () => new Promise(ok => c.toBlob(ok, 'image/png')) });
+      png: () => new Promise(ok => c.toBlob(ok, 'image/png')),
+      jpg: () => c.toDataURL('image/jpeg', 0.95),
+      svg: () => {
+        const W = c.width, H = c.height;
+        if (c._Q) { const Q = c._Q, Z = c._Z, K = c._C, inv = c._inv; let d = '';
+          for (let y = 0; y < Q.N; y++) for (let k = 0; k < Q.N; k++) if (Q.escuro(k, y)) d += 'M' + (k + Z) + ' ' + (y + Z) + 'h1v1h-1z';
+          const T = Q.N + 2 * Z;
+          return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + T + ' ' + T + '" width="' + W + '" height="' + H + '" shape-rendering="crispEdges"><rect width="' + T + '" height="' + T + '" fill="' + (inv ? '#0B0C0B' : '#FFFFFF') + '"/><path d="' + d + '" fill="' + (inv ? '#FFFFFF' : '#0B0C0B') + '"/></svg>'; }
+        return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><image width="' + W + '" height="' + H + '" xlink:href="' + c.toDataURL('image/png') + '"/></svg>'; } });
   }
   return { cor: A ? A.cor : '#0B0C0B', clara: A ? A.clara : '#E8E6DF', estilos: out };
 }
 // um estilo só, em alta (para baixar e imprimir)
-async function desenhar(texto, logo, id, modulo){ const r = await gerar(texto, logo, { so: id, modulo: modulo || 40 }); return r.estilos[0] || null; }
+async function desenhar(texto, logo, id, modulo){
+  // o mesmo estilo pode falhar na leitura num tamanho e passar noutro: tenta do pedido para baixo
+  const tam = [modulo || 40, 32, 24, 16, 10].filter((v, i, a) => v <= (modulo || 40) && a.indexOf(v) === i); let ult = null;
+  for (const m of tam) { const r = await gerar(texto, logo, { so: id, modulo: m }); const e = r.estilos[0]; if (e) { ult = e; if (e.le) return e; } }
+  return ult; }
 window.QRArte = { carregar, carregarUrl, analisar, gerar, desenhar, le, ESTILOS };
 })();

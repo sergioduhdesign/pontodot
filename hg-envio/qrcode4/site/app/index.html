@@ -146,7 +146,7 @@ form .lk{display:block;margin:14px auto 0;color:var(--mu);font-weight:600}
 <main><div class="w" id="cont"></div></main>
 <div class="modal" id="mod"><div class="mcx" id="modc"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/js/qr-arte.js?v=2"></script>
+<script src="/js/qr-arte.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -212,6 +212,7 @@ const T = {
   criado: ['QR criado. Baixe e teste com a câmera.', 'QR created. Download it and test with your camera.', 'QR creado. Descárgalo y pruébalo con la cámara.', 'QR créé. Téléchargez-le et testez avec l\'appareil photo.'],
   reativado: ['QR reativado.', 'QR resumed.', 'QR reactivado.', 'QR réactivé.'], pausado: ['Em pausa: quem ler vê um aviso.', 'Paused: people who scan see a notice.', 'En pausa: quien lea ve un aviso.', 'En pause : les scans affichent un avis.'],
   arquivado: ['QR arquivado.', 'QR archived.', 'QR archivado.', 'QR archivé.'], arquivar: ['Arquivar QR', 'Archive QR', 'Archivar QR', 'Archiver le QR'], arqDeNovo: ['Clique de novo para arquivar', 'Click again to archive', 'Haz clic de nuevo para archivar', 'Cliquez encore pour archiver'],
+  baixouClassico: ['Esse desenho não leu em tamanho de impressão; baixei o Clássico, que sempre lê.', 'This design failed the print-size scan; downloaded the Classic, which always scans.', 'Este diseño no leyó en tamaño de impresión; descargué el Clásico, que siempre lee.', 'Ce design n\'a pas passé au format impression; téléchargé le Classique, qui se lit toujours.'],
   naoLeu: ['Esse desenho não passou na leitura.', 'This design did not pass the scan test.', 'Este diseño no pasó la lectura.', 'Ce design n\'a pas passé le test.'],
   noPeriodo: ['No período', 'In period', 'En el período', 'Sur la période'], esteMes: ['Este mês', 'This month', 'Este mes', 'Ce mois-ci'], total: ['Total', 'Total', 'Total', 'Total'],
   porDia: ['Por dia', 'Per day', 'Por día', 'Par jour'], porHora: ['Por hora do dia', 'By hour of day', 'Por hora del día', 'Par heure'], porSemana: ['Por dia da semana', 'By weekday', 'Por día de la semana', 'Par jour de la semaine'],
@@ -517,7 +518,7 @@ async function vEditor(q){
   </div>
   <div class="prev"><div class="qr" id="pq"></div>
     <div class="link"><span>${novo ? _('linkAoCriar') : esc(BASE + ED.slug)}</span>${novo ? '' : `<button class="bt sec pq" id="bCopia">${_('copiar')}</button>`}</div>
-    <div class="bx"><button class="bt" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt sec" id="bPdf" ${novo || !EU.pro ? 'disabled' : ''}>${ICO.pdf}${_('relatorio')}</button></div>
+    <div class="bx"><button class="bt" id="bPng" ${novo ? 'disabled' : ''}>PNG</button><button class="bt" id="bSvg" ${novo ? 'disabled' : ''}>SVG</button><button class="bt" id="bPdfQr" ${novo ? 'disabled' : ''}>PDF</button><button class="bt sec" id="bPdf" ${novo || !EU.pro ? 'disabled' : ''}>${ICO.pdf}${_('relatorio')}</button></div>
     <div class="pqt" id="tam" style="text-align:center"></div>
   </div></div>`);
   $('#bSalva').onclick = salvar;
@@ -525,7 +526,7 @@ async function vEditor(q){
   if ($('#bCopia')) $('#bCopia').onclick = () => navigator.clipboard.writeText(BASE + ED.slug).then(() => toast(_('copiado')), () => toast(BASE + ED.slug));
   $('#bLogo').onclick = () => $('#fLogo').click();
   $('#fLogo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { LOGO = await QRArte.carregar(f); ED.estilo.marcaLogo = logoParaGuardar(LOGO); CACHE[ED.estilo.marcaLogo] = Promise.resolve(LOGO); ED.estilo.variante = ''; $('#bLogo').textContent = _('trocarLogo'); montar(); } catch(e){ toast(e.message || _('erro')); } };
-  $('#bPng').onclick = baixarPng; $('#bPdf').onclick = () => relatorio(ED);
+  $('#bPng').onclick = baixarPng; $('#bSvg').onclick = baixarSvg; $('#bPdfQr').onclick = baixarPdfQr; $('#bPdf').onclick = () => relatorio(ED);
   LOGO = await logoDe(ED.estilo).catch(() => null);
   montar();
   if (!novo) dados(Math.min(30, EU.dias));
@@ -561,7 +562,34 @@ async function salvar(){
   } catch(e){ toast(e.message); b.disabled = false; if (e.code === 402) setTimeout(vPlano, 1500); }
 }
 async function status(st){ try { await api('status', { id: ED.id, status: st }); const i = QS.findIndex(x => x.id === ED.id); if (i >= 0) QS[i].status = st; toast(st === 'ativo' ? _('reativado') : st === 'pausado' ? _('pausado') : _('arquivado')); if (st === 'arquivado') { QS = QS.filter(x => x.id !== ED.id); VOLTA(); } else vEditor(QS[i]); } catch(e){ toast(e.message); } }
-async function baixarPng(){ const e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40); if (!e || !e.le) return toast(_('naoLeu')); baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png'); }
+// baixa no estilo escolhido; se ele não passar na leitura em nenhum tamanho, cai no Clássico (sempre lê) e avisa
+async function qrParaBaixar(){
+  let e = await QRArte.desenhar(BASE + ED.slug, LOGO, ED.estilo.variante, 40), troca = false;
+  if (!e || !e.le) { e = await QRArte.desenhar(BASE + ED.slug, null, 'classico', 40); troca = true; }
+  if (!e || !e.le) { toast(_('naoLeu')); return null; }
+  if (troca) toast(_('baixouClassico'));
+  return e;
+}
+async function baixarPng(){ const e = await qrParaBaixar(); if (e) baixaBlob(await e.png(), 'qr-' + nomeArq(ED.nome) + '.png'); }
+async function baixarSvg(){ const e = await qrParaBaixar(); if (e) baixaBlob(new Blob([e.svg()], { type: 'image/svg+xml' }), 'qr-' + nomeArq(ED.nome) + '.svg'); }
+// PDF do QR (uma página, imagem inteira, 100 mm de lado)
+async function baixarPdfQr(){
+  const e = await qrParaBaixar(); if (!e) return;
+  const b64 = e.jpg().split(',')[1], bin = atob(b64), n = bin.length, W = e.canvas.width, H = e.canvas.height, pw = 283.46, ph = +(pw * H / W).toFixed(2), enc = new TextEncoder(), partes = [], offs = []; let pos = 0;
+  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; partes.push(u); pos += u.length; };
+  const obj = (i, f) => { offs[i] = pos; put(i + ' 0 obj\n'); f(); put('\nendobj\n'); };
+  const img = new Uint8Array(n); for (let i = 0; i < n; i++) img[i] = bin.charCodeAt(i);
+  const cont = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+  put('%PDF-1.4\n');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+  obj(4, () => { put('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + n + ' >>\nstream\n'); put(img); put('\nendstream'); });
+  obj(5, () => put('<< /Length ' + cont.length + ' >>\nstream\n' + cont + '\nendstream'));
+  const xr = pos; put('xref\n0 6\n0000000000 65535 f \n'); for (let i = 1; i <= 5; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+  baixaBlob(new Blob(partes, { type: 'application/pdf' }), 'qr-' + nomeArq(ED.nome) + '.pdf');
+}
 const nomeAp = k => _('ap_' + k) !== 'ap_' + k ? _('ap_' + k) : k;
 const SO = { ios: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', linux: 'Linux' };
 const dist = (o, nomes) => { const t = Object.values(o).reduce((a, n) => a + n, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div><span class="dn">${esc(nomes(k))}</span><i style="width:${Math.max(3, Math.round(100 * n / t))}%"></i><span>${Math.round(100 * n / t)}%</span></div>`).join('') || `<div class="pqt">${_('semLeit')}</div>`; };
