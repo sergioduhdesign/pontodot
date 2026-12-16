@@ -2,11 +2,13 @@
 (function(){
 'use strict';
 var API = 'https://pontodot.ai/gigi-site.php';
+// dentro da área do cliente (/app) a Gigi ajuda a usar; no site público ela atende quem chega
+var APP = /(^|\/)app(\/|$)/.test(location.pathname);
 var D = {
-  pt: { t: 'Gigi · atendimento', ph: 'Escreva sua dúvida', oi: 'Oi! Eu sou a Gigi. Posso explicar os planos, como o QR dinâmico funciona, como comprar ou qualquer outra dúvida.', err: 'Não consegui responder agora. Tente de novo ou escreva para contato@pontodot.com.br.', ab: 'Falar com a Gigi', fe: 'Fechar' },
-  en: { t: 'Gigi · support', ph: 'Type your question', oi: 'Hi! I am Gigi. I can explain the plans, how dynamic QR works, how to buy or anything else.', err: 'I could not answer right now. Try again or write to contato@pontodot.com.br.', ab: 'Talk to Gigi', fe: 'Close' },
-  es: { t: 'Gigi · atención', ph: 'Escribe tu duda', oi: '¡Hola! Soy Gigi. Te explico los planes, cómo funciona el QR dinámico, cómo comprar o cualquier otra duda.', err: 'No pude responder ahora. Inténtalo de nuevo o escribe a contato@pontodot.com.br.', ab: 'Hablar con Gigi', fe: 'Cerrar' },
-  fr: { t: 'Gigi · assistance', ph: 'Écrivez votre question', oi: 'Bonjour ! Je suis Gigi. Je peux expliquer les forfaits, le QR dynamique, comment acheter ou toute autre question.', err: 'Je n\'ai pas pu répondre. Réessayez ou écrivez à contato@pontodot.com.br.', ab: 'Parler à Gigi', fe: 'Fermer' }
+  pt: { t: 'Gigi · atendimento', ph: 'Escreva sua dúvida', oiApp: 'Oi! Eu sou a Gigi. Estou aqui para te ajudar a usar o app: criar QR, trocar o destino, baixar em PNG, SVG ou PDF, ver as leituras. O que você quer fazer?', oi: 'Oi! Eu sou a Gigi. Posso explicar os planos, como o QR dinâmico funciona, como comprar ou qualquer outra dúvida.', err: 'Não consegui responder agora. Tente de novo ou escreva para contato@pontodot.com.br.', ab: 'Falar com a Gigi', fe: 'Fechar' },
+  en: { t: 'Gigi · support', ph: 'Type your question', oiApp: 'Hi! I am Gigi. I am here to help you use the app: create a QR, change its destination, download PNG, SVG or PDF, check the scans. What do you want to do?', oi: 'Hi! I am Gigi. I can explain the plans, how dynamic QR works, how to buy or anything else.', err: 'I could not answer right now. Try again or write to contato@pontodot.com.br.', ab: 'Talk to Gigi', fe: 'Close' },
+  es: { t: 'Gigi · atención', ph: 'Escribe tu duda', oiApp: '¡Hola! Soy Gigi. Estoy aquí para ayudarte a usar la app: crear un QR, cambiar el destino, descargar PNG, SVG o PDF, ver las lecturas. ¿Qué quieres hacer?', oi: '¡Hola! Soy Gigi. Te explico los planes, cómo funciona el QR dinámico, cómo comprar o cualquier otra duda.', err: 'No pude responder ahora. Inténtalo de nuevo o escribe a contato@pontodot.com.br.', ab: 'Hablar con Gigi', fe: 'Cerrar' },
+  fr: { t: 'Gigi · assistance', ph: 'Écrivez votre question', oiApp: 'Bonjour ! Je suis Gigi. Je suis là pour vous aider à utiliser l\'app : créer un QR, changer la destination, télécharger en PNG, SVG ou PDF, voir les lectures. Que voulez-vous faire ?', oi: 'Bonjour ! Je suis Gigi. Je peux expliquer les forfaits, le QR dynamique, comment acheter ou toute autre question.', err: 'Je n\'ai pas pu répondre. Réessayez ou écrivez à contato@pontodot.com.br.', ab: 'Parler à Gigi', fe: 'Fermer' }
 };
 function lg(){ var l = (document.documentElement.lang || 'pt').slice(0, 2); return D[l] ? l : 'pt'; }
 var css = '#qgB{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;overflow:hidden;transition:transform .25s ease}#qgB:hover{transform:scale(1.06)}#qgB img{width:100%;height:100%;object-fit:cover;display:block}'
@@ -19,9 +21,9 @@ var css = '#qgB{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset
  + '#qgS{border:0;border-radius:999px;background:#D4FF3A;color:#0C0C0D;font-weight:800;padding:0 16px;cursor:pointer;font:inherit;font-weight:800}@keyframes qgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}';
 var hist = [], aberto = false, M, I;
 function add(c, t){ var e = document.createElement('div'); e.className = 'm ' + c; e.textContent = t; M.appendChild(e); M.scrollTop = 1e9; return e; }
-function abre(){ aberto = !aberto; document.getElementById('qgP').classList.toggle('on', aberto); if (aberto && !M.children.length) add('g', D[lg()].oi); if (aberto) setTimeout(function(){ I.focus(); }, 60); }
+function abre(){ aberto = !aberto; document.getElementById('qgP').classList.toggle('on', aberto); if (aberto && !M.children.length) add('g', APP ? D[lg()].oiApp : D[lg()].oi); if (aberto) setTimeout(function(){ I.focus(); }, 60); }
 function envia(ev){ ev.preventDefault(); var t = I.value.trim(); if (!t) return; I.value = ''; add('u', t); var w = add('g', '…');
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ site: 'qrcode', mensagem: t, historico: hist.slice(-8), lang: lg() }) })
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ site: APP ? 'qrcode_app' : 'qrcode', mensagem: t, historico: hist.slice(-8), lang: lg() }) })
     .then(function(r){ return r.json(); }).then(function(j){ var r = (j && j.reply) || D[lg()].err; w.textContent = r; hist.push({ de: 'eu', t: t }, { de: 'ia', t: r }); })
     .catch(function(){ w.textContent = D[lg()].err; });
 }
