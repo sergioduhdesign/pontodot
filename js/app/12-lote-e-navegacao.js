@@ -1,3 +1,12 @@
+// padrão: todo briefing abre com quem abriu a tarefa e quando (vale para tarefa criada por pessoa ou pela IA dela)
+function abertaPor(t){
+  try {
+    const p = (typeof PERFIS !== 'undefined' ? PERFIS : []).find(x => x.id === t.created_by);
+    const quando = t.created_at ? new Date(t.created_at).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) + ' ' + new Date(t.created_at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '';
+    if (!p && !quando) return '';
+    return `<div style="font-size:12px;opacity:.65;margin:0 0 6px">Aberta por <b>${esc(p ? p.name : 'alguém da equipe')}</b>${quando ? ' · ' + quando : ''}</div>`;
+  } catch (e) { return ''; }
+}
 // Pontodot · Robô do lote, navegação e blocos da tarefa (funções). Saiu do index.html na divisão por assunto; edite aqui.
 async function roboLote(){
   if (ROBO.rodando || !window.REAL || document.hidden && /Mobi/i.test(navigator.userAgent)) return;
@@ -460,8 +469,8 @@ async function abrirTarefaReal(id){
       ${campo9('Entrega · cliente', fmtD(t.date_cli), `editarInline(event,'${t.id}','date_cli','data')`)}
     </div>
     <div class="tc-orelhas" id="tcOrelhas"></div>
-    ${t.prompt_ia ? `<div class="tc-obs" style="max-height:200px;overflow-y:auto;white-space:pre-wrap;cursor:pointer" title="Abrir o briefing completo" onclick="verPromptTarefa('${t.id}')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${String(t.prompt_ia).replace(/</g,'&lt;')}</div>`
-      : `<div class="tc-obs edit" style="${t.obs?'':'opacity:.5'}" title="Toca pra editar" onclick="editarInline(event,'${t.id}','obs','area')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${t.obs ? String(t.obs).replace(/</g,'&lt;').replace(/(https?:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>') : '+ escreva o briefing…'}</div>`}
+    ${t.prompt_ia ? `<div class="tc-obs" style="max-height:200px;overflow-y:auto;white-space:pre-wrap;cursor:pointer" title="Abrir o briefing completo" onclick="verPromptTarefa('${t.id}')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${abertaPor(t)}${String(t.prompt_ia).replace(/</g,'&lt;')}</div>`
+      : `<div class="tc-obs edit" style="${t.obs?'':'opacity:.5'}" title="Toca pra editar" onclick="editarInline(event,'${t.id}','obs','area')"><small style="display:block;opacity:.5;letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-bottom:4px">Briefing</small>${abertaPor(t)}${t.obs ? String(t.obs).replace(/</g,'&lt;').replace(/(https?:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>') : '+ escreva o briefing…'}</div>`}
     <div id="tcCheck"></div>
     <div id="tcDrive"></div>
     <div id="tcFixes"></div>
