@@ -1,0 +1,31 @@
+name: ImovelBooks — enviar imagens de produto (uploads do WP)
+# Envia os JPGs de hg-envio/ib-img/ para imovelbooks.com.br/wp-content/uploads/<ano>/<mes>/ (cPanel). Depois o produto aponta para a URL pelo wp-dev (WooCommerce importa e gera as miniaturas).
+on:
+  workflow_dispatch:
+    inputs:
+      destino: { description: "pasta dentro de imovelbooks.com.br/ (ex.: wp-content/uploads/2026/12)", required: true, default: "wp-content/uploads/2026/12" }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enviar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ github.event.inputs.destino }}
+        run: |
+          set -e
+          case "$DEST" in wp-content/uploads/*) ;; *) echo "destino precisa ficar em wp-content/uploads/"; exit 1;; esac
+          case "/$DEST/" in *"/../"*) echo "destino inválido"; exit 1;; esac
+          H="${H#https://}"; H="${H%%/*}"; case "$H" in *:*) ;; *) H="$H:2083";; esac
+          HOME_DIR=$(curl -sS --max-time 30 -H "Authorization: cpanel $U:$T" "https://$H/execute/Variables/get_user_information" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['home'])")
+          n=0; falhas=0
+          for f in hg-envio/ib-img/*.jpg; do
+            R=$(curl -sS --max-time 120 -H "Authorization: cpanel $U:$T" "https://$H/execute/Fileman/upload_files" -F "dir=$HOME_DIR/imovelbooks.com.br/$DEST" -F "overwrite=0" -F "file-1=@$f;filename=$(basename "$f")" || echo '{}')
+            ok=$(echo "$R" | python3 .github/scripts/up_ok.py)
+            echo "$ok  $(basename "$f")"; n=$((n+1)); [ "$ok" = "ok" ] || falhas=$((falhas+1))
+          done
+          echo "== enviados: $n | falhas: $falhas"
+          [ "$falhas" = "0" ]
