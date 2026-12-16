@@ -85,8 +85,14 @@ async function carregarPub(forcar){
       }
       const corte = Date.now() - 30*60e3;
       const fora = (aps||[]).filter(x=>!tem.has('ap:'+x.id)).map(x => ({ ...x, em: x.publish_at ? new Date(x.publish_at).getTime() : null }));
-      PUB.dados.antigosLista = fora.filter(x => x.em != null && x.em < corte);          // data já passou: NÃO entram
-      PUB.dados.foraLista = fora.filter(x => x.em == null || x.em >= corte);            // ainda dá tempo (ou sem data): falta agendar
+      // cliente, projeto e lote de cada peça (via conjunto de aprovação): base do filtro e do "Republicar" na Social
+      const msets = {}, sidsFora = [...new Set(fora.map(x => x.set_id).filter(Boolean))];
+      try { for (let i = 0; i < sidsFora.length; i += 60){
+        const { data: ss } = await sbR.from('approval_sets').select('id,title,client_id,product_id').in('id', sidsFora.slice(i, i + 60)); (ss || []).forEach(s => { msets[s.id] = s; }); } } catch(e){}
+      const decora = x => { const s = msets[x.set_id] || {};
+        return { ...x, cliente:(clientesReais.find(c => c.id === s.client_id) || {}).name || '', produto:((window.PD_PRODS || []).find(p => p.id === s.product_id) || {}).name || '', lote:s.title || '' }; };
+      PUB.dados.antigosLista = fora.filter(x => x.em != null && x.em < corte).map(decora);          // data já passou: NÃO entram
+      PUB.dados.foraLista = fora.filter(x => x.em == null || x.em >= corte).map(decora);            // ainda dá tempo (ou sem data): falta agendar
       PUB.dados.foraDaFila = PUB.dados.foraLista.length;
       PUB.dados.antigos = PUB.dados.antigosLista.length + velhosAlvos.length;
     } catch(e){ PUB.dados.foraDaFila = null; }

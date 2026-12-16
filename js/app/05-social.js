@@ -155,7 +155,7 @@ function pdfSocialTodas(){
 function filaItens(tipo){
   const d = PUB.dados || {}, fim = new Date(); fim.setHours(23,59,59,999);
   const alvo = a => ({ k:'alvo', id:a.id, post:a.post_id, bn:a.scheduled_posts?.batch_name || '', cliente:a.cliente, plat:a.platform, lugar:a.placement, quando:a.quando, status:a.status, texto:a.scheduled_posts?.caption || '', arte:(a.scheduled_posts?.media_urls || [])[0] || null, erro:a.error_message, link:a.permalink || null, pid:a.platform_post_id || null });
-  const peca = (x, velho) => ({ k:'peca', cliente:'', plat:null, lugar:x.kind, quando:x.em, status:velho ? 'perdida' : 'sem data', texto:x.title || 'Sem título', arte:null });
+  const peca = (x, velho) => ({ k:'peca', aid:x.id, set:x.set_id || '', cliente:x.cliente || '', produto:x.produto || '', lote:x.lote || '', plat:null, lugar:x.kind, quando:x.em, status:velho ? 'perdida' : 'sem data', texto:x.title || 'Sem título', arte:null });
   let L = [];
   if (tipo === 'fila') L = (d.todos || []).filter(a => a.status !== 'erro').sort((x, y) => x.quando - y.quando).map(alvo);
   else if (tipo === 'hoje') L = (d.todos || []).filter(a => a.status !== 'erro' && a.quando <= fim.getTime()).sort((x, y) => x.quando - y.quando).map(alvo);
@@ -170,9 +170,10 @@ function filaCard(x){
   const cor = x.status === 'erro' ? 'var(--rosa)' : x.status === 'publicado' ? 'var(--verde,#1f8a55)' : 'inherit';
   return `<div class="fc" onclick="this.classList.toggle('aberto')">
     <div class="th">${x.arte ? `<img src="${esc(x.arte)}" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.remove()">` : `<span>${x.k === 'peca' ? esc(String(x.lugar || '').slice(0, 4)) : netIco(x.plat, 22)}</span>`}</div>
-    <div class="tx"><div class="t">${x.cliente ? logoCliente(x.cliente, 20) : ''}<b>${esc(x.cliente || 'Peça aprovada')}</b>${x.plat ? netIco(x.plat, 15) : ''}${x.lugar ? `<span class="cp-chip">${esc(x.lugar)}</span>` : ''}</div>
+    <div class="tx"><div class="t">${x.aid && SOC.selOn ? `<input type="checkbox" class="fc-sel" aria-label="Selecionar" ${SOC.sel && SOC.sel.has(x.aid) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="filaSel('${esc(x.aid)}',this.checked)" style="margin:0 8px 0 0;flex:none">` : ''}${x.cliente ? logoCliente(x.cliente, 20) : ''}<b>${esc(x.cliente || 'Peça aprovada')}</b>${x.plat ? netIco(x.plat, 15) : ''}${x.produto ? `<span class="cp-chip">${esc(x.produto)}</span>` : ''}${x.lugar ? `<span class="cp-chip">${esc(x.lugar)}</span>` : ''}</div>
       <div class="d clamp">${esc(x.texto || '(sem legenda)')}</div>
       <div class="f"><span>${x.k === 'peca' && !x.quando ? 'sem data de publicação' : (x.status === 'publicado' ? 'saiu ' : x.status === 'perdida' ? 'era para ' : '') + dtc(x.quando)}</span><span class="cp-chip" style="color:${cor}">${esc(st)}</span></div>
+      ${x.status === 'perdida' ? '<div class="nota" style="margin:4px 0 0">Motivo: a data e a hora passaram sem que a peça entrasse na fila.</div>' : ''}
       <div class="full">${x.texto ? `<div style="white-space:pre-wrap;margin:6px 0 0">${esc(x.texto)}</div>` : ''}${x.erro ? `<div style="color:var(--rosa);margin-top:6px">✗ ${esc(x.erro)}</div>` : ''}${x.status === 'publicado' ? (x.link ? `<div style="margin-top:8px"><a class="btn" style="min-height:30px" href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir o post na rede</a></div>` : `<div class="nota" style="margin-top:8px">A Meta confirmou a publicação${x.pid ? ' (código ' + esc(String(x.pid).slice(0, 24)) + ')' : ''}, mas não devolveu o endereço do post.${x.lugar === 'stories' ? ' Stories somem em 24 horas.' : ''}</div>`) : ''}</div></div></div>`;
 }
 // Reagendar em grade: uma linha por peça, com ritmo (dia sim/dia não, peças por dia, pular fim de semana)
@@ -238,17 +239,95 @@ async function gradeSalva(){
   }
   toast(n + ' peça(s) reagendada(s).'); await carregarPub(true); abrirListaPub('fila');
 }
+// recorte visível da lista (cliente e projeto escolhidos): base da seleção em lote
+function filaVisiveis(tipo){
+  let L = filaItens(tipo); if (SOC.cliF) L = L.filter(x => !x.cliente || x.cliente === SOC.cliF);
+  if (SOC.prodF) L = L.filter(x => x.k !== 'peca' || x.produto === SOC.prodF);
+  return L;
+}
+function filaSel(id, on){ SOC.sel = SOC.sel || new Set(); if (on) SOC.sel.add(id); else SOC.sel.delete(id); const n = document.getElementById('selN'); if (n) n.textContent = SOC.sel.size; }
+function filaSelTodos(tipo, on){
+  SOC.sel = SOC.sel || new Set();
+  if (on) filaVisiveis(tipo).filter(x => x.aid).forEach(x => SOC.sel.add(x.aid)); else SOC.sel.clear();
+  document.querySelectorAll('.fc-sel').forEach(i => { i.checked = !!on; });
+  const n = document.getElementById('selN'); if (n) n.textContent = SOC.sel.size;
+}
+// Republicar: as peças marcadas ganham data e horário novos, em ritmo (nada de lote inteiro de uma vez). A peça volta a ter data futura
+// e entra na fila pelo "agendar sozinho" do cliente; sem ele, a pessoa agenda no aprovador.
+function republicarSel(tipo){
+  const L = filaItens(tipo).filter(x => x.aid && SOC.sel && SOC.sel.has(x.aid));
+  if (!L.length) return toast('Marque ao menos uma peça.');
+  const nat = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric:true });
+  const it = L.map(x => ({ aid:x.aid, lote:x.set, loteNome:x.lote, titulo:x.texto, sto:/stor/i.test(x.lugar || ''), cliente:x.cliente, quando:x.quando || Date.now() }));
+  it.sort((a, b) => nat(a.lote, b.lote) || nat(a.titulo, b.titulo) || a.quando - b.quando); GRD.it = it;
+  const loc = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();
+  const amanha = loc(new Date(Date.now() + 864e5)).slice(0, 10);
+  abrirJanela(`<div class="caixa invertida cp" style="padding:16px 18px 18px">
+    <div class="cp-top">${voltaBtn('Voltar', "abrirListaPub('" + tipo + "')")}<span style="flex:1"></span><button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
+    <h3 style="margin:10px 0 0;font-size:22px;font-weight:400">Republicar</h3>
+    <div class="nota" style="margin:4px 0 10px">${it.length} peça${it.length === 1 ? '' : 's'} selecionada${it.length === 1 ? '' : 's'}. Defina o ritmo, confira os novos horários e salve. A plataforma não solta tudo de uma vez: cada dia recebe só a quantidade que você escolher.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:-1px;z-index:3;padding:2px 0 8px"><button class="btn cheio cp-b" onclick="republicaSalva('${tipo}')">Salvar novas datas</button><button class="btn cp-b" onclick="gradeRitmo()">Aplicar ritmo</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+      <label class="nota" style="margin:0">Começar em<br><input type="date" id="gd-ini" class="cp-sel1" value="${amanha}" style="margin:0"></label>
+      <label class="nota" style="margin:0">Horário<br><input type="time" id="gd-hr" class="cp-sel1" value="10:00" style="margin:0"></label>
+      <label class="nota" style="margin:0">A cada<br><select id="gd-int" class="cp-sel1" style="margin:0"><option value="1">todo dia</option><option value="2">dia sim, dia não</option><option value="3">a cada 3 dias</option><option value="7">a cada 7 dias</option></select></label>
+      <label class="nota" style="margin:0">Peças por dia<br><input type="number" id="gd-pd" class="cp-sel1" value="1" min="1" max="10" style="margin:0;width:70px"></label>
+      <label class="nota" style="margin:0 0 10px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="gd-fds"> pular sáb e dom</label>
+      <label class="nota" style="margin:0 0 10px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="gd-conj" checked> stories no dia do post (1º story com 1º post de cada lote)</label></div>
+    <div id="gd-l">${it.map((x, i) => { const v = loc(new Date(Date.now() + 864e5));
+      return `<div class="ads-linha" style="cursor:default;gap:9px;flex-wrap:wrap" data-i="${i}" data-t="${x.sto ? 's' : 'p'}"><span class="nota" style="margin:0;width:22px">${i + 1}</span>${x.cliente ? logoCliente(x.cliente, 26) : ''}
+        <div class="c" style="min-width:120px"><div class="n">${esc(String(x.titulo || '(sem título)').slice(0, 60))}</div><div class="d"><span class="cp-chip">${x.sto ? 'story' : 'post'}</span> ${esc(x.cliente || '')}${x.loteNome ? ' · ' + esc(x.loteNome) : ''}</div></div>
+        <input type="date" class="cp-sel1 gd-d" value="${v.slice(0, 10)}" style="margin:0"><input type="time" class="cp-sel1 gd-h" value="10:00" style="margin:0"></div>`; }).join('')}</div>
+  </div>`, true);
+  try { gradeRitmo(); } catch(e){}   // já mostra uma proposta de horários; a pessoa ajusta o que quiser
+}
+async function republicaSalva(tipo){
+  const plano = [];
+  for (const l of document.querySelectorAll('#gd-l [data-i]')){
+    const x = GRD.it[+l.dataset.i], d = l.querySelector('.gd-d').value, h = l.querySelector('.gd-h').value;
+    if (!x || !d || !h) return toast('Falta data ou horário em "' + String((x && x.titulo) || '').slice(0, 40) + '".');
+    const quando = new Date(d + 'T' + h);
+    if (quando.getTime() < Date.now() + 10 * 60e3) return toast('Há horário no passado ou a menos de 10 minutos. Escolha um horário adiante.');
+    plano.push({ x, quando });
+  }
+  let n = 0;
+  for (const p of plano){
+    const { error } = await sbR.from('approval_items').update({ publish_at: p.quando.toISOString() }).eq('id', p.x.aid);
+    if (error) return toast('Parei em ' + n + ' de ' + plano.length + ': ' + error.message);
+    n++;
+  }
+  SOC.sel = new Set();
+  let aviso = '';
+  try {
+    const { data } = await sbR.from('pd_publicacao').select('client_id,agendar_sozinho');
+    const auto = new Set((data || []).filter(r => r.agendar_sozinho).map(r => r.client_id));
+    const sem = [...new Set(plano.filter(p => { const c = clientesReais.find(c => c.name === p.x.cliente); return !(c && auto.has(c.id)); }).map(p => p.x.cliente || 'sem cliente'))];
+    aviso = sem.length ? ' Em ' + sem.join(', ') + ' o "agendar sozinho" está desligado: ligue em Social ou agende no aprovador.' : ' Entram na fila sozinhas em até 5 minutos.';
+  } catch(e){}
+  toast(n + ' peça(s) com nova data.' + aviso);
+  await carregarPub(true); abrirListaPub(tipo);
+}
 function abrirListaPub(tipo){
   const d = PUB.dados; if (!d) return; tipo = tipo || 'fila'; SOC.aba = 'fila';
   if (tipo === 'erro' || tipo === 'fila'){ ['social','publicacao'].forEach(g => NOVIDADES[g]().forEach(x => (VISTOS[g] = VISTOS[g] || {})[x.k] = Date.now())); _salvarVistos(); pintarBolinhas(); }
-  let L = filaItens(tipo); if (SOC.cliF) L = L.filter(x => !x.cliente || x.cliente === SOC.cliF);
+  SOC.selOn = tipo === 'antigos' || tipo === 'fora';
+  if (SOC.selTipo !== tipo){ SOC.sel = new Set(); SOC.selTipo = tipo; SOC.prodF = ''; }
+  const L = filaVisiveis(tipo);
   const clis = [...new Set(filaItens(tipo).map(x => x.cliente).filter(Boolean))].sort();
+  const prods = [...new Set(filaItens(tipo).filter(x => x.k === 'peca' && x.produto && (!SOC.cliF || x.cliente === SOC.cliF)).map(x => x.produto))].sort();
+  const barraSel = SOC.selOn && L.some(x => x.aid) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
+      <button class="btn cheio cp-b" onclick="republicarSel('${tipo}')">Republicar selecionadas</button>
+      <button class="btn cp-b" onclick="filaSelTodos('${tipo}',true)">Marcar todas deste recorte</button>
+      <button class="btn cp-b" onclick="filaSelTodos('${tipo}',false)">Limpar</button>
+      <span class="nota" style="margin:0"><b id="selN">${SOC.sel.size}</b> selecionada${SOC.sel.size === 1 ? '' : 's'} de ${L.filter(x => x.aid).length}</span></div>` : '';
   abrirJanela(`<div class="caixa invertida cp" style="padding:20px 18px 18px">
     <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cp-b" onclick="gradeAgenda('${tipo}')">Reagendar em grade</button><button class="btn cp-b" onclick="conferirFila()">Conferir fila</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>${socAbas('fila')}
     <div class="ads-per" style="margin:12px 0 6px">${FILA_SUBS.map(([k, n]) => `<button class="${tipo === k ? 'on' : ''}" onclick="abrirListaPub('${k}')">${n} · ${filaQt(k)}</button>`).join('')}</div>
-    ${clis.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Cliente" onchange="SOC.cliF=this.value;abrirListaPub('${tipo}')"><option value="">Todos os clientes</option>${clis.map(c => `<option${SOC.cliF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${clis.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Cliente" onchange="SOC.cliF=this.value;SOC.prodF='';abrirListaPub('${tipo}')"><option value="">Todos os clientes</option>${clis.map(c => `<option${SOC.cliF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+    ${prods.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Projeto" onchange="SOC.prodF=this.value;abrirListaPub('${tipo}')"><option value="">Todos os projetos</option>${prods.map(c => `<option${SOC.prodF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</div>
     ${FILA_NOTA[tipo] ? `<div class="nota" data-pdq="1" style="margin:0 0 10px;line-height:1.5">${FILA_NOTA[tipo]}</div>` : ''}
+    ${barraSel}
     ${L.map(filaCard).join('') || `<div class="nota">${tipo === 'erro' ? 'Nenhum erro. Tudo saiu como devia.' : 'Nada aqui.'}</div>`}</div>`, true);
 }
 async function conferirFila(filtro){
