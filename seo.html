@@ -126,6 +126,15 @@ const dt = d => d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', mo
 // ------------------------------------------------------------------ estado
 let QUEM = null, CLIS = [], SITES = {}, ULT = {}, CID = null, FULL = null, PROPS = {}, HIST = [], ED = null, VIEW = 'lista';
 const cli = () => CLIS.find(c => c.id === CID) || {};
+// três perguntas separadas: tem endereço? está conectado? já foi auditado?
+function urlDe(c){ const s = SITES[c.id]; return (s && s.url) || c.website || c.site || ''; }
+function conectado(c){ const s = SITES[c.id]; return !!(s && s.tipo === 'wp' && s.ativo !== false && s.url); }
+function proximaAcao(c){
+  const u = urlDe(c), ok = conectado(c), a = ULT[c.id];
+  if (!u) return 'Cadastre o endereço do site deste cliente.';
+  if (!ok) return a ? 'Tem histórico. Reconecte o site para auditar de novo.' : 'Tem endereço. Conecte o site para poder auditar.';
+  return a ? 'Pronto para auditar de novo.' : 'Conectado. Falta a primeira auditoria.';
+}
 
 async function api(corpo){
   const { data: { session } } = await sb.auth.getSession();
@@ -143,7 +152,7 @@ async function boot(){
   const me = await sb.from('profiles').select('role').eq('id', session.user.id).single();
   if (!me.data || !['admin', 'team'].includes(me.data.role)) return porta('<h2>Só a equipe</h2><p>O SEO é uma ferramenta da equipe.</p>');
   const [c, s, a] = await Promise.all([
-    sb.from('clients').select('id,name,active').order('name'),
+    sb.from('clients').select('id,name,active,site,website').order('name'),
     sb.from('pd_sites').select('client_id,tipo,url,ativo'),
     sb.from('pd_seo_auditorias').select('client_id,nota,plugin,criado_em').order('criado_em', { ascending: false }).limit(600)
   ]);
@@ -176,7 +185,7 @@ function cartaQuem(){
 // ------------------------------------------------------------------ lista de clientes
 function barraLote(){
   const n = Object.keys(RODA).length;
-  return '<div class="quem" style="flex-wrap:wrap;gap:10px"><button class="bt" id="bTodosAud"' + (n ? ' disabled' : '') + '>' + (n ? 'Auditando ' + n + '…' : 'Auditar todos os sites') + '</button>' +
+  return '<div class="quem" style="flex-wrap:wrap;gap:10px"><button class="bt" id="bTodosAud"' + (n ? ' disabled' : '') + '>' + (n ? 'Auditando ' + n + '…' : 'Auditar todos os sites') + '</button><span class="pequeno mut">Ou escolha o site que você quer auditar</span>' +
     (AGENDA.ativo ? '<span class="fl1"></span><span class="pequeno mut">Auditoria automática a cada ' + AGENDA.dias + ' dia' + (AGENDA.dias > 1 ? 's' : '') + '</span>' : '') + '</div>';
 }
 function vLista(){
@@ -184,9 +193,9 @@ function vLista(){
   const ordem = CLIS.slice().sort((a, b) => (ULT[a.id] ? 0 : 1) - (ULT[b.id] ? 0 : 1) || a.name.localeCompare(b.name, 'pt-BR'));
   $('#cont').innerHTML = cartaQuem() + barraLote() + '<div class="grade">' + ordem.map(c => {
     const s = SITES[c.id], u = ULT[c.id], wp = s && s.tipo === 'wp';
-    return '<div class="cc" data-c="' + c.id + '"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><div class="n">' + esc(c.name) + '</div><div class="u">' + esc(s && s.url ? s.url.replace(/^https?:\/\//, '') : 'sem site cadastrado') + '</div></div>' +
+    return '<div class="cc" data-c="' + c.id + '"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><div class="n">' + esc(c.name) + '</div><div class="u">' + esc(urlDe(c) ? urlDe(c).replace(/^https?:\/\//, '') : 'sem endereço cadastrado') + '</div></div>' +
       (u ? '<div class="nota" style="font-size:30px;color:' + cor(u.nota) + '">' + u.nota + '</div>' : '') + '</div>' +
-      '<div>' + (RODA[c.id] ? pill('auditando…', 'var(--ouro)') : ERRO[c.id] ? pill('erro', 'var(--ruim,#e5484d)') : '') + (wp ? pill('WordPress', 'var(--ok)') : pill(s ? 'site ' + (s.tipo || '') : 'sem site', 'var(--mut)')) + (u ? pill(dt(u.criado_em), 'var(--mut)') : pill('nunca auditado', 'var(--ouro)')) + '</div></div>';
+      '<div>' + (RODA[c.id] ? pill('auditando…', 'var(--ouro)') : ERRO[c.id] ? pill('erro', 'var(--ruim,#e5484d)') : '') + (urlDe(c) ? pill('endereço ok', 'var(--ok)') : pill('sem endereço', 'var(--ouro)')) + (conectado(c) ? pill('conectado' + (wp ? ' · WordPress' : ''), 'var(--ok)') : pill('sem conexão', 'var(--mut)')) + (u ? pill('auditado ' + dt(u.criado_em), 'var(--mut)') : pill('nunca auditado', 'var(--ouro)')) + '</div><div class="pequeno mut" style="margin-top:6px">' + esc(proximaAcao(c)) + '</div></div>';
   }).join('') + '</div>';
   document.querySelectorAll('.cc').forEach(e => e.onclick = () => abreCliente(e.dataset.c));
   if ($('#bTodosAud')) $('#bTodosAud').onclick = auditarTodos;
