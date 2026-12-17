@@ -464,7 +464,7 @@ function alternarAbertura(id){ window._gadTs = Date.now();
 function empacotar(){
   if (!ehDesk()) return;
   const g = document.getElementById('boardGrid'); if (!g) return;
-  g.querySelectorAll(':scope>.gad, :scope>.gad-ph').forEach(el => {
+  g.querySelectorAll(':scope>.gad, :scope>.gad-ph, :scope>.gad-grupo, :scope>.gad-sep').forEach(el => {
     if (el.classList.contains('arrastando')) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
     el.style.gridColumn = 'span ' + Math.max(1, Math.ceil((w + 14) / 74.33 - 0.03));
@@ -482,10 +482,12 @@ function observarEmpacote(){
 // abrir/fechar no desktop: o layout muda de uma vez e o movimento é só visual (FLIP):
 // as outras caixas deslizam suave pro novo lugar; a que abre se revela do tamanho do quadradinho; a que fecha se recolhe nele.
 function alternarDesk(id, gad, corpo, abrindo){
-  const grid = gad.parentNode;
-  const sibs = [...grid.querySelectorAll(':scope>.gad')];
+  const grid = document.getElementById('boardGrid') || gad.parentNode;
+  const sibs = [...grid.querySelectorAll(':scope>.gad, :scope>.gad-grupo, :scope>.gad-sep')];
+  if (!sibs.includes(gad)) sibs.push(gad);                    // ícone que mora num bloco 2x2 também anima
   const antes = new Map(sibs.map(x => [x, x.getBoundingClientRect()]));
   const gR = grid.getBoundingClientRect(), a = antes.get(gad);
+  if (abrindo && gad.parentNode !== grid){ const bloco = gad.parentNode; gad.style.gridColumn = gad.style.gridRow = ''; bloco.after(gad); if (_empRO) _empRO.observe(gad); }   // abre como caixa solta, ao lado do bloco
   let fantasma = null;
   if (!abrindo){
     fantasma = gad.cloneNode(true);
@@ -502,6 +504,8 @@ function alternarDesk(id, gad, corpo, abrindo){
     gad.classList.remove('fechado', 'mini-largo');
   } else {
     gad.classList.add('fechado'); if (id === 'tarefas') gad.classList.add('mini-largo');
+    const bloco = gad.dataset.grp && grid.querySelector(`.gad-grupo[data-grp="${gad.dataset.grp}"]`);    // fechada, volta ao encaixe dela no bloco
+    if (bloco){ const g = GRUPOS_HOME.find(x => x.id === gad.dataset.grp), k = g ? g.ids.indexOf(id) : -1; if (k >= 0){ gad.style.gridColumn = String(k % 2 + 1); gad.style.gridRow = String(Math.floor(k / 2) + 1); bloco.appendChild(gad); } }
   }
   empacotar(); void grid.offsetWidth;
   const b = gad.getBoundingClientRect();
@@ -539,9 +543,9 @@ function novoChat(){
 }
 function novaTarefa(){ novoChat(); }
 // o que cada pessoa pode ver: admin tudo; 'admin' só admin; 'libera' = ferramenta liberada no perfil (studio_areas)
-function gadLiberado(g){ if (!g) return false; if (g.admin) return aindaNao(()=>ehAdmin(), false); if (g.libera) return aindaNao(()=>ehAdmin() || ((perfil && perfil.studio_areas) || []).includes(g.libera), false); return true; }
+function gadLiberado(g){ if (!g) return false; if (g.admin) return aindaNao(()=>ehAdmin() || (g.desktopTodos && ehDesk()), false); if (g.libera) return aindaNao(()=>ehAdmin() || ((perfil && perfil.studio_areas) || []).includes(g.libera), false); return true; }
 function zapLiberado(){ return gadLiberado(GADGETS.zap); }
-function gadgetsDaTela(){ if (ehCliente()) return GADGETS_CLIENTE.filter(id => id !== 'equipe' || equipeParaMim().length); return ehDesk() ? meusGadgets : GADGETS_APP.filter(id => GADGETS[id]); }
+function gadgetsDaTela(){ if (ehCliente()) return GADGETS_CLIENTE.filter(id => id !== 'equipe' || equipeParaMim().length); return ehDesk() ? [...new Set([...meusGadgets, ...ATALHOS_HOME()])] : GADGETS_APP.filter(id => GADGETS[id]); }
 // setinha à direita: avisa que há mais caixinhas para rolar
 function atualizarSetaBoard(){
   const r = document.querySelector('.board-rolo'), a = $('#boardSeta'); if (!r || !a) return;
@@ -564,9 +568,11 @@ function renderBoard(){
     </div></div></div>`;
   const pk = $('#pickerSlot .fechar-painel'); if (pk) { pk.style.display='inline-grid'; pk.onclick = (e)=>{e.stopPropagation();abrirPicker()}; }
   requestAnimationFrame(medirMinis);     // o grid se refez: remede os quadradinhos
-  const _html = [...gadgetsDaTela().filter(id=>GADGETS[id] && !GADGETS[id].oculto && gadLiberado(GADGETS[id])), ...(gadsAbertos.conversas ? ['conversas'] : [])].map(id=>`
-    <div class="gad ${gadsAbertos[id]?'':'fechado'} ${id==='tarefas'&&!gadsAbertos[id]?'mini-largo':''} ${id==='minhaia'&&aindaNao(()=>temIA(),false)?'gad-ia':''} ${id==='minhaia'&&nasceuAgora?'nascendo':''}" data-fk="gad-${id}">
-      <button class="gad-ico ${id==='tarefas'?'mini-largo':''}" onpointerdown="abaDown(event,'${id}',false,${id==='tarefas'?'true':'false'})" title="${nomeGad(id)}${id==='tarefas'?' — ver todas':''}">
+  const _ids = [...gadgetsDaTela().filter(id=>GADGETS[id] && !GADGETS[id].oculto && gadLiberado(GADGETS[id])), ...(gadsAbertos.conversas ? ['conversas'] : [])];
+  const _grpDe = id => (GRUPOS_HOME.find(g => g.ids.includes(id)) || {}).id || '';
+  const _gadHtml = id => `
+    <div class="gad ${gadsAbertos[id]?'':'fechado'} ${id==='tarefas'&&!gadsAbertos[id]?'mini-largo':''} ${id==='minhaia'&&aindaNao(()=>temIA(),false)?'gad-ia':''} ${id==='minhaia'&&nasceuAgora?'nascendo':''}" data-fk="gad-${id}"${ehDesk() && !ehCliente() && _grpDe(id) ? ` data-grp="${_grpDe(id)}"` : ''}>
+      <button class="gad-ico ${id==='tarefas'?'mini-largo':''}" onpointerdown="abaDown(event,'${id}',false,${id==='tarefas'?'true':'false'})" data-dica="${esc(nomeGad(id))}${id==='tarefas'?' — ver todas':''}" aria-label="${esc(nomeGad(id))}">
         ${id==='tarefas' ? TAREFAS.slice(0,5).map(t=>cara(t.cara,28)).join('')
           : id==='minhaia' ? caraDaIA() : icoGad(id)}
       </button>
@@ -581,7 +587,22 @@ function renderBoard(){
       </div>
       <div class="gad-corpo">${gadSeguro(id)}</div>
       <i class="gad-bol" data-g="${id}"></i>
-    </div>`).join('');
+    </div>`;
+  let _html;
+  if (ehDesk() && !ehCliente()){
+    // tela grande: Tarefas | bloco digital | personagem | bloco de produção | linha fina | bloco administrativo | o resto que a pessoa escolheu
+    const _fixos = new Set(['tarefas', 'minhaia']);
+    const _em = id => _ids.includes(id) ? _gadHtml(id) : '';
+    const _grupo = g => {
+      const mem = g.ids.filter(id => _ids.includes(id)); if (!mem.length) return '';
+      const dentro = mem.filter(id => !gadsAbertos[id]).map(id => { const k = g.ids.indexOf(id); return _gadHtml(id).replace(`data-grp="${g.id}"`, `data-grp="${g.id}" style="grid-column:${k % 2 + 1};grid-row:${Math.floor(k / 2) + 1}"`); }).join('');
+      return `<div class="gad-grupo" data-grp="${g.id}">${dentro}</div>` + mem.filter(id => gadsAbertos[id]).map(_gadHtml).join('');   // aberto sai do bloco e vira caixa na grade
+    };
+    const _g = id => GRUPOS_HOME.find(x => x.id === id);
+    const _adm = _grupo(_g('admin'));
+    _html = _em('tarefas') + _grupo(_g('digital')) + _em('minhaia') + _grupo(_g('producao')) + (_adm ? '<div class="gad-sep" aria-hidden="true"></div>' + _adm : '')
+      + _ids.filter(id => !_fixos.has(id) && !_grpDe(id)).map(_gadHtml).join('');
+  } else _html = _ids.map(_gadHtml).join('');
   if (grid.dataset.ult === _html && grid.children.length){ pintarBolinhas(); return; }   // nada mudou: não refaz (era isso que fazia tudo pulinhar a cada atualização)
   grid.dataset.ult = _html; grid.innerHTML = _html;
   pintarBolinhas();
@@ -610,7 +631,7 @@ function abaDown(ev, id, direto, tapTodas){
   function iniciar(){
     if (comecou) return; comecou = true;
     if (!gad.isConnected) gad = document.querySelector(`.gad[data-fk="${fkGad}"]`);
-    if (!gad || !gad.parentNode) { comecou = false; return; }
+    if (!gad || !gad.parentNode || gad.parentNode.id !== 'boardGrid') { comecou = false; return; }   // dentro de um bloco 2x2 o ícone não arrasta: o toque abre
     const r = gad.getBoundingClientRect(), pai = gad.parentNode;
     const ph = document.createElement('div');          // fantasma segura o lugar
     ph.className = 'gad-ph'; ph.dataset.fk = gad.dataset.fk;
@@ -666,7 +687,7 @@ function abaDown(ev, id, direto, tapTodas){
       d.pai.insertBefore(d.gad, d.ph); d.ph.remove();
       d.gad.classList.remove('arrastando');
       ['position','left','top','width','zIndex','margin','pointerEvents','transition'].forEach(p=>d.gad.style[p]='');
-      meusGadgets = [...$('#boardGrid').children].map(g=>g.dataset.fk.slice(4));
+      meusGadgets = [...$('#boardGrid').querySelectorAll('.gad[data-fk]')].map(g=>g.dataset.fk.slice(4));
       salvarGadgets(); posicionarCfg(); empacotar();
     }, 330);
   };

@@ -760,7 +760,7 @@ const GADGETS = {
       return gadCaixa('Equipe',`
       ${[['JO','Joy','▶ rodando SD-0021 · 1h12'],['LU','Luana','respondeu na SD-0019'],['JU','Juan','LP do Ápice · pausada']]
         .map(x=>`<div class="gente"><span class="av">${x[0]}</span><div class="c"><div style="font-size:12px">${x[1]}</div><div class="d" style="font-size:10px;color:var(--branco2)">${x[2]}</div></div></div>`).join('')}`); } },
-  relatorios:{ nome:'Termômetro da agência', html:()=>{
+  relatorios:{ nome:'Termômetro da agência', admin:true, html:()=>{
       if (window.REAL){
         let cfg = 'status'; try { cfg = localStorage.getItem('sd_bi') || 'status'; } catch(e){}
         const por = {};
@@ -791,11 +791,11 @@ const GADGETS = {
       <div class="nota" style="margin:8px 0 0">74% na última semana · melhor mês do ano</div>`,
       ['Ver o termômetro',`toast('Abre o termômetro.')`]); } },
   anuncios:  { nome:'Campanhas', html:()=>htmlAnuncios() },
-  escola:    { nome:'Escola das IAs', admin:true, html:()=>htmlEscola() },   // só o admin vê, por enquanto
+  escola:    { nome:'Escola Agêntica', admin:true, desktopTodos:true, html:()=>htmlEscola() },   // celular: só o admin, por enquanto; na tela grande todos veem (SD-3149 item 01)
   saude:     { nome:'Saúde da plataforma', admin:true, html:()=>htmlSaudeGad() },   // só o admin: relógios, zap e erros num olhar
   financeiro:{ nome:'PD Wallet', admin:true, html:()=>htmlFinanceiroGad() },   // só o admin: resumo Casa e Empresa; abre a Wallet completa
   seo:       { nome:'SEO', html:()=>htmlSeoGad() },   
-  qr:        { nome:'QR Codes', html:()=>htmlQrGad() },   // equipe: QR dinâmicos (qrcode4.fun), os mais lidos; abre a ferramenta completa   // equipe: notas dos sites dos clientes; abre a ferramenta completa
+  qr:        { nome:'QR Code', admin:true, html:()=>htmlQrGad() },   // equipe: QR dinâmicos (qrcode4.fun), os mais lidos; abre a ferramenta completa   // equipe: notas dos sites dos clientes; abre a ferramenta completa
   oficina:   { nome:'Saída de materiais', html:()=>htmlOficina() },
   estudio:   { nome:'Trabalho', html:()=>htmlEstudio() },
   ias:       { nome:'Inteligências de Catum', html:()=>htmlIAs() },
@@ -894,7 +894,7 @@ const ICONE_GAD = {
   anuncios:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M22.5 11.4 22.3 11.3 21.4 11.3 21.2 11.4 19.9 11.5 19.6 11.7 19.6 12.1 19.9 12.3 20.1 12.3 20.2 12.2 21.1 12.2 21.2 12.1 22.0 12.1 22.1 12.0 22.3 12.0 22.5 11.8zM20.8 9.0 20.5 8.7 20.1 8.7 19.5 9.1 19.3 9.1 19.0 9.4 19.0 9.7 19.1 9.9 19.5 9.9 19.6 9.8 19.9 9.8 20.4 9.5 20.8 9.1zM20.3 5.9 20.0 5.6 19.8 5.6 19.4 6.0 19.3 6.0 19.0 6.2 18.5 6.5 18.2 6.9 18.0 6.9 17.6 7.3 17.7 7.6 18.1 7.8 18.5 7.5 18.9 7.2 19.0 7.2 19.3 6.9 19.8 6.7 20.3 6.2zM17.4 4.3 17.0 4.3 16.0 5.3 16.0 5.5 16.3 5.8 16.6 5.8 17.6 4.8 17.6 4.4zM10.5 3.2 10.3 3.3 10.0 3.3 9.6 3.9 9.6 4.4 9.5 4.6 9.5 4.9 9.4 5.0 9.4 5.3 9.3 5.4 9.3 5.7 9.1 5.8 9.1 6.0 9.0 6.2 8.9 6.8 8.6 7.1 8.6 7.4 7.5 9.6 7.3 9.8 7.3 10.0 7.0 10.2 7.0 10.3 6.8 10.6 6.5 11.1 6.1 11.6 6.1 11.7 4.2 13.5 4.2 13.8 4.3 14.0 4.6 14.3 4.8 14.8 5.2 15.1 5.4 15.6 5.8 16.0 5.8 16.1 6.1 16.4 6.3 16.9 6.7 17.2 6.7 17.4 6.9 17.6 6.9 17.8 5.5 18.9 5.2 19.0 5.0 19.0 4.9 19.2 4.2 19.2 4.1 19.0 3.8 19.0 3.5 18.9 2.7 18.1 2.3 17.4 2.3 16.4 2.4 16.2 2.4 16.0 2.6 15.8 3.3 15.1 3.4 15.1 3.8 14.7 3.9 14.4 3.7 14.1 3.4 14.1 3.1 14.2 2.2 14.9 1.9 15.4 1.6 15.9 1.6 16.2 1.5 16.4 1.5 17.4 1.6 17.5 1.6 17.7 1.9 18.2 2.1 18.5 2.4 19.0 2.8 19.4 2.9 19.4 3.4 19.7 3.6 19.7 3.8 19.9 4.2 19.9 4.4 20.0 4.6 20.0 4.7 19.9 5.2 19.9 5.4 19.7 5.6 19.7 5.8 19.6 7.3 18.5 7.6 18.5 9.9 20.8 9.9 20.9 9.4 21.2 9.0 21.4 8.8 21.1 8.7 21.1 7.0 19.9 6.6 19.9 6.4 20.1 6.4 20.4 6.8 20.8 7.0 20.8 7.2 21.1 7.3 21.1 9.0 22.3 9.4 22.2 10.2 21.6 10.6 21.3 10.9 21.0 10.9 20.7 8.3 18.1 8.4 17.9 9.2 17.5 9.4 17.5 9.8 17.3 10.0 17.3 10.2 17.1 10.4 17.1 10.5 17.0 10.8 17.0 11.3 16.8 12.1 16.7 12.2 16.5 12.9 16.5 13.0 16.4 13.7 16.4 13.8 16.3 15.4 16.3 15.5 16.2 15.7 16.3 17.9 16.3 18.0 16.4 18.9 16.4 19.1 16.3 19.4 15.9 19.4 15.4 19.3 15.1 19.1 14.9 18.8 14.4 18.4 14.0 18.2 13.5 17.8 13.2 17.8 13.0 17.6 12.8 17.3 12.3 16.7 11.6 17.1 10.8 17.1 9.5 17.0 9.4 17.0 9.1 16.8 8.9 16.6 8.6 16.3 8.1 15.4 7.3 15.2 7.3 15.1 7.2 14.7 7.2 14.6 7.1 14.1 7.1 14.0 7.2 13.7 7.2 13.1 6.5 12.9 6.0 12.5 5.7 12.5 5.5 12.3 5.3 12.0 4.8 11.7 4.4 11.7 4.3 11.4 4.1 11.2 3.6 10.9 3.3 10.6 3.3zM5.4 13.6 5.5 13.6 5.8 13.9 5.8 14.0 6.1 14.3 6.3 14.8 6.7 15.1 6.9 15.6 7.3 16.0 7.3 16.1 8.0 17.1 7.9 17.3 7.7 17.3 7.5 17.1 7.5 17.0 7.1 16.6 6.9 16.1 6.5 15.8 6.5 15.6 6.3 15.4 6.0 14.9 5.6 14.5 5.6 14.4 5.2 13.8zM14.4 7.9 14.7 7.9 15.2 8.2 16.0 9.0 16.3 9.5 16.3 9.7 16.4 9.8 16.4 10.5 16.2 10.6 15.9 10.3 15.9 10.2 15.5 9.8 15.5 9.7 15.2 9.5 15.0 9.0 14.6 8.6 14.6 8.5 14.3 8.0zM10.5 4.1 10.7 4.3 10.7 4.4 11.3 5.2 11.3 5.3 11.6 5.5 11.8 6.0 12.2 6.4 12.2 6.5 12.8 7.3 12.8 7.4 13.1 7.6 13.3 8.1 13.7 8.5 13.7 8.6 14.3 9.4 14.3 9.5 14.5 9.7 14.8 10.2 15.2 10.6 15.2 10.7 15.4 11.0 15.7 11.4 16.0 11.8 16.0 11.9 16.6 12.7 16.6 12.8 16.9 13.0 17.1 13.5 17.5 13.9 17.7 14.4 18.1 14.8 18.1 14.9 18.6 15.5 18.5 15.6 17.8 15.6 17.7 15.5 14.2 15.5 14.1 15.6 13.2 15.6 13.1 15.7 12.5 15.7 12.4 15.8 11.3 16.0 11.1 16.1 10.9 16.1 10.8 16.2 10.5 16.2 10.4 16.3 10.2 16.3 10.0 16.5 9.8 16.5 9.7 16.6 9.4 16.6 9.3 16.7 9.0 16.7 8.8 16.8 8.5 16.5 8.5 16.4 8.2 16.1 8.0 15.6 7.6 15.3 7.6 15.1 7.4 14.9 7.1 14.4 6.8 14.0 6.5 13.5 6.1 13.2 6.0 12.8 6.8 12.1 6.8 11.9 7.1 11.6 7.1 11.4 7.4 11.1 7.6 11.1 8.0 11.6 8.0 11.7 8.3 11.9 8.5 12.4 8.9 12.8 8.9 12.9 9.5 13.7 9.5 13.8 9.7 14.0 10.0 14.5 10.4 14.9 10.4 15.0 10.8 15.4 11.0 15.4 11.3 15.1 11.1 14.5 10.7 14.2 10.4 13.7 10.1 13.3 10.1 13.2 9.8 12.9 9.6 12.4 9.2 12.1 9.2 11.9 8.6 11.2 8.6 11.1 8.3 10.8 8.3 10.7 8.0 10.3 9.3 7.8 9.3 7.5 9.6 7.1 9.6 6.9 9.7 6.8 9.7 6.5 9.8 6.4 9.8 6.2 9.9 6.0 9.9 5.8 10.2 5.3 10.2 4.9 10.3 4.8 10.3 4.3zM15.6 1.7 15.2 1.7 15.0 1.8 14.7 2.7 14.4 3.0 14.0 4.0 14.1 4.4 14.3 4.4 14.6 4.4 14.7 4.2 15.0 3.6 15.2 3.3 15.7 2.3 15.7 1.8z"/>',
   publicacao:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
   financeiro:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',
-  seo:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.4 11.6l2 2 3.6-4.2"/>',
+  seo:'<text x="12" y="15.8" text-anchor="middle" font-size="9.6" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,Helvetica,Arial,sans-serif" letter-spacing="-.2">SEO</text>',
   qr:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM20.5 13.5v.01M13.5 20.5h.01M17 20.5h3.5V17"/>',
 };
 const icoGad = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONE_GAD[id]||ICONE_GAD.tarefas}</svg>`;
@@ -941,6 +941,14 @@ let _empRO = null;
 addEventListener('resize', () => empacotarLogo());
 // No app (celular) o conjunto é FIXO: não dá para pôr nem tirar. Só o que importa no dia a dia.
 const GADGETS_APP = ['tarefas','estudio','aprovacoes','social','publicacao','anuncios','minhaia','cronograma','zap','vendas','escola','financeiro'];
+// HOME NA TELA GRANDE (SD-3149 item 01): dois blocos de quatro (2 colunas x 2 linhas) ao lado do personagem, e o bloco administrativo separado por uma linha fina.
+// A ordem dentro de cada bloco é a leitura da esquerda para a direita: linha de cima, depois linha de baixo.
+const GRUPOS_HOME = [
+  { id:'digital',  ids:['anuncios','publicacao','seo','vendas'] },
+  { id:'producao', ids:['estudio','oficina','aprovacoes','escola'] },
+  { id:'admin',    admin:true, ids:['saude','financeiro','relatorios','qr'] },
+];
+const ATALHOS_HOME = () => GRUPOS_HOME.filter(g => !g.admin || aindaNao(() => ehAdmin(), false)).flatMap(g => g.ids);
 document.addEventListener('scroll', e => { if (e.target && e.target.classList && e.target.classList.contains('board-rolo')) atualizarSetaBoard(); }, true);
 addEventListener('resize', () => setTimeout(atualizarSetaBoard, 60));
 // no celular, tocar fora da caixa aberta fecha a folha
@@ -1313,3 +1321,24 @@ setTimeout(ofiSonda, 6000);
 // Link direto para uma tela (hoje: pontodot.ai/conectar-ia). A intenção fica guardada durante o login e some da barra de endereço.
 try { const mCv = /^#c=(pdc_[0-9a-f]{40})$/.exec(location.hash || ''); if (mCv) { sessionStorage.setItem('pd_convite', mCv[1]); sessionStorage.setItem('pd_abrir', 'ias'); history.replaceState(null, '', location.pathname + location.search); } } catch(e){}   // convite para conectar IA: o código vem depois do # (não vai a servidor nenhum no endereço)
 try { const mAbrir = /[?&]abrir=(ias)\b/.exec(location.search); if (mAbrir) { sessionStorage.setItem('pd_abrir', mAbrir[1]); history.replaceState(null, '', location.pathname + (/[?&]login=1/.test(location.search) ? '?login=1' : '')); } } catch(e){}
+
+// Legenda própria da Pontodot nos atalhos da Home: aparece assim que o cursor passa, sem a dica nativa do navegador.
+try { (() => {
+  let el = null, alvo = null;
+  const pega = e => (e.target && e.target.closest) ? e.target.closest('#boardGrid .gad-ico[data-dica]') : null;
+  const fecha = () => { alvo = null; if (el) el.classList.remove('on'); };
+  document.addEventListener('pointerover', e => {
+    const b = pega(e); if (!b || b === alvo) return;
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    alvo = b;
+    if (!el){ el = document.createElement('div'); el.id = 'pdDica'; el.setAttribute('role', 'tooltip'); document.body.appendChild(el); }
+    el.textContent = b.dataset.dica || '';
+    const r = b.getBoundingClientRect(), w = el.offsetWidth;
+    el.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    el.style.top = (r.bottom + 8) + 'px';
+    el.classList.add('on');
+  });
+  document.addEventListener('pointerout', e => { if (alvo && pega(e) === alvo && !(e.relatedTarget && alvo.contains(e.relatedTarget))) fecha(); });
+  document.addEventListener('pointerdown', fecha, true);
+  window.addEventListener('scroll', fecha, true);
+})(); } catch(e){}

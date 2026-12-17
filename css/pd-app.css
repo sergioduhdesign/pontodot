@@ -2029,3 +2029,15 @@ button[style*="height:"][style*="width:"]:not([style*="display"]){display:inline
 @media(min-width:1000px){.pfbox .pf-zap{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:6px 10px 8px!important}.pfbox .pf-zap label:has(textarea){grid-column:1/-1}.pfbox .pf-zap textarea{height:44px;min-height:0}.pfbox .pf-zap label{margin-top:3px!important}}
 @media(min-width:1000px){.pfbox .mia-id{padding:8px 14px 6px!important}.pfbox .mia-cara{width:64px!important;height:64px!important}.pfbox .pf-zap input,.pfbox .pf-zap textarea{padding:3px 8px!important}.pfbox .pf-zap{margin:2px 0!important}.pfbox .mia-tarefas{padding:4px 14px 6px!important}.pfbox .pf-zap .faixa-fixa{margin-top:3px!important;padding:3px 0 0!important}}
 .pfbox .pf-cancelar{display:none}.pf-rod .pf-canc{border-color:transparent;opacity:.55;font-size:11.5px}
+
+/* HOME NA TELA GRANDE: blocos 2x2 (SD-3149 item 01). Cada bloco tem a altura do ícone grande do personagem (58 + 14 + 58 = 130). */
+.gad-grupo{display:grid;grid-template-columns:repeat(2,58px);grid-template-rows:repeat(2,58px);gap:14px;width:130px;height:130px;align-content:start}
+.board-grid>.gad-grupo{margin:0 0 14px;justify-self:start}
+.gad-grupo>.gad{margin:0;width:58px;height:58px}
+.gad-sep{width:60px;height:130px;position:relative;margin:0 0 14px;justify-self:start}
+.gad-sep::before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(127,127,127,.38)}
+/* legenda própria da Pontodot (a dica nativa do navegador não aparece nos atalhos) */
+#pdDica{position:fixed;z-index:500;pointer-events:none;padding:6px 11px;border-radius:9px;font-size:11.5px;letter-spacing:.01em;line-height:1.2;white-space:nowrap;
+  background:rgba(250,250,247,.96);color:#0B0C0B;box-shadow:0 6px 22px rgba(0,0,0,.28);opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease}
+#pdDica.on{opacity:1;transform:none}
+html.dia #pdDica{background:rgba(20,21,22,.96);color:#fff}
