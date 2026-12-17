@@ -2,7 +2,7 @@
 function socBarra(){
   const b = (id, ico, tit, fn) => { const on = SOC.aba === id;
     return `<button class="btn" title="${tit}" aria-label="${tit}" onclick="${fn}" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;${on ? 'border-color:var(--verde,#1f8a55);box-shadow:0 0 0 1px var(--verde,#1f8a55) inset' : 'opacity:.7'}">${adsSvg(ico, 24)}</button>`; };
-  return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${b('fila', ICO_FILA, 'Fila', "socAba('fila')")}${b('desemp', ICO_BARRAS, 'Desempenho', "socAba('desemp')")}<button class="btn" data-ajuda="ia_muru" aria-label="Comparar com a Muru" onclick="abrirComparar()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${iaAv('muru', 30)}</button></div>`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${b('fila', ICO_FILA, 'Fila', "socAba('fila')")}${b('desemp', ICO_BARRAS, 'Desempenho', "socAba('desemp')")}<button class="btn" data-ajuda="ia_muru" aria-label="Estratégia IA" onclick="abrirComparar()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${iaAv('muru', 30)}</button></div>`;
 }
 function socAba(a){ SOC.aba = a; if (a === 'desemp') carregarSoc(); try { render(); } catch(e){} }
 function socRenderLeve(){ if (_socT) return; _socT = setTimeout(() => { _socT = 0; try { if (document.getElementById('todasCorpo')) socRepinta(); else { render(); socRepinta(); } } catch(e){} }, 450); }
@@ -98,7 +98,7 @@ function socPinta(){
 async function abrirSocialTodas(keep){
   setKit('soc'); SOC.aba = 'desemp';
   abrirJanela(`<div class="caixa invertida cp" style="padding:20px 18px 18px">
-    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cheio cp-b" onclick="abrirSocialBI(SOC.cli || '')">Relatório BI</button><button class="btn cp-b" onclick="abrirComparar()">Comparar</button><button class="btn cp-b" onclick="pdfSocialTodas()">Gerar PDF</button>
+    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cheio cp-b" onclick="abrirSocialBI(SOC.cli || '')">Relatório BI</button><button class="btn cp-b" onclick="abrirComparar()">Estratégia IA</button><button class="btn cp-b" onclick="pdfSocialTodas()">Gerar PDF</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     ${socAbas('desemp')}${socSeletorCliente('socMudaCliJ')}<div style="margin:10px 0 0">${cpPeriodoPills('cpPeriodoSoc', SOC.periodo)}</div><div id="todasCorpo" class="nota">Buscando as redes…</div></div>`, true);
   if (SOC.contas) socPinta();
@@ -385,7 +385,7 @@ async function abrirComparar(){
 function cmpAdd(handle, nome, tipo, avatar){
   const h = cmpH(handle); if (!h){ CMP.msg = 'Informe um @usuario ou o link do perfil no Instagram.'; return cmpPinta(); }
   if (CMP.slots.some(s => s.handle === h)){ CMP.msg = '@' + h + ' já está na comparação.'; return cmpPinta(); }
-  if (CMP.slots.length >= 5){ CMP.msg = 'No máximo 5 perfis por comparação.'; return cmpPinta(); }
+  if (CMP.slots.length >= 6){ CMP.msg = 'No máximo a origem e 5 referências.'; return cmpPinta(); }
   CMP.slots.push({ handle:h, nome:nome || h, tipo:tipo || 'player', avatar:avatar || null }); CMP.msg = ''; CMP.resp = null; cmpLer();
 }
 function cmpTira(h){ CMP.slots = CMP.slots.filter(s => s.handle !== h); CMP.resp = null; cmpPinta(); }
@@ -397,6 +397,7 @@ async function cmpLer(){
   CMP.lendo = false; cmpPinta();
 }
 function pdMantemRolagem(X, fn){ const pos = []; for (let e = X; e; e = e.parentElement) if (e.scrollTop > 0) pos.push([e, e.scrollTop]); fn(); pos.forEach(([e, t]) => { e.scrollTop = t; }); }
+function cmpAteResp(){ const e = document.querySelector('#cxCmp .cmp-exp'); try { e && e.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(_){} }
 function cmpTopo(){ const X = document.getElementById('cxCmp') || document.getElementById('cxCcmp'); const c = X && (X.closest('.j-caixa') || X.parentElement); [X, c, X && X.parentElement].forEach(e => { try { e && e.scrollTo({ top:0, behavior:'smooth' }); } catch(_){} }); }
 function progIni(cor){ progFim(true); const t0 = Date.now(); PROG_T = setInterval(() => { const el = document.getElementById('cmpProgF'); if (!el) return; const x = (Date.now() - t0) / 1000; el.style.width = (92 * (1 - Math.exp(-x / 14))).toFixed(1) + '%'; }, 250); }
 function progFim(quieto){ if (PROG_T){ clearInterval(PROG_T); PROG_T = null; } const el = document.getElementById('cmpProgF'); if (el && !quieto) el.style.width = '100%'; }
@@ -413,11 +414,11 @@ async function cmpDirecao(){
   const ok = CMP.slots.map(s => CMP.dados[s.handle]).filter(p => p && !p.erro);
   if (ok.length < 2){ CMP.msg = 'Preciso de pelo menos 2 perfis lidos com sucesso para comparar.'; return cmpPinta(); }
   CMP.notas = (document.getElementById('cmpNotas') || {}).value ?? CMP.notas; CMP.foco = (document.getElementById('cmpFoco') || {}).value ?? CMP.foco;
-  CMP.msg = ''; CMP.pensa = true; cmpPinta(); progIni(); cmpTopo();
+  CMP.msg = ''; CMP.pensa = true; cmpPinta(); progIni(); cmpAteResp();
   try { const j = await socFala(CMP.ctxDoc = { acao:'direcao', alvo: alvoOut(), cliente: CMP.slots[0].nome, notas: CMP.notas, foco: CMP.foco, perfis: ok.map(p => ({ ...p, top: (p.top || []).map(t => ({ tipo:t.tipo, texto:t.texto, curtidas:t.curtidas, comentarios:t.comentarios })) })) });
     CMP.resp = j.resposta; CMP.respIa = j.resposta; CMP.docId = null; CMP.docEstado = ''; docSalva('soc', true); CMP.custo += j.custo_usd || 0; CMP.seg += j.segundos || 0; CMP.msg = ''; }
   catch(e){ CMP.msg = e.message; }
-  progFim(); await new Promise(r => setTimeout(r, 350)); CMP.pensa = false; cmpPinta(); cmpTopo();
+  progFim(); await new Promise(r => setTimeout(r, 350)); CMP.pensa = false; cmpPinta(); cmpAteResp();
 }
 function cmpBarras(titulo, fn, fmt){
   const ps = CMP.slots.map((s, i) => ({ s, i, p: CMP.dados[s.handle] })).filter(x => x.p && !x.p.erro), vs = ps.map(x => fn(x.p)), mx = Math.max(...vs.map(v => v || 0), 0.0001);
@@ -430,7 +431,7 @@ function cmpPinta(){
   const contas = (CMP.contas || []).filter(c => !CMP.slots.some(s => s.handle === cmpH(c.account_name)));
   const clienteDe = c => (clientesReais.find(x => x.id === c.client_id) || {}).name || '';
   const colunas = ok.length ? `<div class="cmp-cols" style="grid-template-columns:repeat(${ok.length},minmax(168px,1fr))">${ok.map(x => { const p = x.p; return `<div class="cmp-col" style="border-top:3px solid ${CMP_COR[x.i]}">
-      <div class="h">${p.avatar ? `<img src="${esc(p.avatar)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : `<span class="ini">${esc((p.usuario || '?').slice(0, 2).toUpperCase())}</span>`}<div><b>@${esc(p.usuario)}</b><small>${x.i === 0 ? 'seu cliente' : 'player'}</small></div></div>
+      <div class="h">${p.avatar ? `<img src="${esc(p.avatar)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : `<span class="ini">${esc((p.usuario || '?').slice(0, 2).toUpperCase())}</span>`}<div><b>@${esc(p.usuario)}</b><small>${x.i === 0 ? 'origem' : 'referência ' + x.i}</small></div></div>
       <div class="kv"><small>Seguidores</small><b>${nf(p.seguidores)}</b></div><div class="kv"><small>Posts/semana</small><b>${String(p.por_semana).replace('.', ',')}</b></div>
       <div class="kv"><small>Média de curtidas</small><b>${p.media_curtidas != null ? nf(Math.round(p.media_curtidas)) : 'oculto'}</b></div><div class="kv"><small>Engajamento</small><b>${p.engajamento != null ? String(p.engajamento).replace('.', ',') + '%' : '—'}</b></div>
       ${(p.hashtags || []).length ? `<div class="tg">${p.hashtags.slice(0, 5).map(h => `<span class="cp-chip">#${esc(h)}</span>`).join('')}</div>` : ''}
@@ -441,20 +442,28 @@ function cmpPinta(){
       <div class="nota" style="margin:4px 0 0"><span style="color:#e0526b">■</span> reels/vídeo · <span style="color:#4c7dff">■</span> carrossel · <span style="color:#8a8c94">■</span> imagem</div></div>` : '';
   const heat = (titulo, key, n, rot) => ok.length ? `<div class="cmp-bl"><div class="ads-sec" style="margin:14px 0 6px">${titulo}</div>${ok.map(x => { const a = x.p[key] || [], mx = Math.max(...a, 1);
       return `<div class="cmp-b"><span class="who" style="color:${CMP_COR[x.i]}">@${esc(x.p.usuario)}</span><div class="heat" style="grid-template-columns:repeat(${n},1fr)">${a.map((v, h) => `<i title="${rot(h)} · ${v} post${v === 1 ? '' : 's'}" style="background:${CMP_COR[x.i]};opacity:${v ? .15 + .85 * v / mx : .06}"></i>`).join('')}</div></div>`; }).join('')}</div>` : '';
-  pdMantemRolagem(X, () => { X.innerHTML = `<div class="cp-top">${voltaBtn('Social', 'abrirSocialTodas()')}<span style="flex:1"></span><button class="btn cheio cp-b" onclick="cmpDirecao()" ${CMP.pensa || ok.length < 2 ? 'disabled' : ''} title="${ok.length < 2 ? 'Escolha pelo menos 2 perfis' : ''}">${iaAv('muru', 20)}<span style="margin-left:6px">Gerar direção e copy</span></button><button class="btn cp-b" onclick="pdfComparar()" ${ok.length < 1 ? 'disabled' : ''}>Gerar PDF</button><button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
-    ${CMP.pensa ? progHtml('A Muru está cruzando os dados e escrevendo a direção…', '#145DEC') : ''}
-    ${CMP.resp ? `<div class="cmp-resp"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="ia-rel" style="display:flex;align-items:center;gap:8px;flex:1">${iaAv('muru', 26)} Muru Mara · ⏱ ${Math.round(CMP.seg)}s · US$ ${CMP.custo.toFixed(2).replace('.', ',')}</span><button class="btn cheio cp-b" onclick="docTarefas('soc')">Criar tarefas</button></div>${docEd('soc')}</div>` : ''}
-    <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Comparar</h3>
+  pdMantemRolagem(X, () => { X.innerHTML = `<div class="cp-top">${voltaBtn('Social', 'abrirSocialTodas()')}<span style="flex:1"></span><button class="btn cp-b" onclick="pdfComparar()" ${ok.length < 1 ? 'disabled' : ''}>Gerar PDF</button><button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
+    <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Estratégia IA</h3>
     ${alvoCard('alvoSet(null);cmpPinta();cmpLer()')}
     ${ok.length < 2 ? '<div class="nota" style="margin:0 0 8px">A Muru libera a direção e a copy quando houver 2 perfis lidos.</div>' : ''}
-    <div class="nota" data-pdq="1" style="margin:0 0 10px;line-height:1.5">Escolha até 5 perfis de Instagram: o do cliente primeiro e os players. Os números vêm do Instagram aberto, pela API oficial da Meta (só perfis profissionais e públicos). Alcance, idade e gênero só existem para as contas que são nossas.</div>
-    <div class="cmp-slots">${CMP.slots.map((s, i) => `<span class="cmp-slot" style="border-color:${CMP_COR[i]}"><i style="background:${CMP_COR[i]}"></i>@${esc(s.handle)}<small>${i === 0 ? 'cliente' : 'player'}</small><button onclick="cmpTira('${esc(s.handle)}')" aria-label="Tirar">✕</button></span>`).join('') || '<span class="nota">Nenhum perfil escolhido ainda.</span>'}</div>
-    ${CMP.slots.length < 5 ? `<div class="cmp-add"><select class="cp-sel1" onchange="if(this.value){const c=(CMP.contas||[]).find(x=>x.id===this.value);cmpAdd(c.account_name,c.account_name,'cliente',c.account_avatar_url)}"><option value="">+ perfil de um cliente nosso…</option>${contas.map(c => `<option value="${esc(c.id)}">@${esc(c.account_name)}${clienteDe(c) ? ' · ' + esc(clienteDe(c)) : ''}</option>`).join('')}</select>
-      <form onsubmit="event.preventDefault();cmpAdd(this.u.value);this.u.value=''"><input name="u" class="cp-sel1" placeholder="+ @usuario ou link do Instagram de outro perfil" autocomplete="off"><button class="btn cp-b" type="submit">Adicionar</button></form></div>` : ''}
+    <div class="nota" data-pdq="1" style="margin:0 0 10px;line-height:1.5">Escolha o perfil de origem (o do cliente) e adicione até 5 referências, uma por vez. Os números vêm do Instagram aberto, pela API oficial da Meta (só perfis profissionais e públicos). Alcance, idade e gênero só existem para as contas que são nossas.</div>
+    <div class="nota" style="margin:0 0 6px"><b>Origem:</b> ${CMP.slots[0] ? '@' + esc(CMP.slots[0].handle) : 'ainda não escolhida'} · <b>Referências:</b> ${Math.max(0, CMP.slots.length - 1)} de 5</div>
+    <div class="cmp-slots">${CMP.slots.map((s, i) => `<span class="cmp-slot" style="border-color:${CMP_COR[i]}"><i style="background:${CMP_COR[i]}"></i>@${esc(s.handle)}<small>${i === 0 ? 'origem' : 'referência ' + i}</small><button onclick="cmpTira('${esc(s.handle)}')" aria-label="Tirar">✕</button></span>`).join('') || '<span class="nota">Nenhum perfil escolhido ainda. Comece pela origem: o perfil do cliente.</span>'}</div>
+    ${CMP.slots.length < 6 ? `<div class="cmp-add"><select class="cp-sel1" onchange="if(this.value){const c=(CMP.contas||[]).find(x=>x.id===this.value);cmpAdd(c.account_name,c.account_name,'cliente',c.account_avatar_url)}"><option value="">+ perfil de um cliente nosso…</option>${contas.map(c => `<option value="${esc(c.id)}">@${esc(c.account_name)}${clienteDe(c) ? ' · ' + esc(clienteDe(c)) : ''}</option>`).join('')}</select>
+      <form onsubmit="event.preventDefault();cmpAdd(this.u.value);this.u.value=''"><input name="u" class="cp-sel1" placeholder="Cole o link de um perfil que você quer comparar com este." autocomplete="off"><button class="btn cp-b" type="submit">Adicionar</button></form></div>` : ''}
     ${(() => { const c0 = (CMP.contas || []).find(c => CMP.slots[0] && cmpH(c.account_name) === CMP.slots[0].handle); return c0 && c0.client_id ? alvoChips(c0.client_id, 'cmpProduto', SOC.prods) : ''; })()}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px"><button class="btn cp-b" data-ajuda="ia_tumi" onclick="cmpTumi()" ${CMP.tumi || !CMP.slots.length ? 'disabled' : ''}>${iaAv('tumi', 20)}<span style="margin-left:6px">Pedir ao Tumi players parecidos</span></button></div>
-    ${CMP.players ? `<div class="cmp-pl">${CMP.players.map(p => `<div class="cmp-p"><div style="flex:1;min-width:0"><b>@${esc(p.handle)}</b> <span class="cp-chip">${esc(p.tipo || 'player')}</span><div class="nota" style="margin:2px 0 0">${esc(p.por_que || '')}</div></div><button class="btn cp-b" ${CMP.slots.some(s => s.handle === p.handle) || CMP.slots.length >= 5 ? 'disabled' : ''} onclick="cmpAdd('${esc(p.handle)}','${esc(p.nome)}','player')">+ adicionar</button></div>`).join('')}</div>` : ''}
-    ${CMP.tumi ? progHtml('O Tumi está pesquisando players parecidos na web…', '#11BA98') : ''}
+    <div class="cmp-exp" style="margin:14px 0 6px;padding:14px;border-radius:14px;background:rgba(127,127,127,.14)">
+      <div class="ads-sec" style="margin:0 0 10px">Experiências IA de Catum</div>
+      <div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 14px">${iaAv('tumi', 44)}<div style="flex:1;min-width:0"><b>Tumi procura concorrentes reais</b><div class="nota" style="margin:2px 0 8px">Pesquisa na web perfis parecidos com o de origem. Você confere a lista e adiciona só os que fazem sentido.</div>
+        <button class="btn cp-b" data-ajuda="ia_tumi" onclick="cmpTumi()" ${CMP.tumi || !CMP.slots.length ? 'disabled' : ''}>Pedir ao Tumi players parecidos</button>
+        ${CMP.tumi ? progHtml('O Tumi está pesquisando players parecidos na web…', '#11BA98') : ''}${CMP.players ? `<div class="cmp-pl">${CMP.players.map(p => `<div class="cmp-p"><div style="flex:1;min-width:0"><b>@${esc(p.handle)}</b> <span class="cp-chip">${esc(p.tipo || 'player')}</span><div class="nota" style="margin:2px 0 0">${esc(p.por_que || '')}</div></div><button class="btn cp-b" ${CMP.slots.some(s => s.handle === p.handle) || CMP.slots.length >= 6 ? 'disabled' : ''} onclick="cmpAdd('${esc(p.handle)}','${esc(p.nome)}','player')">+ adicionar</button></div>`).join('')}</div>` : ''}
+    </div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start">${iaAv('muru', 44)}<div style="flex:1;min-width:0"><b>Muru analisa e recomenda ações de Social</b><div class="nota" style="margin:2px 0 8px">Cruza os perfis lidos (precisa de 2 ou mais) e entrega a direção e a copy. O resultado aparece logo abaixo.</div>
+        <button class="btn cheio cp-b" onclick="cmpDirecao()" ${CMP.pensa || ok.length < 2 ? 'disabled' : ''} title="${ok.length < 2 ? 'Escolha pelo menos 2 perfis' : ''}">Gerar direção e copy</button>
+        ${CMP.pensa ? progHtml('A Muru está cruzando os dados e escrevendo a direção…', '#145DEC') : ''}
+    ${CMP.resp ? `<div class="cmp-resp"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="ia-rel" style="display:flex;align-items:center;gap:8px;flex:1">${iaAv('muru', 26)} Muru Mara · ⏱ ${Math.round(CMP.seg)}s · US$ ${CMP.custo.toFixed(2).replace('.', ',')}</span><button class="btn cheio cp-b" onclick="docTarefas('soc')">Criar tarefas</button></div>${docEd('soc')}</div>` : ''}
+</div></div>
+    </div>
     ${CMP.msg ? `<div class="nota" style="margin:8px 0;${/não|Não|erro|Preciso|Informe|No máximo/.test(CMP.msg) ? 'color:var(--rosa)' : ''}">${esc(CMP.msg)}</div>` : ''}
     ${CMP.lendo ? '<div class="nota" style="margin:8px 0">Lendo os perfis no Instagram…</div>' : ''}${erros}
     ${ok.length >= 2 ? `<div class="ads-sec">Dados do negócio</div><div class="nota" style="margin:0 0 6px">O que o cliente já sabe e quer que entre na análise: ticket, público, diferenciais, praça, metas, o que já tentou.</div>

@@ -149,7 +149,7 @@ function sdp_ia($sys, $msgs, $max = 1800, $busca = 4) {
     return [trim($t), round($custo, 4), round(microtime(true) - $t0, 1)];
 }
 if ($acao === 'comparar') {
-    $hs = []; foreach (array_slice((array)($b['handles'] ?? []), 0, 5) as $h) { $x = sdp_handle($h); if ($x && !in_array($x, $hs, true)) $hs[] = $x; }
+    $hs = []; foreach (array_slice((array)($b['handles'] ?? []), 0, 6) as $h) { $x = sdp_handle($h); if ($x && !in_array($x, $hs, true)) $hs[] = $x; }
     if (count($hs) < 1) sd_fail('Informe pelo menos um perfil (@usuario ou link do Instagram).', 400);
     $ps = array_map('sdp_perfil_publico', $hs); $ft = trim((string)($b['foco_texto'] ?? ''));
     if ($ft !== '') foreach ($ps as &$pp) { if (is_array($pp) && empty($pp['erro'])) $pp['parecidos'] = sdp_parecidos($pp, $ft); } unset($pp);
@@ -170,7 +170,7 @@ if ($acao === 'players') {
 }
 if ($acao === 'direcao') {
     if (!defined('SD_ANTHROPIC_KEY') || !SD_ANTHROPIC_KEY) sd_fail('Sem chave da Anthropic no servidor.', 500);
-    $perfis = array_slice((array)($b['perfis'] ?? []), 0, 5); if (count($perfis) < 2) sd_fail('Escolha pelo menos 2 perfis para comparar.', 400);
+    $perfis = array_slice((array)($b['perfis'] ?? []), 0, 6); if (count($perfis) < 2) sd_fail('Escolha pelo menos 2 perfis para comparar.', 400);
     [$txt, $custo, $seg] = sdp_ia(sdp_muru_sistema(), [['role' => 'user', 'content' => sdp_muru_contexto($b, $perfis)]], 4000, 3);
     sai(['resposta' => $txt, 'custo_usd' => $custo, 'segundos' => $seg]);
 }
@@ -178,7 +178,7 @@ if ($acao === 'doc_refazer') {   // ciclo de correção: o humano aponta o que m
     if (!defined('SD_ANTHROPIC_KEY') || !SD_ANTHROPIC_KEY) sd_fail('Sem chave da Anthropic no servidor.', 500);
     $doc = mb_substr(trim((string)($b['texto'] ?? '')), 0, 24000); if ($doc === '') sd_fail('Sem documento para refazer.', 400);
     $corr = mb_substr(trim((string)($b['correcao'] ?? '')), 0, 3000); if ($corr === '') sd_fail('Escreva a correção.', 400);
-    $perfis = array_slice((array)($b['perfis'] ?? []), 0, 5);   // opcional aqui: se vierem, a Muru revê com os mesmos dados
+    $perfis = array_slice((array)($b['perfis'] ?? []), 0, 6);   // opcional aqui: se vierem, a Muru revê com os mesmos dados
     $msg = mb_substr(sdp_muru_contexto($b, $perfis), 0, 9000)
          . "\n\n=== DOCUMENTO ATUAL (sua versão anterior, revisada pelo gestor) ===\n$doc\n\n=== CORREÇÃO DO HUMANO ===\n$corr\n\n"
          . 'INSTRUÇÃO: devolva o DOCUMENTO INTEIRO revisado, no mesmo formato e com as mesmas seções (## …), aplicando só o que a correção pede e mantendo tudo o que o humano não pediu para mudar (texto, números e ordem). Sem preâmbulo, sem comentar a correção, sem resumo do que mudou: só o documento.';
