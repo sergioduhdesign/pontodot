@@ -179,7 +179,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && VIEW === '
 function cartaQuem(){
   const q = QUEM; const taxa = q.total ? ' · acertou de primeira <b>' + q.acertos + ' de ' + q.total + '</b>' : ' · ainda sem histórico';
   return '<div class="quem">' + (q.avatar ? '<img src="' + esc(q.avatar) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '') +
-    '<div><div class="t">' + esc(q.nome) + (q.titulo ? ' <span class="mut" style="font-weight:400">· ' + esc(q.titulo) + '</span>' : '') + '</div><div class="d">Cuida do SEO da PD' + taxa + '. O que você corrige à mão vira lição para a aula.</div></div></div>';
+    '<div><div class="t">' + esc(q.nome) + (q.titulo ? ' <span class="mut" style="font-weight:400">· ' + esc(q.titulo) + '</span>' : '') + '</div><div class="d">Cuida do SEO da PD' + taxa + '. Quem audita é o Claude integrado à PD; ' + esc(q.nome) + ' acompanha cada rodada como aprendiz. O que você corrige à mão vira lição para a aula.</div></div></div>';
 }
 
 // ------------------------------------------------------------------ lista de clientes
@@ -248,11 +248,32 @@ function vCliente(){
   document.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => desfaz(b.dataset.undo));
 }
 const RODA = {}, ERRO = {}; let AGENDA = { ativo: false, dias: 7 };
+// UMA TAREFA POR SITE: acha (ou cria) a tarefa "Auditoria SEO · cliente"; cada rodada entra como comentário com data, nota e pendências
+const TAR = {};
+async function tarefaSeo(cid){
+  if (TAR[cid]) return TAR[cid];
+  const c = CLIS.find(x => x.id === cid); if (!c) return null;
+  const { data: ex } = await sb.from('tasks').select('id').eq('client_id', cid).ilike('action', 'Auditoria SEO%').neq('status', 'ENTREGUE').limit(1);
+  if (ex && ex.length) return TAR[cid] = ex[0].id;
+  const { data: { session } } = await sb.auth.getSession();
+  const { data: nid, error: e1 } = await sb.rpc('next_task_id'); if (e1 || !nid) throw new Error('Não consegui um código SD novo.');
+  const { data, error } = await sb.from('tasks').insert({ id: nid, action: 'Auditoria SEO · ' + c.name, client_id: cid, project: 'SEO', status: 'EM ANDAMENTO', resp: 'CLAUDEDUH', week: 'ESTA SEMANA', created_by: session.user.id,
+    obs: 'Tarefa recorrente do SEO deste site. Cada auditoria entra aqui como comentário, com data, nota e pendências. Quem executa: Claude integrado à PD. Quem acompanha e aprende: ' + (QUEM.nome || 'a IA de SEO') + '.' }).select('id').single();
+  if (error) throw error; TAR[cid] = data.id;
+  const { data: hist } = await sb.from('pd_seo_auditorias').select('criado_em,nota').eq('client_id', cid).order('criado_em', { ascending: true });
+  if (hist && hist.length) await sb.from('comments').insert({ task_id: data.id, user_id: session.user.id, body: 'Histórico recuperado: ' + hist.length + ' auditoria' + (hist.length > 1 ? 's' : '') + ' anterior' + (hist.length > 1 ? 'es' : '') + ' a esta tarefa. Datas: ' + hist.map(h => dt(h.criado_em) + ' (nota ' + h.nota + ')').join(', ') + '. Registros anteriores preservados; datas antes de ' + dt(hist[0].criado_em) + ' não constam no sistema.' });
+  return data.id;
+}
+async function registraRodada(cid, r){
+  try { const tid = await tarefaSeo(cid); if (!tid) return; const { data: { session } } = await sb.auth.getSession(); const n = (r.itens || []).length;
+    await sb.from('comments').insert({ task_id: tid, user_id: session.user.id, body: 'Auditoria SEO de ' + new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · nota ' + r.resumo.nota + ' · ' + n + ' página' + (n === 1 ? '' : 's') + ' lida' + (n === 1 ? '' : 's') + '. Executada pelo Claude integrado à PD, com ' + (QUEM.nome || 'a IA de SEO') + ' acompanhando.' }); }
+  catch(e){ toast('Rodada feita, mas não entrou na tarefa: ' + e.message); }
+}
 async function auditaBg(cid){
   if (RODA[cid]) return; RODA[cid] = 1; delete ERRO[cid]; redesenha();
   try {
     const r = await api({ acao: 'auditar', client_id: cid });
-    ULT[cid] = { nota: r.resumo.nota, plugin: r.resumo.plugin, criado_em: new Date().toISOString() };
+    ULT[cid] = { nota: r.resumo.nota, plugin: r.resumo.plugin, criado_em: new Date().toISOString() }; registraRodada(cid, r).then(redesenha);
     if (CID === cid && VIEW === 'cliente') { FULL = { resumo: r.resumo, itens: r.itens, criado_em: ULT[cid].criado_em, nota: r.resumo.nota, plugin: r.resumo.plugin }; PROPS = {}; }
   } catch(e){ ERRO[cid] = e.message; if (CID === cid) toast('SEO: ' + e.message); }
   finally { delete RODA[cid]; redesenha(); }
@@ -261,8 +282,9 @@ function redesenha(){ if (VIEW === 'lista') vLista(); else if (VIEW === 'cliente
 async function auditar(){ auditaBg(CID); }   // roda ao fundo: dá pra sair e abrir outro cliente
 async function auditarTodos(){
   const fila = CLIS.filter(c => SITES[c.id] && SITES[c.id].tipo === 'wp' && !RODA[c.id]).map(c => c.id);
-  if (!fila.length) return toast('Nenhum site WordPress para auditar.');
-  toast('Auditando ' + fila.length + ' site(s), 3 por vez. Pode navegar.');
+  const sem = CLIS.filter(c => !(SITES[c.id] && SITES[c.id].tipo === 'wp')).length;
+  if (!fila.length) return toast('Nenhum site conectado para auditar.');
+  toast('Auditando ' + fila.length + ' site(s), 3 por vez. ' + (sem ? sem + ' sem conexão ficaram de fora. ' : '') + 'Pode navegar.');
   const lote = async () => { while (fila.length) await auditaBg(fila.shift()); };
   Promise.all([lote(), lote(), lote()]);
 }
