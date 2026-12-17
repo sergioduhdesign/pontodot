@@ -464,12 +464,19 @@ function alternarAbertura(id){ window._gadTs = Date.now();
 function empacotar(){
   if (!ehDesk()) return;
   const g = document.getElementById('boardGrid'); if (!g) return;
+  const extras = [];
   g.querySelectorAll(':scope>.gad, :scope>.gad-ph, :scope>.gad-grupo, :scope>.gad-sep').forEach(el => {
     if (el.classList.contains('arrastando')) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
     el.style.gridColumn = 'span ' + Math.max(1, Math.ceil((w + 14) / 74.33 - 0.03));
     el.style.gridRow = 'span ' + Math.ceil(h + 14);
+    if (el.classList.contains('gad-extra')) extras.push([el, h]);
   });
+  if (extras.length){   // as caixinhas extras começam numa linha abaixo de tudo que é fixo (nada de preencher buraco ao lado dos blocos)
+    const topo = g.getBoundingClientRect().top; let fim = 0;
+    g.querySelectorAll(':scope>.gad:not(.gad-extra), :scope>.gad-grupo, :scope>.gad-sep').forEach(el => { if (!el.classList.contains('arrastando')) fim = Math.max(fim, el.getBoundingClientRect().bottom - topo); });
+    extras.forEach(([el, h]) => { el.style.gridRow = (Math.ceil(fim) + 15) + ' / span ' + Math.ceil(h + 14); });
+  }
 }
 function empacotarLogo(){ if (_empRaf) return; _empRaf = requestAnimationFrame(() => { _empRaf = 0; empacotar(); }); }
 function observarEmpacote(){
@@ -601,7 +608,7 @@ function renderBoard(){
     const _g = id => GRUPOS_HOME.find(x => x.id === id);
     const _adm = _grupo(_g('admin'));
     _html = _em('tarefas') + _grupo(_g('digital')) + _em('minhaia') + _grupo(_g('producao')) + (_adm ? '<div class="gad-sep" aria-hidden="true"></div>' + _adm : '')
-      + _ids.filter(id => !_fixos.has(id) && !_grpDe(id)).map(_gadHtml).join('');
+      + _ids.filter(id => !_fixos.has(id) && !_grpDe(id)).map(id => _gadHtml(id).replace('class="gad ', 'class="gad gad-extra ')).join('');   // o resto vai para uma linha de baixo, nunca no meio dos blocos
   } else _html = _ids.map(_gadHtml).join('');
   if (grid.dataset.ult === _html && grid.children.length){ pintarBolinhas(); return; }   // nada mudou: não refaz (era isso que fazia tudo pulinhar a cada atualização)
   grid.dataset.ult = _html; grid.innerHTML = _html;
