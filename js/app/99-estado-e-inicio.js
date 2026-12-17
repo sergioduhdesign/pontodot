@@ -470,7 +470,7 @@ CCMP.aberto = {};
 const ccmpVk = n => (CCMP.sel[0] || '') + '|' + String(n || '').toLowerCase();
 const CCMP_SALVA = () => { CCMP.notas = (document.getElementById('ccmpNotas') || {}).value ?? CCMP.notas; CCMP.foco = (document.getElementById('ccmpFoco') || {}).value ?? CCMP.foco; };
 // SUBIR CAMPANHA NA META — do documento final da Sumi até o play (tudo nasce PAUSADO; o play é humano e admin)
-const LC = { conta:'', cid:'', pid:'', doc:'', docId:null, opc:null, plano:null, pagina:'', instagram:'', pixel:'', formulario:'', link:'', whatsapp:'', pecas:[], bus:{}, est:{}, carreg:'', msg:'', feito:null, lista:null, confirmo:false, zoomPeca:null };
+const LC = { passo:1, tarefa:null, busca:'', conta:'', cid:'', pid:'', doc:'', docId:null, opc:null, plano:null, pagina:'', instagram:'', pixel:'', formulario:'', link:'', whatsapp:'', pecas:[], bus:{}, est:{}, carreg:'', msg:'', feito:null, lista:null, confirmo:false, zoomPeca:null };
 const LC_DIAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const lcFala = d => adsFala(d, '/meta-lancar.php');
 let lcBT = null;

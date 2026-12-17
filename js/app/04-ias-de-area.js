@@ -168,11 +168,48 @@ async function ccmpAdd(){
   catch(e){ CCMP.msg = e.message; }
   progFim(); CCMP.add = false; ccmpPinta(); ccmpLer();
 }
+
+// SUBIR CAMPANHA EM 3 PASSOS: 1 material, 2 conta e produto, 3 plano da Sumi (o que já existia fica igual, só ganhou ordem)
+function lcPassos(){
+  const n = LC.passo || 1, ok = { 1: !!(LC.tarefa || (LC.setups || []).length || LC.plano), 2: !!(LC.conta && LC.opc), 3: !!LC.plano };
+  const b = (i, t) => `<button class="btn cp-b ${n === i ? 'cheio' : ''}" style="flex:1;min-width:120px" onclick="lcPasso(${i})">${i} · ${t}${ok[i] && n !== i ? ' ✓' : ''}</button>`;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px">${b(1, 'Selecionar o material')}${b(2, 'Escolher conta e produto')}${b(3, 'Revisar o plano da Sumi')}</div>`;
+}
+function lcPasso(i){ LC.passo = i; LC.msg = ''; lcPinta(); }
+function lcAvanca(i, txt){ return `<div style="margin:12px 0 0"><button class="btn cheio cp-b" onclick="lcPasso(${i})">${txt}</button></div>`; }
+function lcTarefasBusca(q){
+  const x = semAcento(String(q || '')).toLowerCase(); if (x.length < 2) return [];
+  return (aindaNao(() => tasksReais, []) || []).filter(t => t.status !== 'ENTREGUE' && semAcento((t.id + ' ' + (t.action || '') + ' ' + ((t.clients || {}).name || '') + ' ' + ((t.products || {}).name || '')).toLowerCase()).includes(x)).slice(0, 8);
+}
+function lcTarefaUsar(id){
+  const t = (tasksReais || []).find(x => x.id === id); if (!t) return;
+  LC.tarefa = { id: t.id, titulo: t.action || '', cliente: (t.clients || {}).name || '' }; LC.busca = '';
+  if (t.client_id && t.client_id !== LC.cid){ LC.cid = t.client_id; LC.conta = ''; LC.opc = null; LC.pagina = ''; LC.formulario = ''; LC.pixel = ''; LC.pecas = []; const c = (ADS.dados?.contas || []).find(z => !z.erro && z.client_id === LC.cid); if (c) LC.conta = c.conta; }
+  if (t.product_id) LC.pid = t.product_id; LC.setups = null; LC.msg = '';
+  lcPinta(); if (LC.conta && !LC.opc) lcOpcoes(); lcSetups();
+}
+function lcTarefaTira(){ LC.tarefa = null; lcPinta(); }
+function lcPasso1(){
+  const ss = LC.setups || [], t = LC.tarefa;
+  const falta = []; if (t || ss.length || LC.plano){ if (!ss.length && !LC.plano) falta.push('o Excel de setup da campanha'); if (LC.opc && !(LC.pecas || []).length) falta.push('peças aprovadas com arte'); if (!LC.conta) falta.push('a conta de anúncio (passo 2)'); }
+  const achados = t ? (ss.length ? ss.length + ' setup' + (ss.length === 1 ? '' : 's') + ' (Excel)' : 'nenhum Excel de setup') + ' · ' + ((LC.pecas || []).length ? (LC.pecas || []).length + ' peça' + (LC.pecas.length === 1 ? '' : 's') + ' aprovada' + (LC.pecas.length === 1 ? '' : 's') : 'peças ainda não lidas') : '';
+  const bus = lcTarefasBusca(LC.busca);
+  return `<div class="cmp-prog" style="margin:8px 0"><b>Buscar tarefa existente</b><div class="msg" style="margin:2px 0 6px">Escolha a tarefa que já tem planejamento e criativos prontos. Não precisa enviar nada de novo.</div>
+      ${t ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b>${esc(t.id)}</b> ${esc(t.titulo)}<div class="nota">${esc(t.cliente)} · ${esc(achados)}</div></div><button class="btn cp-b" onclick="lcTarefaTira()">Trocar tarefa</button></div>`
+        : `<input class="cp-sel1" id="lcBusca" placeholder="Código SD, cliente ou nome da tarefa" value="${esc(LC.busca || '')}" oninput="LC.busca=this.value;lcBuscaPinta()">
+           <div id="lcBuscaRes">${bus.map(x => `<div class="lc-set" style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)"><div style="flex:1;min-width:0"><b>${esc(x.id)}</b> ${esc(x.action || '')}<div class="nota">${esc((x.clients || {}).name || '')}</div></div><button class="btn cp-b" onclick="lcTarefaUsar('${esc(x.id)}')">Usar</button></div>`).join('')}</div>`}
+    </div>
+    ${lcSetupBloco()}
+    ${(t || ss.length || LC.plano) ? `<div class="cmp-prog" style="margin:8px 0"><b>Conferência</b>${falta.length ? `<div class="nota" style="margin-top:4px">Falta: ${falta.map(esc).join('; ')}.</div>` : '<div class="nota" style="margin-top:4px">Material completo para avançar.</div>'}</div>` : ''}
+    ${lcAvanca(2, 'Continuar para conta e produto')}`;
+}
+function lcBuscaPinta(){ const el = document.getElementById('lcBuscaRes'); if (!el) return; const bus = lcTarefasBusca(LC.busca);
+  el.innerHTML = bus.map(x => `<div class="lc-set" style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)"><div style="flex:1;min-width:0"><b>${esc(x.id)}</b> ${esc(x.action || '')}<div class="nota">${esc((x.clients || {}).name || '')}</div></div><button class="btn cp-b" onclick="lcTarefaUsar('${esc(x.id)}')">Usar</button></div>`).join(''); }
 function abrirSubirCampanha(cid, doc, docId, pid){
   if (cid) LC.cid = cid; if (doc) { LC.doc = doc; LC.docId = docId || null; LC.plano = null; } if (pid) LC.pid = pid;
   if (!LC.conta){ const c = (ADS.dados?.contas || []).find(x => !x.erro && x.client_id === LC.cid); if (c) LC.conta = c.conta; }
   if (!document.getElementById('cxLc')) abrirJanela('<div class="caixa invertida cp sem-ajuda" style="padding:16px 18px 20px" id="cxLc"></div>', true);
-  LC.feito = null; LC.msg = ''; lcPinta(); if (LC.conta && !LC.opc) lcOpcoes(); lcLista(); lcSetups();
+  LC.feito = null; LC.msg = ''; LC.passo = (doc ? 3 : 1); LC.tarefa = null; lcPinta(); if (LC.conta && !LC.opc) lcOpcoes(); lcLista(); lcSetups();
 }
 function lcPinta(){
   const X = document.getElementById('cxLc'); if (!X) return; const o = LC.opc, pl = LC.plano, cn = (clientesReais.find(c => c.id === LC.cid) || {}).name || '';
@@ -187,13 +224,13 @@ function lcPinta(){
         : (pronto ? `<button class="btn cheio cp-b" onclick="lcSubir()" title="Cria campanha, conjuntos e anúncios na Meta, tudo PAUSADO">${iaAv('sumi', 20)}<span style="margin-left:6px">Criar pausado na Meta</span></button>` : '')}
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     <h3 style="margin:10px 0 8px;font-size:22px;font-weight:400">Subir campanha ${cn ? `<span class="cp-chip" style="vertical-align:middle">${esc(cn)}</span>` : ''}</h3>
-    ${lcSetupBloco()}
+    ${lcPassos()}
+    ${(LC.passo||1)===1 ? lcPasso1() : ''}
     ${LC.carreg ? progHtml(LC.carreg, '#18155F') : ''}${LC.msg ? `<div class="nota" style="margin:8px 0;color:var(--rosa)">${esc(LC.msg)}</div>` : ''}
     ${LC.feito ? `<div class="cmp-prog" style="border-style:solid"><b>Criado na Meta, pausado.</b> ${LC.feito.conjuntos} conjunto${LC.feito.conjuntos === 1 ? '' : 's'} · ${LC.feito.anuncios} anúncio${LC.feito.anuncios === 1 ? '' : 's'} · ${LC.feito.segundos}s${LC.feito.registro ? '' : ' · <span style="color:var(--rosa)">não ficou registrado na plataforma (rode o SQL v161)</span>'}
       ${LC.feito.estado === 'ativa' ? '<div style="margin-top:6px;color:var(--verde,#1f8a55)"><b>No ar.</b></div>' : ehAdmin() ? `<label class="nota" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" ${LC.confirmo ? 'checked' : ''} onchange="LC.confirmo=this.checked;lcPinta()"> Confirmo que o cliente aprovou o investimento e as peças, e que a conta tem pagamento ativo na Meta.</label>` : '<div class="nota" style="margin-top:6px">Peça a um admin para dar o play.</div>'}</div>` : ''}
 
-    ${sec('1 · Conta, Página e destino')}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${(LC.passo||1)===2 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div><small class="nota">Conta de anúncio</small>${sel('lcConta', LC.conta, [['', 'Escolher…']].concat(contas.map(c => [c.conta, (c.cliente || c.nome) + ' · ' + c.nome])), 'lcConta(this.value)')}</div>
       <div><small class="nota">Produto</small>${sel('lcProd', LC.pid, [['', 'Cliente inteiro']].concat(prods.map(p => [p.id, p.name])), 'LC.pid=this.value')}</div>
       ${o ? `<div><small class="nota">Página do Facebook (assina o anúncio)</small>${sel('lcPag', LC.pagina, [['', 'Escolher…']].concat(o.paginas.map(p => [p.id, p.nome + (p.ig ? ' · @' + p.ig : '') + (o.paginas_cliente.some(x => x.id === p.id) ? ' ✓ do cliente' : '')])), 'lcPagina(this.value)')}</div>
@@ -204,9 +241,9 @@ function lcPinta(){
       <div><small class="nota">Pixel</small>${sel('lcPix', LC.pixel, [['', 'Nenhum']].concat(o.pixels.map(p => [p.id, p.name])), 'LC.pixel=this.value')}</div>
       <div style="grid-column:1/-1" class="nota">Conta ${o.conta.ativa ? 'ativa' : '<b style="color:var(--rosa)">inativa</b>'} · ${o.conta.moeda} · pagamento: ${o.conta.pagamento ? esc(o.conta.pagamento) : '<b style="color:var(--rosa)">não cadastrado na Meta</b>'}${o.conta.orcamento_minimo ? ' · orçamento mínimo por dia: ' + brl(o.conta.orcamento_minimo, o.conta.moeda) : ''}${o.conta.fuso ? ' · fuso ' + esc(o.conta.fuso) : ''}</div>` : ''}
     </div>
-
-    ${sec('2 · Plano da Sumi')}
-    ${pl ? '' : `<div class="nota" style="margin:0 0 6px">A Sumi transforma o documento final (já com a sua mão) em campanha, conjuntos, públicos, horários e anúncios.</div>
+      ${lcAvanca(3, 'Continuar para o plano da Sumi')}` : ''}
+    ${(LC.passo||1)===3 ? `${sec('Plano da Sumi')}
+    ${pl ? '' : `<div class="nota" style="margin:0 0 6px">A Sumi recebe o documento final de estratégia (já com a sua mão) e entrega o plano da campanha: conjuntos, públicos, horários e anúncios. Você confere e ajusta tudo aqui; só depois cria na Meta, pausado.</div>
       <textarea class="cp-sel1" rows="4" placeholder="Cole aqui o documento, ou abra pelo botão 'Subir na Meta' do próprio documento." onchange="LC.doc=this.value">${esc(LC.doc || '')}</textarea>
       <div style="margin:8px 0"><button class="btn cheio cp-b" onclick="lcPlano()" ${LC.doc && LC.conta && !LC.carreg ? '' : 'disabled'}>${iaAv('sumi', 20)}<span style="margin-left:6px">Pedir o plano à Sumi</span></button></div>`}
     ${pl ? `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px">
@@ -218,7 +255,7 @@ function lcPinta(){
       <div class="nota" style="margin:6px 0">Imóvel é categoria especial na Meta (HOUSING): idade fica 18–65+, sem gênero e raio mínimo de 24 km. A plataforma já ajusta.</div>
       <div style="margin:6px 0"><button class="btn cp-b" onclick="LC.plano=null;lcPinta()">Refazer plano</button></div>
 
-      ${sec('3 · Conjuntos e públicos')}
+      ${sec('Conjuntos e públicos')}
       ${pl.conjuntos.map((cj, i) => { const pb = cj.publico = cj.publico || {}; const est = LC.est[i];
         const chips = (lista, rot, rm) => (lista || []).map((x, k) => `<span class="cp-chip" style="margin:2px 4px 2px 0">${esc(rot(x))} <b style="cursor:pointer" onclick="${rm}(${i},${k})">✕</b></span>`).join('');
         return `<div class="cmp-prog" style="border-style:solid"><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
@@ -243,7 +280,7 @@ function lcPinta(){
           <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn cp-b" onclick="lcEstimar(${i})">Estimar público</button><span class="nota">${est ? (est.de != null ? nf(est.de) + ' a ' + nf(est.ate) + ' pessoas/mês' : esc(est.erro || '')) : ''}</span><span style="flex:1"></span>${pl.conjuntos.length > 1 ? `<button class="btn cp-b" onclick="LC.plano.conjuntos.splice(${i},1);lcPinta()">Tirar conjunto</button>` : ''}</div></div>`; }).join('')}
       <button class="btn cp-b" onclick="LC.plano.conjuntos.push({nome:'Conjunto ' + (LC.plano.conjuntos.length+1),orcamento_diario:50,otimizacao:'LEAD_GENERATION',publico:{cidades:[],interesses:[],raio_km:25},horarios:[]});lcPinta()">+ conjunto</button>
 
-      ${sec('4 · Anúncios (cada um com uma peça aprovada)')}
+      ${sec('Anúncios (cada um com uma peça aprovada)')}
       ${LC.pecas.length ? '' : '<div class="nota" style="color:var(--rosa)">Este cliente não tem peça aprovada com arte. Aprove os criativos primeiro (eles vêm da esteira de aprovação).</div>'}
       ${pl.anuncios.map((a, i) => `<div class="cmp-prog" style="border-style:solid"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
           <div><small class="nota">Anúncio ${i + 1}</small>${inp(a.nome, `LC.plano.anuncios[${i}].nome=this.value`)}</div>
@@ -255,9 +292,9 @@ function lcPinta(){
           ${a.direcao_criativo ? `<div class="nota" style="margin:6px 0">${iaAv('sumi', 16)} Direção da peça: ${esc(a.direcao_criativo)}</div>` : ''}
           <small class="nota">Peça aprovada (${LC.pecas.length}; role para o lado)</small><div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;margin-top:4px;padding-bottom:6px">${LC.pecas.map(p => `<div onclick="LC.plano.anuncios[${i}].peca_id='${esc(p.id)}';lcPinta()" title="${esc(p.titulo)}" style="width:96px;flex:0 0 96px;cursor:pointer;border-radius:10px;padding:3px;${a.peca_id === p.id ? 'outline:2px solid var(--verde,#1f8a55)' : 'opacity:.75'}">${p.capa ? `<img src="${esc(p.capa)}" referrerpolicy="no-referrer" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:8px;display:block" onclick="event.stopPropagation();ccZoom(this.src)">` : '<div style="width:90px;height:90px;border-radius:8px;background:rgba(127,127,127,.2)"></div>'}<div class="nota" style="font-size:10px;line-height:1.2;margin-top:2px;overflow:hidden;max-height:24px">${p.video ? '▶ ' : ''}${p.n > 1 ? p.n + ' telas · ' : ''}${esc(p.titulo)}</div></div>`).join('')}</div>
           <div style="margin-top:8px;text-align:right">${pl.anuncios.length > 1 ? `<button class="btn cp-b" onclick="LC.plano.anuncios.splice(${i},1);lcPinta()">Tirar anúncio</button>` : ''}</div></div>`).join('')}
-      <button class="btn cp-b" onclick="LC.plano.anuncios.push({nome:'Anúncio ' + (LC.plano.anuncios.length+1),titulo:'',texto:'',descricao:'',cta:'SIGN_UP',conjunto:0});lcPinta()">+ anúncio</button>` : ''}
+      <button class="btn cp-b" onclick="LC.plano.anuncios.push({nome:'Anúncio ' + (LC.plano.anuncios.length+1),titulo:'',texto:'',descricao:'',cta:'SIGN_UP',conjunto:0});lcPinta()">+ anúncio</button>` : ''}` : ''}
 
-    ${sec('Campanhas que a plataforma subiu')}${LC.ag ? lcAgForm() : ''}
+    ${sec('Campanhas enviadas')}${LC.ag ? lcAgForm() : ''}
     ${LC.lista ? (LC.lista.length ? LC.lista.map(c => `<div class="cmp-p" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(c.nome || '')}</b> ${lcChips(c)}<div class="nota">${esc((c.clients || {}).name || '')}${c.product_id && adsNomeProd(c.product_id) ? ' · ' + esc(adsNomeProd(c.product_id)) : ''} · ${new Date(c.criado_em).toLocaleDateString('pt-BR')}</div></div>
         ${lcBotoes(c)}<a class="btn cp-b" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${esc(c.conta.replace('act_', ''))}&selected_campaign_ids=${esc(c.campanha_meta_id)}" target="_blank" rel="noopener">Gerenciador</a>
         ${ehAdmin() ? (c.estado === 'ativa' ? `<button class="btn cp-b" onclick="lcEstado('${esc(c.id)}','pausar')">Pausar</button>` : `<button class="btn cheio cp-b" onclick="LC.feito={id:'${esc(c.id)}',link:'',conjuntos:'?',anuncios:'?',segundos:0,registro:true,estado:'${esc(c.estado)}'};LC.confirmo=false;lcPinta();cmpTopo()">Preparar play</button><button class="vt-x" title="Apagar (pergunta se tira da Meta também)" onclick="lcApagar('${esc(c.id)}')">✕</button>`) : ''}</div>`).join('') : '<div class="nota">Nenhuma ainda.</div>') : '<div class="nota">Carregando…</div>'}`; });
@@ -345,7 +382,7 @@ async function lcSetupUsar(i){
     if (!LC.opc) throw new Error('Escolha a conta de anúncio e espere a plataforma ler a conta na Meta; depois use o setup.');
     const { plano, extras, semPeca } = CampSetup.paraPlano(s.dados, LC.pecas);
     const hoje = new Date().toISOString().slice(0, 10); if (!plano.campanha.inicio || plano.campanha.inicio < hoje) plano.campanha.inicio = hoje; if (plano.campanha.fim && plano.campanha.fim < hoje) plano.campanha.fim = '';
-    LC.plano = plano;
+    LC.plano = plano; LC.passo = 3;
     if (extras.whatsapp) LC.whatsapp = extras.whatsapp; if (extras.link) LC.link = extras.link;
     if (extras.formulario){ const q = extras.formulario.toLowerCase(), f = (LC.opc.formularios || []).find(x => String(x.id) === extras.formulario || (x.nome || '').toLowerCase() === q) || (LC.opc.formularios || []).find(x => (x.nome || '').toLowerCase().includes(q)); if (f) LC.formulario = f.id; }
     LC.msg = semPeca.length ? 'Não achei a peça aprovada de: ' + semPeca.join(', ') + '. Escolha a peça nesses anúncios (a coluna PECA precisa bater com o nome do arquivo ou da pasta).' : '';
