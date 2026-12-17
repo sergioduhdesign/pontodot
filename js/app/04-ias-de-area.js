@@ -79,19 +79,18 @@ function ccmpPinta(){
       <button class="btn cp-b" onclick="pdfCompararCamp()" ${vis.length || CCMP.resp ? '' : 'disabled'} title="Imprimir o que está na tela">PDF</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     ${CCMP.pensa ? progHtml('A Sumi está avaliando o discurso comercial dos concorrentes…', '#18155F') : ''}
-    ${CCMP.resp ? `<div class="cmp-resp"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="ia-rel" style="display:flex;align-items:center;gap:8px;flex:1">${iaAv('sumi', 26)} Sumi Sulo · ⏱ ${Math.round(CCMP.seg)}s · US$ ${CCMP.custo.toFixed(2).replace('.', ',')}</span><button class="btn cp-b" onclick="abrirSubirCampanha(CCMP.sel[0], CCMP.resp, CCMP.docId, ALVO && ALVO.product_id)" title="Transformar este documento em campanha na Meta (pausada)">Subir na Meta</button><button class="btn cheio cp-b" onclick="docTarefas('camp')">Criar tarefas</button></div>${docEd('camp')}</div>` : ''}
+    ${CCMP.resp ? `<div class="cmp-resp"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="ia-rel" style="display:flex;align-items:center;gap:8px;flex:1">${iaAv('sumi', 26)} Sumi Sulo · ⏱ ${Math.round(CCMP.seg)}s · US$ ${CCMP.custo.toFixed(2).replace('.', ',')}</span><button class="btn cheio cp-b" onclick="ccmpVincula()">Criar nova estratégia para campanha</button></div>${docEd('camp')}</div>` : ''}
     <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Estratégia IA</h3>
     <div class="ads-per" style="flex-wrap:wrap">${todos.map(o => `<button class="${CCMP.sel.includes(o.id) ? 'on' : ''}" onclick="ccmpToggle('${esc(o.id)}')">${esc(o.nome)}</button>`).join('')}</div>
     ${alvoCard('alvoSet(null);ccmpPinta()')}
     ${alvoChips(CCMP.sel[0], 'ccmpProduto', ADS.prods)}
-    <div class="ads-sec">Comparar com o quê?</div>
-    <div class="nota" style="margin:0 0 6px">O Tumi procura os concorrentes do mesmo tipo de produto, ou você informa um site ou @perfil que já conhece.</div>
-    <div style="display:flex;gap:8px"><input id="ccmpRef" class="cp-sel1" style="flex:1" placeholder="Site ou @perfil de uma referência (opcional)" onkeydown="if(event.key==='Enter')ccmpAdd()"><button class="btn cp-b" onclick="ccmpAdd()" ${CCMP.add ? 'disabled' : ''}>Adicionar</button></div>
+    <div class="ads-sec">Empresas ou perfis de referência</div>
+    <div style="display:flex;gap:8px"><input id="ccmpRef" class="cp-sel1" style="flex:1" placeholder="Busque uma conta de cliente ou cole o link do site, Instagram ou Facebook de um concorrente." onkeydown="if(event.key==='Enter')ccmpAdd()"><button class="btn cp-b" onclick="ccmpAdd()" ${CCMP.add ? 'disabled' : ''}>Adicionar</button></div>
     ${CCMP.add ? progHtml('Lendo a referência…', '#11BA98') : ''}
-    <div class="ads-sec">Mais detalhes</div>
-    <textarea id="ccmpNotas" class="cp-sel1" rows="3" style="width:100%" placeholder="Opcional. Ficha e produtos já entram sozinhos. Ex.: lançamento 2 e 3 dorms em Campinas, ticket R$ 650 mil…" onchange="CCMP.notas=this.value">${esc(CCMP.notas || '')}</textarea>
-    <div class="ads-sec">Foco</div>
-    <input id="ccmpFoco" class="cp-sel1" style="width:100%" placeholder="O que você quer descobrir? (ex.: como vendem condição de entrada, que ângulo usam)" value="${esc(CCMP.foco || '')}" onchange="CCMP.foco=this.value">
+    <div class="ads-sec">O que você quer descobrir?</div>
+    <textarea id="ccmpNotas" class="cp-sel1" rows="3" style="width:100%" placeholder="Conte o que gostaria de entender sobre a campanha do cliente ou o trabalho dos concorrentes." onchange="CCMP.notas=this.value">${esc(CCMP.notas || '')}</textarea>
+    <div class="ads-sec">Foco da análise</div>
+    <input id="ccmpFoco" class="cp-sel1" style="width:100%" placeholder="Exemplos de foco incluem títulos, ganchos de vídeo, criativos e discurso comercial." value="${esc(CCMP.foco || '')}" onchange="CCMP.foco=this.value">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px"><button class="btn cheio cp-b" data-ajuda="ia_tumi" onclick="ccmpPrep()" ${CCMP.tumi || CCMP.prep || !tem ? 'disabled' : ''}>${iaAv('tumi', 20)}<span style="margin-left:6px">Pedir ao Tumi os concorrentes</span></button></div>
     ${CCMP.ctx ? `<div class="cmp-prog" style="border-style:solid"><div style="display:flex;gap:10px;align-items:flex-start" data-ajuda="ia_tumi">${iaAv('tumi', 28)}<div style="flex:1;min-width:0"><b>Antes de buscar, o Tumi vai usar o que já temos de ${esc(CCMP.ctx.cliente)}:</b>
       <div class="nota" style="margin:6px 0 0;line-height:1.5">Produtos: ${CCMP.ctx.produtos.length ? esc(CCMP.ctx.produtos.join(', ')) : '<b>nenhum cadastrado</b>'}<br>Ficha do cliente: ${CCMP.ctx.tem_ficha ? 'encontrada' + (CCMP.ctx.trecho ? ' — “' + esc(CCMP.ctx.trecho) + '…”' : '') : '<b>não encontrada</b>'}</div>
@@ -542,6 +541,48 @@ async function aulContinuar(id){ toast('Continuando o treino…'); try { const r
 async function aulDecide(id, dec){ const p = (document.getElementById('aulPar_' + id) || {}).value || '';
   try { const r = await escolaFala({ acao:'aula_decidir', id, decisao: dec, parecer: p }); toast(r.msg || 'Decisão registrada.'); } catch(e){ toast(e.message); } aulCarrega(); }
 function dtEquipe(){ return (PERFIS || []).filter(x => x.name && !x.client_id).map(x => ({ key: chaveDe(x), nome: x.name, funcoes: x.funcoes || [] })).filter(x => x.key); }
+
+// DEPOIS DO DOCUMENTO DA SUMI: primeiro vincula a uma tarefa (existente ou nova); só então pergunta se sobe na Meta
+const VINC = { q:'', msg:'', etapa:'escolha', tarefa:null, ocupado:false };
+function ccmpVincula(){ if (!CCMP.resp) return; Object.assign(VINC, { q:'', msg:'', etapa:'escolha', tarefa:null, ocupado:false }); vincPinta(); }
+function vincFecha(){ document.getElementById('vincOv')?.remove(); }
+function vincPinta(){
+  let o = document.getElementById('vincOv'); if (!o){ o = document.createElement('div'); o.id = 'vincOv'; document.body.appendChild(o); }
+  const cli = ccmpCliente() || (clientesReais.find(c => c.id === CCMP.sel[0]) || {}).name || '';
+  const x = semAcento(VINC.q).toLowerCase(), bus = x.length < 2 ? [] : (aindaNao(() => tasksReais, []) || []).filter(t => t.status !== 'ENTREGUE' && (!CCMP.sel[0] || t.client_id === CCMP.sel[0] || x.length > 3) && semAcento((t.id + ' ' + (t.action || '') + ' ' + ((t.clients || {}).name || '')).toLowerCase()).includes(x)).slice(0, 8);
+  const topo = `<div class="cp-top"><h3 style="margin:0;font-size:20px;font-weight:400;flex:1">Criar nova estratégia para campanha</h3><button class="acao-cab" style="color:var(--branco)" onclick="vincFecha()" aria-label="Fechar">✕</button></div>`;
+  o.innerHTML = `<div class="caixa invertida cp dt-c sem-ajuda">${topo}` + (VINC.etapa === 'meta'
+    ? `<div class="msg" style="margin:10px 0">Estratégia vinculada à tarefa <b>${esc(VINC.tarefa.id)}</b> ${esc(VINC.tarefa.titulo)}.</div><b>Quer subir a campanha na Meta agora?</b><div class="msg" style="margin:4px 0 10px">A campanha é criada pausada. Nada vai ao ar sem o play e a aprovação do cliente.</div>
+       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cheio cp-b" onclick="vincMeta()">Sim, abrir o envio</button><button class="btn cp-b" onclick="vincFecha()">Agora não, só encerrar</button></div>`
+    : `<div class="msg" style="margin:8px 0">Primeiro vincule este documento a uma tarefa. Depois você decide se sobe a campanha na Meta.</div>
+       <div class="cmp-prog" style="border-style:solid"><b>Anexar a uma tarefa existente</b><input class="cp-sel1" style="width:100%;margin-top:6px" placeholder="Código SD, cliente ou nome da tarefa" value="${esc(VINC.q)}" oninput="VINC.q=this.value;vincBusca()">
+         <div id="vincRes">${vincLinhas(bus)}</div></div>
+       <div class="cmp-prog" style="border-style:solid"><b>Criar nova tarefa</b><div class="msg" style="margin:2px 0 6px">${esc(cli || 'Sem cliente')} · o documento vai no briefing da tarefa.</div><button class="btn cp-b" onclick="vincNova()" ${VINC.ocupado ? 'disabled' : ''}>Criar tarefa de estratégia</button></div>
+       ${VINC.msg ? `<div class="msg" style="color:var(--rosa)">${esc(VINC.msg)}</div>` : ''}`) + `</div>`;
+}
+function vincLinhas(bus){ return bus.map(t => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)"><div style="flex:1;min-width:0"><b>${esc(t.id)}</b> ${esc(t.action || '')}<div class="nota">${esc((t.clients || {}).name || '')}</div></div><button class="btn cp-b" onclick="vincAnexa('${esc(t.id)}')" ${VINC.ocupado ? 'disabled' : ''}>Anexar aqui</button></div>`).join(''); }
+function vincBusca(){ const el = document.getElementById('vincRes'); if (!el) return; const x = semAcento(VINC.q).toLowerCase();
+  el.innerHTML = vincLinhas(x.length < 2 ? [] : (aindaNao(() => tasksReais, []) || []).filter(t => t.status !== 'ENTREGUE' && semAcento((t.id + ' ' + (t.action || '') + ' ' + ((t.clients || {}).name || '')).toLowerCase()).includes(x)).slice(0, 8)); }
+async function vincAnexa(id){
+  if (VINC.ocupado) return; const t = (tasksReais || []).find(z => z.id === id); if (!t) return; VINC.ocupado = true; VINC.msg = ''; vincPinta();
+  try { const { error } = await sbR.from('comments').insert({ task_id: id, user_id: perfil.id, body: 'Estratégia de campanha (Sumi), versão final:\n\n' + String(CCMP.resp).slice(0, 9000) }); if (error) throw error;
+    VINC.tarefa = { id, titulo: t.action || '' }; VINC.etapa = 'meta'; toast('Estratégia anexada à ' + id + '.'); }
+  catch(e){ VINC.msg = 'Não anexou: ' + e.message; }
+  VINC.ocupado = false; vincPinta();
+}
+async function vincNova(){
+  if (VINC.ocupado) return; VINC.ocupado = true; VINC.msg = ''; vincPinta();
+  try { const { data: nid, error: eid } = await sbR.rpc('next_task_id'); if (eid || !nid) throw new Error(eid?.message || 'sem id novo');
+    const cli = ccmpCliente() || (clientesReais.find(c => c.id === CCMP.sel[0]) || {}).name || '';
+    const nova = { id: nid, action: ('Estratégia de campanha' + (cli ? ' · ' + cli : '')).slice(0, 160), status: 'BRIEFING', resp: (chaveDe(perfil) || 'SD').toUpperCase(), project: 'GERAL', week: 'ESTA SEMANA', created_by: perfil.id, obs: String(CCMP.resp).slice(0, 4000) };
+    if (CCMP.sel[0]) nova.client_id = CCMP.sel[0]; if (ALVO && ALVO.product_id) nova.product_id = ALVO.product_id;
+    const { data, error } = await sbR.from('tasks').insert(nova).select('id,action').single(); if (error) throw error;
+    try { await carregarReal(); } catch(e){}
+    VINC.tarefa = { id: data.id, titulo: data.action || '' }; VINC.etapa = 'meta'; toast('Tarefa ' + data.id + ' criada.'); }
+  catch(e){ VINC.msg = 'Não criou: ' + e.message; }
+  VINC.ocupado = false; vincPinta();
+}
+function vincMeta(){ const t = VINC.tarefa; vincFecha(); abrirSubirCampanha(CCMP.sel[0], CCMP.resp, CCMP.docId, ALVO && ALVO.product_id); if (t){ LC.tarefa = { id: t.id, titulo: t.titulo, cliente: ccmpCliente() }; LC.passo = 3; lcPinta(); } }
 async function docTarefas(origem){
   const resp = origem === 'soc' ? CMP.resp : CCMP.resp; if (!resp) return; DT.origem = origem; DT.professora = new Date().getHours() >= 17; DT.afinacao = '';
   DT.cliente = origem === 'soc' ? ((ALVO && ALVO.client_id && (clientesReais.find(c => c.id === ALVO.client_id) || {}).name) || '') : (ccmpCliente() || (clientesReais.find(c => c.id === CCMP.sel[0]) || {}).name || '');

@@ -2057,3 +2057,4 @@ html.dia .f-bar input.f-busca::placeholder{color:rgba(0,0,0,.55)}
 .roda-carga{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid rgba(127,127,127,.35);border-top-color:currentColor;animation:rodaCarga .8s linear infinite;flex-shrink:0}
 .roda-carga.grande{width:44px;height:44px;border-width:3px}
 @keyframes rodaCarga{to{transform:rotate(360deg)}}
+#vincOv{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:grid;place-items:center}
