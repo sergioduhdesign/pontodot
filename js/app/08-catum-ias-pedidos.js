@@ -190,8 +190,8 @@ function htmlIAs(){
   if (!window.REAL) return gadCaixa('Inteligências de Catum', `<div class="nota">Entre na sua conta.</div>`);
   if (!IACASA.d && !IACASA.msg){ iasCarrega(); return gadCaixa('Inteligências de Catum', `<div class="nota">Carregando…</div>`); }
   const d = IACASA.d || {}, ref = ['Atualizar', 'iasAtualiza()'];
-  const carregando = IACASA.atualizando ? `<div class="nota" style="display:flex;align-items:center;gap:9px"><span class="roda-carga" aria-hidden="true"></span>Consultando a lista de IAs, os motores e o uso do mês…</div>` : '';
-  const msg = IACASA.msg ? `<div class="nota" style="margin:0 0 6px;line-height:1.45">${esc(IACASA.msg)}</div>` : '';
+  const carregando = IACASA.atualizando ? `<div class="msg" role="status" style="display:flex;align-items:center;gap:9px;font-size:11.5px;margin:0 0 8px"><span class="roda-carga" aria-hidden="true"></span>Consultando a lista de IAs, os motores e o uso do mês…</div>` : '';
+  const msg = IACASA.msg ? `<div class="msg" role="status" style="margin:0 0 8px;line-height:1.45;font-size:11.5px">${esc(IACASA.msg)}</div>` : '';
   const sel = IACASA.sel && iasTodas().find(x => x.id === IACASA.sel);
   if (sel){
     const rel = sel.relogio || null, h = n => (Math.round((+n || 0) * 10) / 10).toString().replace('.', ',') + ' h';
