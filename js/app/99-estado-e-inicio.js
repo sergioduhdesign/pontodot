@@ -500,7 +500,7 @@ const netIco = (p, s = 15) => p === 'instagram'
   : p === 'facebook' ? `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Facebook" style="flex:0 0 ${s}px"><circle cx="12" cy="12" r="9"/><path d="M13.2 20.5v-7.3h2.4l.4-2.8h-2.8V8.7c0-.8.3-1.3 1.4-1.3H16V5a17 17 0 0 0-2-.1c-2.1 0-3.5 1.3-3.5 3.6v1.9H8.2v2.8h2.3v7.3"/></svg>`
   : `<span style="font-size:10px">${esc(p || '')}</span>`;
 const voltaBtn = (rot, fn) => `<button class="cp-voltar" onclick="${fn}" aria-label="Voltar para ${esc(rot)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg><span>${esc(rot)}</span></button>`;
-const socAbas = ativa => abasHtml([['fila', ICO_FILA, 'Fila', "abrirListaPub('fila')"], ['desemp', ICO_BARRAS, 'Desempenho', 'abrirSocialTodas()']], ativa);
+const socAbas = ativa => abasHtml([['fila', ICO_FILA, 'Fila de publicações', "abrirListaPub('fila')"], ['desemp', ICO_BARRAS, 'Desempenho das redes sociais', 'abrirSocialTodas()']], ativa);
 let _socT = 0;
 const socLista = () => (SOC.contas || []).map(c => (SOC.dados || {})[c.id]).filter(Boolean).map(d => ({ ...d, product_id: ((SOC.contas || []).find(c => c.id === d.id) || {}).product_id || null }));
 const socNomeRede = p => p === 'instagram' ? 'Instagram' : p === 'facebook' ? 'Facebook' : p;
@@ -515,7 +515,7 @@ const mini = (c) => c.erro ? `<span class="rd" title="${esc(c.erro)}">${netIco(c
 const rdLinha = c => `<div class="ads-linha" style="cursor:pointer;gap:9px" onclick="abrirSocialConta('${esc(c.id)}')">${socAvatar(c, 30)}<div class="c"><div class="n">${esc(c.nome || '')}</div>
   <div class="d">${esc(socProd(c) || 'Empresa toda')}${c.erro ? ' · ' + esc(c.erro) : ''}</div></div><div class="v" style="display:flex;gap:10px;align-items:center">${netIco(c.plataforma, 17)}${c.erro ? '' : `<span>${nf(c.interacoes || 0)}<small>interações</small></span>`}</div></div>`;
 // ---------------------------------------------------------------- FILA (o que vai sair, o que saiu, o que falhou)
-const FILA_SUBS = [['fila','Na fila'],['hoje','Hoje'],['publicados','Publicados'],['erro','Com erro'],['fora','Sem data'],['antigos','Não realizadas']];
+const FILA_SUBS = [['fila','Na fila'],['hoje','Hoje'],['publicados','Publicados'],['erro','Com erro'],['fora','Sem data'],['antigos','Publicações não realizadas']];
 const FILA_NOTA = {
   fora: 'Peças já aprovadas que ainda não têm data de publicação, por isso não entraram na fila. Defina a data no aprovador e elas entram sozinhas.',
   antigos: 'Publicações não realizadas: peças aprovadas cuja data e hora já passaram sem que fossem postadas. Motivo: o publicador nunca posta nada velho, para não bagunçar o planejamento do cliente. Para recolocar na fila, dê uma nova data e horário no aprovador. Peças já publicadas não aparecem aqui.',

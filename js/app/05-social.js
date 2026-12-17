@@ -213,6 +213,7 @@ async function gradeAgenda(tipo){
     <div class="cp-top">${voltaBtn('Fila', "abrirListaPub('" + (tipo || 'fila') + "')")}<span style="flex:1"></span><button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     <h3 style="margin:10px 0 0;font-size:22px;font-weight:400">Reagendar em grade</h3>
     <div class="nota" style="margin:4px 0 10px">${it.length} peça${it.length === 1 ? '' : 's'}${SOC.cliF ? ' de ' + esc(SOC.cliF) : ''}. Defina o ritmo, aplique, ajuste o que precisar e salve.</div>
+    ${socRepHtml('repGrade')}
     <div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:-1px;z-index:3;padding:2px 0 8px"><button class="btn cheio cp-b" onclick="gradeSalva()">Salvar datas</button><button class="btn cp-b" onclick="gradeRitmo()">Aplicar ritmo</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
       <label class="nota" style="margin:0">Tipo<br><select id="gd-tipo" class="cp-sel1" style="margin:0" onchange="gradeTipo()"><option value="">Tudo</option><option value="p">Postagens (feed, reels, carrossel)</option><option value="s">Stories</option></select></label>
@@ -227,6 +228,7 @@ async function gradeAgenda(tipo){
         <div class="c" style="min-width:120px"><div class="n">${esc(x.titulo || String(x.texto || '(sem legenda)').slice(0, 60))}</div><div class="d">${x.redes.map(r => netIco(r, 13)).join(' ')} <span class="cp-chip">${x.sto ? 'story' : 'post'}</span> ${esc(x.cliente || '')}${x.loteNome ? ' · ' + esc(x.loteNome) : ''}</div></div>
         <input type="date" class="cp-sel1 gd-d" value="${v.slice(0, 10)}" style="margin:0"><input type="time" class="cp-sel1 gd-h" value="${v.slice(11, 16)}" style="margin:0"></div>`; }).join('') || '<div class="nota">Nenhuma peça agendada aqui.</div>'}</div>
   </div>`, true);
+  socRepCarrega();
 }
 function gradeTipo(){ const t = document.getElementById('gd-tipo').value; document.querySelectorAll('#gd-l [data-i]').forEach(l => { l.style.display = !t || l.dataset.t === t ? '' : 'none'; }); }
 function gradeRitmo(){
@@ -324,6 +326,28 @@ async function republicaSalva(tipo){
   toast(n + ' peça(s) com nova data.' + aviso);
   await carregarPub(true); abrirListaPub(tipo);
 }
+// Republicação automática (SD-3149 item 06): "Ativar republicação se perder o horário", por cliente. Mesma opção do aprovador, no controle de reorganização e na própria fila.
+function socCliIdPorNome(n){ const c = (typeof clientesReais !== 'undefined' ? clientesReais : []).find(c => c.name === n); return c ? c.id : ''; }
+function socRepHtml(idc){
+  SOC.repCfg = SOC.repCfg || {};
+  const cid = SOC.cliF ? socCliIdPorNome(SOC.cliF) : '';
+  const lig = cid && SOC.repCfg[cid] === true;
+  return `<label class="msg" style="display:flex;gap:7px;align-items:center;margin:0 0 8px;font-size:11.5px;${cid ? '' : 'opacity:.6'}" title="${cid ? '' : 'Escolha um cliente para ligar'}"><input type="checkbox" id="${idc}" class="rep-toggle" ${lig ? 'checked' : ''} ${cid ? '' : 'disabled'} onchange="socRepToggle(this.checked)"> Ativar republicação se perder o horário${cid ? '' : ' (escolha um cliente)'}</label>`;
+}
+async function socRepCarrega(){
+  SOC.repCfg = SOC.repCfg || {};
+  const cid = SOC.cliF ? socCliIdPorNome(SOC.cliF) : ''; if (!cid || SOC.repCfg[cid] !== undefined) return;
+  try { const { data } = await sbR.from('pd_publicacao').select('republicar_perdido').eq('client_id', cid).maybeSingle(); SOC.repCfg[cid] = !!(data && data.republicar_perdido); } catch(e){ return; }
+  document.querySelectorAll('.rep-toggle').forEach(i => { i.checked = SOC.repCfg[cid]; });
+}
+async function socRepToggle(on){
+  SOC.repCfg = SOC.repCfg || {};
+  const cid = SOC.cliF ? socCliIdPorNome(SOC.cliF) : ''; if (!cid) return toast('Escolha um cliente.');
+  const { error } = await sbR.from('pd_publicacao').upsert({ client_id: cid, republicar_perdido: !!on }, { onConflict: 'client_id' });
+  if (error){ document.querySelectorAll('.rep-toggle').forEach(i => { i.checked = !on; }); return toast('Não consegui salvar: ' + error.message); }
+  SOC.repCfg[cid] = !!on; document.querySelectorAll('.rep-toggle').forEach(i => { i.checked = !!on; });
+  toast(on ? 'Republicação ligada para ' + SOC.cliF + ': a peça aprovada que perder o horário entra no próximo horário compatível (até 3 dias de atraso).' : 'Republicação desligada para ' + SOC.cliF + ': peças que perderem o horário ficam para decisão manual.');
+}
 function abrirListaPub(tipo){
   const d = PUB.dados; if (!d) return; tipo = tipo || 'fila'; SOC.aba = 'fila';
   if (tipo === 'erro' || tipo === 'fila'){ ['social','publicacao'].forEach(g => NOVIDADES[g]().forEach(x => (VISTOS[g] = VISTOS[g] || {})[x.k] = Date.now())); _salvarVistos(); pintarBolinhas(); }
@@ -341,11 +365,13 @@ function abrirListaPub(tipo){
     <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cp-b" onclick="gradeAgenda('${tipo}')">Reagendar em grade</button><button class="btn cp-b" onclick="conferirFila()">Conferir fila</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>${socAbas('fila')}
     <div class="ads-per" style="margin:12px 0 6px">${FILA_SUBS.map(([k, n]) => `<button class="${tipo === k ? 'on' : ''}" onclick="abrirListaPub('${k}')">${n} · ${filaQt(k)}</button>`).join('')}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${clis.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Cliente" onchange="SOC.cliF=this.value;SOC.prodF='';abrirListaPub('${tipo}')"><option value="">Todos os clientes</option>${clis.map(c => `<option${SOC.cliF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
-    ${prods.length > 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Projeto" onchange="SOC.prodF=this.value;abrirListaPub('${tipo}')"><option value="">Todos os projetos</option>${prods.map(c => `<option${SOC.prodF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${clis.length >= 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Cliente" onchange="SOC.cliF=this.value;SOC.prodF='';abrirListaPub('${tipo}')"><option value="">Todos os clientes</option>${clis.map(c => `<option${SOC.cliF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+    ${prods.length >= 1 ? `<select class="cp-sel1" style="margin:0 0 8px" aria-label="Projeto" onchange="SOC.prodF=this.value;abrirListaPub('${tipo}')"><option value="">Todos os projetos</option>${prods.map(c => `<option${SOC.prodF === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</div>
+    ${socRepHtml('repFila')}
     ${FILA_NOTA[tipo] ? `<div class="nota" data-pdq="1" style="margin:0 0 10px;line-height:1.5">${FILA_NOTA[tipo]}</div>` : ''}
     ${barraSel}
     ${L.map(filaCard).join('') || `<div class="nota">${tipo === 'erro' ? 'Nenhum erro. Tudo saiu como devia.' : 'Nada aqui.'}</div>`}</div>`, true);
+  socRepCarrega();
 }
 async function conferirFila(filtro){
   abrirJanela(`<div class="caixa invertida cp" style="padding:16px 18px 18px"><div class="cp-top">${voltaBtn('Fila', "abrirListaPub('fila')")}<span style="flex:1"></span>
