@@ -1641,8 +1641,8 @@ async function abrirAgendamento(){
   // Agendar sozinho (por cliente): lembra as contas e o liga/desliga
   let cfgAuto = null;
   try {
-    const { data, error } = await sb.from('pd_publicacao').select('agendar_sozinho,contas').eq('client_id', clienteId).maybeSingle();
-    if (!error) cfgAuto = data || { agendar_sozinho: false, contas: [] };
+    const { data, error } = await sb.from('pd_publicacao').select('agendar_sozinho,republicar_perdido,contas').eq('client_id', clienteId).maybeSingle();
+    if (!error) cfgAuto = data || { agendar_sozinho: false, republicar_perdido: false, contas: [] };
   } catch(e) {}
   const contaMarcada = id => !cfgAuto || !(cfgAuto.contas || []).length || cfgAuto.contas.includes(id);
 
@@ -1692,7 +1692,8 @@ async function abrirAgendamento(){
     </div>
     <div class="gA-contas"><span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Publicar em</span>
       ${contas.map(c => `<label><input type="checkbox" class="ag-conta" value="${c.id}" data-platform="${c.platform}" ${contaMarcada(c.id) ? 'checked' : ''}> ${esc(c.platform === 'instagram' ? 'Instagram' : 'Facebook')} · ${esc(c.account_name)}</label>`).join('')}
-      ${cfgAuto ? `<label style="margin-left:auto"><input type="checkbox" id="agAuto" ${cfgAuto.agendar_sozinho ? 'checked' : ''}> agendar sozinho daqui pra frente (peça sem data ou passada espera você)</label>` : ''}</div>
+      ${cfgAuto ? `<label style="margin-left:auto"><input type="checkbox" id="agAuto" ${cfgAuto.agendar_sozinho ? 'checked' : ''}> agendar sozinho daqui pra frente (peça sem data ou passada espera você)</label>
+      <label style="flex-basis:100%;margin-left:auto;text-align:right"><input type="checkbox" id="agRep" ${cfgAuto.republicar_perdido ? 'checked' : ''}> republicar se perder o horário (só aprovadas, até 3 dias de atraso, mesmo horário em outro dia; avisa a equipe)</label>` : ''}</div>
     ${semArte ? `<div class="gA-aviso" style="background:var(--surface2)">${semArte} peça(s) sem arte ficaram de fora: só texto não publica.</div>` : ''}
     ${pendentes.length ? `<div class="gA-aviso" id="gA-av"></div>
     <div class="gA-bar">
@@ -1801,7 +1802,7 @@ async function confirmarAgendamento(pendentes, clienteId, ov){
   if (!marcadas.length) { showToast('Escolha pelo menos uma conta.', 'warn'); return; }
   const auto = document.getElementById('agAuto');
   if (auto) {
-    const { error: ea } = await sb.from('pd_publicacao').upsert({ client_id: clienteId, agendar_sozinho: auto.checked,
+    const { error: ea } = await sb.from('pd_publicacao').upsert({ client_id: clienteId, agendar_sozinho: auto.checked, republicar_perdido: !!(document.getElementById('agRep') || {}).checked,
       contas: marcadas.map(c => c.id), atualizado_por: profile.id, atualizado_em: new Date().toISOString() });
     if (ea) console.warn('agendar sozinho:', ea.message);
     else if (auto.checked) showToast('Agendar sozinho ligado pra este cliente.', 'success');

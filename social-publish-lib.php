@@ -476,6 +476,70 @@ function pd_agendar_sozinho() {
     return ['agendadas' => $total];
 }
 
+/**
+ * Republicar sozinho a peça aprovada que perdeu o horário (opt-in por cliente: pd_publicacao.republicar_perdido).
+ * Regras: só peça APROVADA, que nunca entrou na fila, com data entre 30 min e 3 dias atrás; no máximo 5 por
+ * cliente por rodada; o dia novo precisa ter menos de 3 peças aprovadas (máx. 2 recolocadas por dia); mantém
+ * o horário original (Brasília) e nunca marca antes de daqui a 60 min. Só muda a data da peça: quem põe na fila
+ * é o agendar_sozinho (por isso exige os dois ligados). Avisa a equipe com os horários novos.
+ */
+function pd_republicar_perdidos() {
+    $cfg = supa('/rest/v1/pd_publicacao?agendar_sozinho=eq.true&republicar_perdido=eq.true&select=client_id', 'GET');
+    if ($cfg['code'] !== 200) return 0;   // coluna ainda não existe: não faz nada
+    $tz = new DateTimeZone('America/Sao_Paulo'); $movidas = []; $porCliente = [];
+    $de = gmdate('c', time() - 3 * 86400); $ate = gmdate('c', time() - 1800);
+    foreach ((array)$cfg['body'] as $c) {
+        $cid = $c['client_id'] ?? ''; if (!$cid) continue;
+        $ss = supa('/rest/v1/approval_sets?client_id=eq.' . urlencode($cid) . '&interno=not.is.true&select=id&order=created_at.desc&limit=80', 'GET');
+        $sets = array_values(array_filter(array_map(fn($x) => $x['id'] ?? null, (array)($ss['body'] ?? []))));
+        if (!$sets) continue;
+        $lista = implode(',', $sets);
+        $it = supa('/rest/v1/approval_items?set_id=in.(' . $lista . ')&status=eq.aprovado&kind=in.(feed,carrossel,stories,reels,anuncio)'
+            . '&publish_at=gte.' . rawurlencode($de) . '&publish_at=lte.' . rawurlencode($ate) . '&select=id,title,kind,publish_at&order=publish_at.asc', 'GET');
+        $perdidas = [];
+        foreach ((array)($it['body'] ?? []) as $i) {
+            if (empty($i['id'])) continue;
+            $ja = supa('/rest/v1/scheduled_posts?batch_name=eq.' . urlencode('ap:' . $i['id']) . '&select=id&limit=1', 'GET');
+            if (!empty($ja['body'][0])) continue;
+            $perdidas[] = $i;
+        }
+        if (!$perdidas) continue;
+        // peças já marcadas daqui pra frente, por dia (Brasília)
+        $fut = supa('/rest/v1/approval_items?set_id=in.(' . $lista . ')&status=eq.aprovado&publish_at=gte.' . rawurlencode(gmdate('c')) . '&select=publish_at', 'GET');
+        $dia = [];
+        foreach ((array)($fut['body'] ?? []) as $f) {
+            $t = pd_instante($f['publish_at'] ?? ''); if (!$t) continue;
+            $k = (new DateTime('@' . $t))->setTimezone($tz)->format('Y-m-d'); $dia[$k] = ($dia[$k] ?? 0) + 1;
+        }
+        foreach (array_slice($perdidas, 0, 5) as $i) {
+            $t0 = pd_instante($i['publish_at']); if (!$t0) continue;
+            $hora = (new DateTime('@' . $t0))->setTimezone($tz)->format('H:i');
+            $novo = null;
+            for ($d = 0; $d <= 10 && !$novo; $d++) {
+                $dt = new DateTime('now', $tz); $dt->modify("+$d day");
+                $k = $dt->format('Y-m-d');
+                $cand = new DateTime("$k $hora:00", $tz);
+                if ($cand->getTimestamp() < time() + 3600) continue;
+                if (($dia[$k] ?? 0) >= 3) continue;
+                $novo = $cand; $dia[$k] = ($dia[$k] ?? 0) + 1;
+            }
+            if (!$novo) continue;
+            $u = supa('/rest/v1/approval_items?id=eq.' . urlencode($i['id']), 'PATCH', ['publish_at' => $novo->format('Y-m-d\TH:i:sP')]);
+            if ($u['code'] >= 300) { error_log('Pontodot republicar - peça ' . $i['id'] . ': HTTP ' . $u['code']); continue; }
+            $movidas[] = ($i['title'] ?: $i['kind']) . ' → ' . $novo->format('d/m H:i');
+            $porCliente[$cid] = ($porCliente[$cid] ?? 0) + 1;
+        }
+    }
+    if ($movidas) {
+        $nomes = [];
+        $cl = supa('/rest/v1/clients?id=in.(' . implode(',', array_keys($porCliente)) . ')&select=id,name', 'GET');
+        foreach ((array)($cl['body'] ?? []) as $x) $nomes[] = ($x['name'] ?? '?') . ' (' . ($porCliente[$x['id']] ?? 0) . ')';
+        pub_avisar_equipe('🔁 ' . count($movidas) . ' peça(s) perderam o horário e foram recolocadas',
+            (implode(', ', $nomes) ?: 'clientes com republicação ligada') . '. Novos horários: ' . implode('; ', array_slice($movidas, 0, 8)) . '.', 'publicacao_fila');
+    }
+    return count($movidas);
+}
+
 // =========================================================================
 // Publica UM alvo — usado pelo relógio e pelo botão manual.
 // =========================================================================

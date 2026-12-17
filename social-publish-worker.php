@@ -34,6 +34,8 @@ echo str_repeat('-', 60) . "\n";
 // timestamp (um número absoluto de segundos), o fuso deixa de importar.
 @set_time_limit(0);
 $limpas = pd_limpar_publicas();
+$repub = pd_republicar_perdidos();
+if ($repub) echo "Republicadas (perderam o horário): $repub\n";
 $auto = pd_agendar_sozinho();
 echo "Agendadas sozinhas: " . ($auto['agendadas'] ?? 0) . (!empty($auto['sem_tabela']) ? " (tabela pd_publicacao ainda não existe)" : '') . "\n";
 $perd = pd_avisar_perdidos();
