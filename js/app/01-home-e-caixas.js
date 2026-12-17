@@ -106,14 +106,15 @@ function htmlTarefas(){
     + (tudo ? TAREFAS_MAIS.map(t=>`
     <button class="t-linha" data-fk="${t[0]}" onclick="toast('Abre ${t[0]} — mesmo padrão da caixa acima.')">${cara(t[2],32)}<span class="nome">${t[1]}</span></button>`).join('') : '');
   const ferramentas = `<div class="t-ferr">
-      <button class="acao-cab" style="opacity:.9" onclick="event.stopPropagation();abrirTarefasTodas()">ver todas as tarefas</button>
+      ${ehCliente() ? '' : `<button class="acao-cab" style="opacity:.9" onclick="event.stopPropagation();abrirTarefasTodas('minhas')">minhas tarefas</button>`}
+      <button class="acao-cab" style="opacity:.9" onclick="event.stopPropagation();abrirTarefasTodas('todas')">ver todas as tarefas</button>
       <button class="acao-cab" style="opacity:.9" onclick="event.stopPropagation();filtroRapido(event)">filtrar ∨</button>
       ${!ehCliente() && window.REAL && !FILA.falta && !FILA.semTempo ? `<button class="acao-cab" style="opacity:.9" onclick="event.stopPropagation();filaRevisar()">revisar tempos${filaPendentes().length ? ' (' + filaPendentes().length + ')' : ''}</button>` : ''}
     </div>`;
   return `
     <div class="cx-cab" role="button" onclick="fecharComFio('#cxTarefas',()=>{vTarefas='fechada';selecionada=-1;renderFlip()})">
       <h2>Tarefas</h2>
-      <button class="acao-cab" onclick="event.stopPropagation();abrirTarefasTodas()">ver todas</button>
+      <button class="acao-cab" onclick="event.stopPropagation();abrirTarefasTodas('todas')">ver todas</button>
       <button class="acao-cab" onclick="event.stopPropagation();filtroRapido(event)">filtrar ∨</button>
       <button class="acao-cab" onclick="event.stopPropagation();fecharComFio('#cxTarefas',()=>{vTarefas='fechada';selecionada=-1;renderFlip()})" aria-label="Fechar">✕</button>
     </div>
@@ -124,7 +125,7 @@ function htmlTarefas(){
 function filtroRapido(ev){
   const eu = aindaNao(() => chaveDe(perfil), '');
   abrirMenuSel(ev, `<div class="mini">FILTRAR TAREFAS</div>
-    <button onclick="fecharMenuCtx();abrirTarefasTodas()">Todas</button>
+    <button onclick="fecharMenuCtx();abrirTarefasTodas('todas')">Todas</button>
     ${window.REAL && !ehCliente()?`<button onclick="fecharMenuCtx();abrirTodasResp('${eu}')">Só as minhas</button>`:''}
     ${ehCliente() ? '' : `<button onclick="fecharMenuCtx();abrirTarefasTodas();fT.atras=true;pintarTodas()">Atrasadas</button>`}
     <button onclick="fecharMenuCtx();abrirTarefasTodas();fT.st='ATENÇÃO';pintarTodas()">Aprovadas (falta finalizar)</button>
@@ -262,7 +263,7 @@ function tarefasDaMinhaIA(){
 function verTodasMinhas(){
   if (!window.REAL){ toast('Entra na conta primeiro.'); return; }
   fT = fTvazio(); fT.resp = chaveDe(perfil);    // a lista compara sem acento e sem caixa
-  guardarFiltro(); abrirTarefasTodas();
+  guardarFiltro(); abrirTarefasTodas('minhas');
 }
 // ---------------------------------------------------------------------
 // A VIDA DELA — o card do print: foto da semana, o que ela fez, a frase
@@ -807,22 +808,30 @@ function fecharJanela(){ const j=$('#janela'); if (!j) return;
 function abrirDaLista(id){ const L = $('#jLista'); if (L) _jScroll = L.scrollTop; _voltarLista = true; abrirTarefaReal(id); }
 function guardarFiltro(){ try { localStorage.setItem('sd_filtro_tarefas', JSON.stringify(fT)); } catch(e){} }
 function filtroLigado(){ return !!(fT.resp||fT.cli||fT.st||fT.q||fT.atras||fT.ia); }
-function limparFiltro(){ fT = fTvazio(); guardarFiltro(); abrirTarefasTodas(); }
-function abrirTarefasTodas(){
+function limparFiltro(){ fT = fTvazio(); guardarFiltro(); abrirTarefasTodas('todas'); }
+// SD-3149 item 03: a primeira tela é pessoal. 'minhas' = o que está sob responsabilidade de quem está conectado; 'todas' = o conjunto que a pessoa pode ver.
+const souMinhasLista = () => !ehCliente() && !!fT.resp && semAcento(fT.resp) === semAcento(aindaNao(() => chaveDe(perfil), '') || '#');
+function tarefasModo(m){ if (m === 'minhas'){ fT = fTvazio(); fT.resp = aindaNao(() => chaveDe(perfil), ''); } else { fT.resp = ''; } guardarFiltro(); abrirTarefasTodas(m); }
+// criticidade: atrasada primeiro; depois o que o time precisa mexer já (alteração, atenção/cliente respondeu, bucha), depois o que está andando. Empate: vencimento mais antigo.
+const RANK_CRIT = { 'ALTERAÇÃO':1, 'ATENÇÃO':2, 'BUCHA':3, 'EM ANDAMENTO':4, 'DELEGADA':5 };
+const critRank = t => (ehAtrasada(t) ? 0 : (RANK_CRIT[t.status] || 6));
+function abrirTarefasTodas(modo){
   if (window.REAL){
+    if (!modo && !ehCliente() && !filtroLigado()){ fT = fTvazio(); fT.resp = aindaNao(() => chaveDe(perfil), ''); guardarFiltro(); }   // abriu sem pedir nada: começa nas minhas
     const u = f => [...new Set(tasksReais.map(f).filter(Boolean))].sort();
     const sel = (id,rotulo,ops) => `<select onchange="fT.${id}=this.value;guardarFiltro();pintarTodas()">
       <option value="">${rotulo}</option>${ops.map(o=>`<option${fT[id]===o?' selected':''}>${o}</option>`).join('')}</select>`;
     abrirJanela(`<div class="caixa invertida" style="height:100%;display:flex;flex-direction:column;padding:20px 18px 14px">
       <div style="display:flex;align-items:center;gap:12px">
-        <h3 style="margin:0;flex:1;font-size:25px;font-weight:400;letter-spacing:-.01em">Todas as tarefas</h3>
+        <h3 style="margin:0;flex:1;font-size:25px;font-weight:400;letter-spacing:-.01em">${souMinhasLista() ? 'Minhas tarefas' : 'Todas as tarefas'}</h3>
+        ${ehCliente() ? '' : `<span class="seg-tar"><button class="${souMinhasLista() ? 'on' : ''}" onclick="tarefasModo('minhas')">Minhas tarefas</button><button class="${souMinhasLista() ? '' : 'on'}" onclick="tarefasModo('todas')">Ver todas as tarefas</button></span>`}
         <button class="acao-cab" style="color:var(--branco)" onclick="fecharComFio('#janela .caixa',fecharJanela)" aria-label="Fechar">✕</button>
       </div>
       <div class="f-bar">
         ${ehCliente() ? '' : sel('resp','quem: todos',u(t=>t.resp))}
         ${ehCliente() ? '' : sel('cli','cliente: todos',u(t=>t.clients?.name||'SD'))}
         ${sel('st','status: todos',u(t=>t.status))}
-        <input placeholder="buscar…" value="${esc(fT.q||'')}" oninput="fT.q=this.value;guardarFiltro();pintarTodas()">
+        <input class="f-busca" placeholder="Buscar tarefa, cliente ou código SD" value="${esc(fT.q||'')}" oninput="fT.q=this.value;guardarFiltro();pintarTodas()">
         ${filtroLigado()?`<button class="btn f-limpa" onclick="limparFiltro()">✕ limpar filtro</button>`:''}
       </div>
       <div class="nota" id="jTot" style="margin:0 0 8px"></div>
@@ -867,9 +876,12 @@ function pintarTodas(){
     (!q || (t.action+' '+t.id+' '+(t.clients?.name||'')+' '+(t.project||'')).toLowerCase().includes(q)));
   const tot = $('#jTot');
   if (tot) tot.innerHTML = filtroLigado()
-    ? `<b>${fil.length}</b> de ${tasksReais.length} abertas · <b style="color:var(--laranja)">filtro preso</b> — fica assim até você limpar`
+    ? (souMinhasLista() && !fT.cli && !fT.st && !fT.q && !fT.atras && !fT.ia
+        ? `<b>${fil.length}</b> sob sua responsabilidade · ordem: atrasadas, alteração, atenção, bucha, em andamento; empate pelo vencimento mais antigo`
+        : `<b>${fil.length}</b> de ${tasksReais.length} abertas · <b style="color:var(--laranja)">filtro preso</b> — fica assim até você limpar`)
     : `${fil.length} de ${tasksReais.length} abertas · toque numa pra abrir${ehCliente() ? '' : ' · play direto daqui'}`;
-  const ord = [...fil].sort((a,b)=>String(a.date_int||'9999').localeCompare(String(b.date_int||'9999')));
+  const porData = (a,b) => String(a.date_int||'9999').localeCompare(String(b.date_int||'9999'));
+  const ord = [...fil].sort(souMinhasLista() ? (a,b) => (critRank(a) - critRank(b)) || porData(a,b) : porData);
   L.innerHTML = ord.map(t => {
     const ia = driveMap[t.id] && driveMap[t.id].status !== 'pausado';
     const atras = ehAtrasada(t);

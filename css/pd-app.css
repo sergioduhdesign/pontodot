@@ -2042,3 +2042,13 @@ button[style*="height:"][style*="width:"]:not([style*="display"]){display:inline
 #pdDica.on{opacity:1;transform:none}
 html.dia #pdDica{background:rgba(20,21,22,.96);color:#fff}
 .board-grid>.gad-grupo[data-grp="outros"]{margin-left:26px}
+
+/* Tarefas: alternar Minhas / Todas e busca legível nos dois temas (SD-3149 item 03) */
+.seg-tar{display:inline-flex;border:.5px solid var(--linha);border-radius:11px;overflow:hidden;flex-shrink:0}
+.seg-tar button{background:transparent;color:var(--branco2);border:0;padding:7px 13px;font:inherit;font-size:11.5px;cursor:pointer}
+.seg-tar button.on{background:rgba(255,255,255,.92);color:#0B0C0B;font-weight:600}
+html.dia .seg-tar button.on{background:#0B0C0B;color:#fff}
+.f-bar input.f-busca{background:rgba(255,255,255,.12);color:var(--branco);border-color:rgba(255,255,255,.28)}
+.f-bar input.f-busca::placeholder{color:var(--branco2);opacity:1}
+html.dia .f-bar input.f-busca{background:rgba(0,0,0,.05);color:#0B0C0B;border-color:rgba(0,0,0,.25)}
+html.dia .f-bar input.f-busca::placeholder{color:rgba(0,0,0,.55)}
