@@ -123,7 +123,7 @@ function faixa(){const f=$('#faixa');if(!f)return;
   const c=CARTS.find(x=>x.id===CART)||{name:'Cliente'};const k=corDe(c.color);
   const tot=Object.values(FUN).reduce((a,b)=>a+b,0),conv=['engajado','qualificando','proposta','negociando'].reduce((a,e)=>a+(FUN[e]||0),0);
   f.style.cssText=`display:flex;background:${k.bg};color:${k.fg}`;
-  f.innerHTML=`${avDe(c)}<div><div class="nm">${esc(c.name)}</div><div class="nu">${tot.toLocaleString('pt-BR')} leads · ${conv} em conversa · ${CAIXA.length} na caixa de saída</div></div><button class="x" onclick="troca('todas')">ver todos</button>`;}
+  f.innerHTML=`${avDe(c)}<div><div class="nm">${esc(c.name)}</div><div class="nu">${tot.toLocaleString('pt-BR')} leads · ${conv} em conversa · ${CAIXA.length} no setup de conversa</div></div><button class="x" onclick="troca('todas')">ver todos</button>`;}
 async function troca(id){AUTOMSG='';CART=id;EST='';PAG=0;chips();faixa();await carrega();}
 async function carrega(){
   $('#app')&&($('#app').style.opacity='.55');
@@ -133,7 +133,7 @@ async function carrega(){
   $('#app').style.opacity='';draw();extras();
   if(!window._novaFeita&&new URLSearchParams(location.search).get('nova')){window._novaFeita=1;TAB='digs';draw();wzAbre();}}   // veio do botão "Criar uma Dig" da home: já abre o assistente
 let _ex=0;
-async function extras(){const n=++_ex;   // o que só a Caixa de saída usa: carrega em paralelo, sem travar a troca de aba/cliente
+async function extras(){const n=++_ex;   // o que só o Setup de conversa usa: carrega em paralelo, sem travar a troca de aba/cliente
   const [a,b,c]=await Promise.allSettled([api({acao:'caixas'}),api({acao:'termometro'}),api({acao:'auto_ler'})]);if(n!==_ex)return;
   CX=a.status==='fulfilled'?(a.value.caixas||[]):[];TERMO=b.status==='fulfilled'?b.value.t:null;AUTO=c.status==='fulfilled'?(c.value.auto||[]):[];AUTOHOJE=c.status==='fulfilled'?(c.value.hoje||null):null;TETOG=c.status==='fulfilled'?{...c.value.teto_geral,hoje:c.value.hoje_geral}:null;
   const ed=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);   // não apaga o que a pessoa está digitando
@@ -146,7 +146,7 @@ function barra(){const el=$('#fb');if(!el)return;
   el.innerHTML=`<div class="fb-msg ${cls}" title="${esc(m)}">${esc(String(m).split('\n')[0])}</div><div class="fb-ac">${ac}</div>`;}
 function draw(){
   chips();
-  $('#tabs').innerHTML=[['digs','Digs'],['funil','Leads'],['caixa','Caixa de saída'+(CAIXA.length?' ('+CAIXA.length+')':'')],['entrar','Adicionar leads'],['captar','Captar']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';LOG='';AUTOMSG='';draw()">${n}</button>`).join('');
+  $('#tabs').innerHTML=[['digs','Digs'],['funil','Leads'],['caixa','Setup de conversa'+(CAIXA.length?' ('+CAIXA.length+')':'')],['entrar','Adicionar leads'],['captar','Captar']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';LOG='';AUTOMSG='';draw()">${n}</button>`).join('');
   $('#app').innerHTML=TAB==='digs'?vDigs():TAB==='funil'?vFunil():TAB==='caixa'?vCaixa():TAB==='captar'?vCaptar():vEntrar();barra();if(TAB==='captar')capLoad();}
 function vFunil(){
   const tot=Object.values(FUN).reduce((a,b)=>a+b,0);
@@ -182,16 +182,16 @@ function vCaixa(){
 function termoUI(){const t=TERMO;if(!t)return'';
   const l=t.estado==='sem_leitura'?'Ainda sem leitura: aprove as primeiras mensagens pra ele começar a aprender.':t.estado==='em_formacao'?`Em formação: ${t.primeira} de ${t.avaliadas} aprovadas de primeira (a leitura fecha com ${t.minimo}).`:`Aprovadas de primeira: <b>${t.primeira} de ${t.avaliadas}</b> (${Math.round(t.taxa*100)}%).`;
   return`<div class="card"><div class="row" style="gap:10px;align-items:center">${tumiAv(34)}<b>${esc(t.ia)} · captação de clientes</b></div><div class="sub" style="margin:4px 0 0">${l} ${t.ajustadas?`${t.ajustadas} ajustadas por você, ${t.descartadas} descartadas. `:''}Cada ajuste que você faz vira lição para ele.</div></div>`;}
-/* ---- Tumi automático: liga/desliga por cliente */
+/* ---- Automação de mensagens: liga/desliga por cliente */
 function autoDe(id){return AUTO.find(x=>x.client_id===id);}
 function autoUI(){
   if(CART==='todas'){const lin=CARTS.map(c=>{const a=autoDe(c.id);const on=a&&a.ativo;return`<div class="row" style="justify-content:space-between;padding:7px 0;border-top:.5px solid var(--linha,rgba(255,255,255,.12))"><span class="row" style="gap:10px">${avDe(c)}<b>${esc(c.name)}</b></span><span class="row" style="gap:10px"><span class="sub" style="color:${on?'#7ee2a2':'var(--branco2)'}">${on?'automático ligado':'desligado'}</span><button class="btn s" onclick="troca('${c.id}')">${on?'Ver':'Configurar'}</button></span></div>`;}).join('');
     const tg=TETOG?`<div class="cfg" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) auto;align-items:end;margin:6px 0 12px"><label>Teto geral de envios por dia<input id="tge" type="number" min="1" max="2000" value="${TETOG.envios}"></label><label>Teto geral de buscas por dia<input id="tgb" type="number" min="0" max="200" value="${TETOG.buscas}"></label><button class="btn s" onclick="tetoSalvar(this)">Salvar teto</button></div><div class="sub" style="margin:-4px 0 10px">Soma de todos os clientes. Hoje: <b>${TETOG.hoje??0}</b> de ${TETOG.envios} envios. Quando o teto chega, o automático para até amanhã.</div>`:'';
-    return`<div class="card"><b class="row" style="gap:10px">${tumiAv(30)}Tumi automático</b><div class="sub" style="margin:6px 0 10px">Todo dia útil, em horário comercial, o Tumi acha leads, lê os sites da base, abre conversa e envia até o limite — por cliente, ligado ou desligado aqui.</div>${tg}${lin}</div>`;}
+    return`<div class="card"><b class="row" style="gap:10px">${tumiAv(30)}Automação de mensagens</b><div class="sub" style="margin:6px 0 10px">Todo dia útil, em horário comercial, o Tumi acha leads, lê os sites da base, abre conversa e envia até o limite — por cliente, ligado ou desligado aqui.</div>${tg}${lin}</div>`;}
   const a=autoDe(CART)||{},on=!!a.ativo,c=CARTS.find(x=>x.id===CART)||{name:''},casa=/strat|^sd\b/i.test(c.name);
   return`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">
-    <span class="row" style="gap:12px;align-items:center">${tumiAv(40)}<span><b>Tumi automático</b><br><span class="auto-st ${on?'on':''}">${on?'Ligado'+(AUTOHOJE?` · hoje ${AUTOHOJE.enviados} de ${a.enviar_dia??20} enviados`:''):'Desligado'} · ${esc(c.name)}</span></span></span>
-    <button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="Tumi automático" title="${on?'Desligar':'Ligar'} o automático" onclick="autoToggle(this,${!on})"><i></i></button></div>
+    <span class="row" style="gap:12px;align-items:center">${tumiAv(40)}<span><b>Automação de mensagens</b><br><span class="auto-st ${on?'on':''}">${on?'Ligado'+(AUTOHOJE?` · hoje ${AUTOHOJE.enviados} de ${a.enviar_dia??20} enviados`:''):'Desligado'} · ${esc(c.name)}</span></span></span>
+    <button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="Automação de mensagens" title="${on?'Desligar':'Ligar'} o automático" onclick="autoToggle(this,${!on})"><i></i></button></div>
   
   <div class="sub" style="margin:12px 0 10px">Ligado, ele trabalha sozinho nos dias úteis, dentro do horário: acha leads novos, lê os sites da base, escreve, envia e faz os follow-ups. As respostas dos leads continuam com você: ele avisa e sugere o texto.</div>
   <div class="sub" style="margin-bottom:5px"><b>O que ${esc(c.name)} vende</b> — produtos, serviços e condições que o Tumi pode oferecer por eles</div>
@@ -201,7 +201,7 @@ function autoUI(){
   <div class="cfg"><label>Prospectar por dia (máx. 15)<input id="adi" type="number" min="0" max="15" value="${a.descobrir_dia??10}"></label><label>Enviar por dia (máx. 40)<input id="aen" type="number" min="1" max="40" value="${a.enviar_dia??20}"></label><label>Nota mínima (0 a 100)<input id="ano" type="number" min="0" max="100" value="${a.nota_min??0}"></label><label>Horário (dias úteis)<span class="hh"><input id="ahi" type="number" min="6" max="20" value="${a.hora_ini??9}"><span>às</span><input id="ahf" type="number" min="7" max="22" value="${a.hora_fim??18}"></span></label></div>
 </div>`;}
 function tetoSalvar(b){run(b,'Salvando…',async()=>{await api({acao:'teto_salvar',envios:+$('#tge').value,buscas:+$('#tgb').value});LOG='✅ Teto geral salvo.';});}
-function autoToggle(b,ativo){AUTOMSG='';b.disabled=true;(async()=>{try{await api({acao:'auto_salvar',ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});AUTOMSG=ativo?'✅ Tumi automático ligado. Ele começa no próximo horário comercial de dia útil.':'Tumi automático desligado.';}catch(e){AUTOMSG='⚠️ '+e.message;}await carrega();})();}
+function autoToggle(b,ativo){AUTOMSG='';b.disabled=true;(async()=>{try{await api({acao:'auto_salvar',ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});AUTOMSG=ativo?'✅ Automação de mensagens ligado. Ele começa no próximo horário comercial de dia útil.':'Automação de mensagens desligado.';}catch(e){AUTOMSG='⚠️ '+e.message;}await carrega();})();}
 function autoSalvar(b,ativo){AUTOMSG='';run(b,'Salvando…',async()=>{try{await api({acao:'auto_salvar',ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});AUTOMSG='✅ Ajustes salvos.';}catch(e){AUTOMSG='⚠️ '+e.message;}});}
 /* ---- e-mail de cada cliente: entra e sai pela caixa DELE ---- */
 function cxDe(id){return CX.find(x=>x.client_id===id);}
@@ -243,7 +243,7 @@ function vEntrar(){return `<div class="card"><b>1 · Subir a base inteira</b><di
   <input type="file" id="arq" accept=".xlsx,.xls,.csv" onchange="lerPlan(this)">${PLAN?planUI():''}</div>
   <div class="card"><b>2 · Deixar a IA achar leads</b><div class="sub" style="margin:4px 0 10px">Ela pesquisa na web, só traz empresa real com site confirmado e já lê o site. Até 10 buscas por dia.</div>
   <div class="row"><input id="dq" placeholder="ex.: incorporadoras com lançamento em Campinas" style="flex:1;min-width:240px"><input id="dn" type="number" min="3" max="15" value="10" style="width:70px"><button class="btn ia" onclick="desc(this)">Descobrir</button></div></div>
-  <div class="card"><b>Achar pessoas</b><div class="sub" style="margin:4px 0 10px">Duas formas, sem coletar nada de rede social por robô. A pessoa entra no mesmo funil, na Caixa de saída e no CRM.</div>
+  <div class="card"><b>Achar pessoas</b><div class="sub" style="margin:4px 0 10px">Duas formas, sem coletar nada de rede social por robô. A pessoa entra no mesmo funil, no Setup de conversa e no CRM.</div>
   <div class="sub" style="margin:0 0 4px"><b>Pela web pública</b> · listas, catálogos, eventos, matérias e páginas profissionais; só traz quem tem fonte com link.</div>
   <div class="row"><input id="pq" placeholder="ex.: investidores imobiliários de Campinas citados em eventos e matérias" style="flex:1;min-width:240px"><input id="pn" type="number" min="3" max="20" value="10" style="width:70px"><button class="btn ia" onclick="pesDesc(this)">Achar pessoas</button></div>
   <div class="sub" style="margin:12px 0 4px"><b>Triar uma lista</b> · cole os @ ou links que você viu no perfil do cliente, com a bio ao lado se puder (até 120 linhas). A Tumi cruza com o critério e dá a nota.</div>
@@ -251,7 +251,7 @@ function vEntrar(){return `<div class="card"><b>1 · Subir a base inteira</b><di
   <div class="row" style="margin-top:8px"><input id="pc" placeholder="critério: ex.: investidores ou quem fala de finanças e imóveis" style="flex:1;min-width:240px"><button class="btn ia" onclick="pesTriar(this)">Triar lista</button></div></div>
   <div class="card"><b>3 · Colar uma lista pequena</b><div class="sub" style="margin:4px 0 8px"><code>Empresa; site; cidade; segmento; contato; e-mail; zap</code></div>
   <textarea id="lin" rows="4"></textarea><div class="row" style="margin-top:8px"><button class="btn p" onclick="imp(this)">Importar e ler os sites</button></div></div>
-  <div class="card"><b>4 · A IA escreve as aberturas</b><div class="sub" style="margin:4px 0 8px">Pega os melhores leads novos, um ângulo por lead (só com sinal verificado) e deixa na Caixa de saída.</div>
+  <div class="card"><b>4 · A IA escreve as aberturas</b><div class="sub" style="margin:4px 0 8px">Pega os melhores leads novos, um ângulo por lead (só com sinal verificado) e deixa no Setup de conversa.</div>
   <div class="row"><select id="cn"><option value="email">E-mail</option><option value="zap">WhatsApp</option></select><input id="qt" type="number" min="1" max="10" value="5" style="width:70px"><input id="of" placeholder="O que oferecemos (1 frase)" style="flex:1;min-width:220px"><button class="btn ia" onclick="abord(this)">Escrever rascunhos</button></div></div><div class="log">${esc(LOG)}</div>`;}
 async function run(b,msg,fn){const o=b.textContent;b.disabled=true;b.textContent=msg;try{await fn();}catch(e){LOG='⚠️ '+e.message;}b.disabled=false;b.textContent=o;await carrega();}
 // ---- planilha grande
@@ -311,8 +311,8 @@ function fornBusca(b){capRun(b,'Buscando…',async()=>{const r=(await capApi({ac
 function imp(b){run(b,'Lendo…',async()=>{const linhas=$('#lin').value.split(/\n/).map(l=>l.split(/;|\t/).map(x=>x.trim()));const rows=linhas.filter(c=>c[0]).map(c=>({nome:c[0],site:c[1]||'',cidade:c[2]||'',segmento:c[3]||'',contato:c[4]||'',email:(c.find(x=>/@/.test(x))||''),zap:(c.slice(2).find(x=>/^\+?[\d\s().-]{10,}$/.test(x))||'')}));
   const r=(await api({acao:'importar_linhas',rows})).r;const e=await api({acao:'enriquecer'});LOG=`✅ ${r.novos} novos${r.duplicados?`, ${r.duplicados} já existiam`:''}. Li o site de ${e.feitos}.`;TAB='funil';});}
 function abord(b){run(b,'Escrevendo…',async()=>{await api({acao:'enriquecer'});const r=(await api({acao:'escrever_lote',canal:$('#cn').value,quantos:+$('#qt').value,oferta:$('#of').value})).feitos;const ok=r.filter(x=>x.ok).length;
-  LOG=`✍️ ${ok} rascunho(s) na Caixa de saída.`+r.filter(x=>!x.ok).map(x=>`\n• ${x.lead}: ${x.erro}`).join('');TAB='caixa';});}
-function cad(){run($('.row .btn.s'),'Vendo…',async()=>{const r=(await api({acao:'cadencia'})).feitos;LOG=r.length?`${r.filter(x=>x.ok).length} follow-up(s) escritos — veja a Caixa de saída.`:'Ninguém pede follow-up agora.';});}
+  LOG=`✍️ ${ok} rascunho(s) no Setup de conversa.`+r.filter(x=>!x.ok).map(x=>`\n• ${x.lead}: ${x.erro}`).join('');TAB='caixa';});}
+function cad(){run($('.row .btn.s'),'Vendo…',async()=>{const r=(await api({acao:'cadencia'})).feitos;LOG=r.length?`${r.filter(x=>x.ok).length} follow-up(s) escritos — veja o Setup de conversa.`:'Ninguém pede follow-up agora.';});}
 async function ed(id,d){try{await api({acao:'editar',conversa:id,...d});}catch(e){alert(e.message);}}
 function env(id,b){run(b,'Enviando…',async()=>{const r=(await api({acao:'enviar',conversa:id})).r[0];LOG=r.ok?'📤 Enviada.':'⚠️ '+r.erro;});}
 function envTodos(b){run(b,'Enviando…',async()=>{const r=(await api({acao:'enviar',ids:CAIXA.map(x=>x.id)})).r;LOG=`📤 ${r.filter(x=>x.ok).length} enviada(s).`+r.filter(x=>!x.ok).map(x=>'\n• '+x.erro).join('');});}
@@ -397,14 +397,14 @@ function wzDraw(){const o=$('#wz');if(!o||!W)return;wzLe();const P=W.modo==='ach
       +W.pend.filter(x=>W.modo&&((x.id==='email'&&W.modo!=='achar')||(x.id==='zap'&&W.modo==='aquecer'))).map(x=>`<div class="avs ${x.aviso?'':'ruim'}"><b>${esc(x.titulo)}</b><div class="pas-j">${x.passos.map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('')}</div>${x.aba?`<div class="row" style="margin-top:8px"><button class="btn s" onclick="wzFecha();TAB='${x.aba}';carrega()">Ir configurar agora</button></div>`:''}</div>`).join('');
     ac=`<button class="btn s" onclick="wzVolta(2)">Voltar</button><button class="btn p" ${W.modo&&!W.pend.some(x=>!x.aviso&&x.id==='email'&&W.modo!=='achar')?'':'disabled'} onclick="wzVai(W.modo==='achar'?5:4)">Avançar</button>`;}
   if(n===4){const J=JOR.filter(j=>j.modos.includes(W.modo));
-    c=`<div class="sub" style="margin-bottom:8px">Escolha a jornada. Você pode ajustar os textos depois, na Caixa de saída, antes de qualquer envio.</div><div class="opc">${J.map(j=>`<button class="${W.jornada===j.id?'on':''}" onclick="W.jornada='${j.id}';wzDraw()"><b>${esc(j.nome)}</b><small>${esc(j.quando)}</small>${W.jornada===j.id?`<div class="pas-j">${j.passos.map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('')}</div>`:''}</button>`).join('')||'<div class="sub">Carregando jornadas…</div>'}</div>`;
+    c=`<div class="sub" style="margin-bottom:8px">Escolha a jornada. Você pode ajustar os textos depois, no Setup de conversa, antes de qualquer envio.</div><div class="opc">${J.map(j=>`<button class="${W.jornada===j.id?'on':''}" onclick="W.jornada='${j.id}';wzDraw()"><b>${esc(j.nome)}</b><small>${esc(j.quando)}</small>${W.jornada===j.id?`<div class="pas-j">${j.passos.map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('')}</div>`:''}</button>`).join('')||'<div class="sub">Carregando jornadas…</div>'}</div>`;
     if(W.jornada){c+=`<div class="sub" style="margin:14px 0 4px"><b>Link</b> — onde o lead clica (página da oferta, agenda, WhatsApp…)</div><input id="wz_link" style="width:100%" value="${esc(W.cfg.link)}" placeholder="https://…">
       <div class="sub" style="margin:12px 0 4px"><b>E-mail padrão</b> (opcional) — cole um e-mail que já funciona; a IA imita estrutura e tom</div><textarea id="wz_modelo_email" rows="4">${esc(W.cfg.modelo_email)}</textarea>
       <div class="sub" style="margin:12px 0 4px"><b>Narrativa de abordagem</b> (opcional) — o que dizer e como: ângulo, promessa, tom, o que evitar</div><textarea id="wz_narrativa" rows="4">${esc(W.cfg.narrativa)}</textarea>`;}
     ac=`<button class="btn s" onclick="wzVolta(3)">Voltar</button><button class="btn p" ${W.jornada?'':'disabled'} onclick="wzVai(5)">Avançar</button>`;}
   if(n===5){const cl=CARTS.find(x=>x.id===W.client)||{name:''},jr=JOR.find(j=>j.id===W.jornada);
     c=`<div class="card" style="margin:0"><div class="row" style="gap:10px">${avDe(cl)}<b>${esc(cl.name)}</b></div><div class="sub" style="margin:10px 0 2px"><b>Procura:</b> ${esc(W.briefing)}</div><div class="sub"><b>Tipo:</b> ${esc(MODOS[W.modo][0])} · até ${W.quantos} empresas</div>${jr?`<div class="sub"><b>Jornada:</b> ${esc(jr.nome)}${W.cfg.link?' · '+esc(W.cfg.link):''}</div>`:''}</div>
-      <div class="sub" style="margin-top:10px">${W.modo==='achar'?'O Tumi garimpa e entrega a lista aqui nas Digs.':'O Tumi garimpa, escreve as abordagens e deixa tudo na Caixa de saída para você aprovar. '+(W.modo==='aquecer'?'Quem responder com interesse e tiver zap passa para a Gigi.':'')}<br>Pode levar alguns minutos: deixe esta página aberta.</div>
+      <div class="sub" style="margin-top:10px">${W.modo==='achar'?'O Tumi garimpa e entrega a lista aqui nas Digs.':'O Tumi garimpa, escreve as abordagens e deixa tudo no Setup de conversa para você aprovar. '+(W.modo==='aquecer'?'Quem responder com interesse e tiver zap passa para a Gigi.':'')}<br>Pode levar alguns minutos: deixe esta página aberta.</div>
       <div class="card" style="margin:12px 0 0"><b>Quando rodar?</b><div class="row" style="margin-top:8px;gap:10px;align-items:flex-end;flex-wrap:wrap">
         <label class="sub">Repetição<br><select id="wzFq" onchange="wzDraw()"><option value="" ${W.rep.freq?'':'selected'}>Uma vez</option><option value="horaria" ${W.rep.freq==='horaria'?'selected':''}>A cada hora</option><option value="diaria" ${W.rep.freq==='diaria'?'selected':''}>Todo dia</option><option value="semanal" ${W.rep.freq==='semanal'?'selected':''}>Toda semana</option><option value="mensal" ${W.rep.freq==='mensal'?'selected':''}>Todo mês</option></select></label>
         ${W.rep.freq==='semanal'?`<label class="sub">Dia<br><select id="wzDw">${DSEM.map((d,i)=>`<option value="${i}" ${W.rep.dow===i?'selected':''}>${d}</option>`).join('')}</select></label>`:''}
@@ -445,9 +445,9 @@ async function ficha(id){const d=await api({acao:'ver',id}),l=d.lead,s=l.sinais|
   <div class="row" style="margin-top:6px"><select id="rc"><option value="email">e-mail</option><option value="zap">zap</option><option value="dm">DM</option></select><button class="btn p s" onclick="resp('${id}',this)">Registrar resposta</button></div><div class="log" id="dl"></div>`;}
 async function mover(id){const e=$('#mv').value;let motivo='';if(e==='perdido')motivo=prompt('Motivo (opcional)')||'';await api({acao:'mover',id,estagio:e,motivo});await ficha(id);}
 async function enr(id,b){b.disabled=true;b.textContent='Lendo…';await api({acao:'enriquecer',id});await ficha(id);}
-async function esc1(id,canal,b){b.disabled=true;b.textContent='Escrevendo…';try{await api({acao:'escrever',id,canal,seq:1+(await api({acao:'ver',id})).conversas.filter(c=>c.direcao==='saida'&&c.status==='enviada').length});$('#dl')&&0;TAB='caixa';alert('Rascunho na Caixa de saída.');}catch(e){alert(e.message);}fecha();}
+async function esc1(id,canal,b){b.disabled=true;b.textContent='Escrevendo…';try{await api({acao:'escrever',id,canal,seq:1+(await api({acao:'ver',id})).conversas.filter(c=>c.direcao==='saida'&&c.status==='enviada').length});$('#dl')&&0;TAB='caixa';alert('Rascunho no Setup de conversa.');}catch(e){alert(e.message);}fecha();}
 async function addC(id){await api({acao:'contato',id,nome:$('#cn_').value,email:$('#ce_').value,zap:$('#cz_').value}).catch(e=>alert(e.message));await ficha(id);}
-async function resp(id,b){const t=$('#rp').value.trim();if(!t)return;b.disabled=true;try{const r=(await api({acao:'entrada',id,texto:t,canal:$('#rc').value})).r;$('#dl').textContent='Classifiquei como: '+r.intencao+(r.rascunho?' — rascunho de resposta na Caixa de saída.':'');}catch(e){$('#dl').textContent='⚠️ '+e.message;}b.disabled=false;setTimeout(()=>ficha(id),900);}
+async function resp(id,b){const t=$('#rp').value.trim();if(!t)return;b.disabled=true;try{const r=(await api({acao:'entrada',id,texto:t,canal:$('#rc').value})).r;$('#dl').textContent='Classifiquei como: '+r.intencao+(r.rascunho?' — rascunho de resposta no Setup de conversa.':'');}catch(e){$('#dl').textContent='⚠️ '+e.message;}b.disabled=false;setTimeout(()=>ficha(id),900);}
 async function ganhou(id){if(!confirm('Marcar como ganho e criar o cliente?'))return;try{await api({acao:'ganhou',id});}catch(e){alert(e.message);}await ficha(id);}
 boot();
 </script><div class="fb" id="fb"></div></body></html>
