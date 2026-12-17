@@ -184,10 +184,9 @@ function lcPinta(){
   const obj = pl ? pl.campanha.objetivo : 'OUTCOME_LEADS';
   pdMantemRolagem(X, () => { X.innerHTML = `<div class="cp-top">${voltaBtn('Campanhas', 'abrirTodasCampanhas()')}<span style="flex:1"></span>
       ${LC.feito ? `<a class="btn cp-b" href="${esc(LC.feito.link)}" target="_blank" rel="noopener">Ver no Gerenciador</a>${ehAdmin() ? `<button class="btn cheio cp-b" onclick="lcPlay('${esc(LC.feito.id || '')}')" ${LC.carreg || !LC.confirmo ? 'disabled' : ''}>▶ Dar play</button>` : ''}`
-        : `<button class="btn cheio cp-b" onclick="lcSubir()" ${pronto ? '' : 'disabled'} title="Cria campanha, conjuntos e anúncios na Meta, tudo PAUSADO">${iaAv('sumi', 20)}<span style="margin-left:6px">Criar pausado na Meta</span></button>`}
+        : (pronto ? `<button class="btn cheio cp-b" onclick="lcSubir()" title="Cria campanha, conjuntos e anúncios na Meta, tudo PAUSADO">${iaAv('sumi', 20)}<span style="margin-left:6px">Criar pausado na Meta</span></button>` : '')}
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
-    <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Subir campanha · ${esc(cn)}</h3>
-    <div class="nota" style="margin:0 0 8px">Nada vai ao ar sozinho: a plataforma cria tudo pausado na Meta e um admin dá o play depois de conferir pagamento e aprovação do cliente.</div>
+    <h3 style="margin:10px 0 8px;font-size:22px;font-weight:400">Subir campanha ${cn ? `<span class="cp-chip" style="vertical-align:middle">${esc(cn)}</span>` : ''}</h3>
     ${lcSetupBloco()}
     ${LC.carreg ? progHtml(LC.carreg, '#18155F') : ''}${LC.msg ? `<div class="nota" style="margin:8px 0;color:var(--rosa)">${esc(LC.msg)}</div>` : ''}
     ${LC.feito ? `<div class="cmp-prog" style="border-style:solid"><b>Criado na Meta, pausado.</b> ${LC.feito.conjuntos} conjunto${LC.feito.conjuntos === 1 ? '' : 's'} · ${LC.feito.anuncios} anúncio${LC.feito.anuncios === 1 ? '' : 's'} · ${LC.feito.segundos}s${LC.feito.registro ? '' : ' · <span style="color:var(--rosa)">não ficou registrado na plataforma (rode o SQL v161)</span>'}
@@ -322,11 +321,9 @@ async function lcPlay(id){
 function lcSetupBloco(){
   if (LC.feito) return '';
   const ss = LC.setups || [];
-  return `<div class="cmp-prog" style="border:1.5px solid var(--verde,#1f8a55);margin:8px 0"><div class="lc-acoes" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <b style="flex:1;min-width:150px">Faça antes: setup em Excel</b>
-      <a class="btn cheio cp-b" href="/SD_modelo_campanha_setup.xlsx" download>Baixar Excel de campanha</a>
+  return `<div class="cmp-prog" style="margin:8px 0"><div class="lc-acoes" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <b style="flex:1;min-width:150px">Setup da campanha</b>
       <label class="btn cp-b" style="cursor:pointer">Importar Excel preenchido<input type="file" accept=".xlsx" style="display:none" onchange="lcSetupArquivo(this)"></label></div>
-    <div class="nota" style="margin-top:4px">Baixe, peça pra sua IA preencher os dados da campanha e integrar com os criativos. Quem sobe pela tarefa cai aqui também.</div>
     ${ss.length ? `<div style="margin-top:8px">${ss.map((s, i) => `<div class="lc-set" style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)"><div style="flex:1;min-width:0"><b>${esc(s.titulo || 'Setup')}</b>${s.usado_em ? ' <span class="cp-chip">já usado</span>' : ''}<div class="nota">${s.task_id ? 'tarefa ' + esc(s.task_id) + ' · ' : ''}${new Date(s.criado_em).toLocaleDateString('pt-BR')} · ${(s.dados.anuncios || []).length} anúncio(s)</div></div>
         <button class="btn cheio cp-b" onclick="lcSetupUsar(${i})">Usar este setup</button><button class="vt-x" title="Descartar" onclick="lcSetupApaga(${i})">✕</button></div>`).join('')}</div>` : ''}</div>`;
 }
