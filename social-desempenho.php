@@ -28,15 +28,15 @@ function sdp_datas($periodo) {
     $ini = $periodo === 'this_month' ? new DateTime(date('Y-m-01 00:00:00'), $tz) : (new DateTime('today', $tz))->modify('-' . ($periodo === 'last_30d' ? 29 : 6) . ' day');
     return [$ini->getTimestamp(), $fim->getTimestamp()];
 }
-function sdp_conta($id, $periodo) {
+function sdp_conta($id, $periodo, $fresco = false) {
     $q = pd_supa('/rest/v1/social_accounts?id=eq.' . urlencode($id) . '&select=id,platform,external_account_id,account_name,account_avatar_url,client_id,clients(name)');
     $c = $q['body'][0] ?? null; if (!$c) sd_fail('Conta não encontrada.', 404);
     $chave = 'sdp|' . $id . '|' . $periodo;
-    if ($cache = pd_cache_ler($chave, $periodo === 'last_7d' ? 900 : 2400)) return $cache;
+    if (!$fresco && ($cache = pd_cache_ler($chave, $periodo === 'last_7d' ? 900 : 2400))) return $cache;
     $tk = pd_supa('/rest/v1/social_account_tokens?social_account_id=eq.' . urlencode($id) . '&select=access_token');
     $tok = $tk['body'][0]['access_token'] ?? null;
     $o = ['id' => $c['id'], 'plataforma' => $c['platform'], 'nome' => $c['account_name'], 'avatar' => $c['account_avatar_url'],
-          'client_id' => $c['client_id'], 'cliente' => $c['clients']['name'] ?? null, 'avisos' => [], 'top' => [],
+          'client_id' => $c['client_id'], 'cliente' => $c['clients']['name'] ?? null, 'avisos' => [], 'top' => [], 'consultado_em' => time(),
           'seguidores' => null, 'alcance' => null, 'visualizacoes' => null, 'interacoes' => null, 'posts' => 0, 'curtidas' => 0, 'comentarios' => 0, 'compart' => 0];
     if (!$tok) { $o['erro'] = 'Sem chave desta conta. Reconecte em Redes sociais.'; return $o; }
     $ext = $c['external_account_id']; [$ini, $fim] = sdp_datas($periodo);
@@ -194,7 +194,7 @@ function sdp_muru_contexto($b, $perfis) {
 
 if ($acao === 'conta') {
     $id = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) sd_fail('Conta inválida.', 400);
-    sai(['conta' => sdp_conta($id, $periodo), 'periodo' => $periodo]);
+    sai(['conta' => sdp_conta($id, $periodo, !empty($b['fresco'])), 'periodo' => $periodo]);
 }
 
 if ($acao === 'perguntar') {

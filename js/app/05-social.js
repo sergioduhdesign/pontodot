@@ -5,9 +5,9 @@ function socBarra(){
   return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${b('fila', ICO_FILA, 'Fila', "socAba('fila')")}${b('desemp', ICO_BARRAS, 'Desempenho', "socAba('desemp')")}<button class="btn" data-ajuda="ia_muru" aria-label="Comparar com a Muru" onclick="abrirComparar()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${iaAv('muru', 30)}</button></div>`;
 }
 function socAba(a){ SOC.aba = a; if (a === 'desemp') carregarSoc(); try { render(); } catch(e){} }
-function socRenderLeve(){ if (_socT) return; _socT = setTimeout(() => { _socT = 0; try { render(); socRepinta(); } catch(e){} }, 450); }
+function socRenderLeve(){ if (_socT) return; _socT = setTimeout(() => { _socT = 0; try { if (document.getElementById('todasCorpo')) socRepinta(); else { render(); socRepinta(); } } catch(e){} }, 450); }
    // uma pintura a cada 0,45 s, não uma por conta
-async function carregarSoc(forcar){
+async function carregarSoc(forcar, fresco){
   if (!window.REAL || SOC.carregando) return;
   if (!forcar && SOC.contas && Date.now() - SOC.em < 120e3 && socLista().length >= SOC.contas.length) return;
   SOC.carregando = true;
@@ -20,13 +20,29 @@ async function carregarSoc(forcar){
     SOC.em = Date.now(); try { render(); } catch(e){}
     const fila = SOC.contas.slice(0, 30).filter(c => !(SOC.dados || {})[c.id]); let i = 0;
     const worker = async () => { while (i < fila.length){ const c = fila[i++];
-      try { const j = await socFala({ acao:'conta', id:c.id, periodo:SOC.periodo }); (SOC.dados = SOC.dados || {})[c.id] = j.conta; }
+      try { const j = await socFala({ acao:'conta', id:c.id, periodo:SOC.periodo, fresco: fresco ? 1 : 0 }); (SOC.dados = SOC.dados || {})[c.id] = j.conta; }
       catch(e){ (SOC.dados = SOC.dados || {})[c.id] = { id:c.id, nome:c.account_name, plataforma:c.platform, avatar:c.account_avatar_url, client_id:c.client_id, erro:e.message, avisos:[], top:[] }; }
       socRenderLeve(); } };
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   } catch(e){ SOC.erro = e.message || String(e); }
-  SOC.carregando = false; try { render(); socRepinta(); } catch(e){}
+  SOC.carregando = false; try { if (!document.getElementById('todasCorpo')) render(); socRepinta(); } catch(e){}
 }
+async function socAtualizar(){
+  if (SOC.carregando) { try { toast('Já estou consultando a Meta.'); } catch(e){} return; }
+  const ids = (SOC.contas || []).filter(c => !SOC.cli || c.client_id === SOC.cli).map(c => c.id);
+  SOC.dados = SOC.dados || {}; (ids.length ? ids : Object.keys(SOC.dados)).forEach(id => { delete SOC.dados[id]; });
+  SOC.atualizando = true; SOC.atualizadoMsg = ''; try { render(); socRepinta(); } catch(e){}
+  const t0 = Date.now(); await carregarSoc(true, true);
+  const ls = (ids.length ? ids : Object.keys(SOC.dados)).map(id => SOC.dados[id]).filter(Boolean), erros = ls.filter(c => c.erro).length;
+  const hh = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  SOC.atualizando = false;
+  SOC.atualizadoMsg = SOC.erro ? 'Não consegui atualizar: ' + SOC.erro : (erros === ls.length && ls.length ? 'Não consegui consultar a Meta agora.' : 'Consultado de novo na Meta às ' + hh + ' · ' + (ls.length - erros) + ' conta' + (ls.length - erros === 1 ? '' : 's') + (erros ? ' · ' + erros + ' com erro' : '') + '. Se os números são iguais, é que não mudaram.');
+  try { render(); socRepinta(); } catch(e){}
+}
+function socBotaoAtualizar(){
+  return `<button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" ${SOC.atualizando ? 'disabled' : ''} onclick="socAtualizar()">${SOC.atualizando ? 'Atualizando…' : 'Atualizar'}</button>`;
+}
+function socNotaAtualizado(){ return SOC.atualizadoMsg ? `<div class="nota" id="socAtuMsg" style="margin:4px 0 0">${esc(SOC.atualizadoMsg)}</div>` : ''; }
 function socSeletorCliente(fn){
   const ids = [...new Set((SOC.contas || []).map(c => c.client_id).filter(Boolean))];
   const ops = ids.map(id => ({ id, nome: (clientesReais.find(x => x.id === id) || {}).name || 'Cliente' })).sort((a, b) => a.nome.localeCompare(b.nome));
@@ -52,8 +68,9 @@ function htmlSocialDesemp(){
   return gadCaixa('Social', bar + socSeletorCliente('socMudaCli') + `<div style="height:8px"></div>` + per + `
     <div class="ads-tot"><div><small>Alcance</small><b>${nf(tot.alcance)}</b></div><div><small>Interações</small><b>${nf(tot.interacoes)}</b></div><div><small>Posts</small><b>${nf(tot.posts)}</b></div></div>
     <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px"><span class="nota" style="margin:0;flex:1">${SOC.cli ? '' : 'Geral · '}${todas.length} conta${todas.length===1?'':'s'}${ls.length < todas.length ? ' · lendo ' + (todas.length - ls.length) + '…' : ''}</span>
+      ${socBotaoAtualizar()}
       <button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" onclick="abrirSocialBI(SOC.cli || '')">Relatório BI</button>
-      <button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" onclick="abrirSocialTodas()">Ver todas</button></div>${linhas}`);
+      <button class="btn" style="min-height:30px;padding:4px 11px;font-size:11.5px" onclick="abrirSocialTodas()">Ver todas</button></div>${socNotaAtualizado()}${linhas}`);
 }
 function socAbreCliente(id){ SOC.cli = id || ''; abrirSocialTodas(); }
 function socCard(c){
@@ -72,7 +89,7 @@ function socPinta(){
   const rolo = T.closest('.j-caixa'), topo = rolo ? rolo.scrollTop : 0;
   T.className = ''; T.dataset.soc = '1';
   T.innerHTML = `<div class="cp-kpis" id="cpKpisTodas">${metCards(tot)}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cp-b" onclick="cpAbreSel()">Escolher informações</button></div><div id="cpSel" class="cp-sel" ${aberto ? 'style="display:flex"' : ''}>${aberto ? metChips() : ''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cp-b" onclick="cpAbreSel()">Escolher informações</button><button class="btn cp-b" ${SOC.atualizando ? 'disabled' : ''} onclick="socAtualizar()">${SOC.atualizando ? 'Atualizando…' : 'Atualizar'}</button></div>${socNotaAtualizado()}<div id="cpSel" class="cp-sel" ${aberto ? 'style="display:flex"' : ''}>${aberto ? metChips() : ''}</div>
     ${Object.keys(por).sort().map(k => { const cs = por[k], prods = [...new Set(cs.map(socProd))].sort();
       return `<div class="ads-sec">${esc(k)}</div>` + prods.map(pn => `${pn || prods.length > 1 ? `<div class="nota" style="margin:6px 0 4px">${esc(pn || 'Empresa toda')}</div>` : ''}${cs.filter(c => socProd(c) === pn).map(socCard).join('')}`).join(''); }).join('') || '<div class="nota">Nenhuma conta.</div>'}
     ${ls.length < todas.length ? `<div class="nota" style="margin-top:8px">Lendo ${todas.length - ls.length} conta${todas.length - ls.length===1?'':'s'} na Meta… (períodos longos demoram mais)</div>` : ''}`;
