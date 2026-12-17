@@ -464,19 +464,12 @@ function alternarAbertura(id){ window._gadTs = Date.now();
 function empacotar(){
   if (!ehDesk()) return;
   const g = document.getElementById('boardGrid'); if (!g) return;
-  const extras = [];
   g.querySelectorAll(':scope>.gad, :scope>.gad-ph, :scope>.gad-grupo, :scope>.gad-sep').forEach(el => {
     if (el.classList.contains('arrastando')) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (!w) return;
     el.style.gridColumn = 'span ' + Math.max(1, Math.ceil((w + 14) / 74.33 - 0.03));
     el.style.gridRow = 'span ' + Math.ceil(h + 14);
-    if (el.classList.contains('gad-extra')) extras.push([el, h]);
   });
-  if (extras.length){   // as caixinhas extras começam numa linha abaixo de tudo que é fixo (nada de preencher buraco ao lado dos blocos)
-    const topo = g.getBoundingClientRect().top; let fim = 0;
-    g.querySelectorAll(':scope>.gad:not(.gad-extra), :scope>.gad-grupo, :scope>.gad-sep').forEach(el => { if (!el.classList.contains('arrastando')) fim = Math.max(fim, el.getBoundingClientRect().bottom - topo); });
-    extras.forEach(([el, h]) => { el.style.gridRow = (Math.ceil(fim) + 15) + ' / span ' + Math.ceil(h + 14); });
-  }
 }
 function empacotarLogo(){ if (_empRaf) return; _empRaf = requestAnimationFrame(() => { _empRaf = 0; empacotar(); }); }
 function observarEmpacote(){
@@ -512,7 +505,7 @@ function alternarDesk(id, gad, corpo, abrindo){
   } else {
     gad.classList.add('fechado'); if (id === 'tarefas') gad.classList.add('mini-largo');
     const bloco = gad.dataset.grp && grid.querySelector(`.gad-grupo[data-grp="${gad.dataset.grp}"]`);    // fechada, volta ao encaixe dela no bloco
-    if (bloco){ const g = GRUPOS_HOME.find(x => x.id === gad.dataset.grp), k = g ? g.ids.indexOf(id) : -1; if (k >= 0){ gad.style.gridColumn = String(k % 2 + 1); gad.style.gridRow = String(Math.floor(k / 2) + 1); bloco.appendChild(gad); } }
+    if (bloco){ const g = [...GRUPOS_HOME, GRUPO_OUTROS].find(x => x.id === gad.dataset.grp), k = g ? g.ids.indexOf(id) : -1, nc = (g && g.cols) || 2; if (k >= 0){ gad.style.gridColumn = String(k % nc + 1); gad.style.gridRow = String(Math.floor(k / nc) + 1); bloco.appendChild(gad); } }
   }
   empacotar(); void grid.offsetWidth;
   const b = gad.getBoundingClientRect();
@@ -576,7 +569,7 @@ function renderBoard(){
   const pk = $('#pickerSlot .fechar-painel'); if (pk) { pk.style.display='inline-grid'; pk.onclick = (e)=>{e.stopPropagation();abrirPicker()}; }
   requestAnimationFrame(medirMinis);     // o grid se refez: remede os quadradinhos
   const _ids = [...gadgetsDaTela().filter(id=>GADGETS[id] && !GADGETS[id].oculto && gadLiberado(GADGETS[id])), ...(gadsAbertos.conversas ? ['conversas'] : [])];
-  const _grpDe = id => (GRUPOS_HOME.find(g => g.ids.includes(id)) || {}).id || '';
+  const _grpDe = id => (GRUPOS_HOME.find(g => g.ids.includes(id)) || {}).id || ((ehDesk() && !ehCliente() && !['tarefas', 'minhaia'].includes(id)) ? 'outros' : '');
   const _gadHtml = id => `
     <div class="gad ${gadsAbertos[id]?'':'fechado'} ${id==='tarefas'&&!gadsAbertos[id]?'mini-largo':''} ${id==='minhaia'&&aindaNao(()=>temIA(),false)?'gad-ia':''} ${id==='minhaia'&&nasceuAgora?'nascendo':''}" data-fk="gad-${id}"${ehDesk() && !ehCliente() && _grpDe(id) ? ` data-grp="${_grpDe(id)}"` : ''}>
       <button class="gad-ico ${id==='tarefas'?'mini-largo':''}" onpointerdown="abaDown(event,'${id}',false,${id==='tarefas'?'true':'false'})" data-dica="${esc(nomeGad(id))}${id==='tarefas'?' — ver todas':''}" aria-label="${esc(nomeGad(id))}">
@@ -599,16 +592,19 @@ function renderBoard(){
   if (ehDesk() && !ehCliente()){
     // tela grande: Tarefas | bloco digital | personagem | bloco de produção | linha fina | bloco administrativo | o resto que a pessoa escolheu
     const _fixos = new Set(['tarefas', 'minhaia']);
+    const _outros = _ids.filter(id => !_fixos.has(id) && !GRUPOS_HOME.some(g => g.ids.includes(id)));
+    GRUPO_OUTROS = { id:'outros', ids:_outros, cols:Math.max(1, Math.ceil(_outros.length / 2)) };
     const _em = id => _ids.includes(id) ? _gadHtml(id) : '';
     const _grupo = g => {
       const mem = g.ids.filter(id => _ids.includes(id)); if (!mem.length) return '';
-      const dentro = mem.filter(id => !gadsAbertos[id]).map(id => { const k = g.ids.indexOf(id); return _gadHtml(id).replace(`data-grp="${g.id}"`, `data-grp="${g.id}" style="grid-column:${k % 2 + 1};grid-row:${Math.floor(k / 2) + 1}"`); }).join('');
-      return `<div class="gad-grupo" data-grp="${g.id}">${dentro}</div>` + mem.filter(id => gadsAbertos[id]).map(_gadHtml).join('');   // aberto sai do bloco e vira caixa na grade
+      const nc = g.cols || 2;
+      const dentro = mem.filter(id => !gadsAbertos[id]).map(id => { const k = g.ids.indexOf(id); return _gadHtml(id).replace(`data-grp="${g.id}"`, `data-grp="${g.id}" style="grid-column:${k % nc + 1};grid-row:${Math.floor(k / nc) + 1}"`); }).join('');
+      return `<div class="gad-grupo" data-grp="${g.id}"${g.cols ? ` style="grid-template-columns:repeat(${nc},58px);width:${nc * 58 + (nc - 1) * 14}px"` : ''}>${dentro}</div>` + mem.filter(id => gadsAbertos[id]).map(_gadHtml).join('');   // aberto sai do bloco e vira caixa na grade
     };
     const _g = id => GRUPOS_HOME.find(x => x.id === id);
     const _adm = _grupo(_g('admin'));
     _html = _em('tarefas') + _grupo(_g('digital')) + _em('minhaia') + _grupo(_g('producao')) + (_adm ? '<div class="gad-sep" aria-hidden="true"></div>' + _adm : '')
-      + _ids.filter(id => !_fixos.has(id) && !_grpDe(id)).map(id => _gadHtml(id).replace('class="gad ', 'class="gad gad-extra ')).join('');   // o resto vai para uma linha de baixo, nunca no meio dos blocos
+      + _grupo(GRUPO_OUTROS);   // o que a pessoa escolheu a mais (Zap, Clientes, Equipe…) forma um último bloco de duas linhas
   } else _html = _ids.map(_gadHtml).join('');
   if (grid.dataset.ult === _html && grid.children.length){ pintarBolinhas(); return; }   // nada mudou: não refaz (era isso que fazia tudo pulinhar a cada atualização)
   grid.dataset.ult = _html; grid.innerHTML = _html;

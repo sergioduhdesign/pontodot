@@ -948,6 +948,7 @@ const GRUPOS_HOME = [
   { id:'producao', ids:['estudio','oficina','aprovacoes','escola'] },
   { id:'admin',    admin:true, ids:['saude','financeiro','relatorios','qr'] },
 ];
+let GRUPO_OUTROS = { id:'outros', ids:[], cols:1 };   // montado a cada desenho da Home: o que a pessoa colocou além dos atalhos fixos
 const ATALHOS_HOME = () => GRUPOS_HOME.filter(g => !g.admin || aindaNao(() => ehAdmin(), false)).flatMap(g => g.ids);
 document.addEventListener('scroll', e => { if (e.target && e.target.classList && e.target.classList.contains('board-rolo')) atualizarSetaBoard(); }, true);
 addEventListener('resize', () => setTimeout(atualizarSetaBoard, 60));
