@@ -817,7 +817,8 @@ const RANK_CRIT = { 'ALTERAÇÃO':1, 'ATENÇÃO':2, 'BUCHA':3, 'EM ANDAMENTO':4,
 const critRank = t => (ehAtrasada(t) ? 0 : (RANK_CRIT[t.status] || 6));
 function abrirTarefasTodas(modo){
   if (window.REAL){
-    if (!modo && !ehCliente() && !filtroLigado()){ fT = fTvazio(); fT.resp = aindaNao(() => chaveDe(perfil), ''); guardarFiltro(); }   // abriu sem pedir nada: começa nas minhas
+    if (!ehCliente() && (modo === 'minhas' || (!modo && !filtroLigado()))){ fT = fTvazio(); fT.resp = aindaNao(() => chaveDe(perfil), ''); guardarFiltro(); }   // pediu as minhas, ou abriu sem pedir nada: começa nas minhas
+    else if (modo === 'todas' && fT.resp){ fT.resp = ''; guardarFiltro(); }
     const u = f => [...new Set(tasksReais.map(f).filter(Boolean))].sort();
     const sel = (id,rotulo,ops) => `<select onchange="fT.${id}=this.value;guardarFiltro();pintarTodas()">
       <option value="">${rotulo}</option>${ops.map(o=>`<option${fT[id]===o?' selected':''}>${o}</option>`).join('')}</select>`;
