@@ -31,6 +31,9 @@
   #pdRel .rl-bol{position:absolute;top:-8px;right:-8px;z-index:3;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font:700 11px/18px inherit;text-align:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 2px 7px rgba(0,0,0,.5);display:none;box-sizing:border-box;pointer-events:none}
   #pdRel .rl-bol.on{display:block}
   #pdRel .rl-box{position:relative;width:var(--rl,124px)}
+  #pdRel .rl-x{position:absolute;top:-9px;right:-9px;z-index:3;width:24px;height:24px;padding:0;border-radius:50%;border:.5px solid rgba(255,255,255,.45);background:rgba(12,13,12,.82);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  #pdRel .rl-x:hover{background:#fff;color:#0B0C0B}
+  #pdRel .rl-x svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
   #pdRel .rl-seta{display:block;margin:5px auto 0;width:34px;height:20px;padding:0;border:0;background:none;color:#fff;cursor:pointer;opacity:.92;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));transition:transform .3s,opacity .2s}
   #pdRel .rl-seta:hover{opacity:1}
   #pdRel .rl-seta svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -64,7 +67,7 @@
         <circle cx="50" cy="10" r="1.8" stroke="none" opacity=".9"/><circle cx="82" cy="42" r="1.8" stroke="none" opacity=".9"/><circle cx="50" cy="74" r="1.8" stroke="none" opacity=".9"/><circle cx="18" cy="42" r="1.8" stroke="none" opacity=".9"/>
         <line class="rl-h" x1="50" y1="42" x2="50" y2="24" stroke-width="4.2"/><line class="rl-m" x1="50" y1="42" x2="50" y2="14" stroke-width="2.8"/><circle cx="50" cy="42" r="3.2" stroke="none"/></g></svg>
       <span class="rl-info"><span class="rl-dia"><b></b><small></small></span><span class="rl-clima"></span></span>
-      </button><i class="rl-bol"></i>
+      </button><button class="rl-x" type="button" aria-label="Fechar o relógio" title="Fechar o relógio"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button><i class="rl-bol"></i>
     <button class="rl-seta" type="button" aria-label="Ver o que está pendente" title="O que está rolando"><svg viewBox="0 0 34 20"><path d="M7 5l10 10 10-10"/></svg></button>
     <div class="rl-lista" role="list"></div></div>`;
   document.body.appendChild(el);
@@ -170,6 +173,8 @@
   function abre() { aberto = true; el.classList.add('aberto'); posiciona(); pinta(); }
   function fecha() { aberto = false; el.classList.remove('aberto'); }
   $('.rl-seta').addEventListener('click', () => aberto ? fecha() : abre());
+  $('.rl-x').addEventListener('click', e => { e.stopPropagation(); if (!desligado && window.pdRel) { window.pdRel.alterna(); try { toast('Relógio fechado. Para voltar: botão direito > Abrir o relógio.'); } catch (x) {} } });
+  $('.rl-x').addEventListener('pointerdown', e => e.stopPropagation());
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) fecha(); });
   document.addEventListener('pointerdown', e => { if (aberto && !el.contains(e.target)) fecha(); }, true);
 
