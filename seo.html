@@ -260,7 +260,8 @@ async function tarefaSeo(cid){
   const { data, error } = await sb.from('tasks').insert({ id: nid, action: 'Auditoria SEO · ' + c.name, client_id: cid, project: 'SEO', status: 'EM ANDAMENTO', resp: 'CLAUDEDUH', week: 'ESTA SEMANA', created_by: session.user.id,
     obs: 'Tarefa recorrente do SEO deste site. Cada auditoria entra aqui como comentário, com data, nota e pendências. Quem executa: Claude integrado à PD. Quem acompanha e aprende: ' + (QUEM.nome || 'a IA de SEO') + '.' }).select('id').single();
   if (error) throw error; TAR[cid] = data.id;
-  const { data: hist } = await sb.from('pd_seo_auditorias').select('criado_em,nota').eq('client_id', cid).order('criado_em', { ascending: true });
+  const corte = new Date(Date.now() - 10 * 60000).toISOString();   // a rodada que está terminando agora não é "anterior"
+  const { data: hist } = await sb.from('pd_seo_auditorias').select('criado_em,nota').eq('client_id', cid).lt('criado_em', corte).order('criado_em', { ascending: true });
   if (hist && hist.length) await sb.from('comments').insert({ task_id: data.id, user_id: session.user.id, body: 'Histórico recuperado: ' + hist.length + ' auditoria' + (hist.length > 1 ? 's' : '') + ' anterior' + (hist.length > 1 ? 'es' : '') + ' a esta tarefa. Datas: ' + hist.map(h => dt(h.criado_em) + ' (nota ' + h.nota + ')').join(', ') + '. Registros anteriores preservados; datas antes de ' + dt(hist[0].criado_em) + ' não constam no sistema.' });
   return data.id;
 }
