@@ -7,6 +7,7 @@ require_once __DIR__ . '/sd-base.php';
 //   POST {acao:"gravar",   client_id, caminho, conteudo}   -> guarda o ANTES e grava
 //   POST {acao:"historico",client_id}                      -> últimas gravações
 //   POST {acao:"desfazer", client_id, id}                  -> volta o ANTES
+//   POST {acao:"recortar", origem, destino, x?, y?, tam?, lado?} -> copia uma imagem da conta recortando um quadrado (avatar)
 //   POST {acao:"enviar",   client_id, caminho, base64}     -> cria pastas e envia arquivo (inclui imagem/fonte)
 // Nunca sai da pasta do site; wp-config, .env e chaves ficam fechados.
 // =====================================================================
@@ -136,6 +137,19 @@ try {
         if (@file_put_contents($abs, $bin) === false) throw new Exception('Não consegui gravar o arquivo.');
         @chmod($abs, 0644);
         echo json_encode(['ok' => true, 'caminho' => $rel, 'bytes' => strlen($bin)], $J); exit;
+    }
+    if ($acao === 'recortar') {   // copia UMA imagem da conta para outro caminho da conta, recortando um quadrado e redimensionando (avatar). Só imagem; sem .php; sem pastas fechadas.
+        $o = pdArqCaminho($d['origem'] ?? ''); $de = pdArqCaminho($d['destino'] ?? '');
+        if ($o === '' || $de === '' || pdArqFechada($relConta($o), $fech) || pdArqFechada($relConta($de), $fech)) throw new Exception('Caminho não permitido.');
+        if (!preg_match('/\.(jpe?g|png|webp)$/i', $o) || !preg_match('/\.(jpe?g|png)$/i', $de)) throw new Exception('Só imagem (origem jpg/png/webp, destino jpg/png).');
+        $ao = $raiz . '/' . $o; $ad = $raiz . '/' . $de; if (!is_file($ao)) throw new Exception('Origem não encontrada.');
+        $im = @imagecreatefromstring((string)file_get_contents($ao)); if (!$im) throw new Exception('Não consegui ler a imagem.');
+        $w = imagesx($im); $h = imagesy($im); $sx = max(0, (int)($d['x'] ?? 0)); $sy = max(0, (int)($d['y'] ?? 0)); $t = (int)($d['tam'] ?? min($w, $h)); $t = max(16, min($t, $w - $sx, $h - $sy));
+        $lado = max(32, min(1200, (int)($d['lado'] ?? 400))); $out = imagecreatetruecolor($lado, $lado); imagecopyresampled($out, $im, 0, 0, $sx, $sy, $lado, $lado, $t, $t);
+        if (is_file($ad)) @copy($ad, $ad . '.antes-' . date('YmdHis'));
+        if (!is_dir(dirname($ad)) && !@mkdir(dirname($ad), 0755, true)) throw new Exception('Não criou a pasta.');
+        $ok = preg_match('/\.png$/i', $de) ? imagepng($out, $ad) : imagejpeg($out, $ad, 88); if (!$ok) throw new Exception('Não gravou.'); @chmod($ad, 0644);
+        echo json_encode(['ok' => true, 'lado' => $lado, 'origem' => $w . 'x' . $h, 'bytes' => filesize($ad)], $J); exit;
     }
     if ($acao === 'extrair') {   // extrai um .zip que está na pasta _pacotes/ da própria PD para uma pasta da conta (sem .php, sem sair da pasta)
         $z = basename((string)($d['pacote'] ?? '')); $zp = __DIR__ . '/_pacotes/' . $z; if ($z === '' || !is_file($zp)) throw new Exception('Pacote não encontrado.');
