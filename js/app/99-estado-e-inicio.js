@@ -493,6 +493,7 @@ const pdfPer = () => esc((ADS_PERIODOS.find(p => p[0] === ADS.periodo) || [,''])
 // =====================================================================
 const ICO_FILA = '<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>';
 const ICO_BARRAS = '<path d="M5 20V11M12 20V4M19 20v-6"/>';
+const ICO_UPLOAD = '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/>';
 const ICO_COMPARA = '<rect x="3" y="4" width="7.5" height="16" rx="1.6"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.6"/>';
 const netIco = (p, s = 15) => p === 'instagram'
   ? `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Instagram" style="flex:0 0 ${s}px"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>`

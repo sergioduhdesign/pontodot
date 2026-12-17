@@ -80,7 +80,7 @@ function ccmpPinta(){
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     ${CCMP.pensa ? progHtml('A Sumi está avaliando o discurso comercial dos concorrentes…', '#18155F') : ''}
     ${CCMP.resp ? `<div class="cmp-resp"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="ia-rel" style="display:flex;align-items:center;gap:8px;flex:1">${iaAv('sumi', 26)} Sumi Sulo · ⏱ ${Math.round(CCMP.seg)}s · US$ ${CCMP.custo.toFixed(2).replace('.', ',')}</span><button class="btn cp-b" onclick="abrirSubirCampanha(CCMP.sel[0], CCMP.resp, CCMP.docId, ALVO && ALVO.product_id)" title="Transformar este documento em campanha na Meta (pausada)">Subir na Meta</button><button class="btn cheio cp-b" onclick="docTarefas('camp')">Criar tarefas</button></div>${docEd('camp')}</div>` : ''}
-    <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Comparar cliente</h3>
+    <h3 style="margin:10px 0 2px;font-size:22px;font-weight:400">Estratégia IA</h3>
     <div class="ads-per" style="flex-wrap:wrap">${todos.map(o => `<button class="${CCMP.sel.includes(o.id) ? 'on' : ''}" onclick="ccmpToggle('${esc(o.id)}')">${esc(o.nome)}</button>`).join('')}</div>
     ${alvoCard('alvoSet(null);ccmpPinta()')}
     ${alvoChips(CCMP.sel[0], 'ccmpProduto', ADS.prods)}

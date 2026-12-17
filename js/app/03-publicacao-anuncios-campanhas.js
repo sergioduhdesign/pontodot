@@ -193,7 +193,7 @@ function adsAba(a){ ADS.aba = a; try { render(); } catch(e){} }
 function adsBarra(){
   const b = (id, ico, tit) => { const on = ADS.aba === id;
     return `<button class="btn" title="${tit}" aria-label="${tit}" onclick="adsAba('${id}')" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;${on ? 'border-color:var(--verde,#1f8a55);box-shadow:0 0 0 1px var(--verde,#1f8a55) inset' : 'opacity:.7'}">${adsSvg(ico, 24)}</button>`; };
-  return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:0 0 10px">${b('leads', ICO_FUNIL, 'Leads')}${b('campanhas', ICO_CIFRA, 'Campanhas')}<button class="btn" title="Subir campanha na Meta" aria-label="Subir campanha na Meta" onclick="abrirSubirCampanha()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9;font-size:22px">▶</button><button class="btn" data-ajuda="ia_sumi" aria-label="Comparar clientes com a Sumi" onclick="abrirCompararCampanhas()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${iaAv('sumi', 30)}</button></div>`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:0 0 10px">${b('campanhas', ICO_CIFRA, 'Campanhas')}${b('leads', ICO_FUNIL, 'Leads')}<button class="btn" title="Subir campanha" aria-label="Subir campanha" onclick="abrirSubirCampanha()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${adsSvg(ICO_UPLOAD, 24)}</button><button class="btn" data-ajuda="ia_sumi" aria-label="Estratégia IA, com a Sumi" onclick="abrirCompararCampanhas()" style="min-height:52px;padding:6px 4px;display:grid;place-items:center;opacity:.9">${iaAv('sumi', 30)}</button></div>`;
 }
 function adsPeriodo(p){ ADS.periodo = p; ADS.dados = null; ADS.em = 0; render(); carregarAds(true); }
 async function conectarMeta(){
@@ -345,7 +345,7 @@ async function abrirCampanhas(conta){
     const resumoProd = nomesG.length ? `<div class="ads-sec">Por produto</div>` + nomesG.concat(grupos[''] ? [''] : []).map(k => { const g = grupos[k];
       return `<div class="cp-prod"><div class="c"><b>${esc(k || 'Sem produto')}</b><span>${g.n} campanha${g.n===1?'':'s'} · ${g.leads} lead${g.leads===1?'':'s'}${g.leads ? ' · CPL ' + brl(g.gasto / g.leads, g.moeda) : ''}</span></div><div class="v">${brl(g.gasto, g.moeda)}</div></div>`; }).join('') : '';
     C.innerHTML = `<div class="cp-kpis" id="cpKpisConta">${metCards(CP.tot)}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px"><button class="btn cp-b" onclick="cpAbreSel()">Escolher informações</button><button class="btn cp-b" onclick="cpPublico('${esc(conta)}','')">Ver o público</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px"><button class="btn cp-b" style="margin-left:auto" onclick="cpAbreSel()">Escolher informações</button><button class="btn cp-b" onclick="cpPublico('${esc(conta)}','')">Ver o público</button></div>
       <div id="cpSel" class="cp-sel"></div><div id="cpPub"></div>${resumoProd}
       <div class="ads-sec">${(j.campanhas||[]).length} campanha${(j.campanhas||[]).length===1?'':'s'}</div>`
       + ((j.campanhas || []).map(x => cpCard(x, conta)).join('') || '<div class="nota">Nenhuma campanha com entrega nesse período.</div>');
@@ -369,14 +369,14 @@ function cpTodasPinta(){
   const todas = cpTodasFiltradas(), tot = CP.todas = somaO(todas.map(t => t.x));
   const porCli = {}; todas.forEach(t => { const k = t.c.cliente || t.c.nome || t.c.conta; (porCli[k] = porCli[k] || []).push(t); });
   C.innerHTML = `<div class="cp-kpis" id="cpKpisTodas">${metCards(tot)}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cp-b" onclick="cpAbreSel();">Escolher informações</button></div><div id="cpSel" class="cp-sel"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn cp-b" style="margin-left:auto" onclick="cpAbreSel();">Escolher informações</button></div><div id="cpSel" class="cp-sel"></div>
     ${Object.keys(porCli).sort((a,b) => somaO(porCli[b].map(t=>t.x)).gasto - somaO(porCli[a].map(t=>t.x)).gasto).map(k => `<div class="ads-sec">${esc(k)} · ${brl(somaO(porCli[k].map(t=>t.x)).gasto, tot.moeda)}</div>${porCli[k].map(t => cpCard(t.x, t.c.conta)).join('')}`).join('') || '<div class="nota">Nenhuma campanha com esse filtro nesse período.</div>'}`;
 }
 async function abrirTodasCampanhas(){
   setKit('camp');
   const contas0 = (ADS.dados?.contas || []).filter(c => !c.erro);
   abrirJanela(`<div class="caixa invertida cp" style="padding:20px 18px 18px">
-    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Todas as campanhas</h3><button class="btn cp-b" onclick="abrirCompararCampanhas()">Comparar</button><button class="btn cheio cp-b" onclick="abrirCampBI({cid:CP.fcli||'',pid:CP.fprod||''})">Gerar relatório comentado</button>
+    <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Todas as campanhas</h3><button class="btn cp-b" onclick="abrirCompararCampanhas()">Estratégia IA</button><button class="btn cheio cp-b" onclick="abrirCampBI({cid:CP.fcli||'',pid:CP.fprod||''})">Gerar relatório comentado</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     ${abasAds('campanhas')}<div style="margin:12px 0 0">${cpPeriodoPills('cpPeriodoTodas')}</div><div id="todasCorpo" class="nota">Buscando as campanhas${contas0.length ? ' de ' + contas0.length + ' conta' + (contas0.length===1?'':'s') : ''}…</div></div>`, true);
   try {
@@ -409,7 +409,7 @@ async function abrirCampanhaDetalhe(conta, id){
     <div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:-1px;z-index:3;padding:2px 0 8px">
       <button class="btn cheio cp-b" id="btPdfCamp" onclick="abrirCampBI({conta:'${esc(conta)}',camp:'${esc(id)}'})">Gerar relatório comentado</button>
       <button class="btn cp-b" onclick="iaCampAbrir('${esc(conta)}','${esc(id)}')">${iaAv('sumi', 20)}<span style="margin-left:6px">Perguntar ao Sumi</span></button>
-      <button class="btn cp-b" onclick="cpAbreSel()">Escolher informações</button>
+      <button class="btn cp-b" style="margin-left:auto" onclick="cpAbreSel()">Escolher informações</button>
       ${eq && conta0.client_id ? `<button class="btn cp-b" onclick="const c=document.getElementById('cpCfg');c.style.display=c.style.display==='flex'?'none':'flex'">Configuração</button>` : ''}</div>
     <div id="cpSel" class="cp-sel"></div>
     ${eq && conta0.client_id ? `<div id="cpCfg" class="cp-sel" style="display:none;flex-direction:column;align-items:stretch;padding:12px;border:.5px solid var(--linha);border-radius:14px">
