@@ -685,7 +685,7 @@ const EST_AREA_DE = { arte:'digital', grafica:'grafica', video:'video', copy:'co
 // INTELIGÊNCIAS DA CASA — para todo mundo: só as IAs agênticas já habilitadas, com suas qualidades.
 // Quem usa não precisa saber o motor (Claude, GPT): isso é informação de admin, no painel.
 // ---------------------------------------------------------------------
-let IACASA = { d:null, msg:'' };
+let IACASA = { d:null, msg:'', sel:null, atualizando:false };
 // =====================================================================
 // PEDIDOS DO CLIENTE: fila e fila de prioridades (v192)
 // O cliente cria o pedido e define a ordem; a equipe pega um por vez, de cima para baixo.

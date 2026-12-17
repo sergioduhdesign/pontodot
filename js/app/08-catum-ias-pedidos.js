@@ -167,14 +167,48 @@ function htmlEstudio(){
     (lista || '<div class="nota">Nada ainda.</div>'));
 }
 async function iasCarrega(){ if (IACASA.busy) return; IACASA.busy = true; try { const { data:{ session } } = await sbR.auth.getSession(); const r = await fetch('/pd-escola.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_casa' }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('servidor respondeu ' + r.status)); IACASA.d = j; IACASA.msg = ''; } catch(e){ IACASA.d = { ias:[], fixas:[] }; IACASA.msg = e.message; } IACASA.busy = false; renderBoard(); }
+// ---- Inteligências de Catum (SD-3149 item 03): cada IA da lista abre a própria ficha; Atualizar diz o que consulta e o que aconteceu ----
+function iasTodas(){ const d = IACASA.d || {}; return [...(d.fixas || []), ...(d.ias || [])]; }
+function iasAbre(id){ IACASA.sel = id; IACASA.msg = ''; renderBoard(); }
+function iasVolta(){ IACASA.sel = null; renderBoard(); }
+async function iasAtualiza(){
+  if (IACASA.busy || IACASA.atualizando) return;
+  const antes = JSON.stringify(IACASA.d || {});
+  IACASA.atualizando = true; IACASA.msg = ''; renderBoard();
+  try {
+    const { data:{ session } } = await sbR.auth.getSession();
+    const r = await fetch('/pd-escola.php', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.access_token }, body: JSON.stringify({ acao:'ias_casa' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('o servidor respondeu ' + r.status));
+    const mudou = JSON.stringify(j) !== antes; IACASA.d = j;
+    const hh = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+    IACASA.msg = 'Atualização concluída às ' + hh + ': ' + (mudou ? 'há dados novos.' : 'nenhuma mudança desde a última consulta.');
+  } catch(e){ IACASA.msg = 'Não consegui atualizar (' + e.message + '). Os dados abaixo são os da última consulta. Toque em Atualizar para tentar de novo.'; }
+  IACASA.atualizando = false; renderBoard();
+}
 function htmlIAs(){
   if (!window.REAL) return gadCaixa('Inteligências de Catum', `<div class="nota">Entre na sua conta.</div>`);
   if (!IACASA.d && !IACASA.msg){ iasCarrega(); return gadCaixa('Inteligências de Catum', `<div class="nota">Carregando…</div>`); }
-  const linha = ia => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--sep)"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
-    <div style="min-width:0"><b style="font-size:12.5px">${esc(ia.nome)}</b> <small class="nota">· ${esc(ia.titulo || '')}${ia.dona ? ' · de ' + esc(ia.dona) : ''}</small><div class="nota" style="font-size:11px;line-height:1.35">${(ia.aptas || []).length ? esc(ia.aptas.join(' · ')) : (ia.fixa ? '' : 'estudando na escola — ainda não assumiu trabalho')}</div></div></div>`;
-  // As IAs de trabalho saíram daqui: moram na Equipe, junto das pessoas. Nesta caixa fica só o que não é gente: o maestro e o GPT da PD (e os motores que forem conectados).
-  const d = IACASA.d; const lista = (d.fixas || []).map(linha).join('') + `<div class="nota" style="padding:8px 0 0">As IAs de trabalho estão na <a href="#" onclick="abrirEquipe();return false" style="color:inherit">Equipe</a>, junto das pessoas.</div>`;
-  return gadCaixa('Inteligências de Catum', (IACASA.msg ? `<div class="nota">${esc(IACASA.msg)}</div>` : '') + lista, ['Atualizar', 'IACASA.d=null;renderBoard()']);
+  const d = IACASA.d || {}, ref = ['Atualizar', 'iasAtualiza()'];
+  const carregando = IACASA.atualizando ? `<div class="nota" style="display:flex;align-items:center;gap:9px"><span class="roda-carga" aria-hidden="true"></span>Consultando a lista de IAs, os motores e o uso do mês…</div>` : '';
+  const msg = IACASA.msg ? `<div class="nota" style="margin:0 0 6px;line-height:1.45">${esc(IACASA.msg)}</div>` : '';
+  const sel = IACASA.sel && iasTodas().find(x => x.id === IACASA.sel);
+  if (sel){
+    const rel = sel.relogio || null, h = n => (Math.round((+n || 0) * 10) / 10).toString().replace('.', ',') + ' h';
+    const motor = sel.fixa ? ((d.motores || {})[sel.personagem] || '') : ((d.motores || {}).personagens || '');
+    const uso = (d.uso_openai && d.uso_openai.servicos) || {}, usoTxt = sel.personagem === 'dot' && Object.keys(uso).length
+      ? Object.entries(uso).map(([k, v]) => `${esc(k)}: US$ ${(+v.mes).toFixed(4).replace('.', ',')} no mês (${v.n} uso${v.n === 1 ? '' : 's'})`).join(' · ') : '';
+    const sec = (t, c) => `<div style="padding:9px 0;border-top:.5px solid var(--sep)"><div class="nota" style="margin:0 0 3px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase">${t}</div><div style="font-size:12.5px;line-height:1.5">${c}</div></div>`;
+    return gadCaixa(esc(sel.nome), `${carregando}${msg}
+      <div style="display:flex;align-items:center;gap:12px;margin:0 0 6px"><img src="/icone-ia.php?p=${encodeURIComponent(sel.personagem)}&s=96" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><div><b style="font-size:14px">${esc(sel.nome)}</b><div class="nota" style="margin:0">${esc(sel.titulo || '')}${sel.dona ? ' · de ' + esc(sel.dona) : ''}</div></div></div>
+      ${sec('Para que serve', esc(sel.titulo || '—') + ((sel.aptas || []).length ? `<br>Já assume: ${esc(sel.aptas.join(' · '))}` : '') + ((sel.formando || []).length ? `<br>Em formação na escola: ${esc(sel.formando.join(' · '))}` : ''))}
+      ${sec('Consumo', (motor ? `Motor: ${esc(motor)}.` : '') + (rel ? `<br>Tempo de trabalho acumulado: <b>${h(rel.total_h)}</b> (observou ${h(rel.observou_h)}, entregou ${h(rel.entregou_h)}, estudou ${h(rel.estudou_h)}).` : '<br>Tempo de trabalho: ainda não medido para esta IA.') + (usoTxt ? `<br>Uso do motor: ${usoTxt}.` : '<br>Gasto em dinheiro por IA: ainda não medido.'))}
+      ${sec('Atividade atual', rel ? `Hoje: <b>${h(rel.hoje_h)}</b> de trabalho. Total: ${rel.entregas || 0} entrega${(rel.entregas || 0) === 1 ? '' : 's'} e ${rel.aulas || 0} aula${(rel.aulas || 0) === 1 ? '' : 's'}. Nível ${esc(rel.nivel || '—')}${rel.proximo_h ? `, próximo nível aos ${h(rel.proximo_h)}` : ''}.` : (sel.fixa ? 'Fica de prontidão: age quando a PD ou uma pessoa chama.' : 'Sem atividade registrada.'))}`,
+      [['‹ Voltar à lista', 'iasVolta()'], ref]);
+  }
+  const linha = ia => `<button class="gente" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:8px 0;border:0;border-top:.5px solid var(--sep);background:none;color:inherit;cursor:pointer" onclick="iasAbre('${esc(ia.id)}')" aria-label="Abrir a ficha de ${esc(ia.nome)}"><img src="/icone-ia.php?p=${encodeURIComponent(ia.personagem)}&s=64" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
+    <span style="min-width:0;flex:1"><b style="font-size:12.5px">${esc(ia.nome)}</b> <small class="nota">· ${esc(ia.titulo || '')}${ia.dona ? ' · de ' + esc(ia.dona) : ''}</small><span class="nota" style="display:block;font-size:11px;line-height:1.35">${(ia.aptas || []).length ? esc(ia.aptas.join(' · ')) : (ia.fixa ? '' : 'estudando na escola — ainda não assumiu trabalho')}</span></span><span class="nota" style="font-size:11px;flex-shrink:0">Abrir</span></button>`;
+  return gadCaixa('Inteligências de Catum', carregando + msg + `<div class="nota" style="margin:0 0 4px">Toque numa IA para ver para que serve, o consumo e a atividade de agora. “Atualizar” consulta de novo a lista, os motores e o uso do mês.</div>` + iasTodas().map(linha).join(''), [ref]);
 }
 function htmlEscolaAdmin(abas){
   abas = abas || '';
