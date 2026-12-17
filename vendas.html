@@ -87,7 +87,7 @@ code{font-size:12px;background:rgba(255,255,255,.08);padding:1px 6px;border-radi
 <div class="cw"><button class="sc l" onclick="rola(-1)" aria-label="Anterior">‹</button><div class="carts" id="carts"></div><button class="sc r" onclick="rola(1)" aria-label="Próximo">›</button></div>
 <div class="faixa" id="faixa" style="display:none"></div>
 <div class="proc" id="proc"></div>
-<div class="sub" style="margin-top:12px">Prospecção com a IA: sinais do site → nota → um ângulo por lead → você aprova → sai. Quem pede pra sair, nunca mais recebe.</div>
+<div class="sub" style="margin-top:12px">Com o Dig, você pesquisa qualquer assunto na internet. Experimente.</div>
 <div class="tabs" id="tabs"></div><div id="app"><div class="msg">Carregando…</div></div></div>
 <div class="dr" id="dr" onclick="if(event.target===this)fecha()"><div id="drc"></div></div>
 <script>
@@ -392,7 +392,7 @@ function wzDraw(){const o=$('#wz');if(!o||!W)return;wzLe();const P=W.modo==='ach
     c=`<div class="card" style="margin:0"><div class="row" style="gap:10px">${avDe(cl)}<b>${esc(cl.name)}</b></div><div class="sub" style="margin:10px 0 2px"><b>Procura:</b> ${esc(W.briefing)}</div><div class="sub"><b>Tipo:</b> ${esc(MODOS[W.modo][0])} · até ${W.quantos} empresas</div>${jr?`<div class="sub"><b>Jornada:</b> ${esc(jr.nome)}${W.cfg.link?' · '+esc(W.cfg.link):''}</div>`:''}</div>
       <div class="sub" style="margin-top:10px">${W.modo==='achar'?'O Tumi garimpa e entrega a lista aqui nas Digs.':'O Tumi garimpa, escreve as abordagens e deixa tudo na Caixa de saída para você aprovar. '+(W.modo==='aquecer'?'Quem responder com interesse e tiver zap passa para a Gigi.':'')}<br>Pode levar alguns minutos: deixe esta página aberta.</div>
       <div class="card" style="margin:12px 0 0"><b>Quando rodar?</b><div class="row" style="margin-top:8px;gap:10px;align-items:flex-end;flex-wrap:wrap">
-        <label class="sub">Repetição<br><select id="wzFq" onchange="wzDraw()"><option value="" ${W.rep.freq?'':'selected'}>Só agora, uma vez</option><option value="horaria" ${W.rep.freq==='horaria'?'selected':''}>A cada hora</option><option value="diaria" ${W.rep.freq==='diaria'?'selected':''}>Todo dia</option><option value="semanal" ${W.rep.freq==='semanal'?'selected':''}>Toda semana</option><option value="mensal" ${W.rep.freq==='mensal'?'selected':''}>Todo mês</option></select></label>
+        <label class="sub">Repetição<br><select id="wzFq" onchange="wzDraw()"><option value="" ${W.rep.freq?'':'selected'}>Uma vez</option><option value="horaria" ${W.rep.freq==='horaria'?'selected':''}>A cada hora</option><option value="diaria" ${W.rep.freq==='diaria'?'selected':''}>Todo dia</option><option value="semanal" ${W.rep.freq==='semanal'?'selected':''}>Toda semana</option><option value="mensal" ${W.rep.freq==='mensal'?'selected':''}>Todo mês</option></select></label>
         ${W.rep.freq==='semanal'?`<label class="sub">Dia<br><select id="wzDw">${DSEM.map((d,i)=>`<option value="${i}" ${W.rep.dow===i?'selected':''}>${d}</option>`).join('')}</select></label>`:''}
         ${W.rep.freq==='mensal'?`<label class="sub">Dia do mês<br><input id="wzDm" type="number" min="1" max="28" value="${W.rep.dom}" style="width:80px"></label>`:''}
         ${W.rep.freq&&W.rep.freq!=='horaria'?`<label class="sub">Hora<br><input id="wzHr" type="number" min="0" max="23" value="${W.rep.hora}" style="width:70px"></label>`:''}
