@@ -179,7 +179,7 @@ async function ccmpAdd(){
 
 // SUBIR CAMPANHA EM 3 PASSOS: 1 material, 2 conta e produto, 3 plano da Sumi (o que já existia fica igual, só ganhou ordem)
 function lcPassos(){
-  const n = LC.passo || 1, ok = { 1: !!(LC.tarefa || (LC.setups || []).length || LC.plano), 2: !!(LC.conta && LC.opc), 3: !!LC.plano };
+  const n = LC.passo || 1, ok = { 1: !!(LC.tarefa || LC.zip || (LC.setups || []).length || LC.plano), 2: !!(LC.conta && LC.opc), 3: !!LC.plano };
   const b = (i, t) => `<button class="btn cp-b ${n === i ? 'cheio' : ''}" style="flex:1;min-width:120px" onclick="lcPasso(${i})">${i} · ${t}${ok[i] && n !== i ? ' ✓' : ''}</button>`;
   return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px">${b(1, 'Selecionar o material')}${b(2, 'Escolher conta e produto')}${b(3, 'Revisar o plano da Sumi')}</div>`;
 }
@@ -199,10 +199,12 @@ function lcTarefaUsar(id){
 function lcTarefaTira(){ LC.tarefa = null; lcPinta(); }
 function lcPasso1(){
   const ss = LC.setups || [], t = LC.tarefa;
-  const falta = []; if (t || ss.length || LC.plano){ if (!ss.length && !LC.plano) falta.push('o Excel de setup da campanha'); if (LC.opc && !(LC.pecas || []).length) falta.push('peças aprovadas com arte'); if (!LC.conta) falta.push('a conta de anúncio (passo 2)'); }
+  const falta = []; if (LC.zip && !LC.zip.xls) falta.push('o Excel de setup dentro do ZIP'); if (t || ss.length || LC.plano){ if (!ss.length && !LC.plano) falta.push('o Excel de setup da campanha'); if (LC.opc && !(LC.pecas || []).length) falta.push('peças aprovadas com arte'); if (!LC.conta) falta.push('a conta de anúncio (passo 2)'); }
   const achados = t ? (ss.length ? ss.length + ' setup' + (ss.length === 1 ? '' : 's') + ' (Excel)' : 'nenhum Excel de setup') + ' · ' + ((LC.pecas || []).length ? (LC.pecas || []).length + ' peça' + (LC.pecas.length === 1 ? '' : 's') + ' aprovada' + (LC.pecas.length === 1 ? '' : 's') : 'peças ainda não lidas') : '';
   const bus = lcTarefasBusca(LC.busca);
-  return `<div class="cmp-prog" style="margin:8px 0"><b>Buscar tarefa existente</b><div class="msg" style="margin:2px 0 6px">Escolha a tarefa que já tem planejamento e criativos prontos. Não precisa enviar nada de novo.</div>
+  const z = LC.zip, zf = z ? [z.xls ? '' : 'o Excel de setup', z.img + z.vid ? '' : 'imagens ou vídeos'].filter(Boolean) : [];
+  const zipBloco = `<div class="cmp-prog" style="margin:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px">Enviar arquivo ZIP</b><label class="btn cp-b" style="cursor:pointer">${LC.zipBusy ? 'Lendo o ZIP…' : 'Escolher ZIP'}<input type="file" accept=".zip" style="display:none" onchange="lcZip(this)"></label></div><div class="msg" style="margin:4px 0 0">ZIP com as imagens, os vídeos e o Excel de setup da campanha. Eu confiro o conteúdo e aponto o que falta antes de avançar.</div>${z ? `<div class="nota" style="margin-top:6px"><b>${esc(z.nome)}</b>: ${z.img} imagem${z.img === 1 ? '' : 'ns'}, ${z.vid} vídeo${z.vid === 1 ? '' : 's'}, ${z.xls} Excel${z.outros ? ', ' + z.outros + ' outro' + (z.outros === 1 ? '' : 's') + ' arquivo' + (z.outros === 1 ? '' : 's') : ''}.${zf.length ? ' <b>Falta:</b> ' + zf.join('; ') + '.' : ' Conteúdo completo.'}</div>` : ''}</div>`;
+  return zipBloco + `<div class="cmp-prog" style="margin:8px 0"><b>Buscar tarefa existente</b><div class="msg" style="margin:2px 0 6px">Escolha a tarefa que já tem planejamento e criativos prontos. Não precisa enviar nada de novo.</div>
       ${t ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b>${esc(t.id)}</b> ${esc(t.titulo)}<div class="nota">${esc(t.cliente)} · ${esc(achados)}</div></div><button class="btn cp-b" onclick="lcTarefaTira()">Trocar tarefa</button></div>`
         : `<input class="cp-sel1" id="lcBusca" placeholder="Código SD, cliente ou nome da tarefa" value="${esc(LC.busca || '')}" oninput="LC.busca=this.value;lcBuscaPinta()">
            <div id="lcBuscaRes">${bus.map(x => `<div class="lc-set" style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)"><div style="flex:1;min-width:0"><b>${esc(x.id)}</b> ${esc(x.action || '')}<div class="nota">${esc((x.clients || {}).name || '')}</div></div><button class="btn cp-b" onclick="lcTarefaUsar('${esc(x.id)}')">Usar</button></div>`).join('')}</div>`}
@@ -305,6 +307,7 @@ function lcPinta(){
     ${sec('Campanhas enviadas')}${LC.ag ? lcAgForm() : ''}
     ${LC.lista ? (LC.lista.length ? LC.lista.map(c => `<div class="cmp-p" style="align-items:center"><div style="flex:0 0 92px"><b style="font-size:15px">${new Date(c.criado_em).toLocaleDateString('pt-BR')}</b><div class="nota" style="margin:0">${c.ligada_em ? 'Rodou em ' + new Date(c.ligada_em).toLocaleDateString('pt-BR') : 'Ainda não rodou'}</div></div><div style="flex:1;min-width:0"><b>${esc(c.nome || '')}</b> ${lcChips(c)}<div class="nota">${esc((c.clients || {}).name || '')}${c.product_id && adsNomeProd(c.product_id) ? ' · ' + esc(adsNomeProd(c.product_id)) : ''}</div></div>
         ${lcBotoes(c)}<a class="btn cp-b" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${esc(c.conta.replace('act_', ''))}&selected_campaign_ids=${esc(c.campanha_meta_id)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 15c0-4 2.5-8 5-8 3 0 5 10 8 10 2 0 3-2.5 3-5s-1-5-3-5c-3 0-5 10-8 10-2.5 0-5-4-5-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Acessar o Meta</a>
+        <button class="btn cp-b" title="Abre o plano desta campanha para criar outra igual" onclick="lcClonar('${esc(c.id)}',false)">Clonar</button><button class="btn cp-b" title="Abre o plano para você editar e republicar como nova campanha" onclick="lcClonar('${esc(c.id)}',true)">Editar e republicar</button>${ehAdmin() && c.estado !== 'encerrada' ? `<button class="btn cp-b" onclick="lcEncerra('${esc(c.id)}')">Encerrar</button>` : ''}
         ${ehAdmin() ? (c.estado === 'ativa' ? `<button class="btn cp-b" onclick="lcEstado('${esc(c.id)}','pausar')">Pausar</button>` : `<button class="btn cheio cp-b" onclick="LC.feito={id:'${esc(c.id)}',link:'',conjuntos:'?',anuncios:'?',segundos:0,registro:true,estado:'${esc(c.estado)}'};LC.confirmo=false;lcPinta();cmpTopo()">Preparar play</button><button class="vt-x" title="Apagar (pergunta se tira da Meta também)" onclick="lcApagar('${esc(c.id)}')">✕</button>`) : ''}</div>`).join('') : '<div class="nota">Nenhuma ainda.</div>') : '<div class="nota">Carregando…</div>'}`; });
 }
 function lcConta(v){ LC.conta = v; const c0 = (ADS.dados?.contas || []).find(x => x.conta === v); if (c0 && c0.client_id){ LC.cid = c0.client_id; LC.pid = ''; } LC.opc = null; LC.pagina = ''; LC.formulario = ''; LC.pixel = ''; lcPinta(); if (v) { lcOpcoes(); lcSetups(); } }
@@ -377,6 +380,26 @@ function lcSetupLib(){
   return (window.XLSX ? Promise.resolve() : add('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js')).then(() => window.CampSetup ? 0 : add('/js/campanha-setup.js?v=548'));
 }
 async function lcSetups(){ try { const j = await lcFala({ acao:'setup_listar', client_id: LC.cid }); LC.setups = j.setups || []; } catch(e){ LC.setups = []; } lcPinta(); }
+async function lcZip(inp){
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  LC.zipBusy = true; LC.msg = ''; lcPinta();
+  try {
+    if (!window.JSZip) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Não consegui carregar o leitor de ZIP.')); document.head.appendChild(sc); });
+    const zip = await JSZip.loadAsync(await f.arrayBuffer());
+    const nomes = Object.keys(zip.files).filter(n => !zip.files[n].dir && !/(^|\/)(__MACOSX|\.DS_Store|~\$)/.test(n));
+    const z = { nome: f.name, img: 0, vid: 0, xls: 0, outros: 0, nomes };
+    let xl = null;
+    nomes.forEach(n => { if (/\.(png|jpe?g|webp|gif)$/i.test(n)) z.img++; else if (/\.(mp4|mov|m4v|webm)$/i.test(n)) z.vid++; else if (/\.xlsx$/i.test(n)){ z.xls++; if (!xl) xl = n; } else z.outros++; });
+    LC.zip = z;
+    if (xl){
+      if (!LC.cid) throw new Error('O ZIP foi lido. Escolha a conta de anúncio no passo 2 e envie de novo para importar o Excel de setup.');
+      await lcSetupLib(); const d = CampSetup.ler(await zip.files[xl].async('arraybuffer'));
+      await lcFala({ acao:'setup_salvar', client_id: LC.cid, product_id: LC.pid || null, dados: d });
+      LC.msg = d.avisos.length ? 'Setup do ZIP recebido. Atenção: ' + d.avisos.slice(0, 3).join(' ') : ''; toast('ZIP conferido e setup recebido.'); LC.zipBusy = false; await lcSetups(); return;
+    }
+  } catch(e){ LC.msg = e.message; }
+  LC.zipBusy = false; lcPinta();
+}
 async function lcSetupArquivo(inp){
   const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
   try { await lcSetupLib(); const d = CampSetup.ler(await f.arrayBuffer());
@@ -435,6 +458,25 @@ async function lcAprov(id){
 async function lcAprovAtual(id){ try { const j = await lcFala({ acao:'aprovacao_estado', id }); toast((LC_APR[j.aprovacao] || LC_APR.rascunho)[0] + '.'); } catch(e){ LC.msg = e.message; } lcLista(true); }
 async function lcApagar(id){ if (!confirm('Tirar esta campanha da lista da plataforma?')) return; const meta = confirm('Apagar também na Meta? (só funciona se estiver pausada)\nOK = apaga na Meta também · Cancelar = só da lista');
   try { const j = await lcFala({ acao:'apagar', id, meta }); toast('Apagada.' + ((j.avisos || []).length ? ' ' + j.avisos.join(' · ') : '')); } catch(e){ LC.msg = e.message; lcPinta(); } lcLista(); }
+async function lcEncerra(id){
+  if (!confirm('Encerrar esta campanha? Ela será pausada na Meta e marcada como encerrada. O histórico fica guardado e nada é apagado.')) return;
+  try { await lcFala({ acao:'encerrar', id }); toast('Campanha encerrada.'); } catch(e){ LC.msg = e.message; }
+  lcLista();
+}
+async function lcClonar(id, republicar){
+  try {
+    const { campanha:c } = await lcFala({ acao:'plano_ver', id }); const plano = c.plano || {};
+    if (!plano.campanha) throw new Error('Esta campanha não guardou o plano; não dá para clonar.');
+    LC.cid = c.client_id; LC.pid = c.product_id || ''; LC.conta = c.conta; LC.opc = null; LC.pecas = [];
+    abrirSubirCampanha(c.client_id, null, null, c.product_id || '');
+    await lcOpcoes();
+    const p = JSON.parse(JSON.stringify(plano)); p.campanha = p.campanha || {}; p.campanha.nome = (p.campanha.nome || c.nome || 'Campanha') + (republicar ? ' (nova versão)' : ' (cópia)');
+    const hoje = new Date().toISOString().slice(0, 10); p.campanha.inicio = hoje; p.campanha.fim = '';
+    LC.plano = p; LC.passo = 3;
+    LC.msg = republicar ? 'Plano carregado. Edite o que precisar e crie a nova campanha pausada; depois use Encerrar na versão antiga.' : 'Cópia do plano carregada. Ajuste e crie pausada.';
+    lcPinta();
+  } catch(e){ LC.msg = e.message; lcPinta(); toast(e.message); }
+}
 async function lcEstado(id, acao){ try { await lcFala({ acao, id }); toast(acao === 'pausar' ? 'Pausada.' : 'Ligada.'); } catch(e){ LC.msg = e.message; } lcLista(); }
 async function lcLista(semRelogio){
   try { const j = await lcFala({ acao:'lista', client_id: LC.cid }); LC.lista = j.campanhas || []; } catch(e){ LC.lista = []; } lcPinta();

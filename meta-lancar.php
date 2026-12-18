@@ -322,6 +322,19 @@ if ($acao === 'setup_usado' || $acao === 'setup_apagar') {
     if ($acao === 'setup_apagar') pd_supa('/rest/v1/pd_campanha_setup?id=eq.' . $id, 'DELETE'); else pd_supa('/rest/v1/pd_campanha_setup?id=eq.' . $id, 'PATCH', ['usado_em' => gmdate('c')]);
     sai(['ok' => true]);
 }
+if ($acao === 'encerrar') {   // (admin) pausa na Meta e marca como encerrada; nada é apagado, o histórico fica
+    if (($me['role'] ?? '') !== 'admin') sd_fail('Só admin encerra campanha.', 403);
+    $id = uuidOk($b['id'] ?? '') ?: sd_fail('Campanha inválida.', 400);
+    $q = pd_supa('/rest/v1/pd_campanhas_lancadas?id=eq.' . $id . '&select=*'); $L = $q['body'][0] ?? null; if (!$L) sd_fail('Não achei essa campanha na plataforma.', 404);
+    $r = pdCampanhaLigar($L, false, $me['id'] ?? null); if (!$r['ok']) sd_fail($r['erro'], 409);
+    pd_supa('/rest/v1/pd_campanhas_lancadas?id=eq.' . $id, 'PATCH', ['estado' => 'encerrada', 'play_em' => null, 'pausar_em' => null]);
+    sai(['estado' => 'encerrada', 'avisos' => $r['avisos']]);
+}
+if ($acao === 'plano_ver') {   // o plano guardado de uma campanha enviada: base para clonar ou editar e republicar
+    $id = uuidOk($b['id'] ?? '') ?: sd_fail('Campanha inválida.', 400);
+    $q = pd_supa('/rest/v1/pd_campanhas_lancadas?id=eq.' . $id . '&select=id,client_id,product_id,conta,nome,plano,pagina_id'); $L = $q['body'][0] ?? null; if (!$L) sd_fail('Não achei essa campanha.', 404);
+    sai(['campanha' => $L]);
+}
 if ($acao === 'lista') {
     $cid = uuidOk($b['client_id'] ?? '');
     $q = pd_supa('/rest/v1/pd_campanhas_lancadas?select=id,client_id,product_id,conta,campanha_meta_id,nome,objetivo,estado,criado_em,ligada_em,aprovacao,aprovacao_set_id,play_em,pausar_em,agenda_erro,clients(name)' . ($cid ? '&client_id=eq.' . $cid : '') . '&order=criado_em.desc&limit=60');

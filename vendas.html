@@ -157,6 +157,14 @@ function draw(){
   chips();if(CART==='todas')TAB='digs';const vb=$('#dgVolta');if(vb)vb.style.display=CART==='todas'?'none':'';
   $('#tabs').style.display=CART==='todas'?'none':'';$('#tabs').innerHTML=[['digs','Digs'],['funil','Leads'],['caixa','Setup de conversa'+(CAIXA.length?' ('+CAIXA.length+')':'')],['entrar','Adicionar leads'],['captar','Captar']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';LOG='';AUTOMSG='';draw()">${n}</button>`).join('');
   $('#app').innerHTML=TAB==='digs'?vDigs():TAB==='funil'?vFunil():TAB==='caixa'?vCaixa():TAB==='captar'?vCaptar():vEntrar();barra();if(TAB==='captar')capLoad();}
+let LOTES=[],LOTES_C=null;
+function lotesHist(){
+  if(CART==='todas')return'';
+  if(LOTES_C!==CART){LOTES_C=CART;LOTES=null;api({acao:'lotes'}).then(r=>{if(LOTES_C===CART){LOTES=r.lotes||[];if(TAB==='funil')draw();}}).catch(()=>{LOTES=[];});}
+  if(LOTES===null)return'<div class="sub" style="margin:0 0 10px">Carregando os lotes anteriores…</div>';
+  if(!LOTES.length)return'';
+  const lin=LOTES.map(l=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:.5px solid var(--linha,rgba(255,255,255,.12))"><span><b>${esc(l.motivo||l.nome||'Lote')}</b><br><span class="sub">${esc(l.nome||'')} · ${new Date(l.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></span><button class="btn s ${FIL.lote===l.id?'p':''}" onclick="FIL.lote='${l.id}';PAG=0;carrega()">${FIL.lote===l.id?'Mostrando':'Ver leads'}</button></div>`).join('');
+  return`<details class="card" style="padding:10px 14px;margin-bottom:10px" ${FIL.lote?'open':''}><summary style="cursor:pointer"><b>Lotes anteriores (${LOTES.length})</b> <span class="sub">histórico de buscas e importações deste cliente</span></summary>${FIL.lote?`<div class="row" style="margin:8px 0"><button class="btn s" onclick="FIL.lote='';PAG=0;carrega()">Voltar a todos os leads</button></div>`:''}${lin}</details>`;}
 function vFunil(){
   const tot=Object.values(FUN).reduce((a,b)=>a+b,0);
   const f=`<div class="fun"><button class="${EST===''?'on':''}" onclick="EST='';PAG=0;carrega()"><b>${tot.toLocaleString('pt-BR')}</b><small>todos</small></button>${ESTS.map(e=>`<button class="${EST===e?'on':''}" onclick="EST='${e}';PAG=0;carrega()"><b>${(FUN[e]||0).toLocaleString('pt-BR')}</b><small>${e}</small></button>`).join('')}</div>`;
@@ -168,7 +176,7 @@ function vFunil(){
   const cn=(CARTS.find(x=>x.id===CART)||{}).name,esc2=[cn?'cliente '+cn:'todos os clientes',EST?'estágio '+EST:'todos os estágios',FIL.lote?'só esta Dig':'',FIL.q?'busca "'+FIL.q+'"':'',FIL.uf?'UF '+FIL.uf:'',FIL.segmento?'segmento '+FIL.segmento:'',FIL.nota_min?'nota '+FIL.nota_min+'+':''].filter(Boolean).join(' · ');
   const cont=`<div class="sub" style="margin:0 0 8px"><b>Total do cliente:</b> ${tot.toLocaleString('pt-BR')} · <b>${FIL.lote?'Resultados desta Dig':'Neste filtro'}:</b> ${(TOTAL||0).toLocaleString('pt-BR')}. Os números dos estágios mostram o total do cliente; “novo” é o estágio do lead, não a data de entrada.</div>`;
   const xl=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px;flex-wrap:wrap"><span class="sub">${esc(esc2)}</span><button class="btn s" ${TOTAL?'':'disabled'} onclick="leadsExcel(this)" title="Baixa os ${TOTAL||0} leads deste filtro">Baixar Excel (${(TOTAL||0).toLocaleString('pt-BR')})</button></div>`;
-  return f+cont+fil+lote+`<div class="row" style="margin-bottom:10px"><button class="btn s" onclick="cad()">Quem pede follow-up</button><span class="log">${esc(LOG)}</span></div>`+xl+lista+pg;}
+  return f+cont+fil+lotesHist()+lote+`<div class="row" style="margin-bottom:10px"><button class="btn s" onclick="cad()">Quem pede follow-up</button><span class="log">${esc(LOG)}</span></div>`+xl+lista+pg;}
 async function leadsExcel(b){
   if(b.disabled)return;const t0=b.textContent;b.disabled=true;b.textContent='Preparando…';
   try{if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('não consegui carregar o gerador de Excel'));document.head.appendChild(s);});
