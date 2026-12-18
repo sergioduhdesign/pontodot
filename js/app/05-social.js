@@ -274,7 +274,7 @@ function filaSelTodos(tipo, on){
 // Republicar: as peças marcadas ganham data e horário novos, em ritmo (nada de lote inteiro de uma vez). A peça volta a ter data futura
 // e entra na fila pelo "agendar sozinho" do cliente; sem ele, a pessoa agenda no aprovador.
 function republicarSel(tipo){
-  const L = filaItens(tipo).filter(x => x.aid && SOC.sel && SOC.sel.has(x.aid));
+  const vistos = new Set(), L = FILA_SUBS.flatMap(([k]) => filaItens(k)).filter(x => x.aid && SOC.sel && SOC.sel.has(x.aid) && !vistos.has(x.aid) && vistos.add(x.aid));   // marcadas em qualquer aba
   if (!L.length) return toast('Marque ao menos uma peça.');
   const nat = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric:true });
   const it = L.map(x => ({ aid:x.aid, lote:x.set, loteNome:x.lote, titulo:x.texto, sto:/stor/i.test(x.lugar || ''), cliente:x.cliente, quando:x.quando || Date.now() }));
@@ -352,7 +352,7 @@ function abrirListaPub(tipo){
   const d = PUB.dados; if (!d) return; tipo = tipo || 'fila'; SOC.aba = 'fila';
   if (tipo === 'erro' || tipo === 'fila'){ ['social','publicacao'].forEach(g => NOVIDADES[g]().forEach(x => (VISTOS[g] = VISTOS[g] || {})[x.k] = Date.now())); _salvarVistos(); pintarBolinhas(); }
   SOC.selOn = tipo === 'antigos' || tipo === 'fora';
-  if (SOC.selTipo !== tipo){ SOC.sel = new Set(); SOC.selTipo = tipo; SOC.prodF = ''; }
+  if (SOC.selTipo !== tipo){ SOC.sel = SOC.sel || new Set(); SOC.selTipo = tipo; SOC.prodF = ''; }   // a seleção atravessa as abas da fila
   const L = filaVisiveis(tipo);
   const clis = [...new Set(filaItens(tipo).map(x => x.cliente).filter(Boolean))].sort();
   const prods = [...new Set(filaItens(tipo).filter(x => x.k === 'peca' && x.produto && (!SOC.cliF || x.cliente === SOC.cliF)).map(x => x.produto))].sort();
@@ -360,7 +360,7 @@ function abrirListaPub(tipo){
       <button class="btn cheio cp-b" onclick="republicarSel('${tipo}')">Republicar selecionadas</button>
       <button class="btn cp-b" onclick="filaSelTodos('${tipo}',true)">Marcar todas deste recorte</button>
       <button class="btn cp-b" onclick="filaSelTodos('${tipo}',false)">Limpar</button>
-      <span class="nota" style="margin:0"><b id="selN">${SOC.sel.size}</b> selecionada${SOC.sel.size === 1 ? '' : 's'} de ${L.filter(x => x.aid).length}</span></div>` : '';
+      <span class="nota" style="margin:0"><b id="selN">${SOC.sel.size}</b> selecionada${SOC.sel.size === 1 ? '' : 's'} (em todas as abas) · ${L.filter(x => x.aid).length} neste recorte</span></div>` : '';
   abrirJanela(`<div class="caixa invertida cp" style="padding:20px 18px 18px">
     <div class="cp-top"><h3 style="margin:0;flex:1;font-size:22px;font-weight:400">Social</h3><button class="btn cp-b" onclick="gradeAgenda('${tipo}')">Reagendar em grade</button><button class="btn cp-b" onclick="conferirFila()">Conferir fila</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>${socAbas('fila')}
