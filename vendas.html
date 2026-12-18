@@ -30,6 +30,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.7)}textar
 .fun{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:0 0 14px}
 .fun button{border:.5px solid var(--linha);background:var(--vidro);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:inherit;border-radius:16px;padding:11px 13px;cursor:pointer;font:inherit;text-align:left}
 .fun button b{display:block;font-size:24px;font-weight:300;letter-spacing:-.03em}.fun button small{color:var(--branco2);text-transform:capitalize;font-size:11.5px}.fun button.on{border-color:var(--branco);background:rgba(255,255,255,.1)}
+.lead::after{content:'Abrir';font-size:12px;color:var(--branco2);opacity:0;transition:opacity .15s;flex:0 0 auto}.lead:hover::after{opacity:1}.card.dg{cursor:pointer}.card.dg:hover{border-color:rgba(255,255,255,.7)}
+#ld{position:fixed;inset:0;z-index:50;display:none;place-items:center;pointer-events:none}#ld .ld-c{pointer-events:auto;display:flex;flex-direction:column;align-items:center;background:var(--vidro);border:.5px solid var(--linha);border-radius:16px;padding:18px 26px;backdrop-filter:blur(14px)}.ld-r{width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#7ee2a2;animation:ldg .8s linear infinite}@keyframes ldg{to{transform:rotate(360deg)}}
 .lead,.card{border:.5px solid var(--linha);border-radius:var(--r);background:var(--vidro);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .lead{display:flex;gap:14px;align-items:center;padding:12px 15px;margin-bottom:8px;cursor:pointer}.lead:hover{border-color:rgba(255,255,255,.7)}
 .card{padding:16px;margin-bottom:12px}
@@ -127,11 +129,16 @@ function faixa(){const f=$('#faixa');if(!f)return;
   f.style.cssText=`display:flex;background:${k.bg};color:${k.fg}`;
   f.innerHTML=`${avDe(c)}<div><div class="nm">${esc(c.name)}</div><div class="nu">${tot.toLocaleString('pt-BR')} leads · ${conv} em conversa · ${CAIXA.length} no setup de conversa</div></div>`;}
 async function troca(id){AUTOMSG='';CART=id;EST='';PAG=0;chips();faixa();await carrega();}
-async function carrega(){
+let _cg=0;
+function ldMostra(on){let e=$('#ld');if(!e){e=document.createElement('div');e.id='ld';e.innerHTML='<div class="ld-c"><div class="ld-r"></div><div class="sub" style="margin:10px 0 8px">Buscando os dados…</div><button class="btn s" onclick="carregaCancela()">Cancelar</button></div>';document.body.appendChild(e);}e.style.display=on?'grid':'none';}
+function carregaCancela(){_cg++;ldMostra(false);const a=$('#app');if(a)a.style.opacity='';LOG='Consulta cancelada. Os dados na tela são os da última leitura.';barra();}
+async function carrega(){const meu=++_cg;ldMostra(true);
   $('#app')&&($('#app').style.opacity='.55');
   try{const[f,l,c,dg,ag]=await Promise.all([api({acao:'funil'}),api({acao:'listar',estagio:EST,...FIL,de:PAG*100}),api({acao:'caixa'}),api({acao:'dig_listar'}).catch(()=>({digs:[]})),api({acao:'dig_agenda_listar'}).catch(()=>({agenda:[]}))]);
+    if(meu!==_cg)return;   // resposta tardia de uma consulta cancelada ou substituída
     DIGS=dg.digs||[];AGENDA=ag.agenda||[];if(!JOR.length)api({acao:'dig_catalogo'}).then(r=>{JOR=r.jornadas||[];if(TAB==='digs')draw();}).catch(()=>{});FUN=f.funil;FILA=f.fila;IMAP=f.imap;CARTS=f.carteiras;LEADS=l.leads;TOTAL=l.total;CAIXA=c.caixa;HOJE=c.hoje;TETO=c.teto;PROC=f.pedidos||[];proc();}
-  catch(e){$('#app').style.opacity='';$('#app').innerHTML='<div class="msg">'+esc(e.message)+'</div>';return;}
+  catch(e){if(meu!==_cg)return;ldMostra(false);$('#app').style.opacity='';$('#app').innerHTML='<div class="msg">'+esc(e.message)+' <button class="btn s" onclick="carrega()">Tentar de novo</button></div>';return;}
+  if(meu===_cg)ldMostra(false);
   $('#app').style.opacity='';draw();extras();
   if(!window._novaFeita&&new URLSearchParams(location.search).get('nova')){window._novaFeita=1;TAB='digs';draw();wzAbre();}}   // veio do botão "Criar uma Dig" da home: já abre o assistente
 let _ex=0;
@@ -392,7 +399,7 @@ function vDigs(){
   const grp={},ordem=[];DIGS.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).forEach(d=>{if(!grp[d.client_id]){grp[d.client_id]=[];ordem.push(d.client_id);}grp[d.client_id].push(d);});
   const cab=cid=>{const c=CARTS.find(x=>x.id===cid)||{name:'Sem cliente',color:'#555'};return ordem.length>1||CART==='todas'?`<div class="row" style="gap:10px;align-items:center;margin:16px 0 6px">${avDe(c)}<b>${esc(c.name)}</b><span class="sub">${grp[cid].length} pesquisa${grp[cid].length===1?'':'s'}</span></div>`:'';};
   return top+ordem.map(cid=>cab(cid)+grp[cid].map(d=>{const c=CARTS.find(x=>x.id===d.client_id)||{name:'',color:'#555'};const velha=(d.status==='rodando'&&Date.now()-new Date(d.iniciado_em||d.created_at).getTime()>7*6e4);
-    return`<div class="card dg" onclick="digAbre('${d.id}')">${avDe(c)}<div class="t"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(d.titulo)}</b><span class="row" style="gap:6px;flex-shrink:0"><span class="dg-st ${d.status}">${DST[d.status]||d.status}</span><button class="btn s" onclick="event.stopPropagation();edAbre('dig','${d.id}')">Editar</button><button class="btn s" onclick="event.stopPropagation();digApaga('${d.id}')">Excluir</button></span></div>
+    return`<div class="card dg" onclick="digAbre('${d.id}')">${avDe(c)}<div class="t"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(d.titulo)}</b><span class="row" style="gap:6px;flex-shrink:0"><span class="dg-st ${d.status}">${DST[d.status]||d.status}</span><button class="btn s" onclick="event.stopPropagation();digAbre('${d.id}')">Abrir</button><button class="btn s" onclick="event.stopPropagation();edAbre('dig','${d.id}')">Editar</button><button class="btn s" onclick="event.stopPropagation();digApaga('${d.id}')">Excluir</button></span></div>
       <div class="sub">${esc(c.name)} · ${esc((MODOS[d.modo]||[d.modo])[0])}${d.jornada?' · '+esc((JOR.find(j=>j.id===d.jornada)||{nome:d.jornada}).nome):''} · ${dtCurta(d.created_at)}</div>
       <div class="dg-n"><div><b>${d.achados}</b>achados</div>${d.duplicados?`<div><b>${d.duplicados}</b>já tínhamos</div>`:''}${d.modo!=='achar'?`<div><b>${d.mensagens}</b>mensagens p/ aprovar</div>`:''}</div>
       ${d.erro?`<div class="sub" style="margin-top:8px;color:#ffb4b4">${esc(d.erro)}</div>`:''}
