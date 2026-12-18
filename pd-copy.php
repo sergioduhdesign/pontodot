@@ -14,7 +14,7 @@ $b = sd_body(); $acao = (string)($b['acao'] ?? 'inicio');
 // 18 mecanismos de abertura (PD · Copy e narrativa 2026, doc de 11/11): o seletor do briefing escolhe, o prompt recebe a operação.
 // Os exemplos são editoriais, sem empreendimento real: a peça só afirma o que a ficha e os ativos do cliente confirmam.
 function cpGanchos() { return [
-  ['id' => 'invertido', 'nome' => 'Gancho invertido', 'formula' => 'Contrariar uma expectativa e explicar em que condição a inversão é verdadeira.', 'ex' => 'Talvez você precise de menos metros e mais casa.'],
+  ['id' => 'invertido', 'nome' => 'Mensagem invertida', 'formula' => 'Contrariar uma expectativa e explicar em que condição a inversão é verdadeira.', 'ex' => 'Talvez você precise de menos metros e mais casa.'],
   ['id' => 'consequencia', 'nome' => 'Consequência primeiro', 'formula' => 'Apresentar o efeito antes da causa, reconstruindo o caminho.', 'ex' => 'A mudança começou quando ela parou de contar quartos.'],
   ['id' => 'prova', 'nome' => 'Prova primeiro', 'formula' => 'Abrir por evidência observável, depois interpretar.', 'ex' => 'Olha onde a mesa entra nesta planta.'],
   ['id' => 'lacuna', 'nome' => 'Lacuna específica', 'formula' => 'Nomear precisamente o que falta descobrir e resolver no conteúdo.', 'ex' => 'Tem uma medida dessa planta que muda a circulação.'],
