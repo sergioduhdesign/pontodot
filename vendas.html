@@ -47,6 +47,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.7)}textar
 .sw.on{background:#2f8f5b;border-color:#3fae72}.sw.on i{transform:translateX(19px);background:#fff}
 .sw:disabled{opacity:.5;cursor:wait}.sw:focus-visible{outline:2px solid rgba(126,226,162,.7);outline-offset:2px}
 .auto-st{font-size:11.5px;letter-spacing:.02em;color:var(--branco2)}.auto-st.on{color:#7ee2a2}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}.c3 .col{min-width:0;padding:14px;border:.5px solid var(--linha,rgba(255,255,255,.12));border-radius:12px}.c3 .cn{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}.c3 .cn i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.12)}.c3 textarea{width:100%}.cfg.c2{grid-template-columns:1fr 1fr}@media(max-width:1000px){.c3{grid-template-columns:1fr}}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:12px}
 .cfg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--branco2)}.cfg input{width:100%}
 .cfg .hh{display:flex;gap:6px;align-items:center}.cfg .hh input{width:100%}
@@ -140,8 +141,8 @@ async function extras(){const n=++_ex;   // o que só o Setup de conversa usa: c
   if(TAB==='caixa'&&!ed)draw();}
 function barra(){const el=$('#fb');if(!el)return;
   const m=AUTOMSG||LOG||'';let ac='';
-  if(TAB==='caixa'&&CXED)ac=`<button class="btn s" onclick="CXED=null;CXRES=null;draw()">Fechar</button>${cxDe(CXED)?`<button class="btn s" onclick="cxRemover(this)">Desligar e-mail</button><button class="btn s" onclick="cxTestar(this)">Só testar</button>`:''}<button class="btn s" onclick="cxSalvar(this,false)">Salvar</button><button class="btn p s" onclick="cxSalvar(this,true)">Salvar e testar</button>`;
-  else if(TAB==='caixa'&&CART!=='todas')ac=`<button class="btn p s" onclick="autoSalvar(this,${!!(autoDe(CART)||{}).ativo})">Salvar ajustes</button>`;
+  if(TAB==='caixa'&&CART!=='todas'){const er=cfgErros(false);ac=(cxDe(CART)?`<button class="btn s" onclick="cxRemover(this)">Desligar e-mail</button>`:'')+`<button class="btn s" ${er.length?'disabled':''} title="${esc(er[0]||'')}" onclick="cfgSalvar(this,false)">Salvar</button><button class="btn p s" ${cfgErros(true).length?'disabled':''} title="${esc(cfgErros(true)[0]||'')}" onclick="cfgSalvar(this,true)">Salvar e testar</button>`;}
+  else if(TAB==='caixa'&&CXED)ac=`<button class="btn s" onclick="CXED=null;CXRES=null;draw()">Fechar</button>${cxDe(CXED)?`<button class="btn s" onclick="cxRemover(this)">Desligar e-mail</button><button class="btn s" onclick="cxTestar(this)">Só testar</button>`:''}<button class="btn s" onclick="cxSalvar(this,false)">Salvar</button><button class="btn p s" onclick="cxSalvar(this,true)">Salvar e testar</button>`;
   el.classList.toggle('on',!!(m||ac));const cls=/^✅/.test(m)?'ok':/^⚠️/.test(m)?'warn':'';
   el.innerHTML=`<div class="fb-msg ${cls}" title="${esc(m)}">${esc(String(m).split('\n')[0])}</div><div class="fb-ac">${ac}</div>`;}
 function draw(){
@@ -177,9 +178,9 @@ function vCaixa(){
     ${x.canal==='email'?`<input style="width:100%;margin:8px 0" value="${esc(x.assunto)}" onchange="ed('${x.id}',{assunto:this.value})">`:''}
     <textarea rows="6" onchange="ed('${x.id}',{corpo:this.value})">${esc(x.corpo)}</textarea>
     <div class="row" style="margin-top:8px"><button class="btn p s" onclick="env('${x.id}',this)">Aprovar e enviar</button><button class="btn s" onclick="rej('${x.id}')">Descartar</button></div></div>`).join('')||'<div class="msg">Nada esperando aprovação.</div>';
-  return termoUI()+autoUI()+cxUI()+`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="sub">Onde o automático está desligado, nada sai sem você clicar. Hoje: ${HOJE} de ${TETO} envios. Respostas por e-mail: ${IMAP?'<b style="color:#7ee2a2">lidas sozinhas</b> a cada 5 min':'<b style="color:#f0b15a">nenhum cliente com e-mail ligado</b>'}.</span><span class="row">${IMAP?'<button class="btn s" onclick="lerInbox(this)">Ler e-mails agora</button>':''}${CAIXA.length>1?`<button class="btn p s" onclick="envTodos(this)">Aprovar e enviar todas (${CAIXA.length})</button>`:''}</span></div><span class="log">${esc(LOG)}</span>`+c;}
+  if(CART!=='todas'){if(CXED!==CART)CXRES=null;CXED=CART;}return termoUI()+autoUI()+(CART==='todas'?cxUI():'')+`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="sub">Onde o automático está desligado, nada sai sem você clicar. Hoje: ${HOJE} de ${TETO} envios. Respostas por e-mail: ${IMAP?'<b style="color:#7ee2a2">lidas sozinhas</b> a cada 5 min':'<b style="color:#f0b15a">nenhum cliente com e-mail ligado</b>'}.</span><span class="row">${IMAP?'<button class="btn s" onclick="lerInbox(this)" title="Lê agora a caixa de entrada dos clientes com e-mail ligado e traz as respostas, sem esperar os 5 minutos. Não testa a conexão: para isso use Salvar e testar.">Buscar respostas agora</button>':''}${CAIXA.length>1?`<button class="btn p s" onclick="envTodos(this)">Aprovar e enviar todas (${CAIXA.length})</button>`:''}</span></div><span class="log">${esc(LOG)}</span>`+c;}
 
-function termoUI(){const t=TERMO;if(!t)return'';
+function termoUI(){const t=TERMO;if(!t)return'';if(CART!=='todas'&&!cxDe(CART))return'';   // sem e-mail ligado a captação não está disponível
   const l=t.estado==='sem_leitura'?'Ainda sem leitura: aprove as primeiras mensagens pra ele começar a aprender.':t.estado==='em_formacao'?`Em formação: ${t.primeira} de ${t.avaliadas} aprovadas de primeira (a leitura fecha com ${t.minimo}).`:`Aprovadas de primeira: <b>${t.primeira} de ${t.avaliadas}</b> (${Math.round(t.taxa*100)}%).`;
   return`<div class="card"><div class="row" style="gap:10px;align-items:center">${tumiAv(34)}<b>${esc(t.ia)} · captação de clientes</b></div><div class="sub" style="margin:4px 0 0">${l} ${t.ajustadas?`${t.ajustadas} ajustadas por você, ${t.descartadas} descartadas. `:''}Cada ajuste que você faz vira lição para ele.</div></div>`;}
 /* ---- Automação de mensagens: liga/desliga por cliente */
@@ -193,13 +194,39 @@ function autoUI(){
     <span class="row" style="gap:12px;align-items:center">${tumiAv(40)}<span><b>Automação de mensagens</b><br><span class="auto-st ${on?'on':''}">${on?'Ligado'+(AUTOHOJE?` · hoje ${AUTOHOJE.enviados} de ${a.enviar_dia??20} enviados`:''):'Desligado'} · ${esc(c.name)}</span></span></span>
     <button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="Automação de mensagens" title="${on?'Desligar':'Ligar'} o automático" onclick="autoToggle(this,${!on})"><i></i></button></div>
   
-  <div class="sub" style="margin:12px 0 10px">Ligado, ele trabalha sozinho nos dias úteis, dentro do horário: acha leads novos, lê os sites da base, escreve, envia e faz os follow-ups. As respostas dos leads continuam com você: ele avisa e sugere o texto.</div>
-  <div class="sub" style="margin-bottom:5px"><b>O que ${esc(c.name)} vende</b> — produtos, serviços e condições que o Tumi pode oferecer por eles</div>
-  <textarea id="aof" rows="3" placeholder="${casa?'ex.: gestão de redes sociais mensal; identidade visual; landing page de lançamento; material de plantão e stand; tráfego pago':'ex.: lotes a partir de ... no loteamento ...; condições de entrada; visita ao decorado (só o que for verdade e atual)'}">${esc(a.oferta||'')}</textarea>
-  <div class="sub" style="margin:12px 0 5px"><b>O que ele procura sozinho todo dia</b></div>
-  <input id="aco" style="width:100%" placeholder="${casa?'ex.: incorporadoras com lançamento em Campinas e região':'ex.: imobiliárias e corretores de Campinas; investidores de lotes'}" value="${esc(a.consulta||'')}">
-  <div class="cfg"><label>Prospectar por dia (máx. 15)<input id="adi" type="number" min="0" max="15" value="${a.descobrir_dia??10}"></label><label>Enviar por dia (máx. 40)<input id="aen" type="number" min="1" max="40" value="${a.enviar_dia??20}"></label><label>Nota mínima (0 a 100)<input id="ano" type="number" min="0" max="100" value="${a.nota_min??0}"></label><label>Horário (dias úteis)<span class="hh"><input id="ahi" type="number" min="6" max="20" value="${a.hora_ini??9}"><span>às</span><input id="ahf" type="number" min="7" max="22" value="${a.hora_fim??18}"></span></label></div>
+  <div class="sub" style="margin:12px 0 12px">Ligado, ele trabalha sozinho nos dias úteis, dentro do horário que você definir: acha leads novos, lê os sites da base, escreve, envia e faz os follow-ups. As respostas dos leads continuam com você: ele avisa e sugere o texto.</div>
+  <div class="c3" oninput="barra()">
+   <div class="col"><div class="cn"><i>1</i>O que procurar todo dia</div>
+    <div class="sub" style="margin-bottom:5px">O que ${esc(c.name)} vende: produtos, serviços e condições que o Tumi pode oferecer.</div>
+    <textarea id="aof" rows="4" placeholder="${casa?'ex.: gestão de redes sociais mensal; identidade visual; landing page de lançamento; tráfego pago':'ex.: lotes a partir de ... no loteamento ...; condições de entrada; visita ao decorado (só o que for verdade e atual)'}">${esc(a.oferta||'')}</textarea>
+    <div class="sub" style="margin:12px 0 5px">O que ele procura sozinho todo dia. Pode ser só pesquisa, sem abordagem.</div>
+    <textarea id="aco" rows="3" placeholder="${casa?'ex.: incorporadoras com lançamento em Campinas e região':'ex.: imobiliárias e corretores de Campinas; investidores de lotes'}">${esc(a.consulta||'')}</textarea></div>
+   <div class="col"><div class="cn"><i>2</i>Limites e horário</div>
+    <div class="cfg c2"><label>Prospectar por dia (máx. 15)<input id="adi" type="number" min="0" max="15" value="${a.descobrir_dia??10}"></label><label>Enviar por dia (máx. 40)<input id="aen" type="number" min="1" max="40" value="${a.enviar_dia??20}"></label><label>Nota mínima (0 a 100)<input id="ano" type="number" min="0" max="100" value="${a.nota_min??0}"></label><label>Horário (dias úteis)<span class="hh"><input id="ahi" type="number" min="6" max="20" value="${a.hora_ini??9}"><span>às</span><input id="ahf" type="number" min="7" max="22" value="${a.hora_fim??18}"></span></label></div>
+    <div class="sub" style="margin-top:10px">Prospectar e nota mínima valem para a busca. Enviar por dia e horário valem para a abordagem: com só pesquisa, eles ficam sem uso.</div></div>
+   <div class="col"><div class="cn"><i>3</i>Conectar e testar o e-mail</div>
+    <div class="sub" style="margin-bottom:4px">O cliente manda e recebe pela caixa dele. A senha fica guardada cifrada. “Salvar e testar” confere se recebe e se envia, sem tocar em nenhum lead.</div>${cxForm()}</div>
+  </div>
 </div>`;}
+function cfgErros(testar){
+  if(TAB!=='caixa'||CART==='todas'||!$('#aof'))return[];const e=[],v=id=>($('#'+id)||{}).value;
+  const n=(id,mi,ma,nome)=>{const x=v(id);if(x===''||isNaN(+x)||+x<mi||+x>ma)e.push(nome+': use um número de '+mi+' a '+ma+'.');};
+  if(!v('aco').trim())e.push('Diga o que ele deve procurar todo dia (coluna 1).');
+  n('adi',0,15,'Prospectar por dia');n('aen',1,40,'Enviar por dia');n('ano',0,100,'Nota mínima');n('ahi',6,20,'Horário inicial');n('ahf',7,22,'Horário final');
+  if(+v('ahi')>=+v('ahf'))e.push('O horário final precisa ser depois do inicial.');
+  const em=($('#cxe')||{}).value;const em2=(em||'').trim();
+  if(em2&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em2))e.push('E-mail inválido: confira o endereço (coluna 3).');
+  if(testar&&!em2)e.push('Informe o e-mail do cliente para testar (coluna 3).');
+  if(testar&&em2&&!($('#cxs')||{}).value&&!(cxDe(CART)||{}).tem_senha)e.push('Informe a senha do e-mail para testar (coluna 3).');
+  if((autoDe(CART)||{}).ativo&&!em2)e.push('Com a automação ligada, o e-mail do cliente é obrigatório para enviar.');
+  return e;}
+function cfgSalvar(b,testar){const er=cfgErros(testar);if(er.length){AUTOMSG='⚠️ '+er[0];barra();return;}AUTOMSG='';
+  run(b,testar?'Testando…':'Salvando…',async()=>{try{
+    await api({acao:'auto_salvar',ativo:!!(autoDe(CART)||{}).ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});
+    let m='✅ Ajustes salvos.';const em=($('#cxe')||{}).value.trim();
+    if(em||testar){const r=await api({acao:'caixa_salvar',client_id:CART,email:em,senha:$('#cxs').value==='••••••••'?'':$('#cxs').value,usuario:$('#cxu').value,imap_host:$('#cxih').value,imap_porta:+$('#cxip').value,smtp_host:$('#cxsh').value,smtp_porta:+$('#cxsp').value,sem_teste:!testar});CXRES=r.teste||null;
+      if(testar){const ok=r.teste&&r.teste.entrada===true&&r.teste.saida===true;m=ok?'✅ Ajustes salvos e e-mail testado: recebe e envia.':'⚠️ Ajustes salvos, mas o e-mail falhou. Veja a orientação na coluna 3.';}else m='✅ Ajustes salvos. Use “Salvar e testar” para conferir o e-mail.';}
+    AUTOMSG=m;}catch(e){AUTOMSG='⚠️ '+e.message;}});}
 function tetoSalvar(b){run(b,'Salvando…',async()=>{await api({acao:'teto_salvar',envios:+$('#tge').value,buscas:+$('#tgb').value});LOG='✅ Teto geral salvo.';});}
 function autoToggle(b,ativo){AUTOMSG='';b.disabled=true;(async()=>{try{await api({acao:'auto_salvar',ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});AUTOMSG=ativo?'✅ Automação de mensagens ligado. Ele começa no próximo horário comercial de dia útil.':'Automação de mensagens desligado.';}catch(e){AUTOMSG='⚠️ '+e.message;}await carrega();})();}
 function autoSalvar(b,ativo){AUTOMSG='';run(b,'Salvando…',async()=>{try{await api({acao:'auto_salvar',ativo,oferta:$('#aof').value,consulta:$('#aco').value,descobrir_dia:+$('#adi').value,enviar_dia:+$('#aen').value,nota_min:+$('#ano').value,hora_ini:+$('#ahi').value,hora_fim:+$('#ahf').value});AUTOMSG='✅ Ajustes salvos.';}catch(e){AUTOMSG='⚠️ '+e.message;}});}
