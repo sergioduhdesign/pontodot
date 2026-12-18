@@ -183,10 +183,21 @@ function cartaQuem(){
 }
 
 // ------------------------------------------------------------------ lista de clientes
+function proxRodada(){   // próxima data: o site mais atrasado (ou sem auditoria) define a rodada
+  const t = CLIS.filter(c => urlDe(c)).map(c => ULT[c.id] ? new Date(ULT[c.id].criado_em).getTime() + AGENDA.dias * 864e5 : 0);
+  if (!t.length) return 'Nenhum site com endereço para agendar.';
+  const m = Math.min(...t), agora = Date.now();
+  return m <= agora ? 'Próxima rodada: na próxima volta do relógio (até 5 min)' : 'Próxima rodada: ' + new Date(m).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+async function salvaFreq(v){
+  const dias = +v; try { const r = await api({ acao: 'agenda_gravar', ativo: dias > 0, dias: dias || AGENDA.dias || 7 }); AGENDA = r.agenda || AGENDA; toast(dias ? 'Auditoria automática ' + ({ 7: 'semanal', 15: 'quinzenal', 30: 'mensal' }[dias] || 'a cada ' + dias + ' dias') + ' ligada.' : 'Auditoria automática desligada.'); }
+  catch(e){ toast('Não salvei a frequência: ' + e.message); }
+  redesenha();
+}
 function barraLote(){
   const n = Object.keys(RODA).length;
   return '<div class="quem" style="flex-wrap:wrap;gap:10px"><button class="bt" id="bTodosAud"' + (n ? ' disabled' : '') + '>' + (n ? 'Auditando ' + n + '…' : 'Auditar todos os sites') + '</button><span class="pequeno mut">Ou escolha o site que você quer auditar</span>' +
-    (AGENDA.ativo ? '<span class="fl1"></span><span class="pequeno mut">Auditoria automática a cada ' + AGENDA.dias + ' dia' + (AGENDA.dias > 1 ? 's' : '') + '</span>' : '') + '</div>';
+    '<span class="fl1"></span><label class="pequeno mut" style="display:flex;align-items:center;gap:6px">Frequência <select id="freqSel" class="bt" style="padding:4px 8px"><option value="0"' + (!AGENDA.ativo ? ' selected' : '') + '>Sem agenda</option>' + [[7, 'Semanal'], [15, 'Quinzenal'], [30, 'Mensal']].map(f => '<option value="' + f[0] + '"' + (AGENDA.ativo && AGENDA.dias === f[0] ? ' selected' : '') + '>' + f[1] + '</option>').join('') + (AGENDA.ativo && ![7, 15, 30].includes(AGENDA.dias) ? '<option value="' + AGENDA.dias + '" selected>A cada ' + AGENDA.dias + ' dias</option>' : '') + '</select></label>' + (AGENDA.ativo ? '<span class="pequeno mut">' + proxRodada() + '</span>' : '') + '</div>';
 }
 function vLista(){
   VIEW = 'lista'; CID = null; FULL = null; topo('SEO', CLIS.length + ' clientes', null);
@@ -199,6 +210,7 @@ function vLista(){
   }).join('') + '</div>';
   document.querySelectorAll('.cc').forEach(e => e.onclick = () => abreCliente(e.dataset.c));
   if ($('#bTodosAud')) $('#bTodosAud').onclick = auditarTodos;
+  if ($('#freqSel')) $('#freqSel').onchange = e => salvaFreq(e.target.value);
 }
 
 // ------------------------------------------------------------------ um cliente

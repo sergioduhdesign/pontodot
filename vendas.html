@@ -47,6 +47,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.7)}textar
 .sw.on{background:#2f8f5b;border-color:#3fae72}.sw.on i{transform:translateX(19px);background:#fff}
 .sw:disabled{opacity:.5;cursor:wait}.sw:focus-visible{outline:2px solid rgba(126,226,162,.7);outline-offset:2px}
 .auto-st{font-size:11.5px;letter-spacing:.02em;color:var(--branco2)}.auto-st.on{color:#7ee2a2}
+.opc.tar2 button{aspect-ratio:auto!important;min-height:0!important;padding:12px 14px}
 .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}.c3 .col{min-width:0;padding:14px;border:.5px solid var(--linha,rgba(255,255,255,.12));border-radius:12px}.c3 .cn{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}.c3 .cn i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.12)}.c3 textarea{width:100%}.cfg.c2{grid-template-columns:1fr 1fr}@media(max-width:1000px){.c3{grid-template-columns:1fr}}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:12px}
 .cfg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--branco2)}.cfg input{width:100%}
@@ -449,7 +450,7 @@ async function wzViab(){wzLe();if(W.briefing.trim().length<15){W.msg='Conte um p
   W.busy=false;W.passo=3;wzDraw();}
 function wzTarUI(){const T=W.tar;if(!W.client)return'';
   const lista=T.lista.filter(t=>!T.busca||(t.id+' '+t.action).toLowerCase().includes(T.busca.toLowerCase()));
-  return`<div class="sub" style="margin:14px 0 6px">Tarefa desta Dig</div><div class="opc q3" style="grid-template-columns:1fr 1fr"><button class="${T.modo==='nova'?'on':''}" onclick="W.tar.modo='nova';W.tar.id='';wzDraw()"><b>Gerar tarefa nova</b><small>Cria uma tarefa com código SD</small></button><button class="${T.modo==='existente'?'on':''}" onclick="W.tar.modo='existente';wzTarLista();wzDraw()"><b>Usar tarefa existente</b><small>A Dig entra como comentário</small></button></div>`
+  return`<div class="sub" style="margin:14px 0 6px">Tarefa desta Dig</div><div class="opc q3 tar2" style="grid-template-columns:1fr 1fr"><button class="${T.modo==='nova'?'on':''}" onclick="W.tar.modo='nova';W.tar.id='';wzDraw()"><b>Gerar tarefa nova</b><small>Cria uma tarefa com código SD</small></button><button class="${T.modo==='existente'?'on':''}" onclick="W.tar.modo='existente';wzTarLista();wzDraw()"><b>Usar tarefa existente</b><small>A Dig entra como comentário</small></button></div>`
    +(T.modo==='existente'?`<input id="wzTb" placeholder="Buscar por código ou nome" value="${esc(T.busca)}" oninput="W.tar.busca=this.value;wzTarDesenha()" style="width:100%;margin-top:8px"><div id="wzTl" style="max-height:150px;overflow:auto;margin-top:6px">${wzTarLinhas(lista)}</div>`:'');}
 function wzTarLinhas(l){return l.map(t=>`<button class="btn s" style="display:block;width:100%;text-align:left;margin:3px 0;${W.tar.id===t.id?'outline:2px solid #3fae72':''}" onclick="W.tar.id='${t.id}';wzDraw()"><b>${esc(t.id)}</b> · ${esc(t.action)}</button>`).join('')||'<div class="sub">Nenhuma tarefa aberta deste cliente.</div>';}
 function wzTarDesenha(){const T=W.tar,l=T.lista.filter(t=>!T.busca||(t.id+' '+t.action).toLowerCase().includes(T.busca.toLowerCase()));const e=$('#wzTl');if(e)e.innerHTML=wzTarLinhas(l);}
