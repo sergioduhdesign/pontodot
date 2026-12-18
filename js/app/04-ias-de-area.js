@@ -75,7 +75,6 @@ function ccmpPinta(){
   const todos = Object.values(por).sort((a, b) => b.gasto - a.gasto); if (!CCMP.sel.length && todos.length) CCMP.sel = [todos[0].id];
   const tem = CCMP.sel.length > 0, vis = ccmpVisiveis(), podeIa = tem && !CCMP.pensa;
   pdMantemRolagem(X, () => { X.innerHTML = `<div class="cp-top">${voltaBtn('Campanhas', 'abrirTodasCampanhas()')}<span style="flex:1"></span>
-      <button class="btn cheio cp-b" onclick="ccmpDirecao()" ${podeIa ? '' : 'disabled'}>${iaAv('sumi', 20)}<span style="margin-left:6px">Avaliar e gerar ideia</span></button>
       <button class="btn cp-b" onclick="pdfCompararCamp()" ${vis.length || CCMP.resp ? '' : 'disabled'} title="Imprimir o que está na tela">PDF</button>
       <button class="acao-cab" style="color:var(--branco)" onclick="fecharJanela()" aria-label="Fechar">✕</button></div>
     ${CCMP.pensa ? progHtml('A Sumi está avaliando o discurso comercial dos concorrentes…', '#18155F') : ''}
@@ -91,7 +90,11 @@ function ccmpPinta(){
     <textarea id="ccmpNotas" class="cp-sel1" rows="3" style="width:100%" placeholder="Conte o que gostaria de entender sobre a campanha do cliente ou o trabalho dos concorrentes." onchange="CCMP.notas=this.value">${esc(CCMP.notas || '')}</textarea>
     <div class="ads-sec">Foco da análise</div>
     <input id="ccmpFoco" class="cp-sel1" style="width:100%" placeholder="Exemplos de foco incluem títulos, ganchos de vídeo, criativos e discurso comercial." value="${esc(CCMP.foco || '')}" onchange="CCMP.foco=this.value">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px"><button class="btn cheio cp-b" data-ajuda="ia_tumi" onclick="ccmpPrep()" ${CCMP.tumi || CCMP.prep || !tem ? 'disabled' : ''}>${iaAv('tumi', 20)}<span style="margin-left:6px">Pedir ao Tumi os concorrentes</span></button></div>
+    <div class="ia-inv"><div class="ia-inv-t">Experiências IA de Catum</div><div class="ia-inv-g">
+      <div class="ia-inv-c" data-ajuda="ia_tumi">${iaAv('tumi', 52)}<b>1 · Tumi procura concorrentes reais</b><span>Olha a ficha e os produtos do cliente e pesquisa na web quem disputa o mesmo público.</span><button class="btn cheio cp-b" onclick="ccmpPrep()" ${CCMP.tumi || CCMP.prep || !tem ? 'disabled' : ''}>Pedir ao Tumi os concorrentes</button><em>${(CCMP.players || []).length ? (CCMP.players || []).length + ' referências encontradas, listadas abaixo para você conferir.' : 'Entrega: a lista de referências para conferir antes da análise.'}</em></div>
+      <div class="ia-inv-c">${iaAv('sumi', 52)}<b>2 · Sumi avalia e propõe ideias</b><span>Usa o formulário acima e as referências do Tumi para analisar comunicação e criativos conforme o foco escolhido.</span><button class="btn cheio cp-b" onclick="ccmpDirecao()" ${podeIa ? '' : 'disabled'}>Avaliar e gerar ideia</button><em>${CCMP.resp ? 'Documento de estratégia pronto, no alto da tela.' : 'Entrega: recomendações no documento de estratégia.'}</em></div>
+      <div class="ia-inv-c"><span style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#C2410C;color:#fff;font-size:20px;flex:0 0 52px">M</span><b>3 · Chamar meu Muse</b><span>Leva o contexto desta estratégia para o seu Muse, na caixa de conversa, para você continuar com ele.</span><button class="btn cheio cp-b" onclick="ccmpMuse()" ${tem ? '' : 'disabled'}>Chamar meu Muse</button><em>Entrega: mensagem pronta com cliente, foco, referências e estratégia.</em></div>
+    </div></div>
     ${CCMP.ctx ? `<div class="cmp-prog" style="border-style:solid"><div style="display:flex;gap:10px;align-items:flex-start" data-ajuda="ia_tumi">${iaAv('tumi', 28)}<div style="flex:1;min-width:0"><b>Antes de buscar, o Tumi vai usar o que já temos de ${esc(CCMP.ctx.cliente)}:</b>
       <div class="nota" style="margin:6px 0 0;line-height:1.5">Produtos: ${CCMP.ctx.produtos.length ? esc(CCMP.ctx.produtos.join(', ')) : '<b>nenhum cadastrado</b>'}<br>Ficha do cliente: ${CCMP.ctx.tem_ficha ? 'encontrada' + (CCMP.ctx.trecho ? ' — “' + esc(CCMP.ctx.trecho) + '…”' : '') : '<b>não encontrada</b>'}</div>
       ${!CCMP.ctx.produtos.length && !CCMP.ctx.tem_ficha ? '<div class="nota" style="margin:6px 0 0;color:var(--rosa)">Sem ficha nem produto, a busca fica genérica. Acrescente a praça e o produto em “Mais detalhes”, ou cadastre o produto.</div>' : ''}
@@ -102,6 +105,12 @@ function ccmpPinta(){
     ${CCMP.msg ? `<div class="nota" style="margin:8px 0;color:var(--rosa)">${esc(CCMP.msg)}</div>` : ''}
     ${CCMP.obs && CCMP.players ? `<div class="cmp-prog" style="border-style:solid;display:flex;gap:10px" data-ajuda="ia_tumi">${iaAv('tumi', 26)}<div class="nota" style="line-height:1.5;margin:0"><b>Leitura do Tumi:</b> ${esc(CCMP.obs)}</div></div>` : ''}
     ${tem && (CCMP.players || ALVO) ? ccmpGrade() : ''}`; });
+}
+function ccmpMuse(){
+  const c = $('#campo'); if (!c) { toast('Abra a caixa de conversa da PD para chamar o seu Muse.'); return; }
+  const refs = (CCMP.players || []).map(p => p.nome).join(', ');
+  c.value = 'Muse, vamos continuar a estratégia de campanha de ' + (ccmpCliente() || 'este cliente') + '.\n' + (CCMP.notas ? 'O que quero descobrir: ' + CCMP.notas + '\n' : '') + (CCMP.foco ? 'Foco da análise: ' + CCMP.foco + '\n' : '') + (refs ? 'Referências: ' + refs + '\n' : '') + (CCMP.resp ? '\nEstratégia da Sumi:\n' + String(CCMP.resp).slice(0, 2500) : '');
+  c.dispatchEvent(new Event('input', { bubbles:true })); c.focus(); toast('Contexto colocado na caixa de conversa. Revise e envie.');
 }
 function ccmpCliente(){ const c = (ADS.dados?.contas || []).find(x => x.client_id === CCMP.sel[0]); return c ? (c.cliente || c.nome) : ''; }
 function ccmpVisiveis(){ return (CCMP.players || []).filter(p => CCMP.votos[ccmpVk(p.nome)] !== -1); }
