@@ -243,7 +243,8 @@ function avisarGestor($t, $titulo, $corpo, $tipo = 'drive_entrega') {
         'user_id' => $id, 'type' => $tipo, 'title' => $titulo,
         'body' => $corpo, 'link' => 'task:' . $t['id'],
     ], $ids));
-    foreach ($ids as $id) sd_push_usuario($id, $titulo, $corpo, '/app.html?task=' . rawurlencode($t['id']), 'sd-' . $tipo);
+    if (!function_exists('sd_push_usuario')) { try { require_once __DIR__ . '/push-lib.php'; } catch (Throwable $e) {} }
+    foreach ($ids as $id) if (function_exists('sd_push_usuario')) { try { sd_push_usuario($id, $titulo, $corpo, '/app.html?task=' . rawurlencode($t['id']), 'sd-' . $tipo); } catch (Throwable $e) {} }
 }
 
 // Avisa o CLIENTE (todos os contatos com login daquele cliente):
@@ -261,7 +262,8 @@ function avisarCliente($clientId, $titulo, $corpo, $link) {
     foreach (($r['body'] ?? []) as $p) {
         sd_supabase('/rest/v1/notifications', 'POST', ['user_id' => $p['id'], 'type' => 'aprovacao_nova',
             'title' => $titulo, 'body' => $corpo, 'link' => null]);
-        sd_push_usuario($p['id'], $titulo, $corpo, '/app.html', 'sd-aprovacao');
+        if (!function_exists('sd_push_usuario')) { try { require_once __DIR__ . '/push-lib.php'; } catch (Throwable $e) {} }
+        if (function_exists('sd_push_usuario')) { try { sd_push_usuario($p['id'], $titulo, $corpo, '/app.html', 'sd-aprovacao'); } catch (Throwable $e) {} }
         if (!empty($p['email'])) {
             $msg = 'Olá, ' . ($p['name'] ?: '') . "!\n\n" . $corpo . "\n\nAbra para aprovar:\n" . $link
                  . "\n\nVocê pode aprovar tudo de uma vez ou pedir ajuste peça por peça.\n\nPontodot\n" . sd_base();
