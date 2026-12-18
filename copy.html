@@ -38,6 +38,14 @@ h3{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gr
 .msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:7px;font-size:12.5px;opacity:0;transition:.2s;pointer-events:none;z-index:50}.msg.on{opacity:1}
 .ocupado{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.6);z-index:60;flex-direction:column}.ocupado.on{display:grid}.ocupado i{width:28px;height:28px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--ink);border-radius:50%;animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 details summary{cursor:pointer;font-size:12px;color:var(--gray)}
+
+.wz{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column}.wz.on{display:flex}
+.wz .wzc{flex:1;overflow:auto;padding:28px 24px;display:flex;justify-content:center}.wz .wzi{width:100%;max-width:620px}
+.wz h2{margin:0 0 4px;font-size:22px;line-height:1.2;text-wrap:balance}.wz p.sub{color:var(--gray);margin:0 0 16px;text-wrap:pretty}.wz .passo{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin-bottom:8px}
+.wz .opc{display:grid;gap:8px;margin:10px 0}.wz .opc button{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font:inherit}.wz .opc button.on{border-color:var(--ink);background:var(--soft)}.wz .opc button b{display:block;font-size:14px}.wz .opc button small{color:var(--gray)}
+.wz .cp{width:100%;margin-bottom:6px}.wz .qtd{display:flex;align-items:center;gap:10px}.wz .qtd input{width:90px}
+.wz .topw{display:flex;align-items:center;gap:8px;padding:0 12px;height:48px;border-bottom:1px solid var(--line)}.wz .topw b{flex:1}
+.wz .acoesw{display:flex;gap:8px;margin-top:18px}.wz .lk{display:flex;gap:6px;margin-bottom:6px}.wz .lk input{flex:1}
 </style></head><body><div id="app">
 <div class="top">
   <select id="cli" onchange="trocaCliente()" title="Cliente"></select>
@@ -80,6 +88,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--gray)}
     </div>
   </div>
 </div></div>
+<div class="wz" id="wz"><div class="topw"><button class="btn i" id="wzVolta" title="Voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b id="wzTit">Nova copy</b><button class="btn p" id="wzAv">Avançar</button></div><div class="wzc"><div class="wzi" id="wzCorpo"></div></div></div>
 <div class="msg" id="msg"></div><div class="ocupado" id="ocupado"><i></i><div id="ocuTxt" style="margin-top:12px;font-size:13px"></div></div>
 <script>
 const SB_URL='https://ibkflplbraltewsjjsqm.supabase.co',SB_KEY='sb_publishable_M5Wws9n27ONN9JmG_qXbSg_e3U1xFxD';
@@ -99,7 +108,7 @@ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{autoRefreshToken:false}});s
   if(q.get('cliente'))$('#cli').value=q.get('cliente');await trocaCliente();if(q.get('copy'))await abrir(q.get('copy'));if(q.get('tarefa')&&!CP.id){CP.task_id=q.get('tarefa');tarefaUI();}
   pdStudio.cresce($('#pedido'),300);
   pdStudio.iniciar('copys',{getClientId:()=>CP.client_id,getPecaId:()=>CP.id,getNome:()=>$('#nome').value},ses);nomeAba();pdStudio.repertorio('pdRefs',{onDirecao:t=>{const ta=$('#pedido');ta.value=(ta.value?ta.value+'\n\n':'')+t;ta.dispatchEvent(new Event('input'));}});
-  $('#pedido').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();gerar();}});setInterval(()=>{if(dirty&&CP.client_id&&CP.variantes.length)salvar(true);},8000);}
+  $('#pedido').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();gerar();}});setInterval(()=>{if(dirty&&CP.client_id&&CP.variantes.length)salvar(true);},8000);if(!q.get('copy')&&!q.get('tarefa')&&!q.get('subir'))wzAbre();}
 async function trocaCliente(){CP.client_id=$('#cli').value||null;try{INI=await api('pd-copy.php',{acao:'inicio',client_id:CP.client_id},'Carregando estilos…');}catch(e){INI={base:[],estilos:[],copys:[],refs:[]};msg(e.message,6000);}estilosUI();ganchosUI();salvasUI();$('#refsN').textContent=INI.refs&&INI.refs.length?'('+INI.refs.length+')':'(pasta vazia)';}
 function estilosUI(){const todos=[...(INI.base||[]).map(e=>({...e,origem:'casa'})),...(INI.estilos||[]).map(e=>({...e,origem:e.client_id?'cliente':'meu'}))];
   $('#estilos').innerHTML=todos.map(e=>{const s=CP.estilos.find(x=>x.id===e.id);return `<div class="estilo ${s?'on':''}" onclick="estiloToggle('${e.id}')" title="${esc(e.dna||e.resumo||'')}"><div style="min-width:0;flex:1"><b>${esc(e.nome)}${e.origem==='cliente'?' <small style="color:var(--ok)">· do cliente</small>':e.origem==='meu'?' <small>· da PD</small>':''}</b><small>${esc(e.resumo||'')}</small></div><span class="peso">${[1,2,3].map(p=>`<i class="${s&&s.peso>=p?'on':''}"></i>`).join('')}</span>${e.origem!=='casa'?`<button class="btn s" style="min-height:24px;padding:2px 6px" onclick="event.stopPropagation();estiloEdita('${e.id}')" title="Editar">✎</button>`:''}</div>`;}).join('');}
@@ -151,7 +160,7 @@ async function importaExcel(inp){const f=inp.files[0];inp.value='';if(!f)return;
     CP.variantes=r.itens;CP.calendario=r.calendario;CP.leitura='Importado do Excel '+f.name;CP.rodada=CP.rodada||0;CP.inicio=r.inicio?r.inicio.toISOString().slice(0,10):null;if($('#nome').value==='Copy')$('#nome').value=f.name.replace(/\.xlsx$/i,'').slice(0,120);
     dirty=true;cardsUI();nomeAba();msg(r.itens.length+' peças importadas. Abrindo a revisão interna…',8000);setTimeout(()=>aprovacao(true),400);
   }catch(e){msg('Não consegui ler o Excel: '+e.message,7000);}}
-function nova(){CP={id:null,client_id:CP.client_id,variantes:[],estilos:[],task_id:null,calendario:false};tarefaUI();$('#nome').value='Copy';briefingSet({});$('#dados').value='';$('#links').value='';estilosUI();cardsUI();dirty=false;nomeAba();}
+function nova(){CP={id:null,client_id:CP.client_id,variantes:[],estilos:[],task_id:null,calendario:false};tarefaUI();$('#nome').value='Copy';briefingSet({});$('#dados').value='';$('#links').value='';estilosUI();cardsUI();dirty=false;nomeAba();wzAbre();}
 async function aprovacao(interno){if(!CP.variantes.length){msg('Gere primeiro.');return;}if(!CP.id||dirty)await salvar(true);let inicio=null;if(CP.calendario){inicio=prompt('Data do dia 1 (aaaa-mm-dd) — vira a data de publicação de cada peça. Vazio = sem data.',CP.inicio||'')||null;}
   const N=CP.variantes.length;let indices=null;const alvo=interno?'revisão interna':'o cliente aprovar';
   const k=await pdStudio.escolher(N>1?'Mandar '+(interno?'pra revisão interna':'pro cliente')+':\ntodas as '+N+' '+(CP.calendario?'peças':'variantes')+', ou só uma que você escolher?':'Mandar a peça pra '+alvo+'?',[{k:'todas',label:N>1?'Todas ('+N+')':(interno?'Mandar pra revisão':'Mandar pro cliente'),primario:true}].concat(N>1?[{k:'uma',label:'Só uma'}]:[]).concat([{k:'n',label:'Cancelar'}]));if(!k||k==='n')return;
@@ -179,6 +188,46 @@ async function exportar(){
     try{await parent.pdfDoc('Copy · '+nome,CP.variantes.length+' variante'+(CP.variantes.length===1?'':'s'),cli,corpo,{rotulo:'Copy'});}catch(e){msg('Não consegui gerar o PDF: '+e.message,6000);}}
   else if(k==='xls'){try{const rows=CP.variantes.map((v,i)=>({Variante:i+1,Estilo:v.estilo||'',Texto:textoDe(v),'Por que funciona':v.por_que||''}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Copy');XLSX.writeFile(wb,nome.replace(/[^\wÀ-ÿ .-]+/g,'')+'.xlsx');}catch(e){msg('Não consegui gerar o Excel: '+e.message,6000);}}
 }
-async function antesDeSair(){if(!dirty)return true;const r=await pdSalvarOuSair('Salvar antes de sair?');if(r===null)return false;if(r==='sair'){dirty=false;return true;}return await salvar();}
+async function antesDeSair(){if(!dirty)return true;const r=await pdSalvarOuSair('Salvar este arquivo?');if(r===null)return false;if(r==='sair'){dirty=false;return true;}if(!CP.task_id&&CP.client_id){const k=await pdStudio.escolher('Manter como rascunho ou criar uma tarefa?',[{k:'r',label:'Manter como rascunho',primario:true},{k:'t',label:'Criar uma tarefa'}]);if(k==='t'){try{const x=await api('pd-estudio.php',{acao:'tarefa_criar',client_id:CP.client_id,action:$('#nome').value||'Copy',area:'copys',nome:$('#nome').value||'Copy'},'Criando a tarefa…');CP.task_id=x.tarefa.id;tarefaUI();}catch(e){msg(e.message,6000);}}}return await salvar();}
+// ===== Assistente de nova copy (4 etapas) =====
+const WZ={p:1,modo:'nova',tarefa:'',tipo:'post',tipoP:'',obj:[],objP:'',qtd:3,nao:'',nec:'',links:[''],estilos:[]};
+const TIPOS=[['post','Post / legenda','posts'],['calendario','Calendário de conteúdo','dias'],['anuncio','Anúncio','anúncios'],['email','E-mail','e-mails'],['landing','Landing page','páginas'],['roteiro','Roteiro de vídeo','roteiros'],['manifesto','Manifesto','textos'],['nome','Nomes','nomes'],['slogan','Slogans / frases-conceito','frases'],['personalizado','Personalizado','peças']];
+function wzAbre(){if(!CP.client_id&&$('#cli').value)CP.client_id=$('#cli').value;Object.assign(WZ,{p:1,modo:'nova',tarefa:'',tipo:'post',tipoP:'',obj:[],objP:'',qtd:3,nao:'',nec:'',links:[''],estilos:[]});$('#wz').classList.add('on');wzPinta();}
+function wzFecha(){$('#wz').classList.remove('on');}
+function wzPinta(){const c=$('#wzCorpo'),p=WZ.p;$('#wzTit').textContent='Nova copy';$('#wzAv').textContent=p===4?'Vamos começar':'Avançar';
+  const quem=(pdStudio.quem&&pdStudio.quem.mestre&&pdStudio.quem.mestre.nome)||'Sua IA';let h='<div class="passo">Etapa '+p+' de 4</div>';
+  if(p===1){h+='<h2>Olá. '+esc(quem)+' vai escrever com você.</h2><p class="sub">Primeiro, para quem é esta copy e onde ela vive.</p><select id="wzCli" class="cp"><option value="">Escolha o cliente</option>'+CLIS.map(x=>`<option value="${x.id}" ${x.id===CP.client_id?'selected':''}>${esc(x.name)}</option>`).join('')+'</select><div class="opc">'+[['nova','Nova tarefa','Cria a tarefa no funil e vincula esta copy.'],['existe','Vincular a uma tarefa',WZ.tarefa&&WZ.modo==='existe'?'Tarefa '+WZ.tarefa:'Escolha uma tarefa já existente.'],['rascunho','É só um rascunho','Fica salvo nos recentes como rascunho; vira tarefa quando você quiser.']].map(o=>`<button data-m="${o[0]}" class="${WZ.modo===o[0]?'on':''}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')+'</div>';}
+  if(p===2){const t=TIPOS.find(x=>x[0]===WZ.tipo)||TIPOS[0];h+='<h2>O que vamos escrever?</h2><p class="sub">Tipo de material, objetivo e quantidade.</p><div class="lab">O que é? Para qual tipo de material vamos escrever?</div><select id="wzTipo" class="cp">'+TIPOS.map(x=>`<option value="${x[0]}" ${x[0]===WZ.tipo?'selected':''}>${x[1]}</option>`).join('')+'</select>'+(WZ.tipo==='personalizado'?`<input id="wzTipoP" class="cp" placeholder="Descreva o material" value="${esc(WZ.tipoP)}">`:'')+'<div class="lab">Objetivo</div><div class="row" id="wzObj">'+OBJS.concat(['personalizado']).map(o=>`<span class="chip ${WZ.obj.includes(o)?'on':''}" data-v="${o}">${o==='personalizado'?'Personalizado':o}</span>`).join('')+'</div>'+(WZ.obj.includes('personalizado')?`<input id="wzObjP" class="cp" style="margin-top:6px" placeholder="Qual é o objetivo?" value="${esc(WZ.objP)}">`:'')+`<div class="lab">Quantidade</div><div class="qtd"><input id="wzQtd" type="number" min="1" max="${WZ.tipo==='calendario'?60:6}" value="${WZ.qtd}"><span class="vazio">${t[2]}${WZ.tipo==='calendario'?'':' (variantes de cada vez, até 6)'}</span></div>`;}
+  if(p===3){h+='<h2>Orientação para a IA</h2><p class="sub">Quanto mais claro, melhor a primeira rodada.</p><div class="lab">O que precisamos</div><textarea id="wzNec" class="cp" style="min-height:80px" placeholder="Público, oferta, argumentos, o que a peça precisa dizer">'+esc(WZ.nec)+'</textarea><div class="lab">O que não podemos</div><textarea id="wzNao" class="cp" style="min-height:60px" placeholder="Palavras e promessas proibidas">'+esc(WZ.nao)+'</textarea><div class="lab">Links · um por campo (Enter abre outro)</div><div id="wzLk">'+WZ.links.map((l,i)=>`<div class="lk"><input data-i="${i}" placeholder="https://…" value="${esc(l)}"></div>`).join('')+'</div><div class="row" style="margin-top:10px"><label class="btn s"><input type="file" accept=".txt,.md,.docx,.html" multiple style="display:none" onchange="arquivo(this)">Enviar arquivo</label><label class="btn s"><input type="file" accept=".xlsx" style="display:none" onchange="importaExcel(this)">Importar Excel</label></div><p class="vazio" style="margin-top:8px">A planilha pode ter qualquer formato: a IA lê as colunas que encontrar.</p>';}
+  if(p===4){h+='<h2>Refinamento</h2><p class="sub">Escolha os estilos de escrita (até 3). Nada vem marcado.</p><div id="wzEst">'+wzEst()+'</div><div class="row" style="margin-top:10px"><button class="btn s" onclick="wzNovoEstilo()">Criar estilo</button></div>';}
+  c.innerHTML=h;wzLiga();}
+function wzEst(){const cn=((CLIS.find(x=>x.id===CP.client_id)||{}).name||'');const todos=[...(INI.base||[]).map(e=>({...e,o:'casa'})),...(INI.estilos||[]).map(e=>({...e,o:e.client_id?'cliente':'meu'}))];return todos.map(e=>`<div class="estilo ${WZ.estilos.includes(e.id)?'on':''}" data-e="${e.id}"><div style="min-width:0;flex:1"><b>${esc(e.o==='cliente'&&cn&&!e.nome.toLowerCase().includes(cn.toLowerCase())?cn+' · '+e.nome:e.nome)}</b><small>${esc(e.resumo||'')}</small></div></div>`).join('')||'<div class="vazio">Sem estilos ainda. Crie o primeiro.</div>';}
+function wzLiga(){const c=$('#wzCorpo');
+  c.querySelectorAll('.opc button').forEach(b=>b.onclick=async()=>{const m=b.dataset.m;if(m==='existe'){const cid=$('#wzCli').value;if(!cid){msg('Escolha o cliente antes.');return;}CP.client_id=cid;const id=await pdStudio.escolherTarefa(cid);if(!id)return;WZ.tarefa=id;}WZ.modo=m;wzPinta();});
+  const cl=$('#wzCli');if(cl)cl.onchange=async()=>{$('#cli').value=cl.value;await trocaCliente();wzPinta();};
+  const ti=$('#wzTipo');if(ti)ti.onchange=()=>{WZ.tipo=ti.value;WZ.qtd=WZ.tipo==='calendario'?7:3;wzPinta();};
+  const tp=$('#wzTipoP');if(tp)tp.oninput=()=>WZ.tipoP=tp.value;const op=$('#wzObjP');if(op)op.oninput=()=>WZ.objP=op.value;const q=$('#wzQtd');if(q)q.oninput=()=>WZ.qtd=+q.value||1;
+  c.querySelectorAll('#wzObj .chip').forEach(x=>x.onclick=()=>{const v=x.dataset.v;WZ.obj=WZ.obj.includes(v)?WZ.obj.filter(y=>y!==v):WZ.obj.concat(v);wzPinta();});
+  const n=$('#wzNec');if(n)n.oninput=()=>WZ.nec=n.value;const na=$('#wzNao');if(na)na.oninput=()=>WZ.nao=na.value;
+  c.querySelectorAll('#wzLk input').forEach(inp=>{inp.oninput=()=>WZ.links[+inp.dataset.i]=inp.value;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim()){WZ.links.splice(+inp.dataset.i+1,0,'');wzPinta();const nx=c.querySelector('#wzLk input[data-i="'+(+inp.dataset.i+1)+'"]');if(nx)nx.focus();}}};});
+  c.querySelectorAll('#wzEst .estilo').forEach(x=>x.onclick=()=>{const id=x.dataset.e;WZ.estilos=WZ.estilos.includes(id)?WZ.estilos.filter(y=>y!==id):WZ.estilos.concat(id).slice(-3);$('#wzEst').innerHTML=wzEst();wzLiga();});}
+async function wzNovoEstilo(){await novoEstilo();$('#wzEst').innerHTML=wzEst();wzLiga();}
+async function wzAvanca(){const p=WZ.p;
+  if(p===1){if(!$('#wzCli').value){msg('Escolha o cliente.');return;}CP.client_id=$('#wzCli').value;}
+  if(p===2&&WZ.tipo==='personalizado'&&!WZ.tipoP.trim()){msg('Descreva o material.');return;}
+  if(p<4){WZ.p++;wzPinta();return;}
+  // fim: aplica nos campos da tela e começa
+  CP.variantes=[];CP.id=null;CP.calendario=false;
+  if(WZ.modo==='nova'){try{const r=await api('pd-estudio.php',{acao:'tarefa_criar',client_id:CP.client_id,action:'Copy · '+(($('#cli').selectedOptions[0]||{}).textContent||''),area:'copys',nome:'Copy'},'Criando a tarefa…');CP.task_id=r.tarefa.id;$('#nome').value=r.tarefa.id+' · Copy';}catch(e){msg(e.message,6000);return;}}
+  else if(WZ.modo==='existe'){CP.task_id=WZ.tarefa;$('#nome').value=WZ.tarefa+' · Copy';}else{CP.task_id=null;}
+  const fm=WZ.tipo==='personalizado'?'post':WZ.tipo;$('#bFmt').value=fm;
+  [...document.querySelectorAll('#bObj .chip')].forEach(c=>c.classList.toggle('on',WZ.obj.includes(c.dataset.v)));
+  const ped=[];if(WZ.tipo==='personalizado')ped.push('Tipo de material: '+WZ.tipoP.trim()+'.');if(WZ.obj.includes('personalizado')&&WZ.objP.trim())ped.push('Objetivo: '+WZ.objP.trim()+'.');if(WZ.tipo==='calendario')ped.push('Calendário de '+WZ.qtd+' dias.');
+  $('#pedido').value=ped.join(' ');if(WZ.tipo!=='calendario'){NV=Math.min(6,Math.max(1,WZ.qtd));[...document.querySelectorAll('#nVar .chip')].forEach((c,i)=>c.classList.toggle('on',i+1===NV));}
+  if(WZ.nec.trim())$('#dados').value=($('#dados').value?$('#dados').value+'\n\n':'')+WZ.nec.trim();$('#bNao').value=WZ.nao.trim();$('#links').value=WZ.links.map(x=>x.trim()).filter(Boolean).join('\n');
+  CP.estilos=WZ.estilos.map(id=>({id,peso:2}));estilosUI();tarefaUI();nomeAba();dirty=true;wzFecha();
+  if(CP.task_id||WZ.modo==='rascunho')await salvar(true);$('#pedido').focus();}
+$('#wzAv').onclick=wzAvanca;$('#wzVolta').onclick=()=>{if(WZ.p>1){WZ.p--;wzPinta();}else wzFecha();};
+
 boot();
 </script><script src="/js/pd-leg.js?v=1" defer></script><script src="/js/pd-tour-ferr.js?v=3" defer></script><script>(function(){if(!matchMedia('(max-width:999px)').matches)return;var l=document.querySelector('.lado'),a=document.getElementById('afinacao'),b=document.getElementById('btnProf');if(!l||!a||!b)return;var h=document.createElement('h3');h.textContent='Professora';var r=document.createElement('div');r.className='row';r.style.flexDirection='column';r.style.alignItems='stretch';a.style.cssText='width:100%';r.appendChild(a);r.appendChild(b);l.appendChild(h);l.appendChild(r);})();</script></body></html>
