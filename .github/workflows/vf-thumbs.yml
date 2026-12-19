@@ -1,0 +1,30 @@
+name: VF 2027 — miniaturas das imagens no servidor
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -qq update >/dev/null; sudo apt-get -qq install -y imagemagick webp jq >/dev/null
+          mkdir -p vf2027/img; ok=0; falha=0
+          for ID in $(jq -r '.[].itens[].id' vf2027/catalogo.json | sort -u); do
+            case "$ID" in *[!A-Za-z0-9_-]*) continue;; esac
+            [ -s "vf2027/img/$ID.webp" ] && { ok=$((ok+1)); continue; }
+            for t in 1 2 3 4; do
+              curl -sSL --max-time 120 "https://drive.google.com/thumbnail?id=$ID&sz=w600" -o src.bin
+              if file src.bin | grep -qiE "image|jpeg|png|webp"; then break; fi
+              if file src.bin | grep -qi html; then sleep $((t*3)); fi
+            done
+            if file src.bin | grep -qiE "image|jpeg|png|webp"; then
+              convert src.bin -auto-orient -strip -resize "480x960>" -quality 72 "vf2027/img/$ID.webp" && ok=$((ok+1)) || falha=$((falha+1))
+            else echo "falhou $ID"; falha=$((falha+1)); fi
+            sleep 0.4
+          done
+          echo "ok=$ok falha=$falha"; rm -f src.bin
+          git config user.name "pontodot-bot"; git config user.email "bot@pontodot.dev"
+          git add vf2027/img && git commit -qm "VF 2027: miniaturas locais" && git pull -q --rebase && git push -q
