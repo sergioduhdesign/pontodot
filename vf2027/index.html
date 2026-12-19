@@ -189,7 +189,7 @@ function card(i){
   var x=itemEst(i.k),d=el('div','cd'+(x.s?' s-'+x.s:'')+(SEL[i.k]?' sl':''));
   var im=el('div','im');
   var nf=el('div','nf','Sem prévia. Abra no Drive pelo botão de ampliar.');im.appendChild(nf);
-  var img=new Image();img.loading='lazy';img.alt=i.c;img.referrerPolicy='no-referrer';img.src=thumb(i.id,480);var tent=0;img.onload=function(){nf.remove()};img.onerror=function(){if(tent<4){tent++;setTimeout(function(){img.src=thumb(i.id,480)+'?r='+tent},1200*tent)}else img.remove()};im.appendChild(img);
+  var img=new Image();img.loading='lazy';img.alt=i.c;img.referrerPolicy='no-referrer';img.src='img/'+i.id+'.webp';var tent=0;img.onload=function(){nf.remove()};img.onerror=function(){if(tent<4){tent++;setTimeout(function(){img.src=thumb(i.id,480)+'?r='+tent},1200*tent)}else img.remove()};im.appendChild(img);
   var ck=el('button','ck',SEL[i.k]?'\u2713':'');ck.setAttribute('aria-label','Selecionar');ck.onclick=function(e){e.stopPropagation();if(SEL[i.k])delete SEL[i.k];else SEL[i.k]=1;pinta()};im.appendChild(ck);
   if(x.s)im.appendChild(el('span','bd '+x.s,x.s==='a'?'Uso aprovado':'Uso recusado'));
   if(x.c&&x.c.length)im.appendChild(el('span','cm','Comentado'));
