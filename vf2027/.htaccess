@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "^(_cfg\.php)$">
+Require all denied
+</FilesMatch>
+Header set X-Robots-Tag "noindex, nofollow"
+DirectoryIndex index.html
