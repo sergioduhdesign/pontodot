@@ -44,7 +44,7 @@ td.im{width:60px}td.im img{width:52px;height:68px;object-fit:cover;border-radius
 <h2><?= $h($g['nome']) ?> <small style="font-weight:400;color:#666;font-size:13px">· <?= count($g['itens']) ?> imagens · <?= $c['a'] ?> aprovadas · <?= $c['r'] ?> recusadas · <?= $c[''] ?> sem decisão</small></h2>
 <table><tr><th></th><th>Arquivo</th><th>Decisão</th><th>Comentários</th></tr>
 <?php foreach ($g['itens'] as $i): $x = $its[$i['k']] ?? ['s' => '', 'c' => []]; $cl = $x['s'] === 'a' ? 'a' : ($x['s'] === 'r' ? 'r' : 's'); ?>
-<tr><td class="im"><img loading="lazy" src="https://drive.google.com/thumbnail?id=<?= $h($i['id']) ?>&sz=w160" alt=""></td>
+<tr><td class="im"><img loading="lazy" src="https://lh3.googleusercontent.com/d/<?= $h($i['id']) ?>=w160" alt=""></td>
 <td><b><?= $h($i['c']) ?></b><br><span class="s"><?= $h($i['t']) ?></span></td>
 <td class="<?= $cl ?>"><?= $h($rot[$x['s']]) ?><?php if (!empty($x['sn'])): ?><br><span class="s" style="font-weight:400"><?= $h($x['sn']) ?> · <?= $h($dt($x['st'] ?? '')) ?></span><?php endif; ?></td>
 <td class="cm"><?php foreach ($x['c'] ?? [] as $cm): ?><?= $h($cm['x']) ?> <span class="s">(<?= $h($cm['n']) ?>, <?= $h($dt($cm['t'])) ?>)</span><br><?php endforeach; ?></td></tr>
