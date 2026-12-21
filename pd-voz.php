@@ -21,6 +21,7 @@ if ($acao === 'vozes' && $ELEVEN) {
     $ch = curl_init('https://api.elevenlabs.io/v1/voices'); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['xi-api-key: ' . SD_ELEVEN_KEY]]); $o = curl_exec($ch); $c = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     if ($c !== 200) sd_fail('ElevenLabs respondeu HTTP ' . $c . ' ao listar vozes (confira a chave).', 502);
     $L = []; foreach ((json_decode($o, true)['voices'] ?? []) as $v) { $lb = $v['labels'] ?? []; $L[] = ['id' => $v['voice_id'], 'nome' => $v['name'], 'desc' => trim(($lb['gender'] ?? '') . ' · ' . ($lb['descriptive'] ?? ($lb['description'] ?? '')) . ' ' . ($lb['accent'] ?? ''), ' ·'), 'amostra' => $v['preview_url'] ?? null]; }
+    usort($L, fn($a, $b) => (int)(stripos($b['desc'], 'brazil') !== false) <=> (int)(stripos($a['desc'], 'brazil') !== false));   // brasileiras primeiro
     echo json_encode(['premium' => true, 'eleven' => true, 'vozes' => $L], JSON_UNESCAPED_UNICODE); exit; }
 if ($acao === 'vozes') { echo json_encode(['premium' => defined('SD_OPENAI_KEY') && SD_OPENAI_KEY, 'vozes' => array_map(fn($k, $v) => ['id' => $k, 'nome' => ucfirst($k), 'desc' => $v[1]], array_keys($VOZES), $VOZES)], JSON_UNESCAPED_UNICODE); exit; }
 if ($acao === 'direcao_ler' || $acao === 'direcao_salvar') {   // direção de locução do cliente (voz, energia, ritmo, pronúncia das marcas) — um JSON por cliente no Storage
