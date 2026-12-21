@@ -402,6 +402,11 @@ const RESP_CFG = {
 // Enriquecer com dados reais do banco (avatar, nome exato)
 // Usa team_key para mapear para a chave correta do RESP_CFG
 function buildRespCfg(teamMembers) {
+  // Rótulo = nome do painel. Só usa o primeiro nome quando ele é único (evita "Muse" e "Muse", "SD" de "SD - VENDAS").
+  const _prim = n => (n || '').split(' ')[0];
+  const _cont = {}; teamMembers.forEach(m => { const p = _prim(m.name).toLowerCase(); _cont[p] = (_cont[p] || 0) + 1; });
+  const _rot = m => (_cont[_prim(m.name).toLowerCase()] > 1 || /\s[-–·]\s/.test(m.name)) ? m.name : _prim(m.name);
+  const _nomes = {}; teamMembers.forEach(m => { _nomes[m.name] = (_nomes[m.name] || 0) + 1; });
   teamMembers.forEach(m => {
     // Tira acento antes de comparar — "Sérgio" precisa virar "SERGIO" pra bater
     // com a chave do RESP_CFG (sem isso o dono da conta nunca tinha avatar).
@@ -412,11 +417,11 @@ function buildRespCfg(teamMembers) {
     if (!RESP_CFG[key] && m.team_key && m.role !== 'client') {   // pessoa nova: ganha o próprio responsável (cor estável pelo nome)
       const cores = ['#0891b2','#be185d','#15803d','#b45309','#4338ca','#0f766e','#a21caf','#c2410c'];
       let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      RESP_CFG[key] = { label: m.name.split(' ')[0], color: cores[h % cores.length], avatar: null };
+      RESP_CFG[key] = { label: _rot(m), color: cores[h % cores.length], avatar: null };
     }
     if (RESP_CFG[key]) {
       RESP_CFG[key].avatar = m.avatar_url || null;
-      RESP_CFG[key].label  = m.name.split(' ')[0]; // primeiro nome real
+      RESP_CFG[key].label  = _rot(m) + (_nomes[m.name] > 1 && m.role === 'admin' ? ' (admin)' : ''); // nome igual ao do painel
       RESP_CFG[key].nome   = m.name;                // nome inteiro: as iniciais do avatar saem daqui (LD, CF…)
       RESP_CFG[key].id     = m.id;
     }
