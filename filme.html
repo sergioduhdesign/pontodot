@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><script src="/pd-tema.js?v=650"></script><link rel="stylesheet" href="/pd-x.css?v=10"><script src="/js/pd-abre.js?v=1"></script><script>document.documentElement.classList.add('pd-tool');try{if(self!==top)document.documentElement.classList.add('pd-emb')}catch(e){document.documentElement.classList.add('pd-emb')}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio Design · Filme · Pontodot</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="/pd-studio.js?v=333"></script><script src="/js/pd-sheet.js?v=8" defer></script>
+<script src="/pd-studio.js?v=334"></script><script src="/js/pd-sheet.js?v=8" defer></script>
 <style>
 :root{--ink:#121212;--gray:#6c6c69;--line:rgba(0,0,0,.1);--soft:#f5f5f3;--bg:#fff;--pano:#e9e9e6;--ok:#1f8a55;--bad:#c63d32;--azul:#2f7fd1;--roxo:#7c4dff;--verde:#1f8a55;--lar:#e07a1f}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.4 "Helvetica Neue","Inter Tight",system-ui,sans-serif;overflow:hidden}
@@ -39,7 +39,7 @@ body.lote>#app{pointer-events:none;opacity:.78}#lote{position:fixed;right:16px;b
   <button class="btn p" onclick="renderizar()" title="Renderiza o MP4 na oficina e guarda no Drive"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Gerar saída</button>
 </div>
 <div class="meio">
-  <div class="painel" data-sheet><h3>Mídia do cliente</h3><div class="row" style="margin-bottom:8px"><label class="btn s" title="Subir do computador"><input type="file" accept="video/*,audio/*,image/*" multiple style="display:none" onchange="subir(this)"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg> Subir</label><button class="btn s" onclick="galeria()" title="Reler a pasta MÍDIA do Drive"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button><span class="vazio" style="flex:1">clique = vai pra linha do tempo</span></div>
+  <div class="painel" data-sheet><h3>Mídia do cliente</h3><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="galeria()" title="Reler a pasta MÍDIA do Drive"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button><span class="vazio" style="flex:1">clique = vai pra linha do tempo</span></div>
     <div class="lab">Vídeos e imagens</div><div id="mVid" class="midia"></div><div class="lab">Áudios</div><div id="mAud" class="midia"></div><div id="mMsg" class="vazio"></div>
     <h3>Texto</h3><div class="row"><button class="btn s" onclick="addTexto()"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Texto sobre o filme</button><button class="btn s" onclick="textosProntos()" title="Copys deste cliente feitas na área de Copys">Textos prontos <span id="tpN"></span></button></div>
     <h3>Setups</h3>
@@ -78,17 +78,18 @@ async function boot(){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{autoR
   if(q.get('cliente'))$('#cli').value=q.get('cliente');if(q.get('tarefa'))PECA.task_id=q.get('tarefa');
   if(q.get('peca'))await abrir(q.get('peca'));else await trocaCliente();tarefaUI();
   palco();tlPinta();nomeAba();pdStudio.iniciar('video',{getClientId:()=>PECA.client_id,getPecaId:()=>PECA.id,getNome:()=>$('#nome').value},ses);pdStudio.repertorio('pdRefs',{ids:(FILME.ds||{}).repertorio||[],onChange:v=>{FILME.ds.repertorio=v;repDir();}}).then(repDir);window.addEventListener('resize',palco);document.addEventListener('keydown',teclas);
-  if(!q.get('peca')){const EN=await pdStudio.entrada({client_id:q.get('cliente')||'',tarefa:q.get('tarefa')||'',exemplo:'Ex.: Filme institucional · 30s'});if(EN){$('#cli').value=EN.client_id;await trocaCliente();PECA.task_id=EN.task_id;$('#nome').value=EN.nome;tarefaUI();nomeAba();dirty=true;}}
+  if(!q.get('peca')){const EN=await pdStudio.entrada({client_id:q.get('cliente')||'',tarefa:q.get('tarefa')||'',exemplo:'Ex.: Filme institucional · 30s'});if(EN){$('#cli').value=EN.client_id;await trocaCliente();PECA.task_id=EN.task_id;$('#nome').value=EN.nome;tarefaUI();nomeAba();dirty=true;await comecoGuiado(EN);}}
   setInterval(()=>{if(dirty&&PECA.client_id)salvar(true);},5000);}
 async function trocaCliente(){PECA.client_id=$('#cli').value||null;CID=PECA.client_id;KIT=null;if(PECA.client_id){try{const {data}=await sb.from('brand_kits').select('*').eq('client_id',PECA.client_id).maybeSingle();KIT=data||null;}catch(e){}await galeria();copysCarrega();}dsUI();}
 // ---------- mídia
 let GAL=[];
 async function galeria(){if(!PECA.client_id){$('#mMsg').textContent='Escolha o cliente.';return;}$('#mMsg').textContent='Lendo a pasta MÍDIA…';try{const r=await api('pd-estudio.php',{acao:'galeria',client_id:PECA.client_id});GAL=r.itens||[];
   const vid=GAL.filter(x=>x.tipo==='video'||x.tipo==='foto'),aud=GAL.filter(x=>x.tipo==='audio');
-  $('#mVid').innerHTML=vid.map((x,i)=>`<div class="it" title="${esc(x.nome)}" onclick="midiaAdd(${i})">${x.thumb?`<img src="${esc(x.thumb)}">`:`<div style="display:grid;place-items:center;height:100%;background:#2a2a2a;color:#fff;font-size:20px">▶</div>`}<small>${esc(x.nome)}</small></div>`).join('')||'<div class="vazio" style="grid-column:1/-1">Nada em MÍDIA. Suba aqui ou solte na pasta do Drive.</div>';
+  $('#mVid').innerHTML=vid.map((x,i)=>`<div class="it" title="${esc(x.nome)}" onclick="midiaAdd(${i})">${x.thumb?`<img src="${esc(x.thumb)}">`:`<div style="display:grid;place-items:center;height:100%;background:#2a2a2a;color:#fff;font-size:20px">▶</div>`}<small>${esc(x.nome)}</small></div>`).join('')||'<div class="vazio" style="grid-column:1/-1">Nada em MÍDIA. Coloque os arquivos na pasta do Drive do cliente.</div>';
   $('#mAud').innerHTML=aud.map(x=>`<div class="it aud" title="${esc(x.nome)}"><span>♪</span><small>${esc(x.nome)}</small><div style="position:absolute;top:3px;right:3px;display:flex;gap:2px"><button class="btn s" style="min-height:0;padding:2px 5px;font-size:10px" onclick="event.stopPropagation();audioSet('a1','${esc(location.origin+x.arquivo)}','${esc(x.nome)}')" title="Usar como trilha">trilha</button><button class="btn s" style="min-height:0;padding:2px 5px;font-size:10px" onclick="event.stopPropagation();audioSet('a2','${esc(location.origin+x.arquivo)}','${esc(x.nome)}')" title="Usar como locução">voz</button></div></div>`).join('')||'<div class="vazio" style="grid-column:1/-1">Sem áudios.</div>';
   $('#mMsg').textContent='';}catch(e){$('#mMsg').textContent=e.message;}}
-function midiaAdd(i){const vid=GAL.filter(x=>x.tipo==='video'||x.tipo==='foto');const x=vid[i];if(!x)return;pdStudio.observa('clipe',{tipo:x.tipo});const url=location.origin+x.arquivo;if(x.tipo==='foto'){FILME.v.push({tipo:'img',url:x.cheia?location.origin+x.cheia:url,nome:x.nome,dur:4,trans:'corte'});dirty=true;tlPinta();return;}
+function midiaAdd(i){const vid=GAL.filter(x=>x.tipo==='video'||x.tipo==='foto');clipeDe(vid[i]);}
+function clipeDe(x){if(!x)return;pdStudio.observa('clipe',{tipo:x.tipo});const url=location.origin+x.arquivo;if(x.tipo==='foto'){FILME.v.push({tipo:'img',url:x.cheia?location.origin+x.cheia:url,nome:x.nome,dur:4,trans:'corte'});dirty=true;tlPinta();return;}
   const vd=document.createElement('video');vd.preload='metadata';vd.src=url;vd.onloadedmetadata=()=>{FILME.v.push({tipo:'vid',url,nome:x.nome,dur:vd.duration||5,ini:0,fim:null,vol:1,mudo:false,trans:'corte'});dirty=true;tlPinta();};vd.onerror=()=>{FILME.v.push({tipo:'vid',url,nome:x.nome,dur:5,ini:0,fim:null,vol:1,mudo:false,trans:'corte'});dirty=true;tlPinta();};}
 async function subir(inp){const fs=[...inp.files];inp.value='';for(const f of fs){try{const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(f);});const r=await api('pd-oficina.php',{acao:'anexar',arquivo:{nome:f.name,mime:f.type,b64}});
     if(f.type.startsWith('audio/'))audioSet(FILME.a1?'a2':'a1',r.url,f.name);else if(f.type.startsWith('image/'))FILME.v.push({tipo:'img',url:r.url,nome:f.name,dur:4,trans:'corte'});else{const vd=document.createElement('video');vd.preload='metadata';vd.src=r.url;await new Promise(res=>{vd.onloadedmetadata=res;vd.onerror=res;});FILME.v.push({tipo:'vid',url:r.url,nome:f.name,dur:vd.duration||5,ini:0,fim:null,vol:1,mudo:false,trans:'corte'});}
@@ -288,9 +289,10 @@ function lotePinta(){let el=$('#lote');if(!LOTE){if(el)el.remove();return;}if(!e
   el.innerHTML=`<div class="lh"><b>${LOTE.fim?'Lote terminado':'Lote em andamento'}</b><span style="flex:1;color:#6c6c69;font-size:11.5px">${ok} de ${n} enviados${LOTE.fim?'':' · '+fe+'/'+n+' vistos'}</span>${LOTE.fim?`<button class="bi" onclick="LOTE=null;lotePinta()" title="Fechar">×</button>`:`<button class="bi" onclick="LOTE.cancel=true;lotePinta()" title="Parar tudo (o que já foi enviado continua na Oficina)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>`}</div><div class="ll">${LOTE.itens.map((x,i)=>`<div class="lr ${x.estado}"><span class="li">${IC[x.estado]}</span><div style="flex:1;min-width:0"><div class="ln">${esc(x.nome)}</div>${(x.msg||x.aviso)?`<div class="lm" ${x.estado==='erro'?'style="color:#c63d32"':''}>${esc(x.msg||'')}${x.aviso?(x.msg?' · ':'')+esc(x.aviso):''}</div>`:''}</div>${(x.estado==='aguardando'||x.estado==='trabalhando')&&!LOTE.fim?`<button class="bi" onclick="LOTE.itens[${i}].parar=true;lotePinta()" title="${x.estado==='trabalhando'?'Parar este':'Pular este'}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>`).join('')}</div>`;
   const ll=el.querySelector('.ll'),at=el.querySelector('.lr.trabalhando');if(at&&ll)ll.scrollTop=Math.max(0,at.offsetTop-60);}
 // ---------- SETUP LOTE: pasta com vídeos → N filmes cortados, legendados com o DS, com trilha e logo → render de todos
-async function setupLote(){if(!CID||!KIT){msg('Escolha o cliente.');return;}
-  const fonte=await pdStudio.escolher('De onde vêm os vídeos?',[{k:'midia',label:'MÍDIA do cliente',primario:true},{k:'link',label:'Pasta do Drive (link)'},{k:'',label:'Cancelar'}]);if(!fonte)return;
-  let vids=[];if(fonte==='midia')vids=GAL.filter(x=>x.tipo==='video').map(x=>({nome:x.nome,url:location.origin+x.arquivo}));else{const link=prompt('Link da pasta do Drive com os vídeos:');if(!link)return;try{const r=await api('pd-estudio.php',{acao:'banco_ver',link},'Lendo a pasta…');vids=(r.itens||[]).filter(x=>x.tipo==='video').map(x=>({nome:x.nome,url:location.origin+x.arquivo}));}catch(e){msg(e.message,6000);return;}}
+async function setupLote(linksPre){if(!CID||!KIT){msg('Escolha o cliente.');return;}
+  let vids=[];const fonte=(linksPre&&linksPre.length)?'pre':await pdStudio.escolher('De onde vêm os vídeos?',[{k:'midia',label:'MÍDIA do cliente',primario:true},{k:'link',label:'Pasta do Drive (link)'},{k:'',label:'Cancelar'}]);if(!fonte)return;
+  if(fonte==='pre'){for(const link of linksPre){try{const r=await api('pd-estudio.php',{acao:'banco_ver',link},'Lendo a pasta…');vids=vids.concat((r.itens||[]).filter(x=>x.tipo==='video').map(x=>({nome:x.nome,url:location.origin+x.arquivo})));}catch(e){msg(e.message,6000);return;}}}
+  else if(fonte==='midia')vids=GAL.filter(x=>x.tipo==='video').map(x=>({nome:x.nome,url:location.origin+x.arquivo}));else{const link=prompt('Link da pasta do Drive com os vídeos:');if(!link)return;try{const r=await api('pd-estudio.php',{acao:'banco_ver',link},'Lendo a pasta…');vids=(r.itens||[]).filter(x=>x.tipo==='video').map(x=>({nome:x.nome,url:location.origin+x.arquivo}));}catch(e){msg(e.message,6000);return;}}
   if(!vids.length){msg('Nenhum vídeo aí.');return;}
   const dest=await pdStudio.escolher(vids.length+' vídeos. Pra que uso? (define o tempo de cada corte)',DESTINOS.map(([k,s0,n])=>({k,label:n})).concat([{k:'',label:'Cancelar'}]));if(!dest)return;const alvo=(DESTINOS.find(d=>d[0]===dest)||[])[1]||15;
   const legOrigem='ouvir';let textos=[];   // um caminho só: a legenda sempre vem da fala do vídeo
@@ -319,6 +321,37 @@ async function legendasDaFala(url,ate){
   const j=await api('pd-cortes.php',{acao:'transcrever_trecho',b64:btoa(bin)},'Transcrevendo a fala…');const w=(j.palavras||[]).filter(x=>x[1]<ate);if(!w.length)throw new Error('não achei fala');
   const fr=[];let g=[];for(const x of w){g.push(x);if(g.length>=6||/[.!?]$/.test(x[0])){fr.push(g);g=[];}}if(g.length)fr.push(g);
   return fr.map((g,k)=>{const ini=g[0][1],fim=k+1<fr.length?Math.max(g[g.length-1][2],Math.min(fr[k+1][0][1],g[g.length-1][2]+.6)):g[g.length-1][2]+.4;return {texto:g.map(x=>x[0]).join(' '),ini:Math.round(ini*100)/100,dur:Math.max(.5,Math.round((Math.min(fim,ate)-ini)*100)/100)};});
+}
+
+// ---------- COMEÇO GUIADO (mesma lógica do Copy): qual trabalho -> links dos vídeos -> segue. NUNCA sobe arquivo do computador: vídeo entra por link do Drive; o que sai vai para o Drive.
+const TRABALHOS=[['cortes','Cortes inteligentes','Um vídeo longo vira shorts 9:16 com legenda palavra por palavra.'],['lote','Lote legendado','Pasta de vídeos cortados no tempo, legendados com o DS, com trilha, logo e packshot.'],['assinatura','Assinatura animada','Packshot com logo, cores e fonte do cliente, para fechar os filmes.'],['montagem','Montagem curta','Clipes, texto e trilha na linha do tempo, para filmes simples.']];
+async function comecoGuiado(EN){
+  let et=1,trab='',links=[''];
+  while(true){
+    if(et===1){
+      const r=await pdStudio.passo({n:2,total:3,titulo:'Qual trabalho você quer fazer?',sub:'Cada um tem o seu caminho. Escolha um para seguir.',avancar:'Avançar',voltar:'Cancelar',
+        corpo:'<div class="opc">'+TRABALHOS.map(t=>`<button data-t="${t[0]}" class="${trab===t[0]?'on':''}"><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')+'</div>',
+        ligar:d=>d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{trab=b.dataset.t;d.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));}),
+        validar:()=>trab?'':'Escolha o trabalho.'});
+      if(r==='vol')return null; et=trab==='assinatura'?3:2; continue;
+    }
+    if(et===2){
+      const unico=trab==='cortes';
+      const r=await pdStudio.passo({n:3,total:3,titulo:'Links dos vídeos',sub:(unico?'Cole o link do vídeo no Google Drive.':'Cole os links do Drive (de pasta ou de vídeo), um por campo. Enter abre outro campo.')+' Nada é enviado do seu computador e nada fica guardado aqui: o que você terminar vai para o Drive do cliente.',avancar:'Começar',
+        corpo:'<div id="fvLk">'+links.map((l,i)=>`<input data-i="${i}" placeholder="https://drive.google.com/…" value="${l.replace(/"/g,'&quot;')}" style="margin-bottom:6px">`).join('')+'</div>',
+        ligar:d=>{const box=d.querySelector('#fvLk');const liga=inp=>{inp.oninput=()=>links[+inp.dataset.i]=inp.value;inp.onkeydown=e=>{if(e.key==='Enter'&&!unico){e.preventDefault();if(!inp.value.trim())return;const n=document.createElement('input');n.dataset.i=links.length;links.push('');n.placeholder='https://drive.google.com/…';n.style.marginBottom='6px';box.appendChild(n);liga(n);n.focus();}};};box.querySelectorAll('input').forEach(liga);},
+        validar:()=>{const L=links.map(x=>x.trim()).filter(Boolean);if(!L.length)return 'Cole pelo menos um link.';if(L.some(x=>!/^https:\/\//i.test(x)))return 'Os links precisam começar com https://.';if(L.some(x=>/youtube\.com|youtu\.be|instagram\.com|tiktok\.com|facebook\.com|vimeo\.com/i.test(x)))return 'Desse site não: use o link do Drive.';return '';}});
+      if(r==='vol'){et=1;continue;} et=3; continue;
+    }
+    break;
+  }
+  const L=links.map(x=>x.trim()).filter(Boolean);
+  if(trab==='assinatura'){await setupPackshot();return trab;}
+  if(trab==='lote'){await setupLote(L);return trab;}
+  if(trab==='cortes'){try{dirty=false;parent.postMessage({tipo:'est-cortes',cliente:CID||'',tarefa:PECA.task_id||'',nome:EN.nome,link:L[0]},'*');}catch(e){}return trab;}
+  // montagem curta: lê cada link (pasta do Drive) e põe os vídeos e imagens na linha do tempo
+  for(const link of L){try{const r=await api('pd-estudio.php',{acao:'banco_ver',link},'Lendo o Drive…');(r.itens||[]).filter(x=>x.tipo==='video'||x.tipo==='foto').forEach(clipeDe);GAL=GAL.concat(r.itens||[]);}catch(e){msg(e.message+' Use o link da pasta do Drive.',7000);}}
+  return trab;
 }
 async function antesDeSair(){if(pdStudio.nomeVazio($('#nome').value,['Filme'])&&(PECA.id||FILME.v.length||FILME.t.length)){const nn=await pdStudio.pedirNome('Dê um nome a este filme antes de sair','');if(!nn)return false;$('#nome').value=nn;nomeAba();dirty=true;}if(!dirty)return true;const r=await pdSalvarOuSair('Salvar antes de sair?');if(r===null)return false;if(r==='sair'){dirty=false;return true;}return await salvar();}
 // ---------- render (oficina): V em sequência; textos viram camada PNG por cena; A1/A2 por cima
