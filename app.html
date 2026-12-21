@@ -11418,7 +11418,7 @@ function iaFichaPintar(){
   } else {
     const eq = f.lado === 'equipe';
     h += sec('Permissões e funções') + '<div id="ia-ficha-perm" style="font-size:12.5px;color:var(--text3)">Carregando…</div>';
-    h += sec('Conexão') + lin('Conectada por', E(f.dona)) + lin('Nível de acesso', E(f.nivel)) + lin('Criada em', iaFichaData(f.criada_em)) + lin('Último uso', iaFichaData(f.ultimo_uso) + ' · ' + f.usos + ' chamadas')
+    h += sec('Conexão') + (f.tipo === 'conectada' ? lin('Nome', `<b>${E(f.nome)}</b> <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="iaFichaRenomear()">Renomear</button>`) : '') + lin('Conectada por', E(f.dona)) + lin('Nível de acesso', E(f.nivel)) + lin('Criada em', iaFichaData(f.criada_em)) + lin('Último uso', iaFichaData(f.ultimo_uso) + ' · ' + f.usos + ' chamadas')
       + ('termo_aceito_em' in f ? lin('Termo de Catum', f.termo_aceito_em ? 'aceito em ' + iaFichaData(f.termo_aceito_em) : 'ainda não aceitou') : '')
       + (f.pendentes ? lin('Avisos sem resposta', f.pendentes.length ? f.pendentes.map(p => E((p.tarefa ? p.tarefa + ' ' : '') + (p.titulo || ''))).join('<br>') : 'nenhum') : '');
     if (eq) {
@@ -11432,6 +11432,11 @@ function iaFichaPintar(){
     } else h += `<div style="font-size:12px;color:var(--text3);margin-top:12px">IA de cliente enxerga só o que é do cliente dela e não recebe papel dentro da PD.</div>`;
   }
   document.getElementById('ia-ficha-corpo').innerHTML = h; iaFichaAvsPinta(); iaFichaPermPinta();
+}
+async function iaFichaRenomear(){
+  const f = IA_FICHA; if (!f || !f.chave_id) return;
+  const n = window.prompt('Tipo da IA (Dot, Muse, Claude...). O nome da dona (' + (f.dona || '') + ') entra sozinho.', String(f.nome || '').split(' ')[0]); if (!n || !n.trim()) return;
+  try { const r = await iaFichaApi({ acao:'renomear', id:f.chave_id, nome:n }); showToast('Agora ela é ' + r.nome + '.'); await iaFichaRefaz(); try { loadTeamMembers && loadTeamMembers(); } catch (e) {} } catch (e) { showToast(e.message, 'warn'); }
 }
 async function iaFichaRefaz(){ const f = IA_FICHA; try { const j = await iaFichaApi({ acao:'ia_ficha', tipo:f.tipo, id: f.tipo === 'catum' ? f.dona_id : f.chave_id }); IA_FICHA = j.ficha; iaFichaPintar(); renderAdmin(); } catch (e) { showToast(e.message, 'warn'); } }
 async function iaFichaPapel(k){ const f = IA_FICHA, s = new Set(f.papeis); s.has(k) ? s.delete(k) : s.add(k); try { await iaFichaApi({ acao:'papeis', id:f.chave_id, papeis:[...s] }); showToast('Papéis atualizados.'); await iaFichaRefaz(); } catch (e) { showToast(e.message, 'warn'); } }
