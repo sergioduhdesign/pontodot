@@ -2066,3 +2066,6 @@ html.dia .f-bar input.f-busca::placeholder{color:rgba(0,0,0,.55)}
 .acao-cab[aria-label="Fechar"]{font-size:0!important;display:inline-grid!important;place-items:center;width:36px;height:36px;min-width:36px;min-height:0!important;padding:0!important;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 38%,transparent);line-height:0}
 .acao-cab[aria-label="Fechar"]::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 }
+
+/* v902: X "Fechar" ao lado do título da caixa aberta não fazia nada além do que o clique na própria aba já faz; sai no desktop (celular mantém) */
+@media (min-width:821px){ .gad .aba-acoes .gad-fechar{display:none!important} }
