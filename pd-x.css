@@ -43,3 +43,12 @@ html.pd-tool.pd-emb:not(.pd-est) .top .btn.p{height:40px!important;min-height:40
 html.pd-tool.pd-emb:not(.pd-est) .top select#fmt{max-width:96px}
 html.pd-tool.pd-emb:not(.pd-est) #app{grid-template-rows:auto minmax(0,1fr)!important}
 }
+
+/* ===== v901 · CORES POR AÇÃO (uma cor por tipo de ação, em toda a plataforma, nos dois temas) =====
+   Principal (avançar, salvar, confirmar): cor de destaque do tema (.btn-primary, .btn.p).  Secundária: contorno neutro (.btn-secondary, .bt.sec).
+   Destrutiva (excluir, revogar, desconectar, encerrar, deletar): vermelho único abaixo.  Não inventar cor nova por tela: use estas classes. */
+:root{--acao-perigo:#dc2626}
+html[data-theme="dark"],html.dark{--acao-perigo:#f87171}
+.btn-danger,.ia-rev,button[data-acao="perigo"]{color:var(--acao-perigo)!important}
+.btn-danger,button[data-acao="perigo"]{border-color:color-mix(in srgb,var(--acao-perigo) 35%,transparent)!important}
+.btn-danger:hover,.ia-rev:hover,button[data-acao="perigo"]:hover{background:color-mix(in srgb,var(--acao-perigo) 12%,transparent)!important}
