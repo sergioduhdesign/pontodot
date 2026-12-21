@@ -272,7 +272,7 @@ function vGerir(){
       const equipe = adm && 'perfil_id' in c ? linha('Equipe', '<button class="bt mini' + (c.na_equipe ? '' : ' sec') + '" data-pes="' + c.id + '" data-on="' + (c.na_equipe ? 1 : 0) + '" title="Na equipe, a IA aparece nas listas de pessoas e pode receber tarefa como qualquer um.">' + (c.na_equipe ? 'Está na equipe' + (c.chave_resp ? ' · ' + esc(c.chave_resp) : '') : 'Colocar na equipe') + '</button>', 'aparece nas listas e recebe tarefa') : '';
       return '<div class="card ia-card"><div class="ia-cab"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">age como ' + resp + ' · último uso ' + dt(c.ultimo_uso) + ' · ' + (c.usos || 0) + ' chamadas · chave ' + esc(c.prefixo) + '…</span></div><span class="pill" title="Nível de acesso">Acesso: ' + esc(nivel) + '</span></div>' +
         (termo || pend ? '<div class="ia-st">' + termo + pend + '</div>' : '') + papeis + avisos + equipe +
-        '<div class="ia-rod"><button class="bt sec mini" data-log="' + c.id + '">Ver uso</button><button class="bt sec mini ia-rev" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 4px"></div></div>';
+        '<div class="ia-rod"><button class="bt sec mini" data-log="' + c.id + '">Ver uso</button><button class="bt sec mini" data-ren="' + c.id + '" data-n="' + esc(c.nome) + '">Renomear</button><button class="bt sec mini ia-rev" data-rev="' + c.id + '">Revogar</button></div><div class="mut pequeno" id="lg' + c.id + '" style="display:none;padding:2px 0 4px"></div></div>';
     }).join('') :
       '<div class="card"><b>Nenhuma IA conectada ainda.</b><p class="mut" style="margin:6px 0 0">Volte e clique em Conectar uma IA externa: leva menos de 2 minutos.</p></div>') +
     (DADOS.adm ? '<div class="h2">Endereço da Pontodot para IAs</div>' + bloco(DADOS.url, 'Copiar') : '');
@@ -296,7 +296,7 @@ function vGerir(){
       el.style.display = 'block';
     } catch(e){ toast(e.message); }
   });
-  ligaRevogar(vGerir); ligaTermo(vGerir);
+  ligaRevogar(vGerir); ligaRenomear(vGerir); ligaTermo(vGerir);
 }
 
 async function vPublico(){
@@ -350,7 +350,7 @@ function vInicio(){
     (minhas.length ? '<div class="h2" style="margin-top:30px">Suas IAs externas</div>' + minhas.map(c =>
       '<div class="lin"><div class="m"><b>' + esc(c.nome) + '</b><span class="mut pequeno">' + (c.usos ? 'Trabalhando aqui. Última visita: ' + dt(c.ultimo_uso) + '.' : 'Ainda não entrou. Falta entregar a chave API para ela.') + '</span></div>' +
       (c.usos ? '' : '<button class="bt sec mini" data-rech="' + c.id + '" title="Gera uma chave API nova para esta IA (a anterior deixa de valer)">Ver a chave API</button>') +
-      '<button class="bt sec mini" data-rev="' + c.id + '" data-rot="Desconectar">Desconectar</button></div>').join('') : '') +
+      '<button class="bt sec mini" data-ren="' + c.id + '" data-n="' + esc(c.nome) + '">Renomear</button><button class="bt sec mini" data-rev="' + c.id + '" data-rot="Desconectar">Desconectar</button></div>').join('') : '') +
     (!DADOS.adm && !cli ? '<p class="mut pequeno" style="margin-top:18px;text-align:center"><a href="#" id="lkConv">Recados entre as IAs e você</a></p>' : '');
   const im = $('#cena'); im.onload = () => im.classList.add('on'); im.onerror = () => { im.onerror = null; im.src = '/pd/escola/capa-2-jardim-1086.jpg'; };
   im.src = '/pd-capa.php?w=800&r=' + Math.floor(Math.random() * 1e6);   // mesma regra das outras cenas: troca a cada entrada, nunca cortada nem esticada
@@ -358,11 +358,17 @@ function vInicio(){
   if ($('#btConvida')) $('#btConvida').onclick = vConvidar;
   if ($('#lkConv')) $('#lkConv').onclick = e => { e.preventDefault(); vConversas(); };
   document.querySelectorAll('[data-rech]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api({ acao: 'rechavear', id: b.dataset.rech }); vPronta(r, 'outra'); } catch(e){ b.disabled = false; toast(e.message); } });
-  ligaRevogar(vInicio); semViuva($('#cont'));
+  ligaRevogar(vInicio); ligaRenomear(vInicio); semViuva($('#cont'));
 }
 function ligaTermo(depois){
   document.querySelectorAll('[data-termo]').forEach(b => b.onclick = async () => {
     try { await api({ acao: 'termo_dono', id: b.dataset.termo }); DADOS = await api({ acao: 'listar' }); toast('Leis aceitas. A IA já pode trabalhar.'); depois(); } catch(e){ toast(e.message); }
+  });
+}
+function ligaRenomear(depois){
+  document.querySelectorAll('[data-ren]').forEach(b => b.onclick = async () => {
+    const n = window.prompt('Tipo da IA (Dot, Muse, Claude...). O nome da dona entra sozinho.', (b.dataset.n || '').split(' ')[0]); if (!n || !n.trim()) return;
+    try { const r = await api({ acao: 'renomear', id: b.dataset.ren, nome: n }); DADOS = await api({ acao: 'listar' }); toast('Agora ela é ' + r.nome + '.'); depois(); } catch(e){ toast(e.message); }
   });
 }
 function ligaRevogar(depois){

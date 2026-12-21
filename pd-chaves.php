@@ -134,6 +134,19 @@ if ($acao === 'ia_perm_salvar') {
     }
     echo json_encode(['ok' => true]); exit;
 }
+if ($acao === 'renomear') {   // dona da IA ou admin: o nome final segue o padrão TIPO + nome da dona, e continua único na PD
+    $cid = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) sd_fail('Id inválido.');
+    $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid) . '&ativo=is.true&select=id,nome,user_id,perfil_id')['body'][0] ?? null;
+    if (!$c || (!$adm && ($c['user_id'] ?? '') !== $me['id'])) sd_fail('Essa não é a sua IA.', 403);
+    $dn = (string)(sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['user_id']) . '&select=name')['body'][0]['name'] ?? '');
+    $novo = pdkNomePadrao(trim((string)($b['nome'] ?? '')), $dn); if ($novo === '') sd_fail('Dê um nome à IA.');
+    $norm = fn($t) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string)$t)));
+    foreach ((array)(sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&id=neq.' . urlencode($cid) . '&select=nome')['body'] ?? []) as $x)
+        if ($norm($x['nome'] ?? '') === $norm($novo)) sd_fail('Já existe uma IA chamada "' . $novo . '" na PD. Use outro tipo ou apelido.');
+    $r = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid), 'PATCH', ['nome' => $novo]); if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui renomear.', 500);
+    if (!empty($c['perfil_id'])) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($c['perfil_id']) . '&eh_ia=eq.true', 'PATCH', ['name' => $novo]);
+    echo json_encode(['ok' => true, 'nome' => $novo], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'ia_avatar') {   // troca o avatar de uma IA EXTERNA: escolhido na coleção da PD ou imagem já enviada pelo avatares.php. Só a dona da IA (ou o admin).
     $cid = (string)($b['id'] ?? ''); if (!preg_match('/^[0-9a-f-]{36}$/i', $cid)) sd_fail('Id inválido.');
     $c = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode($cid) . '&select=id,user_id,perfil_id')['body'][0] ?? null;
