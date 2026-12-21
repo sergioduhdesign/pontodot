@@ -98,7 +98,20 @@ function pdIaPerfilCriar($nome, $papel, $iaChave, $avatar = null) {
     $pr = sd_supabase('/rest/v1/profiles?id=eq.' . $uid, 'PATCH', $dados, ['Prefer: return=representation']);
     if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid] + $dados, ['Prefer: return=representation']);
     if (($pr['code'] ?? 500) >= 300) { sd_supabase('/auth/v1/admin/users/' . $uid, 'DELETE'); throw new Exception('não consegui gravar o perfil da IA (rode o SQL v203): ' . mb_substr((string)($pr['raw'] ?? ''), 0, 160)); }
+    try { $dk = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode((string)$iaChave) . '&select=user_id')['body'][0]['user_id'] ?? null; pdIaHerdaDoDono($uid, $dk ?: (string)$iaChave); } catch (Throwable $e) {}   // nasce já com o universo da dona
     return [$uid, $tk];
+}
+/** A IA herda o universo da pessoa dona: funções e permissões dela (nunca mais que isso). Dona admin: o perfil admin já cobre. Dona de cliente: a IA só enxerga o cliente. */
+function pdIaHerdaDoDono($perfilIA, $donoId) {
+    $d = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$donoId) . '&select=role,funcoes')['body'][0] ?? null;
+    if (!$d || ($d['role'] ?? '') === 'client') return false;
+    $f = array_values(array_filter(array_map('strval', (array)($d['funcoes'] ?? []))));
+    if ($f) sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$perfilIA) . '&eh_ia=eq.true', 'PATCH', ['funcoes' => '{' . implode(',', $f) . '}']);
+    if (($d['role'] ?? '') !== 'admin') {
+        $mine = array_values(array_filter(array_map(fn($r) => $r['permission'] ?? '', (array)(sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode((string)$donoId) . '&select=permission')['body'] ?? []))));
+        if ($mine) pdPermissoesServidor((string)$perfilIA, $mine, null);
+    }
+    return true;
 }
 
 /** TODA IA DE TRABALHO TEM PERFIL DE PESSOA, sem o admin precisar pedir: é o que dá a ela as mesmas regras de um humano
