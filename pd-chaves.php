@@ -49,6 +49,15 @@ if ($acao === 'criar') {
         if ($xn === $norm($nome) || (in_array($tipo($nome), ['muse', 'dot'], true) && $tipo($x['nome'] ?? '') === $tipo($nome)))
             sd_fail('Essa pessoa já tem uma IA conectada como "' . ($x['nome'] ?? '') . '". Cada pessoa tem uma só. Para trocar, revogue a antiga primeiro.');
     }
+    // nome único na PD inteira: duas "Dot Duh" (uma do Sérgio, outra de outra pessoa) confundem avisos, tarefas e o painel
+    $todas = sd_supabase('/rest/v1/pd_chaves_ia?ativo=is.true&select=nome,user_id');
+    foreach ((array)(($todas['code'] ?? 500) < 300 ? $todas['body'] : []) as $x) {
+        if ($norm($x['nome'] ?? '') === $norm($nome) && ($x['user_id'] ?? '') !== $uid) {
+            $dn = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$x['user_id']) . '&select=name')['body'][0]['name'] ?? 'outra pessoa';
+            $pn = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&select=name')['body'][0]['name'] ?? 'minha';
+            sd_fail('Já existe uma IA chamada "' . ($x['nome'] ?? '') . '" (conectada por ' . $dn . '). Cada IA tem nome único na PD: use outro, por exemplo "' . explode(' ', trim($nome))[0] . ' ' . explode(' ', trim($pn))[0] . '".');
+        }
+    }
     $k = pdkNova();
     $d = ['nome' => $nome, 'user_id' => $uid, 'nivel' => $nivel, 'hash' => pdkHash($k), 'prefixo' => substr($k, 0, 10), 'criada_por' => $me['id']];
     $prof = !empty($b['professora']) && $p['role'] !== 'client' && in_array($me['role'] ?? '', ['admin', 'team'], true);   // toda IA da equipe entra como professora (v806)
