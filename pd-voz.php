@@ -11,6 +11,17 @@ header('Content-Type: application/json; charset=utf-8');
 $u = sd_current_user(); if (!in_array($u['role'], ['admin', 'team'], true)) sd_fail('Só a equipe.', 403);
 $b = sd_body(); $acao = (string)($b['acao'] ?? 'gerar');
 $VOZES = ['dora' => ['nova', 'feminina · clara, institucional'], 'alex' => ['ash', 'masculina · jovem, direta'], 'santa' => ['onyx', 'masculina · grave, narrador'], 'lia' => ['coral', 'feminina · quente, próxima'], 'sol' => ['sage', 'feminina · calma, premium'], 'rui' => ['echo', 'masculina · neutra, comercial']];
+$ELEVEN = defined('SD_ELEVEN_KEY') && SD_ELEVEN_KEY;   // ElevenLabs: se tiver chave, vira o motor premium (vozes da conta, pt-BR)
+function elTts($voice, $texto, $vel, $tom) { $ch = curl_init('https://api.elevenlabs.io/v1/text-to-speech/' . rawurlencode($voice) . '?output_format=mp3_44100_128');
+    $est = $tom && preg_match('/baix|íntim|calm|suave|solene/iu', $tom) ? .6 : ($tom && preg_match('/energ|anim|vibr|rápid/iu', $tom) ? .3 : .45);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 150, CURLOPT_HTTPHEADER => ['xi-api-key: ' . SD_ELEVEN_KEY, 'Content-Type: application/json', 'Accept: audio/mpeg'],
+        CURLOPT_POSTFIELDS => json_encode(['text' => $texto, 'model_id' => 'eleven_multilingual_v2', 'language_code' => 'pt', 'voice_settings' => ['stability' => $est, 'similarity_boost' => .8, 'style' => .25, 'use_speaker_boost' => true, 'speed' => max(.7, min(1.2, (float)$vel))]])]);
+    $o = curl_exec($ch); $c = curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch); return [$c, (string)$o, $e]; }
+if ($acao === 'vozes' && $ELEVEN) {
+    $ch = curl_init('https://api.elevenlabs.io/v1/voices'); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['xi-api-key: ' . SD_ELEVEN_KEY]]); $o = curl_exec($ch); $c = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($c !== 200) sd_fail('ElevenLabs respondeu HTTP ' . $c . ' ao listar vozes (confira a chave).', 502);
+    $L = []; foreach ((json_decode($o, true)['voices'] ?? []) as $v) { $lb = $v['labels'] ?? []; $L[] = ['id' => $v['voice_id'], 'nome' => $v['name'], 'desc' => trim(($lb['gender'] ?? '') . ' · ' . ($lb['descriptive'] ?? ($lb['description'] ?? '')) . ' ' . ($lb['accent'] ?? ''), ' ·'), 'amostra' => $v['preview_url'] ?? null]; }
+    echo json_encode(['premium' => true, 'eleven' => true, 'vozes' => $L], JSON_UNESCAPED_UNICODE); exit; }
 if ($acao === 'vozes') { echo json_encode(['premium' => defined('SD_OPENAI_KEY') && SD_OPENAI_KEY, 'vozes' => array_map(fn($k, $v) => ['id' => $k, 'nome' => ucfirst($k), 'desc' => $v[1]], array_keys($VOZES), $VOZES)], JSON_UNESCAPED_UNICODE); exit; }
 if ($acao === 'direcao_ler' || $acao === 'direcao_salvar') {   // direção de locução do cliente (voz, energia, ritmo, pronúncia das marcas) — um JSON por cliente no Storage
     $cid0 = preg_replace('/[^A-Za-z0-9-]/', '', (string)($b['client_id'] ?? '')); if (!$cid0) sd_fail('Escolha o cliente.'); $key = 'voz-direcao/' . $cid0 . '.json'; $hdr = ['apikey: ' . SD_SECRET_KEY, 'Authorization: Bearer ' . SD_SECRET_KEY];
@@ -26,6 +37,7 @@ if ($acao === 'preparar') {   // roteiro visual → roteiro falado (números, da
     echo json_encode(['texto' => trim((string)$out)], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'amostra') {   // frase de amostra de cada voz: gerada UMA vez, guardada no Storage e reaproveitada (custo zero nas próximas)
+    if ($ELEVEN) { $ch = curl_init('https://api.elevenlabs.io/v1/voices/' . rawurlencode(preg_replace('/[^A-Za-z0-9]/', '', (string)($b['voz'] ?? ''))) ); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['xi-api-key: ' . SD_ELEVEN_KEY]]); $o = curl_exec($ch); curl_close($ch); $pu = json_decode((string)$o, true)['preview_url'] ?? null; if (!$pu) sd_fail('Essa voz não tem amostra.'); echo json_encode(['ok' => true, 'url' => $pu, 'cache' => true]); exit; }
     $vk = strtolower((string)($b['voz'] ?? '')); if (!isset($VOZES[$vk])) sd_fail('Voz desconhecida.');
     $key = 'voz-amostras/' . $vk . '-v1.mp3'; $pub = SD_SUPABASE_URL . '/storage/v1/object/public/pecas/' . $key;
     $ch = curl_init($pub); curl_setopt_array($ch, [CURLOPT_NOBODY => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]); curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch);
@@ -40,19 +52,21 @@ if ($acao === 'amostra') {   // frase de amostra de cada voz: gerada UMA vez, gu
     if ($up() >= 300) { echo json_encode(['ok' => true, 'url' => 'data:audio/mpeg;base64,' . base64_encode($mp3), 'cache' => false]); exit; }   // não guardou: toca assim mesmo
     echo json_encode(['ok' => true, 'url' => $pub, 'cache' => false]); exit; }
 if ($acao !== 'gerar') sd_fail('Ação desconhecida.');
-if (!defined('SD_OPENAI_KEY') || !SD_OPENAI_KEY) sd_fail('Sem SD_OPENAI_KEY no servidor: a locução premium não tem chave. Use a voz da oficina.');
+if (!$ELEVEN && (!defined('SD_OPENAI_KEY') || !SD_OPENAI_KEY)) sd_fail('Sem SD_ELEVEN_KEY nem SD_OPENAI_KEY no servidor: a locução premium não tem chave. Use a voz da oficina.');
 $texto = trim((string)($b['texto'] ?? '')); if ($texto === '') sd_fail('Sem texto.'); if (mb_strlen($texto) > 4000) sd_fail('Até 4.000 caracteres por locução (divida em partes).');
 $cid = (string)($b['client_id'] ?? ''); if (!$cid) sd_fail('Escolha o cliente.');
-$vk = strtolower((string)($b['voz'] ?? 'dora')); $voz = $VOZES[$vk] ?? $VOZES['dora']; $vel = max(.7, min(1.4, (float)($b['velocidade'] ?? 1)));
+$vk = $ELEVEN ? preg_replace('/[^A-Za-z0-9]/', '', (string)($b['voz'] ?? '')) : strtolower((string)($b['voz'] ?? 'dora')); $voz = $VOZES[$vk] ?? $VOZES['dora']; if ($ELEVEN && !$vk) sd_fail('Escolha a voz.'); $vel = max(.7, min(1.4, (float)($b['velocidade'] ?? 1)));
 $tom = trim((string)($b['tom'] ?? '')); $nome = preg_replace('/[^\w\-. ]+/u', '-', (string)($b['nome'] ?? 'locucao')) ?: 'locucao';
 $ritmo = $vel < .85 ? 'muito lento e solene, pausas longas' : ($vel < .95 ? 'lento e calmo, sem pressa' : ($vel > 1.2 ? 'muito rápido e dinâmico, comercial de rádio' : ($vel > 1.08 ? 'ágil e animado' : 'natural de conversa, ritmo moderado')));
 $instr = "Voice: locutor(a) profissional de publicidade, português do Brasil, sem sotaque estrangeiro, dicção clara.\nTone/Direção: " . ($tom ? mb_substr($tom, 0, 700) : 'confiante e próximo, como um narrador de marca premium') . ".\nPacing: $ritmo.\nPauses: respeite a pontuação; linha em branco = pausa curta e respirada.\nEmphasis: palavras em MAIÚSCULAS ganham ênfase clara.\nRegra: leia o roteiro integralmente, sem acrescentar, trocar nem omitir palavras; as indicações de direção não são para serem faladas.";
 // 1) gera
+if ($ELEVEN) { [$code, $mp3, $err] = elTts($vk, $texto, $vel, $tom); }
+else {
 $ch = curl_init('https://api.openai.com/v1/audio/speech');
 curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 150, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . SD_OPENAI_KEY, 'Content-Type: application/json'],
     CURLOPT_POSTFIELDS => json_encode(['model' => 'gpt-4o-mini-tts', 'voice' => $voz[0], 'input' => $texto, 'instructions' => $instr, 'response_format' => 'mp3', 'speed' => round((float)$vel, 2)])]);
-$mp3 = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
-if ($code === 200 && $mp3) pdOpenaiLog('voz', 'gpt-4o-mini-tts', mb_strlen($texto) / 900 * 0.015, mb_strlen($texto) . ' caracteres');
+$mp3 = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch); }
+if (!$ELEVEN && $code === 200 && $mp3) pdOpenaiLog('voz', 'gpt-4o-mini-tts', mb_strlen($texto) / 900 * 0.015, mb_strlen($texto) . ' caracteres');
 if ($code !== 200 || !$mp3 || strlen($mp3) < 1000) sd_fail('A voz premium respondeu HTTP ' . $code . ($err ? ' · ' . $err : '') . ' · ' . mb_substr((string)$mp3, 0, 200), 502);
 $arq = $nome . '-' . date('Ymd-His') . '.mp3';   // nome bonito (Drive)
 $slug = trim(preg_replace('/[^A-Za-z0-9._-]+/', '-', (string)iconv('UTF-8', 'ASCII//TRANSLIT', $nome)), '-') ?: 'locucao'; $path = 'voz/' . $cid . '/' . $slug . '-' . date('Ymd-His') . '.mp3';   // chave do Storage só em ASCII
@@ -78,7 +92,7 @@ if (!$url && !$drive) sd_fail(($aviso ?: 'Não consegui guardar o MP3.') . ' Dri
 if ($url && !$drive && $driveErr) $aviso = 'Guardei no Storage, mas o Drive não pegou: ' . $driveErr . '.';
 // 4) registra como trabalho pronto (aparece em Saída de materiais e na tela de Locução)
 $dur = round(strlen($mp3) / 24000, 1);   // ~192 kbps → estimativa
-$saida = ['arquivos' => [['nome' => $arq, 'path' => $path, 'bytes' => strlen($mp3), 'mime' => 'audio/mpeg', 'url' => $url, 'drive_url' => $drive, 'drive_pasta' => $pastaUrl, 'em' => gmdate('c')]], 'resultado' => ['voz' => $vk, 'motor' => 'premium', 'velocidade' => $vel, 'duracao_s' => $dur, 'caracteres' => mb_strlen($texto)]];
+$saida = ['arquivos' => [['nome' => $arq, 'path' => $path, 'bytes' => strlen($mp3), 'mime' => 'audio/mpeg', 'url' => $url, 'drive_url' => $drive, 'drive_pasta' => $pastaUrl, 'em' => gmdate('c')]], 'resultado' => ['voz' => $vk, 'motor' => $ELEVEN ? 'elevenlabs' : 'premium', 'velocidade' => $vel, 'duracao_s' => $dur, 'caracteres' => mb_strlen($texto)]];
 $tr = sd_supabase('/rest/v1/pd_trabalhos', 'POST', ['modulo' => 'voz', 'titulo' => 'Locução · ' . $nome, 'entrada' => ['nome' => $nome, 'texto' => $texto, 'voz' => $vk, 'velocidade' => $vel, 'motor' => 'premium', 'grupo' => mb_substr((string)($b['grupo'] ?? ''), 0, 40) ?: null, 'variacao' => mb_substr((string)($b['variacao'] ?? ''), 0, 40) ?: null, 'pedido' => 'Locução premium (' . $vk . ')'], 'status' => 'pronto', 'prioridade' => 5, 'client_id' => $cid, 'task_id' => ($b['task_id'] ?? null) ?: null, 'pedido_por' => $u['id'], 'pedido_via' => 'estudio', 'inicio_em' => gmdate('c'), 'fim_em' => gmdate('c'), 'saida' => $saida], ['Prefer: return=representation']);
 if (!empty($b['task_id'])) pdEvento((string)$b['task_id'], 'oficina', 'Locução pronta: ' . $nome, $vk . ' · ' . mb_strlen($texto) . ' caracteres' . ($drive ? ' · no Drive (MÍDIA › ÁUDIO)' : ''), $u['name'] ?? 'Equipe', 'humano');
 echo json_encode(['ok' => true, 'aviso' => $aviso, 'url' => $url, 'drive_url' => $drive, 'trabalho' => $tr['body'][0] ?? null, 'duracao_s' => $dur], JSON_UNESCAPED_UNICODE); exit;
