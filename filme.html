@@ -39,7 +39,7 @@ body.lote>#app{pointer-events:none;opacity:.78}#lote{position:fixed;right:16px;b
   <button class="btn p" onclick="renderizar()" title="Renderiza o MP4 na oficina e guarda no Drive"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Gerar saída</button>
 </div>
 <div class="meio">
-  <div class="painel" data-sheet><h3>Mídia do cliente</h3><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="galeria()" title="Reler a pasta MÍDIA do Drive"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button><span class="vazio" style="flex:1">clique = vai pra linha do tempo</span></div>
+  <div class="painel" data-sheet><h3>Mídia do cliente</h3><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="galeria()" title="Reler a pasta MÍDIA do Drive"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="btn s" onclick="vozOff()" title="Gerar a locução (ElevenLabs) e colocar na faixa de voz">Voz-off</button><span class="vazio" style="flex:1">clique = vai pra linha do tempo</span></div>
     <div class="lab">Vídeos e imagens</div><div id="mVid" class="midia"></div><div class="lab">Áudios</div><div id="mAud" class="midia"></div><div id="mMsg" class="vazio"></div>
     <h3>Texto</h3><div class="row"><button class="btn s" onclick="addTexto()"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg> Texto sobre o filme</button><button class="btn s" onclick="textosProntos()" title="Copys deste cliente feitas na área de Copys">Textos prontos <span id="tpN"></span></button></div>
     <h3>Setups</h3>
@@ -94,6 +94,29 @@ function clipeDe(x){if(!x)return;pdStudio.observa('clipe',{tipo:x.tipo});const u
 async function subir(inp){const fs=[...inp.files];inp.value='';for(const f of fs){try{const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(f);});const r=await api('pd-oficina.php',{acao:'anexar',arquivo:{nome:f.name,mime:f.type,b64}});
     if(f.type.startsWith('audio/'))audioSet(FILME.a1?'a2':'a1',r.url,f.name);else if(f.type.startsWith('image/'))FILME.v.push({tipo:'img',url:r.url,nome:f.name,dur:4,trans:'corte'});else{const vd=document.createElement('video');vd.preload='metadata';vd.src=r.url;await new Promise(res=>{vd.onloadedmetadata=res;vd.onerror=res;});FILME.v.push({tipo:'vid',url:r.url,nome:f.name,dur:vd.duration||5,ini:0,fim:null,vol:1,mudo:false,trans:'corte'});}
     dirty=true;tlPinta();}catch(e){msg(e.message,6000);}}}
+
+let VOZES_EL=null;
+async function vozOff(){
+  if(!PECA.client_id){msg('Escolha o cliente.');return;}
+  if(!VOZES_EL){try{const r=await api('pd-voz.php',{acao:'vozes'},'Lendo as vozes…');VOZES_EL=r.vozes||[];}catch(e){return;}}
+  if(!VOZES_EL.length){msg('Sem vozes disponíveis.');return;}
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML=`<div style="background:var(--card,#fff);color:var(--tx,#111);border-radius:20px;padding:22px;width:min(560px,100%);display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto"><h3 style="margin:0">Voz-off</h3>
+  <label class="lab">Voz</label><select id="voV" style="border-radius:12px;padding:10px">${VOZES_EL.map(v=>`<option value="${esc(v.id)}">${esc(v.nome)}${v.desc?' · '+esc(v.desc):''}</option>`).join('')}</select>
+  <label class="lab">Texto da locução</label><textarea id="voT" rows="7" style="border-radius:12px;padding:10px;resize:vertical" placeholder="Cole ou escreva o texto que será falado."></textarea>
+  <label class="lab">Velocidade <span id="voVv">1.0</span></label><input id="voS" type="range" min=".8" max="1.2" step=".05" value="1">
+  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" id="voX" style="border-radius:14px">Cancelar</button><button class="btn p" id="voG" style="border-radius:14px">Gerar e colocar na faixa</button></div></div>`;
+  document.body.appendChild(ov);const f=()=>ov.remove();
+  ov.querySelector('#voS').oninput=e=>ov.querySelector('#voVv').textContent=(+e.target.value).toFixed(2);
+  ov.querySelector('#voX').onclick=f;ov.addEventListener('keydown',e=>{if(e.key==='Escape')f();});
+  ov.querySelector('#voG').onclick=async()=>{const t=ov.querySelector('#voT').value.trim();if(!t){msg('Escreva o texto.');return;}
+    const nome=(($('#nome').value||'').trim()&&!pdStudio.nomeVazio($('#nome').value,['Filme']))?$('#nome').value.trim():'Voz-off';
+    try{const r=await api('pd-voz.php',{acao:'gerar',client_id:PECA.client_id,task_id:PECA.task_id||null,texto:t,voz:ov.querySelector('#voV').value,velocidade:+ov.querySelector('#voS').value,nome:'Voz-off '+nome},'Gerando a locução…');
+      if(!r.url&&!r.drive_url){msg('A locução não voltou com arquivo.');return;}
+      audioSet('a2',r.url||r.drive_url,'Voz-off '+nome);f();
+      if(r.drive_url)msg('Voz-off na faixa. Cópia no Drive do cliente (MÍDIA › ÁUDIO).');}catch(e){}};
+  setTimeout(()=>ov.querySelector('#voT').focus(),50);
+}
 function audioSet(k,url,nome){FILME[k]={url,nome,vol:k==='a1'?.35:1,ini:0};dirty=true;tlPinta();msg((k==='a1'?'Trilha':'Locução')+': '+nome);}
 function addTexto(){pdStudio.observa('texto_filme',{});const t0=TL.t||0;FILME.t.push({texto:'Seu texto aqui',ini:t0,dur:3,tam:7,cor:'#ffffff',fundo:'',anc:4,fonte:(KIT&&KIT.fonts&&KIT.fonts[0]&&KIT.fonts[0].name)||'Inter',peso:'700'});TL.sel={k:'t',i:FILME.t.length-1};dirty=true;tlPinta();propsUI();}
 // ---------- tempo

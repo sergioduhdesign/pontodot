@@ -63,6 +63,21 @@ function ofDrive($trab, $arq) {
     $g = ponte('gravar', ['folderId' => $pasta, 'nome' => $arq['nome'], 'mime' => $arq['mime'] ?? 'application/octet-stream', 'b64' => base64_encode($bytes), 'substituir' => false]);
     return ['drive_id' => $g['id'] ?? null, 'drive_url' => $g['url'] ?? null, 'drive_pasta' => 'https://drive.google.com/drive/folders/' . $pasta];
 }
+function ofApaga($paths) {   // tira arquivos do bucket "oficina" (nada fica na plataforma: o que vale está no Drive do cliente)
+    $paths = array_values(array_filter(array_map('strval', (array)$paths))); if (!$paths) return 0;
+    $r = ofSup('/storage/v1/object/oficina', 'DELETE', ['prefixes' => $paths], ['Authorization: Bearer ' . SD_SECRET_KEY]); return ($r['code'] ?? 500) < 300 ? count($paths) : 0;
+}
+function ofVarre($horas = 24) {   // faxina: apaga do bucket "oficina" tudo com mais de N horas (entradas anexadas, sobras de falha); roda no máximo 1x por hora
+    $marca = sys_get_temp_dir() . '/pd_oficina_varre.txt'; if (is_file($marca) && time() - (int)@filemtime($marca) < 3600) return 0; @touch($marca);
+    $corte = time() - $horas * 3600; $velhos = [];
+    $anda = function ($prefixo, $nivel) use (&$anda, &$velhos, $corte) {
+        $r = ofSup('/storage/v1/object/list/oficina', 'POST', ['prefix' => $prefixo, 'limit' => 1000, 'offset' => 0, 'sortBy' => ['column' => 'name', 'order' => 'asc']], ['Authorization: Bearer ' . SD_SECRET_KEY]);
+        foreach ((array)($r['body'] ?? []) as $o) { $nome = $o['name'] ?? ''; if ($nome === '' || $nome === '.emptyFolderPlaceholder') continue; $cam = ($prefixo !== '' ? $prefixo . '/' : '') . $nome;
+            if (empty($o['id'])) { if ($nivel < 4) $anda($cam, $nivel + 1); continue; }
+            $t = strtotime((string)($o['created_at'] ?? $o['updated_at'] ?? '')); if ($t && $t < $corte) $velhos[] = $cam; }
+    };
+    $anda('', 0); $n = 0; foreach (array_chunk($velhos, 100) as $lote) $n += ofApaga($lote); return $n;
+}
 function ofLinkStorage($path) {   // link assinado (7 dias) do arquivo no Storage
     $r = ofSup('/storage/v1/object/sign/oficina/' . implode('/', array_map('rawurlencode', explode('/', $path))), 'POST', ['expiresIn' => 604800], ['Authorization: Bearer ' . SD_SECRET_KEY]);
     return !empty($r['body']['signedURL']) ? SD_SUPABASE_URL . '/storage/v1' . $r['body']['signedURL'] : null;
@@ -78,6 +93,7 @@ if (in_array($acao, $WORKER, true)) {
     $worker = mb_substr((string)($b['worker'] ?? 'worker'), 0, 60);
     if ($acao === 'pulso') { require_once __DIR__ . '/pd-saude-lib.php'; pdBatimento('oficina', ['worker' => $worker]); echo json_encode(['ok' => true]); exit; }
     if ($acao === 'pegar') {
+        try { ofVarre(24); } catch (Throwable $e) {}
         // pega o próximo da fila: só módulos ativos; "executar_ok" precisa de ok_em
         $ativos = array_column(array_filter(ofModulos(), fn($m) => $m['ativo']), 'slug'); if (!$ativos) { echo json_encode(['trabalho' => null]); exit; }
         $r = ofSup('/rest/v1/pd_trabalhos?status=eq.fila&modulo=in.(' . implode(',', array_map('rawurlencode', $ativos)) . ')&tentativas=lt.3&select=*&order=prioridade.asc,criado_em.asc&limit=1');
@@ -103,7 +119,7 @@ if (in_array($acao, $WORKER, true)) {
         foreach ((array)($b['arquivos'] ?? []) as $a) {
             if (empty($a['path'])) continue;
             $arq = ['nome' => (string)($a['nome'] ?? basename($a['path'])), 'path' => (string)$a['path'], 'bytes' => (int)($a['bytes'] ?? 0), 'mime' => (string)($a['mime'] ?? ''), 'url' => ofLinkStorage((string)$a['path'])];
-            try { $d = ofDrive($t, $arq); if ($d) $arq = array_merge($arq, $d); } catch (Exception $e) { ofLog($tid, $t['modulo'], 'passo', 'Cópia pro Drive falhou: ' . $e->getMessage()); }
+            try { $d = ofDrive($t, $arq); if ($d) { $arq = array_merge($arq, $d); if (!empty($arq['drive_url']) && ofApaga([$arq['path']])) { $arq['url'] = $arq['drive_url']; $arq['temporario_apagado'] = true; } } } catch (Exception $e) { ofLog($tid, $t['modulo'], 'passo', 'Cópia pro Drive falhou: ' . $e->getMessage()); }
             $saida[] = $arq;
         }
         $extra = (array)($b['resultado'] ?? []);
