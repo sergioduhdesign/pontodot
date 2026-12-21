@@ -37,8 +37,9 @@ if ($acao === 'criar') {
     $nivel = (string)($b['nivel'] ?? 'trabalho'); if (!isset(pdkNiveis()[$nivel])) sd_fail('Nível inválido.');
     $uid = $adm ? ((string)($b['user_id'] ?? '') ?: $me['id']) : $me['id'];   // só o admin cria IA em nome de outra pessoa
     if (!$adm && $nivel === 'total') $nivel = 'trabalho';
-    $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team,client)&select=id,role,client_id')['body'][0] ?? null;
+    $p = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($uid) . '&active=is.true&role=in.(admin,team,client)&select=id,role,client_id,name')['body'][0] ?? null;
     if (!$p) sd_fail('A pessoa escolhida não existe ou está desativada.');
+    $nome = pdkNomePadrao($nome, $p['name'] ?? '');   // padrão: TIPO + nome da dona
     if ($p['role'] === 'client') { if (empty($p['client_id'])) sd_fail('Essa pessoa de cliente não tem cliente ligado.'); if ($nivel === 'total') $nivel = 'trabalho'; }   // chave de cliente nunca é total
     // uma IA de cada só por pessoa: mesmo nome, ou outra Muse/Dot (as IAs de fora mais comuns) já conectada para ela
     $norm = function ($s) { $s = mb_strtolower(trim($s)); return preg_replace('/[^a-z0-9 ]/', '', strtr($s, ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','õ'=>'o','ô'=>'o','ú'=>'u','ç'=>'c'])); };
@@ -109,7 +110,9 @@ if ($acao === 'ia_perm_ver') {
     $padrao = false;   // a IA nasce espelhando a pessoa dela: sem nada salvo, já vem marcado o que a dona tem (a dona/admin tira ou põe)
     if (!$x['cli'] && !$ia['funcoes'] && !$ia['permissoes']) {
         $ia['funcoes'] = array_values((array)$x['dF']); $ia['permissoes'] = array_values((array)$x['dP']); $padrao = true;
-        if ($x['pf']) { require_once __DIR__ . '/pd-ias-equipe-lib.php'; try { pdIaHerdaDoDono($x['pf']['id'], $x['dono']['id']); $padrao = false; } catch (Throwable $e) {} }   // grava de verdade o que a tela mostrava: IA antiga sem nada salvo passa a herdar da dona
+        $jaHerdou = true;   // sem a coluna (SQL v212) não grava: evita desfazer redução feita de propósito
+        if ($x['pf']) { $m = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($x['pf']['id']) . '&select=ia_herdou_em'); if (($m['code'] ?? 500) < 300) $jaHerdou = !empty($m['body'][0]['ia_herdou_em']); }
+        if ($x['pf'] && !$jaHerdou) { require_once __DIR__ . '/pd-ias-equipe-lib.php'; try { pdIaHerdaDoDono($x['pf']['id'], $x['dono']['id']); $padrao = false; } catch (Throwable $e) {} }   // grava de verdade o que a tela mostrava: IA antiga sem nada salvo passa a herdar da dona
     }
     echo json_encode(['ok' => true, 'padrao' => $padrao, 'adm' => (bool)$adm, 'nivel' => $x['c']['nivel'], 'niveis' => $niv, 'cliente' => $x['cli'], 'tem_perfil' => (bool)$x['pf'], 'funcoes_cat' => $x['catF'], 'funcoes_teto' => $adm ? array_keys($x['catF']) : $x['dF'], 'funcoes' => $ia['funcoes'],
         'perm_cat' => $x['catP'], 'perm_teto' => $adm ? array_map(fn($p) => $p['key'], $x['catP']) : $x['dP'], 'permissoes' => $ia['permissoes'], 'dono' => $x['dono']['name'] ?? '', 'eu_sou_dona' => $x['dono']['id'] === $me['id']], JSON_UNESCAPED_UNICODE); exit;
@@ -127,6 +130,7 @@ if ($acao === 'ia_perm_salvar') {
         $r = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($x['pf']['id']) . '&eh_ia=eq.true', 'PATCH', ['funcoes' => '{' . implode(',', $f) . '}']); if (($r['code'] ?? 500) >= 300) sd_fail('Não consegui salvar as funções.', 500);
         sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode($x['pf']['id']), 'DELETE');
         if ($pm) sd_supabase('/rest/v1/profile_permissions', 'POST', array_map(fn($k) => ['profile_id' => $x['pf']['id'], 'permission' => $k], $pm));
+        try { sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($x['pf']['id']), 'PATCH', ['ia_herdou_em' => gmdate('c')]); } catch (Throwable $e) {}   // escolha da dona fica
     }
     echo json_encode(['ok' => true]); exit;
 }
@@ -258,6 +262,7 @@ if (in_array($acao, ['convite_criar', 'convite_ver', 'convite_aceitar', 'rechave
     // convite_aceitar
     if (empty($b['ciente'])) sd_fail('Falta concordar com as leis de Catum.');
     $nome = trim(mb_substr((string)($b['nome'] ?? ''), 0, 60)); if ($nome === '') sd_fail('Dê um nome à IA.');
+    $nome = pdkNomePadrao($nome, $me['name'] ?? '');   // padrão: TIPO + nome da dona
     if ($ch) sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . $ch['id'], 'PATCH', ['ativo' => false]);   // refez o caminho antes de a IA entrar: a anterior morre
     $out = $nasce($nome, $me);
     sd_supabase('/rest/v1/pd_ia_convites?id=eq.' . $cv['id'], 'PATCH', ['chave_id' => $out['id'], 'aceito_em' => gmdate('c')]);

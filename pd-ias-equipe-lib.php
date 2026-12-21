@@ -111,6 +111,7 @@ function pdIaHerdaDoDono($perfilIA, $donoId) {
         $mine = array_values(array_filter(array_map(fn($r) => $r['permission'] ?? '', (array)(sd_supabase('/rest/v1/profile_permissions?profile_id=eq.' . urlencode((string)$donoId) . '&select=permission')['body'] ?? []))));
         if ($mine) pdPermissoesServidor((string)$perfilIA, $mine, null);
     }
+    try { sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$perfilIA), 'PATCH', ['ia_herdou_em' => gmdate('c')]); } catch (Throwable $e) {}   // marca: herdou uma vez; depois só a dona/admin mexe (precisa do SQL v212)
     return true;
 }
 

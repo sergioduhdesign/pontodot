@@ -61,3 +61,12 @@ function pdIaEventosVigia($min = 45) {
     return $n . ' IA(s) com aviso parado';
 }
 
+
+/** Padrão de nome das IAs: TIPO + primeiro nome da dona ("Dot Luis", "Muse Joy", "Claude Sérgio"). O tipo é a 1ª palavra digitada; o resto é descartado e vira o nome da pessoa. */
+function pdkNomePadrao($digitado, $donoNome) {
+    $t = preg_split('/\s+/u', trim((string)$digitado), -1, PREG_SPLIT_NO_EMPTY); $tipo = (string)($t[0] ?? '');
+    $d = preg_split('/\s+/u', trim((string)$donoNome), -1, PREG_SPLIT_NO_EMPTY); $dono = (string)($d[0] ?? '');
+    if ($tipo === '') return trim((string)$digitado);
+    if ($tipo === mb_strtolower($tipo) || $tipo === mb_strtoupper($tipo)) $tipo = mb_strtoupper(mb_substr($tipo, 0, 1)) . mb_strtolower(mb_substr($tipo, 1));
+    return mb_substr($dono !== '' && mb_strtolower($tipo) !== mb_strtolower($dono) ? $tipo . ' ' . $dono : $tipo, 0, 60);
+}
