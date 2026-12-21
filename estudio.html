@@ -3,7 +3,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;700;900&family=Montserrat:wght@400;700;900&family=Poppins:wght@400;700;900&family=Playfair+Display:wght@400;700;900&family=Bebas+Neue&family=Oswald:wght@400;700&family=Lora:wght@400;700&family=DM+Sans:wght@400;700&family=Space+Grotesk:wght@400;700&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
-<script src="/pd-studio.js?v=332"></script>
+<script src="/pd-studio.js?v=333"></script>
 <style>
 :root{--ink:#121212;--gray:#6c6c69;--line:rgba(0,0,0,.1);--soft:#f5f5f3;--bg:#fff;--pano:#e9e9e6;--ok:#1f8a55;--bad:#c63d32}
 @media(prefers-color-scheme:dark){:root{--ink:#f2f2f0;--gray:#a3a3a0;--line:rgba(255,255,255,.12);--soft:#1b1c1e;--bg:#121212;--pano:#0c0c0d}}
@@ -329,6 +329,7 @@ async function boot(){
   if(q.get('peca')) await abrirPeca(q.get('peca')); else { aplicaFormato(AREA==='grafica'?FORMATOS.find(f=>f.impresso):FORMATOS[0]); montaPaginas([null]); marca(true); }
   pdStudio.iniciar(AREA,{getClientId:()=>PECA.client_id,getPecaId:()=>PECA.id,getNome:()=>$('#nome').value},ses);document.title=(AREA==='grafica'?'Edição gráfica':'Arte digital')+' · Studio Design';
   abaAbre('marca');caixaArrasto();divisor();
+  if(!q.get('peca')&&!q.get('pauta')){const EN=await pdStudio.entrada({client_id:q.get('cliente')||'',tarefa:q.get('tarefa')||'',exemplo:AREA==='grafica'?'Ex.: Folder de lançamento':'Ex.: Post de lançamento'});if(EN){$('#cli').value=EN.client_id;await trocaCliente();PECA.task_id=EN.task_id;$('#nome').value=EN.nome;tarefaUI();nomeAba();dirty=true;}}
   if(q.get('pauta')){try{await pautaAbrir(q.get('pauta'));abaAbre('pauta');PA.fixa=true;}catch(e){msg(e.message);}}
 }
 function ajustaViewport(){const p=$('#pano');C.setDimensions({width:p.clientWidth,height:p.clientHeight});const s=$('#seg');s.width=p.clientWidth;s.height=p.clientHeight;}
@@ -870,6 +871,7 @@ function papelDaPag(i){return (PECA.papeis||[])[i]||'';}
 async function papelSet(i){const fam=FAM_DO_TIPO(F().tipo);const ops=FAM_PAPEIS[fam]||[];if(ops.length<2){msg('Esta família tem uma peça-modelo só: a própria.');return;}
   const atual=papelDaPag(i);const esc3=await pedir('Papel desta prancheta na família '+FAM_NOME[fam]+':\n'+ops.map((o,k)=>(k+1)+' · '+o).join('\n')+'\n(0 = sem papel)',atual?String(ops.indexOf(atual)+1):'');if(esc3===null)return;const n=parseInt(esc3,10);PECA.papeis=PECA.papeis||[];PECA.papeis[i]=n>0&&ops[n-1]?ops[n-1]:'';dirty=true;pags();if($('#p-pauta').style.display!=='none')pautaUI();}
 async function pautaUI(){const el=$('#p-pauta');if(!PECA.client_id){el.innerHTML='<div class="vazio">Escolha o cliente no topo.</div>';falta('#cli');return;}
+  if(pdStudio.nomeVazio($('#nome').value,['Sem nome','Arte','Design'])){if(silencio)return false;const nn=await pdStudio.pedirNome('Dê um nome a esta peça','');if(!nn)return false;$('#nome').value=nn;nomeAba();}
   const fam=FAM_DO_TIPO(F().tipo)||(PA.atual&&PA.atual.client_id===PECA.client_id?(PA.atual.familia||'social'):null);
   if(!fam){el.innerHTML='<h3>Derivações</h3><div class="vazio" style="line-height:1.45">Derivações é o ping-pongue com a IA: você faz as peças-modelo, ela deriva o resto, você ajusta e aprova.<br><br>Famílias prontas: <b>social</b> (post de feed → carrossel, stories, vídeo), <b>papelaria</b> (cartão → tudo), <b>apresentação</b> (capa, segunda capa, tela clara, tela escura → o deck) e <b>book</b> (capa, página 1, entrada de capítulo, texto A/B, final → o livro).<br><br>Esta peça é <b>'+esc(F().nome)+'</b> e ainda não tem família: edite e exporte pelo botão preto.</div>';return;}
   if(!PA.kit||PA.kitCli!==PECA.client_id){try{PA.kit=await ia({acao:'kit_status',client_id:PECA.client_id});PA.kitCli=PECA.client_id;}catch(e){PA.kit={completo:true,faltam:[]};}}
@@ -1162,7 +1164,7 @@ async function exportarTudo(){if(CROP.on)cropSai();if(MASK.on)maskSai();C.discar
   try{let ok=0,pasta=null,aviso=null;for(let i=0;i<arquivos.length;i+=6){const r=await api('pd-estudio.php',{acao:'exportar',id:PECA.id,client_id:PECA.client_id,nome:$('#nome').value,arquivos:arquivos.slice(i,i+6)});ok+=r.arquivos.filter(a=>!a.erro).length;pasta=pasta||r.pasta_url;aviso=aviso||r.aviso;}
     msg(pasta?`${ok} arquivo(s) no Drive: cliente › ESTÚDIO › ${$('#nome').value}.`:(aviso||`${ok} arquivo(s) exportados.`),7000);if(!pasta&&aviso)falta('[data-aba="imagens"]');}
   catch(e){msg(e.message,7000);}}
-async function antesDeSair(){if(!dirty)return true;if(PECA.id){return await salvar(undefined,true);}const r=await pdSalvarOuSair('Salvar antes de sair?');if(r===null)return false;if(r==='sair'){dirty=false;return true;}return await salvar();}
+async function antesDeSair(){if(pdStudio.nomeVazio($('#nome').value,['Sem nome','Arte','Design'])&&(PECA.id||objetos().length)){const nn=await pdStudio.pedirNome('Dê um nome a esta peça antes de sair','');if(!nn)return false;$('#nome').value=nn;nomeAba();dirty=true;}if(!dirty)return true;if(PECA.id){return await salvar(undefined,true);}const r=await pdSalvarOuSair('Salvar antes de sair?');if(r===null)return false;if(r==='sair'){dirty=false;return true;}return await salvar();}
 window.antesDeSair=antesDeSair;
 window.addEventListener('beforeunload',e=>{if(dirty&&!PECA.id){e.preventDefault();e.returnValue='';}});
 boot();
