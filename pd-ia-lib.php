@@ -651,8 +651,12 @@ function iaUsuarioExcluirExec($p, $u, $lote, $para) {
     }
     if (!in_array($del['code'] ?? 0, [200, 204, 404], true)) { sd_supabase('/auth/v1/admin/users/' . urlencode($p['id']), 'PUT', ['ban_duration' => '876000h']);
         return ['texto' => '⚠️ ' . $p['name'] . ' (' . $p['email'] . '): acesso bloqueado e perfil inativo, mas a conta não saiu do Auth (HTTP ' . ($del['code'] ?? '?') . ': ' . mb_substr((string)($del['body']['msg'] ?? $del['body']['message'] ?? $del['raw'] ?? ''), 0, 120) . ')', 'ids' => []]; }
+    // IA conectada: a chave da conexão morre junto (senão a IA segue entrando e o cartão volta)
+    try { sd_supabase('/rest/v1/pd_chaves_ia?perfil_id=eq.' . urlencode($p['id']), 'PATCH', ['ativo' => false]); } catch (Throwable $e) {}
     sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($p['id']), 'DELETE');   // perfil sai junto (se alguma tabela ainda segurar, fica inativo e some do painel)
+    $resta = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($p['id']) . '&select=id')['body'][0] ?? null;
     iaRegistra($lote, $u, 'usuario_excluir', $p['id'], $antes, null, $p['name']);
+    if ($resta) return ['texto' => '🗑️ ' . $p['name'] . ' desligada(o) e arquivada(o): tem histórico no banco (tarefas, conversas), então o registro fica guardado, inativo e fora das listas' . ($n ? ($para ? " · $n tarefa(s) aberta(s) passaram pra $para" : " · $n tarefa(s) aberta(s) ficaram no nome dela(e)") : ''), 'ids' => []];
     return ['texto' => '🗑️ ' . $p['name'] . ' (' . $p['email'] . ') removid' . 'o(a) da plataforma' . ($n ? ($para ? " · $n tarefa(s) aberta(s) passaram pra $para" : " · $n tarefa(s) aberta(s) ficaram no nome dela(e)") : ''), 'ids' => []];
 }
 
