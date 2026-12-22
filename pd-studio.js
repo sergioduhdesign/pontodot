@@ -85,16 +85,26 @@ window.pdStudio = (function(){
   function infoLinha(){ let v = ''; try { v = (window.parent && window.parent.SD_VERSAO) || ''; } catch(e){} v = String(v).split(' ')[0] || ''; return [v ? 'Versão ' + v : '', 'Web app · PHP 8 + Supabase', 'Hospedagem AWS', 'IA Claude e Catum'].filter(Boolean).join(' · '); }
   function aberturaHtml(titulo, sub){ return `<div class="spl" data-spl><div class="ft"><img class="capa" alt=""></div><div class="fx"><img class="lg" src="/assets/logo-pontodot-bolinha.svg" alt=""><div class="tt"><b>${esc(titulo)}</b><span>${esc(sub || '')}</span><small>${esc(infoLinha())}</small></div></div></div>`; }
   // a caixa JÁ é o carregamento: aparece na hora, a capa entra com fade quando chega; só passa depois que a capa apareceu (mín. 1,8 s, máx. 6 s)
-  function aberturaLiga(raiz, fn, ms){ let ok = false, pronta = false, t0 = Date.now(); const img = raiz.querySelector('.capa'); const ir = () => { if (ok) return; ok = true; clearTimeout(tm); document.removeEventListener('keydown', k); fn(); };
-    const tenta = () => { if (ok) return; const resta = Math.max(0, (ms || 1800) - (Date.now() - t0)); setTimeout(ir, resta); };
-    const tm = setTimeout(ir, 6000); const k = e => { if ((e.key === 'Enter' || e.key === ' ') && pronta) ir(); }; document.addEventListener('keydown', k); raiz.addEventListener('click', () => { if (pronta) ir(); });
-    if (img){ img.style.opacity = '0'; img.style.transition = 'opacity .5s'; img.onload = () => { pronta = true; img.style.opacity = '1'; tenta(); }; img.onerror = () => { pronta = true; tenta(); }; img.src = '/pd-capa.php?w=1200&r=' + Math.floor(Math.random() * 1e6); } else { pronta = true; tenta(); }
+  function aberturaLiga(raiz, fn, ms, t0){ let ok = false, pronta = false; t0 = t0 || Date.now(); const img = raiz.querySelector('.capa'); const ir = () => { if (ok) return; ok = true; clearTimeout(tm); document.removeEventListener('keydown', k); fn(); };
+    const tenta = () => { if (ok) return; pronta = true; if (img) img.style.opacity = '1'; setTimeout(ir, Math.max(0, (ms || 1800) - (Date.now() - t0))); };
+    const tm = setTimeout(ir, 7000); const k = e => { if ((e.key === 'Enter' || e.key === ' ') && pronta) ir(); }; document.addEventListener('keydown', k); raiz.addEventListener('click', () => { if (pronta) ir(); });
+    if (!img){ tenta(); return ir; }
+    if (!img.getAttribute('src')){ img.style.opacity = '0'; img.style.transition = 'opacity .5s'; img.src = '/pd-capa.php?w=1200'; }
+    if (img.complete && img.naturalWidth) tenta(); else { img.addEventListener('load', tenta); img.addEventListener('error', tenta); }
     return ir; }
+  // a abertura nasce no primeiro instante da página (antes de o resto carregar); a entrada() adota essa mesma caixa
+  const PRE = { d:null, t0:0 };
+  function preAbertura(titulo){ if (PRE.d || !document.body) return; const d = document.createElement('div'); d.className = 'pdEnt'; d.innerHTML = aberturaHtml(titulo, 'Trabalhe com a IA de Catum'); document.body.appendChild(d); entCss(); PRE.d = d; PRE.t0 = Date.now();
+    const img = d.querySelector('.capa'); if (img){ img.style.opacity = '0'; img.style.transition = 'opacity .5s'; img.addEventListener('load', () => { img.style.opacity = '1'; }); img.src = '/pd-capa.php?w=1200'; }
+    setTimeout(() => { if (PRE.d === d && !d.dataset.adot) d.remove(); }, 15000); }
+  function preAtiva(){ return !!(PRE.d && PRE.d.isConnected); }
+  function preAdotar(fn){ if (!preAtiva()){ fn(); return; } const d = PRE.d; d.dataset.adot = '1'; aberturaLiga(d, () => { d.remove(); fn(); }, 1800, PRE.t0); }
+  try { if (window.PD_PRE){ const q = new URLSearchParams(location.search); if (!q.get('peca') && !q.get('projeto') && !q.get('pauta') && !q.get('copy') && !q.get('subir')) document.addEventListener('DOMContentLoaded', () => preAbertura(window.PD_PRE)); } } catch(e){}
   function entrada(cfg){ cfg = cfg || {}; return new Promise(res => {
     entCss();
     const sel0 = document.getElementById('cli'); const CL = sel0 ? [...sel0.options].filter(o => o.value).map(o => ({ id:o.value, name:o.textContent })) : [];
     const E = { p:0, cli: cfg.client_id || (sel0 && sel0.value) || '', proj:'', semProj:false, modo: cfg.tarefa ? 'existe' : '', nome:'', tarefa: cfg.tarefa || '', reserva:'', projs:[], foco:'' }; const nomeArea = AREAS[area] || '';
-    const d = document.createElement('div'); d.className = 'pdEnt'; document.body.appendChild(d);
+    const usaPre = preAtiva(); const d = usaPre ? PRE.d : document.createElement('div'); if (usaPre) d.dataset.adot = '1'; else { d.className = 'pdEnt'; document.body.appendChild(d); }
     const fim = v => { d.remove(); res(v); };
     const carregaProjs = async () => { E.projs = []; if (!E.cli) return; try { const r = await post('pd-estudio.php', { acao:'projetos_cliente', client_id:E.cli }); E.projs = r.projetos || []; const dl = d.querySelector('#pdEntProjs'); if (dl) dl.innerHTML = E.projs.map(x => `<option value="${esc(x)}"></option>`).join(''); } catch(e){} };
     const reservar = async () => { if (E.reserva) return; try { const r = await post('pd-estudio.php', { acao:'tarefa_reservar' }); E.reserva = r.id || ''; } catch(e){} };
@@ -102,7 +112,7 @@ window.pdStudio = (function(){
     // as caixas vão abrindo conforme as escolhas: cliente > projeto > nome > como fica
     const temProj = () => !!(E.proj.trim() || E.semProj);
     const pinta = () => {
-      if (E.p === 0){ d.innerHTML = aberturaHtml('PD Estúdio Design ' + nomeArea, cfg.sub || 'Trabalhe com a IA de Catum'); aberturaLiga(d, () => { if (E.p === 0){ E.p = 1; pinta(); } }); return; }
+      if (E.p === 0){ if (!E.pre0){ E.pre0 = true; if (!usaPre) d.innerHTML = aberturaHtml('PD Estúdio Design ' + nomeArea, cfg.sub || 'Trabalhe com a IA de Catum'); aberturaLiga(d, () => { if (E.p === 0){ E.p = 1; pinta(); } }, 1800, usaPre ? PRE.t0 : 0); } return; }
       const vProj = !!E.cli, vNome = vProj && temProj(), vOpc = vNome && E.nome.trim().length > 0;
       d.innerHTML = `<div class="card"><div class="corpo"><h2>${esc(cfg.titulo || 'Para quem é a tarefa e o projeto')}</h2>
         <div class="lab">Cliente</div><select id="pdEntCli"><option value="">Escolha o cliente</option>${CL.map(x => `<option value="${esc(x.id)}" ${x.id === E.cli ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
@@ -190,5 +200,5 @@ window.pdStudio = (function(){
     document.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; if (e.target.closest('input,textarea,select,a,audio,video,[contenteditable="true"],#pdMenuCtx')) return; e.preventDefault(); menuCtxPD(e.clientX, e.clientY); });
     document.addEventListener('click', e => { if (!e.target.closest('#pdMenuCtx')) fechaMenuPD(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenuPD(); }); window.addEventListener('blur', fechaMenuPD); }
   function irPara(destino){ try { parent.postMessage({ tipo:'est-area', area: destino, cliente: (ctx.getClientId && ctx.getClientId()) || '' }, '*'); } catch(e){} }
-  return { passo, entrada, aberturaHtml, aberturaLiga, pedirNome, nomeVazio, iniciar, observa, flush: () => flush(true), avisa, irPara, escolher, vincularTarefa, escolherTarefa, cresce, post, AREAS, repertorio, menuCtx: menuCtxPD, itensCtx, refsSel, refsSet, refsTexto, repVer, repItem, get quem(){ return quem; } };
+  return { passo, entrada, preAbertura, preAtiva, preAdotar, aberturaHtml, aberturaLiga, pedirNome, nomeVazio, iniciar, observa, flush: () => flush(true), avisa, irPara, escolher, vincularTarefa, escolherTarefa, cresce, post, AREAS, repertorio, menuCtx: menuCtxPD, itensCtx, refsSel, refsSet, refsTexto, repVer, repItem, get quem(){ return quem; } };
 })();
