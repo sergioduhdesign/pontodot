@@ -199,9 +199,20 @@ function esItensDaPasta($pasta) {
     $ps = array_keys($pastas); sort($ps, SORT_NATURAL | SORT_FLAG_CASE);
     return ['pasta_url' => 'https://drive.google.com/drive/folders/' . $pasta, 'itens' => $itens, 'pastas' => $ps];
 }
+if ($acao === 'tarefa_reservar') {   // mostra o número da tarefa nova já na entrada (a tarefa só nasce ao avançar)
+    $nid = sd_supabase('/rest/v1/rpc/next_task_id', 'POST', new stdClass())['body'] ?? null; if (!$nid || !is_string($nid)) sd_fail('Não consegui gerar o número da tarefa.', 500);
+    echo json_encode(['id' => $nid]); exit;
+}
+if ($acao === 'projetos_cliente') {   // projetos já usados nas tarefas deste cliente
+    $cid = (string)($b['client_id'] ?? ''); if (!$cid) { echo json_encode(['projetos' => []]); exit; }
+    $r = sd_supabase('/rest/v1/tasks?client_id=eq.' . urlencode($cid) . '&select=project&order=id.desc&limit=300')['body'] ?? []; $o = [];
+    foreach ($r as $x) { $p = trim((string)($x['project'] ?? '')); if ($p !== '' && !in_array($p, $o, true)) $o[] = $p; }
+    echo json_encode(['projetos' => array_slice($o, 0, 40)], JSON_UNESCAPED_UNICODE); exit;
+}
 if ($acao === 'tarefa_criar') {   // trabalho É a tarefa: cria a tarefa no funil a partir da ferramenta
     $cid = (string)($b['client_id'] ?? ''); if (!$cid) sd_fail('Toda tarefa é de um cliente.');
-    $nid = sd_supabase('/rest/v1/rpc/next_task_id', 'POST', new stdClass())['body'] ?? null; if (!$nid || !is_string($nid)) sd_fail('Não consegui gerar o número da tarefa.', 500);
+    $nid = null; $rs = strtoupper(trim((string)($b['id_reservado'] ?? ''))); if (preg_match('/^SD-\d{3,6}$/', $rs) && !(sd_supabase('/rest/v1/tasks?id=eq.' . urlencode($rs) . '&select=id')['body'][0] ?? null)) $nid = $rs;   // número já mostrado na tela
+    if (!$nid) $nid = sd_supabase('/rest/v1/rpc/next_task_id', 'POST', new stdClass())['body'] ?? null; if (!$nid || !is_string($nid)) sd_fail('Não consegui gerar o número da tarefa.', 500);
     $pf = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode($u['id']) . '&select=name,team_key')['body'][0] ?? [];
     $validos = array_values(array_unique(array_filter(array_map(fn($x) => strtoupper(trim((string)($x['team_key'] ?? ''))), sd_supabase('/rest/v1/profiles?team_key=not.is.null&select=team_key&limit=200')['body'] ?? []))));   // o enum team_member = as chaves reais do time
     $resp = strtoupper(trim((string)($pf['team_key'] ?? ''))); if (!in_array($resp, $validos, true)) { $pn = strtoupper(iconv('UTF-8', 'ASCII//TRANSLIT', explode(' ', trim((string)($pf['name'] ?? $u['name'] ?? '')))[0])); $resp = in_array($pn, $validos, true) ? $pn : ($validos[0] ?? 'SERGIO'); }
@@ -213,7 +224,7 @@ if ($acao === 'tarefa_criar') {   // trabalho É a tarefa: cria a tarefa no funi
 }
 if ($acao === 'tarefas_sugeridas') {   // lista de tarefas pra vincular: as que fazem mais sentido pra ESTA ferramenta primeiro; busca simples por número ou texto
     $cid = (string)($b['client_id'] ?? ''); $area = (string)($b['area'] ?? ''); $q = trim((string)($b['q'] ?? '')); $q0 = preg_replace('/[^\p{L}\p{N} .-]/u', '', $q);
-    $url = '/rest/v1/tasks?select=id,action,status,client_id,clients(name)&order=id.desc&limit=' . ($q0 !== '' ? 40 : 120);
+    $url = '/rest/v1/tasks?select=id,action,status,client_id,clients(name)&order=id.desc&limit=' . ($q0 !== '' ? 80 : 400);
     if ($q0 !== '') { $e = '*' . str_replace([' ', '*'], ['*', ''], $q0) . '*'; $url .= '&or=(id.ilike.' . rawurlencode($e) . ',action.ilike.' . rawurlencode($e) . ')'; } elseif ($cid) $url .= '&client_id=eq.' . urlencode($cid);
     $ts = sd_supabase($url)['body'] ?? []; $ids = array_map(fn($t) => $t['id'], $ts); $tem = [];
     if ($ids) { $in = '(' . implode(',', array_map(fn($i) => '"' . $i . '"', $ids)) . ')';
@@ -225,9 +236,9 @@ if ($acao === 'tarefas_sugeridas') {   // lista de tarefas pra vincular: as que 
     foreach ($ts as $t) { $sc = 0; $why = []; if ($cid && $t['client_id'] === $cid) $sc += 30; $n = $tem[$t['id']][$area] ?? 0; if ($n) { $sc += 100 + min(20, $n); $why[] = 'já tem ' . $n . ' ' . ['audio' => 'locuç' . ($n > 1 ? 'ões' : 'ão'), 'video' => 'vídeo' . ($n > 1 ? 's' : ''), 'copys' => 'cop' . ($n > 1 ? 'ys' : 'y'), 'digital' => 'peça' . ($n > 1 ? 's' : ''), 'grafica' => 'peça' . ($n > 1 ? 's' : '')][$area] ?? 'trabalho'; }
         elseif (!empty($tem[$t['id']])) { $sc += 15; $why[] = 'tem trabalho em outra área'; }
         if (isset($kw[$area]) && preg_match($kw[$area], (string)$t['action'])) { $sc += 60; $why[] = 'combina com ' . ['copys' => 'copy', 'audio' => 'locução', 'video' => 'vídeo', 'digital' => 'arte', 'grafica' => 'gráfica'][$area]; }
-        if (preg_match('/CONCLU|ENTREG|ARQUIV|CANCEL|PUBLIC/i', (string)$t['status'])) $sc -= 80;
+        if (preg_match('/CONCLU|ENTREG|ARQUIV|CANCEL|PUBLIC/i', (string)$t['status'])) continue;   // entregues não entram na lista
         $out[] = ['id' => $t['id'], 'action' => $t['action'], 'status' => $t['status'], 'cliente' => $t['clients']['name'] ?? '', 'client_id' => $t['client_id'], 'porque' => implode(' · ', $why), 'sc' => $sc]; }
-    usort($out, fn($a, $b2) => $b2['sc'] <=> $a['sc'] ?: strcmp($b2['id'], $a['id'])); echo json_encode(['tarefas' => array_slice($out, 0, 40)], JSON_UNESCAPED_UNICODE); exit;
+    usort($out, fn($a, $b2) => $b2['sc'] <=> $a['sc'] ?: strcmp($b2['id'], $a['id'])); echo json_encode(['tarefas' => array_slice($out, 0, 300)], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($acao === 'tarefa_ver') { $id = strtoupper(trim((string)($b['id'] ?? ''))); if (preg_match('/^\d{1,5}$/', $id)) $id = 'SD-' . str_pad($id, 4, '0', STR_PAD_LEFT); $t = sd_supabase('/rest/v1/tasks?id=eq.' . urlencode($id) . '&select=id,action,status,client_id,clients(name)')['body'][0] ?? null; if (!$t) sd_fail('Tarefa ' . $id . ' não existe.', 404); echo json_encode(['tarefa' => $t], JSON_UNESCAPED_UNICODE); exit; }
 if ($acao === 'trabalhos_da_tarefa') {   // o que já existe no Studio pra esta tarefa (peças, filmes, copys)
