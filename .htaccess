@@ -59,6 +59,9 @@ ErrorDocument 503 /500.html
 
 # Pastas internas de cache/controle nunca abrem pelo navegador
 RedirectMatch 404 ^/\.cache-(pd|artes|capas)/
+# Pastas de bastidor (código interno, envios de outros sites): existem no servidor, mas nunca abrem pelo navegador
+RedirectMatch 404 ^/(oficina|ponte|reunioes|hg-envio|supabase-functions|_pacotes|fonte|backups|refs|sql)(/|$)
+RedirectMatch 404 ^/LEIAME\.txt$
 
 # Bloqueia listagem de pastas sem index
 Options -Indexes
@@ -73,7 +76,7 @@ Options -Indexes
   # Não vaza a URL interna ao clicar em link externo
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Bloqueia acesso a câmera, microfone e localização
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=()"
   # HSTS ligado com prazo curto (1 dia) e só neste domínio; aumentar depois de uma semana sem problema
   Header always set Strict-Transport-Security "max-age=86400"
   # Política de conteúdo: só as travas que não dependem de como os scripts são carregados

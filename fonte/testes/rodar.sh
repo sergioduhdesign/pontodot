@@ -8,7 +8,7 @@ if [ ! -f "$CFG/sd-config.php" ]; then mkdir -p "$CFG"; CRIEI=1
 rm -f "$AQUI/db.json"
 (cd "$AQUI" && php -S 127.0.0.1:8899 mock.php >/dev/null 2>&1 &) ; (cd "$RAIZ" && php -S 127.0.0.1:8898 >/dev/null 2>&1 &) ; sleep 2
 H=http://127.0.0.1:8898; OK=0; FALHA=0
-ADM=pdk_ADMINadminADMINadminADMIN1; EQ=pdk_EQUIPEequipeEQUIPEequipe22; CLI=pdk_CLIENTEclienteCLIENTEcli33; CON=pdk_CONSULTAconsultaCONSULTA44; REV=pdk_REVOGADArevogadaREVOGADA55
+ADM=pdk_ADMINadminADMINadminADMIN1; EQ=pdk_EQUIPEequipeEQUIPEequipe22; CLI=pdk_CLIENTEclienteCLIENTEcli33; CON=pdk_CONSULTAconsultaCONSULTA44; REV=pdk_REVOGADArevogadaREVOGADA55; ATR=pdk_ADMTRABadmtrabADMTRAB66; ACO=pdk_ADMCONadmconADMCONadm77
 rpc() { curl -s -X POST "$H/mcp.php" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$2"; }
 lista() { rpc "$1" '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 chama() { rpc "$1" "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$2\",\"arguments\":$3}}"; }
@@ -47,6 +47,22 @@ tem    "atualizar exige filtro" "$(chama $ADM db_gravar '{"tabela":"tasks","oper
 tem    "porta geral não abre o cofre" "$(chama $ADM pd_api '{"arquivo":"pd-cofre.php"}')" 'liberado'
 tem    "porta geral não abre a gestão de chaves" "$(chama $ADM pd_api '{"arquivo":"pd-chaves.php"}')" 'liberado'
 tem    "porta geral não sai da pasta" "$(chama $ADM pd_api '{"arquivo":"../sd-private/sd-config.php"}')" 'liberado'
+# 3b. o nível vale em toda porta (auditoria 22/12)
+LT="$(lista $ATR)"; LQ="$(lista $ACO)"
+tem    "admin de trabalho continua com a porta geral" "$LT" '"pd_api"'
+naotem "admin de trabalho não lê o banco direto" "$LT" '"db_consultar"'
+naotem "admin de consulta não lê o banco direto" "$LQ" '"db_consultar"'
+tem    "admin de consulta chamando banco direto é barrado" "$(chama $ACO db_consultar '{"tabela":"tasks"}')" 'indispon'
+for a in create-user delete-user pd-acesso pd-funcoes pd-arquivos pd-grana; do tem "admin de trabalho não chega em $a" "$(chama $ATR pd_api "{\"arquivo\":\"$a.php\",\"corpo\":{\"acao\":\"listar\"}}")" 'exige uma chave'; done
+tem    "admin de trabalho não aplica SEO por fora" "$(chama $ATR pd_api '{"arquivo":"pd-seo.php","corpo":{"acao":"aplicar"}}')" 'exige uma chave'
+tem    "admin de trabalho passa como equipe" "$(chama $ATR pd_api '{"arquivo":"pd-aula.php","corpo":{"acao":"painel"}}')" 'admin'
+naotem "admin total passa da trava de nível" "$(chama $ADM pd_api '{"arquivo":"create-user.php","corpo":{}}')" 'exige uma chave'
+tem    "admin total ainda lê tarefas" "$(chama $ADM db_consultar '{"tabela":"tasks"}')" 'SD-1'
+tem    "tabela protegida não vem de carona" "$(chama $ADM db_consultar '{"tabela":"profiles","colunas":"id,x:pd_chaves_ia!user_id(hash)"}')" 'protegida'
+tem    "carona disfarçada também não" "$(chama $ADM db_consultar '{"tabela":"profiles","colunas":"id,pd_chaves_ia%28hash%29"}')" 'protegida'
+tem    "select escondido no filtro é recusado" "$(chama $ADM db_consultar '{"tabela":"profiles","filtro":"select=*,pd_chaves_ia(*)"}')" 'colunas'
+tem    "contas do QR não saem" "$(chama $ADM db_consultar '{"tabela":"qr4_contas"}')" 'protegida'
+
 # 4. cliente preso ao próprio cliente
 MD="$(chama $CLI meus_dados '{"assunto":"tarefas"}')"
 tem    "cliente vê a própria tarefa" "$MD" 'SD-1'

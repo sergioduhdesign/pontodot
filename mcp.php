@@ -85,9 +85,22 @@ if ($GLOBALS['mcpTermoFalta'] && !empty($chave['user_id'])) {
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' || isset($_POST['f'])) { mcpWeb($p, $nivel, $chave, $host, $kTxt); exit; }   // IA que chega pelo navegador (link), sem conector
 
 // ---------- catálogo por nível ----------
-function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'escola_vocacao', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila', 'chat_ler', 'chat_enviar']; }
+function mcpLeitura() { return ['ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'pd_endpoints', 'marca_ver', 'ias_listar', 'escola_vocacao', 'caixa_ler', 'mensagem_enviar', 'eventos_ler', 'evento_confirmar', 'ia_perguntar', 'termo_aceitar', 'radar_plano', 'radar_fila', 'chat_ler', 'chat_enviar']; }
 function mcpSoLe($n) { return in_array($n, ['chat_ler', 'radar_plano', 'radar_fila', 'ver_tarefa', 'status_pedidos', 'escola_status', 'vendas_funil', 'pd_guia', 'clientes_listar', 'tarefas_listar', 'tarefa_chamado', 'db_consultar', 'pd_endpoints', 'marca_ver', 'ias_listar', 'meu_painel', 'meus_dados', 'escola_panorama', 'aulas_pendentes', 'seo_auditar'], true); }   // o cliente da IA não precisa pedir confirmação para estas
-function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar']; }
+function mcpSoTotal() { return ['usuarios_criar', 'usuario_excluir', 'convite_reenviar', 'usuario_acesso', 'funcoes_definir', 'permissoes_definir', 'ferramentas_liberar', 'seo_aplicar', 'db_gravar', 'db_consultar']; }
+// NÍVEL VALE EM TODA PORTA: chave de admin que não é "total" passa pelos endpoints como equipe, e nunca chega em pessoas, permissões, servidor ou financeiro.
+function mcpPessoaDoNivel($p, $nivel) { if ($nivel !== 'total' && ($p['role'] ?? '') === 'admin') $p['role'] = 'team'; return $p; }
+function mcpEndpointSoTotal($arq, $corpo, $consulta) {
+    if (in_array($arq, ['create-user.php', 'delete-user.php', 'pd-acesso.php', 'pd-funcoes.php', 'pd-arquivos.php', 'pd-dormente.php', 'pd-faxina.php', 'pd-grana.php', 'pd-wix.php', 'pd-saude-teste.php', 'meta-connect-start.php'], true)) return true;
+    return $arq === 'pd-seo.php' && in_array('aplicar', [(string)($corpo['acao'] ?? ''), (string)($consulta['acao'] ?? '')], true);
+}
+// Tabelas que guardam segredo (chaves, tokens, senhas, convites): não saem pelo banco direto, nem puxadas de carona por outra tabela.
+function mcpTabelaProtegida($t) { return (bool)preg_match('/^(pd_chaves_ia|pd_oauth_|pd_cofre|pd_vendas_caixas|pd_ia_convites|pd_retro_config|qr4_contas|qr4_resets|auth)|token|senha|secret|segredo|credenc/', strtolower((string)$t)); }
+function mcpCaronaProtegida($txt) {
+    $txt = rawurldecode(rawurldecode((string)$txt));
+    if (preg_match_all('/([a-z_][a-z0-9_]*)\s*(?:![a-z0-9_]+\s*)*\(/i', $txt, $m)) foreach ($m[1] as $t) if (mcpTabelaProtegida($t)) return true;
+    return false;
+}
 // ---------- MODO NAVEGADOR: a IA abre o link, lê a página e opera por endereço ou pelo formulário (sem conector, sem configuração) ----------
 function mcpWeb($p, $nivel, $chave, $host, $k) {
     $GLOBALS['MCP_WEB'] = true; header('Referrer-Policy: no-referrer'); header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store');
@@ -538,7 +551,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
         $quem = $para === 'casa' ? 'IA de Catum' : $pers[$para][0]; $tar = preg_match('/^SD-\d+$/i', (string)($args['tarefa'] ?? '')) ? strtoupper((string)$args['tarefa']) : null;
         $pid = null; try { $ins = sd_supabase('/rest/v1/pd_ia_mensagens', 'POST', ['de_chave' => $GLOBALS['PD_IA_CHAVE'], 'de_nome' => $GLOBALS['mcpChaveNome'], 'para_nome' => $quem, 'texto' => $perg, 'tarefa' => $tar, 'lida_em' => gmdate('c')], ['Prefer: return=representation']); $pid = $ins['body'][0]['id'] ?? null; } catch (Throwable $e) {}
         $cidP = null; try { require_once __DIR__ . '/pd-comits-lib.php'; $cidP = cmtConversaIAs(['ref' => 'x:' . $GLOBALS['PD_IA_CHAVE'], 'nome' => $GLOBALS['mcpChaveNome']], [['ref' => $para, 'nome' => $quem]], (string)($args['assunto'] ?? ''), $perg, $tar, (string)($GLOBALS['mcpDonoId'] ?? '')); } catch (Throwable $e) {}   // a pergunta e a resposta ficam salvas nas conversas
-        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = ['mensagem' => $perg, 'historico' => [], 'so_consulta' => true, 'de_ia' => $GLOBALS['mcpChaveNome']] + ($para === 'casa' ? [] : ['persona' => $para]);
+        $GLOBALS['PD_USER_OVERRIDE'] = mcpPessoaDoNivel($p, $nivel); $GLOBALS['PD_BODY_OVERRIDE'] = ['mensagem' => $perg, 'historico' => [], 'so_consulta' => true, 'de_ia' => $GLOBALS['mcpChaveNome']] + ($para === 'casa' ? [] : ['persona' => $para]);
         $eu = $GLOBALS['PD_IA_CHAVE']; $euNome = $GLOBALS['mcpChaveNome'];
         ob_start(function ($out) use ($id, $pid, $quem, $eu, $euNome, $tar, $cidP, $para) {
             $cod = http_response_code(); $j = json_decode((string)$out, true); $resp = is_array($j) ? trim((string)($j['reply'] ?? '')) : '';
@@ -622,7 +635,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
             try { $tu = mcpSobe('pecas', 'thumb/' . $pid . '.jpg', $tb, 'image/jpeg') . '?v=' . time(); sd_supabase('/rest/v1/pd_pecas?id=eq.' . $pid, 'PATCH', ['thumb_url' => $tu]); } catch (Throwable $e) {}
         }
         foreach ($lista as &$l) unset($l['_bin']); unset($l);
-        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = ['acao' => 'exportar', 'id' => $pid, 'arquivos' => $lista];
+        $GLOBALS['PD_USER_OVERRIDE'] = mcpPessoaDoNivel($p, $nivel); $GLOBALS['PD_BODY_OVERRIDE'] = ['acao' => 'exportar', 'id' => $pid, 'arquivos' => $lista];
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
             http_response_code(200);
@@ -694,8 +707,9 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     if ($nome === 'pd_api') {
         $arq = basename((string)($args['arquivo'] ?? '')); if (!mcpEndpointOk($arq) || !is_file(__DIR__ . '/' . $arq)) return mcpTexto('Endpoint inexistente ou não liberado: ' . $arq . '. Veja pd_endpoints.', true);
         $corpo = is_array($args['corpo'] ?? null) ? $args['corpo'] : [];
+        if ($nivel !== 'total' && mcpEndpointSoTotal($arq, $corpo, is_array($args['consulta'] ?? null) ? $args['consulta'] : [])) return mcpTexto('Isso exige uma chave de nível total: ' . $arq . '. Peça ao admin em Conectar IAs.', true);
         if (!empty($args['consulta']) && is_array($args['consulta'])) $_GET = array_merge($_GET, $args['consulta']);
-        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $corpo;
+        $GLOBALS['PD_USER_OVERRIDE'] = mcpPessoaDoNivel($p, $nivel); $GLOBALS['PD_BODY_OVERRIDE'] = $corpo;
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
             http_response_code(200);
@@ -707,8 +721,10 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     }
     if ($nome === 'db_consultar' || $nome === 'db_gravar') {   // banco da PD (Supabase), sem travas: só nível total
         if (($p['role'] ?? '') !== 'admin') return mcpTexto('Acesso direto ao banco é só para IA de admin.', true);
-        $tab = (string)($args['tabela'] ?? ''); if (!preg_match('/^[a-z][a-z0-9_]{1,60}$/', $tab) || preg_match('/^(pd_chaves_ia|pd_oauth_|pd_cofre|pd_vendas_caixas|auth)|token|senha|secret|segredo|credenc/', $tab)) return mcpTexto('Tabela inválida ou protegida (chaves, tokens e senhas não saem por aqui).', true);
+        $tab = (string)($args['tabela'] ?? ''); if (!preg_match('/^[a-z][a-z0-9_]{1,60}$/', $tab) || mcpTabelaProtegida($tab)) return mcpTexto('Tabela inválida ou protegida (chaves, tokens e senhas não saem por aqui).', true);
         $filtro = ltrim((string)($args['filtro'] ?? ''), '?&');
+        if (preg_match('/(^|&)\s*(select|columns|on_conflict)\s*=/i', rawurldecode($filtro))) return mcpTexto('Use o campo "colunas" para escolher colunas; no filtro isso não é aceito.', true);
+        if (mcpCaronaProtegida($args['colunas'] ?? '') || mcpCaronaProtegida($filtro)) return mcpTexto('Tabela protegida (chaves, tokens e senhas não saem por aqui).', true);
         if ($nome === 'db_consultar') {
             $q = '/rest/v1/' . $tab . '?select=' . rawurlencode((string)($args['colunas'] ?? '*')) . ($filtro !== '' ? '&' . $filtro : '') . '&limit=' . max(1, min(200, (int)($args['limite'] ?? 50)));
             $r = sd_supabase($q); return mcpTexto(mb_substr(json_encode($r['body'] ?? $r['raw'], JSON_UNESCAPED_UNICODE), 0, 80000), ($r['code'] ?? 500) >= 300);
@@ -724,7 +740,7 @@ function mcpChamar($nome, $args, $p, $nivel, $ferr, $id) {
     $mapa = ['arte_gerar' => ['pd-arte.php', []], 'copy_gerar' => ['pd-copy.php', ['acao' => 'gerar']], 'seo_auditar' => ['pd-seo.php', ['acao' => 'auditar']], 'seo_sugerir' => ['pd-seo.php', ['acao' => 'sugerir']], 'seo_aplicar' => ['pd-seo.php', ['acao' => 'aplicar']], 'escola_curso_criar' => ['pd-escola.php', ['acao' => 'curso_salvar']]];
     if (isset($mapa[$nome])) {   // roda o endpoint da PD como o usuário da chave e embrulha a resposta (o script termina com exit; o buffer fecha a resposta)
         [$arq, $fixo] = $mapa[$nome];
-        $GLOBALS['PD_USER_OVERRIDE'] = $p; $GLOBALS['PD_BODY_OVERRIDE'] = $fixo + $args;
+        $GLOBALS['PD_USER_OVERRIDE'] = mcpPessoaDoNivel($p, $nivel); $GLOBALS['PD_BODY_OVERRIDE'] = $fixo + $args;
         ob_start(function ($out) use ($id) {
             $cod = http_response_code(); $j = json_decode($out, true); $erro = ($cod >= 400) || (is_array($j) && isset($j['error']));
             http_response_code(200);
