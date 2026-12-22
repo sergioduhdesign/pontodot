@@ -85,6 +85,6 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg>';
     b.onclick = () => abre(true); top.appendChild(b);
   }
-  function inicio(){ botao(); let visto = false; try { visto = !!localStorage.getItem(chave); } catch(e){} if (!visto) setTimeout(() => { if (!document.getElementById('pdAjudaOv') && !document.querySelector('.guia')) abre(); }, 1600); }
+  function inicio(){ botao(); let visto = false; try { visto = !!localStorage.getItem(chave); } catch(e){} if (!visto){ let n = 0; const espera = () => { if (document.querySelector('.pdEnt') && n++ < 240) return setTimeout(espera, 500); if (!document.getElementById('pdAjudaOv') && !document.querySelector('.guia')) abre(); }; setTimeout(espera, 1600); } }   // o tour só abre depois da entrada (cliente/projeto), nunca por cima dela
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicio); else inicio();
 })();
