@@ -91,12 +91,13 @@ function pdIaPerfilCriar($nome, $papel, $iaChave, $avatar = null) {
     $tk = $base; for ($i = 2; in_array($tk, $usadas, true) && $i < 60; $i++) $tk = substr($base, 0, 14) . $i;
     if (!pdTeamMemberGarante($tk)) throw new Exception('não consegui criar a chave de responsável ' . $tk . ' (SQL v136)');
     // usuário técnico só para existir como pessoa: endereço que não recebe e-mail, senha aleatória que ninguém conhece, login bloqueado
-    $au = sd_supabase('/auth/v1/admin/users', 'POST', ['email' => 'ia-' . bin2hex(random_bytes(6)) . '@ia.pontodot.invalid', 'password' => bin2hex(random_bytes(24)), 'email_confirm' => true, 'ban_duration' => '876000h', 'user_metadata' => ['name' => $nome, 'eh_ia' => true]]);
+    $mailIA = 'ia-' . bin2hex(random_bytes(6)) . '@ia.pontodot.invalid';
+    $au = sd_supabase('/auth/v1/admin/users', 'POST', ['email' => $mailIA, 'password' => bin2hex(random_bytes(24)), 'email_confirm' => true, 'ban_duration' => '876000h', 'user_metadata' => ['name' => $nome, 'eh_ia' => true]]);
     $uid = $au['body']['id'] ?? ($au['body']['user']['id'] ?? null);
     if (($au['code'] ?? 500) >= 300 || !$uid) throw new Exception('não consegui criar a pessoa da IA: ' . mb_substr((string)($au['raw'] ?? ''), 0, 160));
     $dados = ['name' => $nome, 'role' => in_array($papel, ['admin', 'team'], true) ? $papel : 'team', 'team_key' => $tk, 'active' => true, 'eh_ia' => true, 'ia_chave' => $iaChave] + ($avatar ? ['avatar_url' => $avatar] : []);
     $pr = sd_supabase('/rest/v1/profiles?id=eq.' . $uid, 'PATCH', $dados, ['Prefer: return=representation']);
-    if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid] + $dados, ['Prefer: return=representation']);
+    if (($pr['code'] ?? 500) >= 300 || empty($pr['body'])) $pr = sd_supabase('/rest/v1/profiles', 'POST', ['id' => $uid, 'email' => $mailIA] + $dados, ['Prefer: return=representation']);
     if (($pr['code'] ?? 500) >= 300) { sd_supabase('/auth/v1/admin/users/' . $uid, 'DELETE'); throw new Exception('não consegui gravar o perfil da IA (rode o SQL v203): ' . mb_substr((string)($pr['raw'] ?? ''), 0, 160)); }
     try { $dk = sd_supabase('/rest/v1/pd_chaves_ia?id=eq.' . urlencode((string)$iaChave) . '&select=user_id')['body'][0]['user_id'] ?? null; pdIaHerdaDoDono($uid, $dk ?: (string)$iaChave); } catch (Throwable $e) {}   // nasce já com o universo da dona
     return [$uid, $tk];
