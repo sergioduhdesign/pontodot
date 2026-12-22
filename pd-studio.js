@@ -88,7 +88,7 @@ window.pdStudio = (function(){
   function aberturaHtml(chave){ const c = CAPAS[chave] || CAPAS.copys, v = versaoTxt(); return `<div class="spl pd-keep" data-spl><img class="capa" alt="" data-src="/assets/capas/${c[1]}.webp?v=1"><img class="lg" src="/assets/logo-pontodot-bolinha.svg" alt=""><div class="tt"><b>Studio Design <i>|</i> <strong>${esc(c[0])}</strong></b><small>${esc(c[2])} com a IA de CATUM${v ? ' &nbsp;|&nbsp; ' + esc(v) : ''}</small></div></div>`; }
   // a caixa JÁ é o carregamento: aparece na hora, a capa entra com fade quando chega; só passa depois que a capa apareceu (mín. 1,8 s, máx. 6 s)
   function aberturaLiga(raiz, fn, ms, t0){ let ok = false, pronta = false; t0 = t0 || Date.now(); const img = raiz.querySelector('.capa'); const ir = () => { if (ok) return; ok = true; clearTimeout(tm); document.removeEventListener('keydown', k); fn(); };
-    const tenta = () => { if (ok) return; pronta = true; if (img) img.style.opacity = '1'; setTimeout(ir, Math.max(0, (ms || 1800) - (Date.now() - t0))); };
+    const tenta = () => { if (ok) return; pronta = true; if (img) img.style.opacity = '1'; setTimeout(ir, Math.max(0, (ms || 4000) - (Date.now() - t0))); };
     const tm = setTimeout(ir, 7000); const k = e => { if ((e.key === 'Enter' || e.key === ' ') && pronta) ir(); }; document.addEventListener('keydown', k); raiz.addEventListener('click', () => { if (pronta) ir(); });
     if (!img){ tenta(); return ir; }
     if (!img.getAttribute('src')){ img.style.opacity = '0'; img.style.transition = 'opacity .5s'; img.src = img.dataset.src; }
@@ -100,7 +100,7 @@ window.pdStudio = (function(){
     const img = d.querySelector('.capa'); if (img){ img.style.opacity = '0'; img.style.transition = 'opacity .5s'; img.addEventListener('load', () => { img.style.opacity = '1'; }); img.src = img.dataset.src; }
     setTimeout(() => { if (PRE.d === d && !d.dataset.adot) d.remove(); }, 15000); }
   function preAtiva(){ return !!(PRE.d && PRE.d.isConnected); }
-  function preAdotar(fn){ if (!preAtiva()){ fn(); return; } const d = PRE.d; d.dataset.adot = '1'; aberturaLiga(d, () => { d.remove(); fn(); }, 1800, PRE.t0); }
+  function preAdotar(fn){ if (!preAtiva()){ fn(); return; } const d = PRE.d; d.dataset.adot = '1'; aberturaLiga(d, () => { d.remove(); fn(); }, 4000, PRE.t0); }
   try { if (window.PD_PRE){ const q = new URLSearchParams(location.search); if (!q.get('peca') && !q.get('projeto') && !q.get('pauta') && !q.get('copy') && !q.get('subir')) document.addEventListener('DOMContentLoaded', () => preAbertura(window.PD_PRE)); } } catch(e){}
   function entrada(cfg){ cfg = cfg || {}; return new Promise(res => {
     entCss();
@@ -114,7 +114,7 @@ window.pdStudio = (function(){
     // as caixas vão abrindo conforme as escolhas: cliente > projeto > nome > como fica
     const temProj = () => !!(E.proj.trim() || E.semProj);
     const pinta = () => {
-      if (E.p === 0){ if (!E.pre0){ E.pre0 = true; if (!usaPre) d.innerHTML = aberturaHtml(area); aberturaLiga(d, () => { if (E.p === 0){ E.p = 1; pinta(); } }, 1800, usaPre ? PRE.t0 : 0); } return; }
+      if (E.p === 0){ if (!E.pre0){ E.pre0 = true; if (!usaPre) d.innerHTML = aberturaHtml(area); aberturaLiga(d, () => { if (E.p === 0){ E.p = 1; pinta(); } }, 4000, usaPre ? PRE.t0 : 0); } return; }
       const vProj = !!E.cli, vNome = vProj && temProj(), vOpc = vNome && E.nome.trim().length > 0;
       d.innerHTML = `<div class="card"><div class="corpo"><h2>${esc(cfg.titulo || 'Para quem é a tarefa e o projeto')}</h2>
         <div class="lab">Cliente</div><select id="pdEntCli"><option value="">Escolha o cliente</option>${CL.map(x => `<option value="${esc(x.id)}" ${x.id === E.cli ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
