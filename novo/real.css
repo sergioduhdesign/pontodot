@@ -17,6 +17,7 @@ body:not([data-tela=work]) #chat,main:has(#folha[open]) #chat,#chat [data-cmd=ac
 .badge.alt.tfMarca{display:grid!important;place-items:center;color:#fff!important}
 main>#folha[open]:has(.telaPD){display:flex;flex-direction:column;overflow:hidden}
 main>#folha:has(.telaPD) .folhaTopo{flex:none;margin-bottom:12px}
-main>#folha:has(.telaPD) #pane{flex:1;min-height:0;max-width:none}
+main>#folha:has(.telaPD) #pane{flex:1;min-height:0;width:calc(100% - 64px);max-width:1610px;border-radius:14px 14px 0 0}
 .telaPD{min-height:0}
-@media(max-width:760px){.telaPD{background:#0a0a0a}}
+@media(max-width:790px){main>#folha:has(.telaPD) #pane{width:100%;border-radius:0}}
+@media(max-width:999px){.telaPD{background:#0a0a0a}}
