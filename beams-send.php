@@ -6,6 +6,7 @@ require_once __DIR__ . '/sd-base.php';
 // =====================================================================
 
 require_once __DIR__ . '/sd-auth.php';
+require_once __DIR__ . '/push-regra.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') sd_fail('Método não permitido', 405);
 
@@ -27,6 +28,11 @@ if (!preg_match('/^(user-[0-9a-fA-F-]{36}|group-sd)$/', $interest)) {
 // Cliente não dispara para o grupo da equipe
 if ($interest === 'group-sd' && !in_array($me['role'], ['admin','team'], true)) {
     sd_fail('Sem permissão para notificar a equipe.', 403);
+}
+
+// Cliente avisa só a equipe e a própria conta
+if ($interest !== 'group-sd' && !sd_pode_avisar($me, substr($interest, 5))) {
+    sd_fail('Sem permissão para avisar essa pessoa.', 403);
 }
 
 // URL de destino só dentro do próprio domínio
