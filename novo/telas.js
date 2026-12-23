@@ -98,20 +98,22 @@ const PDTelas=(()=>{
   const PER=[['7','7 dias'],['30','30 dias'],['90','90 dias']];
   async function buscaEntregas(){
    const k=per;if(entregas[k]&&Date.now()-entregas[k].em<180000)return;entregas[k]={...entregas[k],em:Date.now()};
-   const desde=new Date(Date.now()-k*864e5).toISOString(),o=[];
-   for(let i=0;i<8;i++){const r=await sb.from('tasks').select('id,resp,date_int,created_at,updated_at,client_id').eq('status','ENTREGUE').gte('updated_at',desde).order('updated_at').order('id').range(i*500,i*500+499);if(r.error){entregas[k].erro=r.error.message;break}o.push(...r.data);if(r.data.length<500)break}
+   const desde=new Date(Date.now()-k*864e5).toISOString(),o=[];let cols='id,resp,date_int,created_at,updated_at,client_id,entregue_em';
+   for(let i=0;i<8;i++){let r=await sb.from('tasks').select(cols).eq('status','ENTREGUE').gte('updated_at',desde).order('updated_at').order('id').range(i*500,i*500+499);if(r.error&&/entregue_em/.test(r.error.message)){cols=cols.replace(',entregue_em','');i--;continue}if(r.error){entregas[k].erro=r.error.message;break}o.push(...r.data);if(r.data.length<500)break}
    entregas[k].l=o;if(document.querySelector('.termT'))termometro();
   }
   function termometro(){
    buscaEntregas();
    const w=abertas(),e=entregas[per]?.l,atr=w.filter(X.atrasada);
-   const prazo=(e||[]).filter(t=>t.date_int),noPrazo=prazo.filter(t=>iso(new Date(t.updated_at))<=String(t.date_int).slice(0,10)).length;
-   const comData=(e||[]).filter(t=>Date.parse(t.updated_at)&&Date.parse(t.created_at)),dias=comData.length?Math.round(comData.reduce((a,t)=>a+(Date.parse(t.updated_at)-Date.parse(t.created_at))/864e5,0)/comData.length):'–';
+   /* o dia certo da entrega só existe com entregue_em; sem ele, vale a última alteração e não se calcula prazo */
+   const quando=t=>t.entregue_em||t.updated_at,certas=(e||[]).filter(t=>t.entregue_em),prazo=certas.filter(t=>t.date_int),noPrazo=prazo.filter(t=>iso(new Date(t.entregue_em))<=String(t.date_int).slice(0,10)).length;
+   const dias=certas.length?Math.round(certas.reduce((a,t)=>a+Math.max(0,Date.parse(t.entregue_em)-Date.parse(t.created_at))/864e5,0)/certas.length):null;
    const agrupa=(l,de)=>{const o={};l.forEach(t=>{const n=de(t)||'Sem nome';(o[n]??=[0,0])[0]++;if(t.lane&&X.atrasada(t))o[n][1]++});return Object.entries(o).sort((a,b)=>b[1][0]-a[1][0])};
    const bloco=(t,l,img,cmd)=>{const mx=Math.max(1,...l.map(x=>x[1][0]));return '<section class="cxH"><header><div><h2>'+t+'</h2></div></header><div class="corpoH">'+barras(l.slice(0,10).map(([n,[q,a]])=>[cmd?cmd+n:'',img?img(n):'',n,q,a]),mx)+'</div></section>'};
-   const semanas=Math.min(13,Math.ceil(per/7)),porSem=Array.from({length:semanas},(_,i)=>{const fim=Date.now()-i*7*864e5;return (e||[]).filter(t=>{const u=Date.parse(t.updated_at);return u<=fim&&u>fim-7*864e5}).length}).reverse(),mxS=Math.max(1,...porSem);
+   const semanas=Math.min(13,Math.ceil(per/7)),porSem=Array.from({length:semanas},(_,i)=>{const fim=Date.now()-i*7*864e5;return (e||[]).filter(t=>{const u=Date.parse(quando(t));return u<=fim&&u>fim-7*864e5}).length}).reverse(),mxS=Math.max(1,...porSem);
    X.modal('Termômetro','<div class="page telaT termT">'+chips('tmPer',PER,per)+
-    nums([[w.length,'abertas agora'],[atr.length,'atrasadas agora',atr.length?'alerta':''],[e?e.length:'…','entregues no período'],[e&&prazo.length?Math.round(noPrazo/prazo.length*100)+'%':'…','entregues no prazo'],[e?dias:'…','dias da abertura à entrega']])+
+    nums([[w.length,'abertas agora'],[atr.length,'atrasadas agora',atr.length?'alerta':''],[e?e.length:'…','entregues no período'],...(prazo.length?[[Math.round(noPrazo/prazo.length*100)+'%','entregues no prazo']]:[]),...(dias!=null?[[dias,'dias da abertura à entrega']]:[])])+
+    (e&&certas.length<e.length?'<p class="notaC">Entrega contada pela última alteração da tarefa: o dia exato ainda não é gravado.</p>':'')+
     '<section class="cxH"><header><div><h2>Entregas por semana</h2></div></header><div class="corpoH"><div class="barsC" style="grid-template-columns:repeat('+semanas+',minmax(0,1fr))">'+porSem.map((n,i)=>'<div class="'+(i===semanas-1?'hoje':'')+'"><b>'+(n||'')+'</b><i style="height:'+Math.round(6+n/mxS*90)+'px"></i></div>').join('')+'</div></div></section>'+
     '<div class="termG">'+
     bloco('Abertas por etapa',X.lanes.filter(l=>l[0]!=='ENTREGUE').map(l=>[l[1],[w.filter(t=>X.stage(t)[0]===l[0]).length,0]]))+
