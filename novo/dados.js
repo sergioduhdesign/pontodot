@@ -119,7 +119,10 @@ const PDReal=(()=>{
   else{const {data,error}=await sb.from('task_sessions').insert({task_id:t.id,user_id:eu.id}).select('id').single();if(error)throw error;sessoes[t.id]=data.id}
   t.crono=!!sessoes[t.id];
  };
- D.php=async(arq,corpo)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch('/'+arq,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({error:'sem resposta'}));if(!r.ok||j.error)throw new Error(j.error||'erro '+r.status);return j};
+ /* sair em outro aparelho encerra a sessão deste: aí não adianta insistir, é entrar de novo */
+ D.php=async(arq,corpo)=>{const chama=async()=>{const {data:{session}}=await sb.auth.getSession();return fetch('/'+arq,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.access_token},body:JSON.stringify(corpo)})};let r=await chama();
+  if(r.status===401){const f=await sb.auth.refreshSession();if(f.error&&f.error.status>=400&&f.error.status<500){D.limpaGuardado();try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');throw new Error('Sua sessão terminou. Entre de novo.')}if(!f.error)r=await chama()}
+  const j=await r.json().catch(()=>({error:'sem resposta'}));if(!r.ok||j.error)throw new Error(j.error||'erro '+r.status);return j};
  const CURSO={LP_ESTRUTURA:'nami',LP_REVISAO_ESTRUTURA:'kiro',ARTE_POST:'arte-social',ARTE_STORY:'arte-social',ARTE_CAPA_CARROSSEL:'arte-social',ESTRATEGIA_SOCIAL:'social'};
  const cursoDe=k=>CURSO[k]||(/^CURSO_/.test(k)?k.slice(6).toLowerCase():'');
  D.escola=async()=>{
