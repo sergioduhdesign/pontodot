@@ -102,8 +102,8 @@ const PDReal=(()=>{
   if(t.client!==client){const c=clientes.find(c=>c.name===t.client);if(!c){volta();throw new Error('Escolha um cliente da lista.')}up.client_id=c.id;up.product_id=null}
   if(t.product!==product){const p=produtos.find(p=>p.name===t.product&&p.client_id===(up.client_id||t.raw.client_id));if(!p){volta();throw new Error('Escolha um produto da lista.')}up.product_id=p.id}
   if(JSON.stringify(t.check.map(c=>[c.t,c.ok]))!==JSON.stringify(check))up.checklist=t.check.map(({ok,...c})=>({...c,f:ok,por:ok?(c.f?c.por:eu.name):null,em:ok?(c.f?c.em:new Date().toISOString()):null}));
-  const {error}=await sb.from('tasks').update(up).eq('id',t.id);
-  if(error){volta();throw new Error('Não salvou: '+error.message)}
+  const {data,error}=await sb.from('tasks').update(up).eq('id',t.id).select('id');
+  if(error||!data?.length){volta();throw new Error('Não salvou: '+(error?.message||'confira o seu acesso a esta tarefa.'))}
   Object.assign(t.raw,up);t._b=base(t);return true;
  };
  D.criar=async d=>{
@@ -117,7 +117,7 @@ const PDReal=(()=>{
  };
  D.excluir=async t=>{if(ensaio)throw new Error('Excluir fica travado aqui no sd: não tem volta. Use a Pontodot atual.');const {error}=await sb.from('tasks').delete().eq('id',t.id);if(error)throw error};
  D.crono=async t=>{
-  if(sessoes[t.id]){const {error}=await sb.from('task_sessions').update({ended_at:new Date().toISOString()}).eq('id',sessoes[t.id]);if(error)throw error;delete sessoes[t.id]}
+  if(sessoes[t.id]){const {data,error}=await sb.from('task_sessions').update({ended_at:new Date().toISOString()}).eq('id',sessoes[t.id]).select('id');if(error)throw error;if(!data?.length)throw new Error('O tempo não parou: essa contagem é de outra pessoa.');delete sessoes[t.id]}
   else{const {data,error}=await sb.from('task_sessions').insert({task_id:t.id,user_id:eu.id}).select('id').single();if(error)throw error;sessoes[t.id]=data.id}
   t.crono=!!sessoes[t.id];
  };
@@ -145,7 +145,7 @@ const PDReal=(()=>{
    ses=(await sb.auth.getSession()).data.session;if(!ses){D.limpaGuardado();try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');return}
    const pode=p=>{if(!p||p.active===false){D.limpaGuardado();erro('Seu acesso não está ativo.');return false}if(p.role==='client'){D.limpaGuardado();location.replace('/index.html?classico=1');return false}return true};
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sb.auth.getSession()});
-   let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA))}catch{}
+   let g=null;try{const t=localStorage.getItem(GUARDA);g=JSON.parse(t);retrato=t||''}catch{}
    if(g?.me?.id===ses.user.id&&g.me.role!=='client'&&g.me.active!==false){
     /* abre com o que está guardado e atualiza por trás */
     let aberto=false;

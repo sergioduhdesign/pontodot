@@ -24,7 +24,7 @@ const PDTelas=(()=>{
     sb.from('scheduled_posts').select('id,scheduled_at,caption,client_id').gte('scheduled_at',iso(a)+'T00:00:00-03:00').lte('scheduled_at',iso(b)+'T23:59:59-03:00'),
     PDReal.php('pd-agenda.php',{acao:'eventos',de:iso(a),ate:iso(b)})]).then(([p,g])=>{
      if(p.status==='fulfilled'&&!p.value.error)x.pub=p.value.data||[];
-     if(g.status==='fulfilled'){x.ag=g.value.eventos||[];ligada=!!g.value.ligada;x.erro=g.value.erro||''}
+     if(g.status==='fulfilled'){x.ag=g.value.eventos||[];ligada=!!g.value.ligada;x.erro=g.value.erro||''}else x.erro='Não consegui ler o Google Agenda agora.';
      if(document.querySelector('.calT'))X.repinta();
     });
   }
@@ -100,7 +100,7 @@ const PDTelas=(()=>{
    const k=per;if(entregas[k]&&Date.now()-entregas[k].em<180000)return;entregas[k]={...entregas[k],em:Date.now()};
    const desde=new Date(Date.now()-k*864e5).toISOString(),o=[];let cols='id,resp,date_int,created_at,updated_at,client_id,entregue_em';
    for(let i=0;i<8;i++){let r=await sb.from('tasks').select(cols).eq('status','ENTREGUE').gte('updated_at',desde).order('updated_at').order('id').range(i*500,i*500+499);if(r.error&&/entregue_em/.test(r.error.message)){cols=cols.replace(',entregue_em','');i--;continue}if(r.error){entregas[k].erro=r.error.message;break}o.push(...r.data);if(r.data.length<500)break}
-   entregas[k].l=o;if(document.querySelector('.termT'))termometro();
+   entregas[k].l=o;if(document.querySelector('dialog[open] .termT'))termometro();
   }
   function termometro(){
    buscaEntregas();
@@ -131,7 +131,7 @@ const PDTelas=(()=>{
   async function le(onde,k,corpo){
    const d=onde[k];if(d?.indo||d&&Date.now()-d.em<300000)return;onde[k]={...d,indo:1};
    try{onde[k]={v:await PDReal.php('meta-ads.php',corpo),em:Date.now()}}catch(e){onde[k]={v:d?.v,erro:e.message,em:Date.now()}}
-   if(document.querySelector('.campT'))campanhas();
+   if(document.querySelector('dialog[open] .campT'))campanhas();
   }
   function campanhas(){
    const p=cp.periodo,topo=chips('cpPer',CPP,p),conta=cp.aberta;

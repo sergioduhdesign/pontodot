@@ -364,11 +364,13 @@ async function criarTarefa(){
   if(d.filha){s.newFields={mae:t.id,client:t.client,product:d.product};go('new');toast(t.id+' criada. Agora a próxima.')}else{semVolta=true;openTask(t.id);toast(t.id+' criada para '+t.owner+'.')}
  }catch(e){toast(e.message)}criando=false;
 }
+let enviando=false;
 async function submitChat(){
- const t=task(),text=prompt.value.trim();if(!text||screen!=='work'||!t)return;
- PDEscrita.sair();
- try{await PDReal.comentar(t,text);delete s.drafts[scope()];prompt.value='';t.messages.push(M.msg(ME,text));save();repinta();$('view').querySelector('.thread')?.scrollIntoView({block:'end'})}
+ const t=task(),text=prompt.value.trim();if(!text||screen!=='work'||!t||enviando)return;
+ PDEscrita.sair();enviando=true;const onde=scope();
+ try{await PDReal.comentar(t,text);delete s.drafts[onde];if(scope()===onde)prompt.value='';t.messages.push(M.msg(ME,text));save();repinta();if(task()===t)$('view').querySelector('.thread')?.scrollIntoView({block:'end'})}
  catch(e){toast(e.message)}
+ enviando=false;
 }
 /* ===== Administração: as seções do Painel de hoje ===== */
 function adm(){if(!ADMIN){modal('Administração',blank('Disponível para administradores.'));return}modal('Administração','<div class="adm">'+Object.entries(ADM).map(([g,l])=>'<h3>'+g+'</h3>'+l.map(i=>btn('adm:'+i[0],ic(i[2])+'<span><b>'+i[1]+'</b><small>'+i[3]+'</small></span>'+ic('ChevronRight'),'admLinha')).join('')).join('')+'</div>')}

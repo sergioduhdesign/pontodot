@@ -11,7 +11,7 @@ const PDCrm=(()=>{
   const VISTAS={leads:[['abertos','Abertos'],['meus','Meus'],['quentes','Nota 70 ou mais'],['parados','Parados há 7 dias'],['perdido','Desqualificados']],opps:[['abertos','Em aberto'],['meus','Minhas'],['ganho','Ganhas'],['perdido','Perdidas'],['todas','Todas']]};
   const CANAL={email:'E-mail',zap:'WhatsApp',dm:'Direct',ligacao:'Ligação',reuniao:'Reunião',nota:'Nota'};
   const est={aba:'inicio',vista:{leads:'abertos',opps:'abertos'},modo:{leads:'lista',opps:'kanban'},cart:'',busca:'',reg:null,sub:'atividade',conta:null};
-  let D=null,em=0,indo=false,erro='';
+  let D=null,em=0,indo=null,erro='';
   const hoje=()=>X.M.date(0);
   const dias=q=>q?Math.floor((Date.now()-Date.parse(q))/864e5):null;
   const quando=q=>{const n=dias(q);return n===null?'':n<=0?'hoje':n===1?'ontem':n<30?'há '+n+' dias':new Date(q).toLocaleDateString('pt-BR')};
@@ -28,8 +28,12 @@ const PDCrm=(()=>{
   async function paginas(tabela,cols,ordem,max=3){
    const o=[];for(let i=0;i<max;i++){const r=await sb.from(tabela).select(cols).order(ordem,{ascending:false}).range(i*1000,i*1000+999);if(r.error)throw new Error(r.error.message);o.push(...(r.data||[]));if((r.data||[]).length<1000)break}return o;
   }
-  async function carrega(forca){
-   if(indo||!forca&&D&&Date.now()-em<60000)return;indo=true;
+  function carrega(forca){
+   if(indo)return forca?indo.then(()=>carrega(true)):indo;
+   if(!forca&&D&&Date.now()-em<60000)return Promise.resolve();
+   return indo=leTudo();
+  }
+  async function leTudo(){
    try{
     const [p,c,m,ml,t]=await Promise.all([
      paginas('pd_prospects','*','updated_at'),
@@ -39,7 +43,7 @@ const PDCrm=(()=>{
      sb.from('tasks').select('id,action,status,date_int,obs,resp').ilike('obs','%CRM:%').order('date_int').limit(300).then(r=>r.data||[])]);
     D={p,c,m,ml,t};erro='';em=Date.now();
    }catch(e){erro=e.message;em=Date.now()}
-   indo=false;if(document.querySelector('.crmT'))pinta();
+   indo=null;if(document.querySelector('dialog[open] .crmT'))pinta();
   }
 
   /* ---------- o que cada empresa precisa agora ---------- */
@@ -204,13 +208,13 @@ const PDCrm=(()=>{
   const tituloDe=()=>est.reg?D?.p.find(p=>p.id===est.reg)?.nome||'Registro':est.conta?cli(est.conta)?.name||'Conta':'CRM';
   function lista(){est.reg=est.conta=null;X.modal('CRM','<div class="page telaT crmT">'+barraTopo()+corpo()+'</div>');filtraTexto()}
   function pinta(){
-   const t=document.querySelector('#pane .crmT');if(!t||t.dataset.novo)return;
+   const t=document.querySelector('dialog[open] #pane .crmT');if(!t||t.dataset.novo)return;
    if(t.dataset.reg){est.reg=t.dataset.reg;X.modal(tituloDe(),'<div class="page telaT crmT" data-reg="'+est.reg+'">'+(D?registro(est.reg):corpo())+'</div>')}
    else if(t.dataset.conta){est.conta=t.dataset.conta;X.modal(tituloDe(),'<div class="page telaT crmT" data-conta="'+est.conta+'">'+(D?conta(est.conta):corpo())+'</div>')}
    else lista();
   }
   function abre(aba){if(aba)est.aba=aba;est.busca='';lista();carrega()}
-  function abreReg(id){est.reg=id;est.conta=null;est.sub='atividade';if(!D){carrega().then(()=>abreReg(id));return}X.modal(tituloDe(),'<div class="page telaT crmT" data-reg="'+id+'">'+registro(id)+'</div>')}
+  function abreReg(id){est.reg=id;est.conta=null;est.sub='atividade';if(!D){lista();carrega().then(()=>{if(!document.querySelector('dialog[open] #pane .crmT'))return;if(D)abreReg(id);else X.toast('Não consegui abrir: '+erro)});return}X.modal(tituloDe(),'<div class="page telaT crmT" data-reg="'+id+'">'+registro(id)+'</div>')}
   function filtraTexto(){const q=est.busca.trim().toLowerCase();document.querySelectorAll('#pane [data-acha]').forEach(n=>n.hidden=!!q&&!n.dataset.acha.includes(q))}
 
   /* ---------- gravar ---------- */
