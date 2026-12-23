@@ -20,7 +20,17 @@ const scopes={home:'Início',catalog:'Ferramentas',welcome:'Início',agents:'Age
 const topic=()=>screen==='chat'?origin:screen;
 function scope(){return topic()==='work'?task()?.id||'':topic()}
 function label(){return topic()==='work'?(task()?short(task()):'Tarefa'):scopes[topic()]}
-function save(){const {work,...p}=s;try{localStorage.setItem(key,JSON.stringify(p))}catch{}}
+function save(){const {work,...p}=s;try{localStorage.setItem(key,JSON.stringify(p))}catch{}sobePrefs()}
+/* O que a pessoa monta (visualizadores, caixas, atalhos, perfil) fica no usuário dela e vale em qualquer aparelho. */
+const PESSOA=['home','arrangements','jobProfile','hiddenTools','calCam','compact','world','coverOffset'];
+const escolhas=()=>JSON.stringify(Object.fromEntries(PESSOA.filter(k=>s[k]!==undefined).map(k=>[k,s[k]])));
+let prefsBase=null,prefsT;
+function aplicaPrefs(){const n=PDReal.prefs();if(!n?.v||!(n.em>(s.prefsEm||0)))return false;for(const k of PESSOA)if(n.v[k]!==undefined)s[k]=n.v[k];s.prefsEm=n.em;prefsBase=escolhas();try{const {work,...p}=s;localStorage.setItem(key,JSON.stringify(p))}catch{}return true}
+function sobePrefs(){
+ if(prefsBase===null||escolhas()===prefsBase)return;
+ prefsBase=escolhas();s.prefsEm=Date.now();try{const {work,...p}=s;localStorage.setItem(key,JSON.stringify(p))}catch{}
+ clearTimeout(prefsT);prefsT=setTimeout(()=>PDReal.guardaPrefs({em:s.prefsEm,v:JSON.parse(prefsBase)}).catch(e=>{prefsBase='';console.warn('[prefs]',e.message)}),900);
+}
 function toast(message){clearTimeout(noticeTimer);$('notice').hidden=false;$('notice').textContent=message;noticeTimer=setTimeout(()=>$('notice').hidden=true,4200)}
 /* Toda tela abre dentro do main, com a mesma faixa e a mesma largura do Funil. Nada abre por cima. */
 /* Trilha: de onde a pessoa veio. A seta aparece em toda tela que não seja o Funil aberto pelo menu. */
@@ -105,39 +115,29 @@ function toolsNav(){
  const kept=visibleTools();
  const saveTop=$('sideScroll').scrollTop;
  $('allTools').innerHTML=btn('catalog',ic('LayoutGrid')+'<span>Ferramentas</span>','overview','Todas as ferramentas')+btn('customize',ic('Plus'),'mini','Adicionar ferramentas');
- $('toolList').innerHTML='<div class="toolset">'+kept.map(i=>'<div class="toolRow">'+btn('pick:'+i.id,ic(i.icon)+'<span class="clip">'+i.name+'</span>'+lock(i),'toolName',i.name+(i.access==='Plano'?'':''))+btn('removeTool:'+i.id,ic('Minus'),'mini remove','Tirar '+i.name+' da lateral')+'</div>').join('')+'</div>'+btn('ordenar',ic('List')+'<span>Organizar atalhos</span>','toolName rh-organize','Organizar atalhos');
+ const linha=i=>'<div class="toolRow">'+btn('pick:'+i.id,ic(i.icon)+'<span class="clip">'+i.name+'</span>'+lock(i),'toolName',i.name)+btn('removeTool:'+i.id,ic('Minus'),'mini remove','Tirar '+i.name+' da lateral')+'</div>';
+ $('toolList').innerHTML=Object.keys(R.groups).map(g=>{const l=kept.filter(i=>i.group===g);return l.length?'<div class="toolset"><div class="minor grupoT">'+(FUNCAO[g]||g)+'</div>'+l.map(linha).join('')+'</div>':''}).join('')+btn('ordenar',ic('List')+'<span>Organizar atalhos</span>','toolName rh-organize','Organizar atalhos');
  $('sideScroll').scrollTop=saveTop;
 }
 let toolMode='pinned';
+const FUNCAO={'Estúdio':'Criação','Digital':'Digital e mídia','Trabalho':'Trabalho e equipe','Gestão':'Gestão e vendas','Portal do cliente':'Cliente'};
 function catalog(term=''){
  const norm=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const kept=visibleTools();
+ const kept=visibleTools(),edit=toolMode==='edit';
  return Object.entries(R.groups).map(([sec,items])=>{
-  const results=items.filter(i=>W.allowed(s,i)&&norm(i.name+' '+sec).includes(norm(term)));
-  return !results.length?'':'<section class="shelf"><h2>'+sec+'</h2>'+results.map(i=>{
+  const results=items.filter(i=>W.allowed(s,i)&&norm(i.name+' '+sec+' '+(FUNCAO[sec]||'')).includes(norm(term)));
+  return !results.length?'':'<section class="ferS"><h2>'+(FUNCAO[sec]||sec)+'</h2><div class="ferL">'+results.map(i=>{
    const yes=kept.includes(i);
-   return '<div class="toolRow">'+btn('pick:'+i.id,ic(i.icon)+'<span>'+i.name+'</span>'+lock(i),'toolName',i.name)+(toolMode==='edit'?btn('pin:'+i.id,ic(yes?'Minus':'Plus'),'mini '+(yes?'':'adding'),(yes?'Tirar ':'Adicionar ')+i.name+(yes?' da lateral':' à lateral')):'')+'</div>'
-  }).join('')+'</section>'
+   return '<div class="ferC'+(yes?' on':'')+'">'+btn('pick:'+i.id,'<span class="icoH">'+ic(i.icon)+'</span><span><b>'+i.name+'</b>'+(i.description?'<small>'+i.description+'</small>':'')+'</span>'+lock(i),'ferB',i.name)+(edit?btn('pin:'+i.id,ic(yes?'Check':'Plus'),'ferP',(yes?'Tirar ':'Pôr ')+i.name+(yes?' do menu':' no menu')):'')+'</div>'
+  }).join('')+'</div></section>'
  }).join('')||blank('Não encontrei uma ferramenta com esse nome.');
 }
 function shelfPage(){
- const edit=btn('customize',ic('PenLine')+'Editar','quiet','Editar atalhos');
- const tools=visibleTools();
- if(toolMode==='pinned'){
-  const entry=i=>{
-   const group=i.id==='equipe'?M.team.filter(n=>!M.isAI(n)).slice(0,3).map(n=>avatar(n)).join(''):i.agent?avatar(i.agent):'';
-   return btn('pick:'+i.id,ic(i.icon)+'<span>'+html(i.name)+'</span>'+lock(i)+'<span class="rh-people">'+group+'</span>'+ic('ChevronRight'),'rh-tool',i.name);
-  };
-  return page(profileStrip()+banner('Ferramentas','Perfil '+W.current(s),4)+'<div class="rh-stack"><div class="between">'+h('Ferramentas')+edit+'</div>'+
-   '<div class="rh-favorites">'+(tools.map(entry).join('')||blank('Escolha os atalhos deste perfil em Editar.'))+'</div>'+
-   btn('moreTools',ic('LayoutGrid')+'<span>Ver todas</span>'+ic('ChevronRight'),'rh-tool rh-more')+'</div>');
- }
  const editing=toolMode==='edit';
- return page(profileStrip()+banner('Ferramentas','Todas da Pontodot',4)+'<div class="between rh-cat-head"><div class="flex">'+btn('catalog',ic('ChevronRight'),'rh-back','Voltar aos atalhos')+h(editing?'Editar atalhos':'Todas')+'</div>'+
-   (editing?btn('catalog',ic('Check')+'Pronto','quiet'):edit)+'</div>'+
-   (editing?'<div class="between rh-settings">'+btn('ordenar',ic('List')+'Ordenar','quiet')+btn('showAll','Voltar ao padrão do perfil','quiet')+'</div>':'')+
-   '<input type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta" id="filterTools">'+
-   '<div class="shelves" id="libraryTools">'+catalog()+'</div>');
+ return page(profileStrip()+banner('Ferramentas',editing?'Marque o que fica no seu menu':'Cada função no seu lugar',4)+
+  '<div class="ferTopo"><input type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta" id="filterTools">'+
+  (editing?btn('ordenar',ic('List')+'Ordenar','chipF')+btn('showAll','Padrão do perfil','chipF')+btn('catalog',ic('Check')+'Pronto','chipF on'):btn('customize',ic('PenLine')+'Escolher o que fica no menu','chipF'))+'</div>'+
+  '<div class="shelves" id="libraryTools">'+catalog()+'</div>');
 }
 function repaintTools(){
  if(screen!=='catalog')return;
@@ -180,7 +180,7 @@ function chrome(){document.body.dataset.tela=screen;
  $('phoneBar').innerHTML=[['list','Columns3','Funil'],['catalog','LayoutGrid','Ferramentas'],['new','Plus','Novo'],['review','CircleCheck','Aprovações'],quick?['pick:'+quick.id,quick.icon,({art:'Arte',dig:'Dig',edit:'Edição',voice:'Locução',campaign:'Campanhas'})[quick.id]||quick.name]:['previous','History','Recentes']].map(([cmd,icon,n])=>btn(cmd,ic(icon)+'<span>'+n+'</span>',topic()===cmd?'chosen':'' )).join('');
  
  document.body.classList.toggle('opening',screen==='welcome');
- document.querySelector('.account b').innerHTML=badge(ME);
+ document.querySelector('.account b').innerHTML=badge(ME);marcaFala();
  
  document.querySelector('.recents').hidden=!s.work.length;document.querySelector('.account small').textContent=ADMIN?'Administrador':'Equipe';document.querySelector('.account span').firstChild.textContent=ME;
  updateFace();
@@ -232,7 +232,7 @@ function banner(title,caption,n=0){
  return '<div class="banner"><div><h1>'+html(title)+'</h1><span>'+html(caption)+'</span></div>'+btn('cover','<img loading="lazy" src="pd/'+pictures[i]+'.webp" alt="Dot, Muse e o povo de Catum">','','Trocar capa')+art+'</div>';
 }
 const filtrado=()=>Inicio.temFiltro(funil);
-const filteredJobs=()=>Inicio.ordena(s.work.filter(t=>Inicio.bate(t,{...funil,funil:true})&&(s.mode==='group'||funil.eta?.includes('ENTREGUE')||t.lane!=='ENTREGUE')),funil.ordem||'prazo');
+const filteredJobs=()=>Inicio.ordena(s.work.filter(t=>Inicio.bate(t,{...funil,funil:true})&&(s.mode!=='list'||funil.eta?.includes('ENTREGUE')||t.lane!=='ENTREGUE')),funil.ordem||'prazo');
 const jobCaption=n=>n+' '+(n===1?'trabalho':'trabalhos')+' · '+Inicio.frase(funil);
 const verLista=(f,modo)=>{funil={...f};s.mode=modo;go('list')};
 function profileStrip(){
@@ -274,7 +274,7 @@ function jobs(){
  const mode=s.mode, tabs=[['group','Columns3','Funil'],['list','List','Lista'],['dates','CalendarDays','Cronograma']];
  const header=banner('Trabalhos',jobCaption(tasks.length),0);
  const bar='<div class="between jobTabs"><div class="tabs">'+tabs.map(([k,ico,n])=>btn('mode:'+k,ic(ico)+n,mode===k?'active':'')).join('')+'</div><div class="flex">'+(mode==='group'?btn('lanes',allLanes?'<span class="fullLanes">Ocultar vazias</span><span class="shortLanes">Reduzir</span>':'7 etapas','quiet',allLanes?'Ocultar etapas vazias':'Mostrar as 7 etapas'):'')+btn('filter',ic('Settings2')+'Filtrar',filtrado()?'quiet filtered':'quiet','Filtrar · '+Inicio.frase(funil))+'</div></div>';
- const content=mode==='group'?kanban(tasks):mode==='list'?rows(tasks):[...new Set(tasks.map(t=>t.due))].sort().map(d=>'<section><div class="sub">'+day(d)+'</div>'+rows(tasks.filter(t=>t.due===d))+'</section>').join('');
+ const content=mode==='group'?kanban(tasks):mode==='list'?rows(tasks):Telas.calendario(tasks);
  return page(profileStrip()+header+bar+filtros()+content);
 }
 function faces(choose=false){
@@ -315,7 +315,6 @@ function meuPerfil(){
  modal('Eu e minha IA',page('<div class="flex">'+avatar(ME,'big')+'<div><b>'+html(ME)+'</b><small>'+(ADMIN?'Administrador':'Equipe')+' · '+html(W.current(s))+'</small></div></div>'+(ia?'<div class="flex">'+avatar(ia.name,'big')+'<div><b>'+html(j.apelido||ia.full_name)+'</b><small>Minha IA · '+html(ia.especialidade)+'</small></div></div>':'<p class="copy">Você ainda não tem uma IA. O teste para descobrir a sua está na Pontodot atual.</p>')+
   btn('profilePicker',ic('LayoutGrid')+'Perfil de trabalho','row')+(ia?btn('course:'+CATUM.indexOf(ia),ic('BookOpen')+'Como ela vai na Escola','row'):'')+btn('pick:conectar',ic('Link2')+'Conectar IAs','row')+'<p><a class="linkBotao" href="/index.html?classico=1" target="_blank" rel="noopener">Editar dados na Pontodot atual</a></p>'));
 }
-function equipePg(){modal('Equipe',M.team.map((n,i)=>{const l=s.work.filter(t=>t.owner===n&&t.lane!=='ENTREGUE'),a=l.filter(atrasada).length;return btn('daEquipe:'+i,avatar(n)+'<span>'+html(n)+'<small>'+(M.isAI(n)?'IA':'Pessoa')+'</small></span><em>'+plural(l.length,'tarefa','tarefas')+(a?' · '+a+' atrasada'+(a>1?'s':''):'')+'</em>'+ic('ChevronRight'),'row')}).join(''))}
 /* ===== Tarefa ===== */
 const atrasada=t=>!['ENTREGUE','BRIEFING'].includes(t.lane)&&!!t.due&&t.due<M.date(0);
 const quando=t=>t.lane==='ENTREGUE'?'Entregue':t.status==='review'?'Revisão interna':atrasada(t)?'Atrasada':t.due===M.date(0)?'Vence hoje':stage(t)[1];
@@ -382,7 +381,6 @@ function realCommand(cmd,id){
  const t=task();
  switch(cmd){
  case 'doCliente':verLista({cli:[id]},'group');return true;
- case 'equipe':case 'members':equipePg();return true;
  case 'perfil':case 'account':case 'perfilIA':meuPerfil();return true;
  case 'agents':tela('Conectar IAs','ias.html');return true;
  case 'sales':tela('Dig · CRM','vendas.html');return true;
@@ -403,7 +401,7 @@ function realCommand(cmd,id){
  case 'excluirSim':PDReal.excluir(t).then(()=>{s.work=s.work.filter(w=>w!==t);trilha=[];s.mode='group';semVolta=true;go('list');toast('Tarefa excluída.')}).catch(e=>toast(e.message));return true;
  case 'inscrever':toast('A matrícula fica travada aqui no sd.');return true;
  case 'naSala':tela('Sala de aula','sala.html?aula='+encodeURIComponent(id));return true;
- case 'pick':{const i=R.byId(id);if(!i)return true;mobile(false);if(['calendar','listTasks','equipe','aprov','elenco','escola'].includes(id)&&i.command&&id!=='equipe')return false;if(id==='equipe'){equipePg();return true}if(id==='studio')return false;abreFerramenta(i);return true}
+ case 'pick':{const i=R.byId(id);if(!i)return true;mobile(false);if(['calendar','listTasks','aprov','elenco','escola'].includes(id)&&i.command)return false;if(id==='studio')return false;abreFerramenta(i);return true}
  }
  return false;
 }
@@ -415,12 +413,15 @@ async function escolaViva(){
  if(['school','home'].includes(screen)&&!panel.open)repinta();
 }
 function aplica(l){
+ const mudou=aplicaPrefs();if(mudou)chrome();
  if(escrevendoNaTela()||document.body.classList.contains('escrevendo')||panel.open||screen==='new'||passando||menuCartao||dragged||document.querySelector('dialog[open]:not(#folha)'))return false;
  const v=task();for(const t of l){const o=s.work.find(w=>w.id===t.id);if(o?.lida){t.messages=o.messages;t.lida=t.id!==v?.id||screen!=='work'}}
  s.work=l;const x=$('board')?.scrollLeft||0;chrome();repinta();if($('board'))$('board').scrollLeft=x;return true;
 }
 let ultimaBusca=Date.now();
 /* só redesenha quando algo mudou no banco */
+const recarrega=()=>{PDReal.carregar(true).then(l=>{if(l)aplica(l)||PDReal.esquece()}).catch(e=>console.warn('[atualiza]',e.message))};
+function marcaFala(){const b=document.querySelector('.falaZ'),i=b.querySelector('img'),n=myName(),src='pd/'+minhaIA().id+'.jpg';if(i.getAttribute('src')!==src)i.src=src;b.querySelector('span').textContent='Falar com '+n;b.title='Falar com '+n}
 async function atualiza(){
  if(document.hidden||Date.now()-ultimaBusca<45000)return;ultimaBusca=Date.now();
  try{const l=await PDReal.carregar(true);if(l)aplica(l)||PDReal.esquece()}catch(e){console.warn('[atualiza]',e.message)}
@@ -695,7 +696,8 @@ function find(query){
 function entry(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))}
 function command(command,b){
  const [cmd,id]=command.split(':'), t=task();if(b&&!$('pane').contains(b)){ultimoCmd=command;novaOrigem=!!b.closest('#side,#phoneBar,header')}else if(b)novaOrigem=false;
- if(Inicio.comando(cmd,id)||realCommand(cmd,id)||escolaCommand(cmd,id)||originais(cmd,id)||roleCommand(cmd,id,b)||railCommand(cmd,id)||designCommand(cmd,id,b))return;
+ if(cmd==='falar'){mobile(false);Fala.alterna();return}
+ if(Telas.comando(cmd,id)||Inicio.comando(cmd,id)||realCommand(cmd,id)||escolaCommand(cmd,id)||originais(cmd,id)||roleCommand(cmd,id,b)||railCommand(cmd,id)||designCommand(cmd,id,b))return;
  switch(cmd){
  case 'collapse':if(sm.matches)mobile(!$('side').classList.contains('mobileOpen'));else{s.compact=!s.compact;mobile();save()}return;
  case 'close':voltar();return;
@@ -789,8 +791,15 @@ function roleCommand(cmd,id,b){
 }
 
 PDEscrita.init(()=>setaTopo());$('mobile').innerHTML=ic('Menu');$('toggle').innerHTML=ic('PanelLeft');$('close').innerHTML=$('voltaTopo').innerHTML=ic('ChevronRight');$('send').innerHTML=ic('SendHorizontal');document.querySelector('[data-cmd=actions]').innerHTML=ic('Plus');
+const Telas=PDTelas.criar({s:()=>s,html,ic,btn,M,ADMIN,avatar,badge,modal,tela,toast,save,repinta,atrasada,stage:t=>stage(t),lanes,day,sm,
+ verData:()=>{s.mode='dates';go('list')},novaTarefa:d=>{s.newFields=d;go('new')},fecha:()=>command('close')});
 const Inicio=PDInicio.criar({s:()=>s,html,ic,btn,ME,ADMIN,M,sm,$,atrasada,stage:t=>stage(t),lanes:lanes,badge,avatar,row,quando,day,blank,page,banner,modal,go,toast,save,repinta,verLista,tela,minhaIA,K,catum,materia,resumoLote});
-Inicio.ligaPop();PDReal.avisar(toast);mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});escolaViva();setInterval(atualiza,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
+const Fala=PDZumi.criar({html,ic,minhaIA,myName,sm,ensaio:PDReal.ensaio,recarrega,procura:t=>Inicio.tenta(t),ver:f=>verLista(f,'list')});
+Inicio.ligaPop();PDReal.avisar(toast);
+aplicaPrefs();prefsBase=escolhas();
+/* o que só existe neste aparelho (primeira vez, ou apagado por engano no perfil) sobe */
+if(!PDReal.prefs()&&(s.home||s.arrangements))prefsBase='',setTimeout(save,1500);
+mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});escolaViva();setInterval(atualiza,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
 PDReal.aoFrescar(aplica);
 if(PDReal.ensaio){$('local').textContent='Dados oficiais · envio, publicação e IA travados nesta cópia';$('ensaio').hidden=false}
 document.body.classList.add('pronto');

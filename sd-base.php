@@ -95,7 +95,7 @@ if (!function_exists('pdDormente')) {
             'pd-estudio-ia.php' => 'familias kit_status licoes pauta_listar pauta_abrir quem_faz refs_listar',
             'pd-chaves.php' => 'listar minhas_ias pessoas log mensagens ia_perm_ver', 'pd-funcoes.php' => 'catalogo',
             'pd-cortes.php' => 'projetos projeto render_status', 'pd-oficina.php' => 'inicio log ver', 'pd-refs.php' => 'listar bloco',
-            'pd-banco.php' => 'fontes', 'pd-acervo.php' => 'listar', 'pd-comits.php' => 'listar ver painel pessoas',
+            'pd-banco.php' => 'fontes', 'pd-agenda.php' => 'eventos salvar remover' /* só o arquivo da própria pessoa */, 'pd-acervo.php' => 'listar', 'pd-comits.php' => 'listar ver painel pessoas',
             'social-bi.php' => 'clientes bi', 'meta-ads.php' => 'resumo campanhas bi', 'pd-captar.php' => 'isca_listar publico_listar gatilho_listar gatilho_log', 'pd-cliente.php' => 'clientes',
         ];
         if (!isset($L[$arq])) return false;

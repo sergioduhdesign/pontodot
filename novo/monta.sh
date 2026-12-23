@@ -3,8 +3,8 @@
 # Precisa do esbuild (npm i -g esbuild).
 set -e
 cd "$(dirname "$0")"
-JS="icons identity lateral arranjo escola catum-conteudo escrita toque ../js/pd-mini dados inicio app"
-CSS="app arranjo toque faixa escola originais paginas casa real inicio"
+JS="icons identity lateral arranjo escola catum-conteudo escrita toque ../js/pd-mini dados inicio telas zumi app"
+CSS="app arranjo toque faixa escola originais paginas casa real inicio telas zumi"
 for f in $JS; do node --check "$f.js"; done
 for f in $JS; do cat "$f.js"; printf '\n;\n'; done | esbuild --loader=js --minify --charset=utf8 --log-level=warning > pd.min.js
 for f in $CSS; do cat "$f.css"; printf '\n'; done | esbuild --loader=css --minify --charset=utf8 --log-level=warning > pd.min.css

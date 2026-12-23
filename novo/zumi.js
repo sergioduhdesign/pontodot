@@ -1,0 +1,76 @@
+/* "Falar com <sua IA>": uma faixa na cor dela que sobe do rodapé, de fora a fora. Começa só com o campo;
+   ao clicar, abre a conversa. Fica meio apagada quando há texto e a pessoa está em outra coisa. */
+const PDZumi=(()=>{
+ /* a cor de fundo do avatar de cada uma */
+ const COR={nix:'#ea278f',zumi:'#e2eb16',iro:'#fe6102',kiro:'#2c2293',koda:'#e1511c',brum:'#dc9e19',gigi:'#01b9d1',muru:'#0c5cef',nami:'#fb5137',oru:'#5728ac',raku:'#fefefe',sago:'#008197',sumi:'#15155f',taro:'#b43723',tumi:'#0cc0a3',boku:'#000000'};
+ const claro=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return r*.299+g*.587+b*.114>150};
+ function criar(X){
+  const ia=()=>X.minhaIA(),nome=()=>X.myName();
+  const f=document.createElement('section');f.id='faixaZ';f.hidden=true;
+  f.innerHTML='<div class="zIn"><div class="zMsgs" role="log" aria-live="polite"></div>'+
+   '<form class="zLinha"><img class="zRosto" alt=""><textarea rows="1" maxlength="2400"></textarea><button type="submit" class="zOk">Enviar</button><button type="button" class="zBaixa" data-z="baixa" aria-label="Recolher" title="Recolher">'+X.ic('ChevronRight')+'</button></form></div>';
+  document.body.append(f);
+  const msgs=f.querySelector('.zMsgs'),txt=f.querySelector('textarea'),ok=f.querySelector('.zOk');
+  const hist=[];let indo=false,some;
+
+  function pinta(){
+   msgs.innerHTML=hist.map((m,i)=>'<div class="zMsg '+(m.de==='equipe'?'eu':'ela')+'"><p>'+X.html(m.t)+'</p>'+(m.ver?'<button type="button" data-z="ver:'+i+'">Ver as tarefas</button>':'')+(m.lote?'<button type="button" data-z="desfaz:'+i+'">Desfazer</button>':'')+'</div>').join('')+(indo?'<div class="zMsg ela"><p class="zIndo">Pensando…</p></div>':'');
+   msgs.scrollTop=msgs.scrollHeight;
+  }
+  function campo(){
+   txt.style.height='auto';txt.style.height=Math.min(Math.round(innerHeight*.3),Math.max(44,txt.scrollHeight))+'px';
+   f.classList.toggle('comTexto',!!txt.value.trim());ok.disabled=indo||!txt.value.trim();
+  }
+  function abre(){
+   const c=COR[ia().id]||'#e2eb16';
+   f.style.setProperty('--cor',c);f.style.setProperty('--tx',claro(c)?'#111':'#fff');
+   f.querySelector('.zRosto').src='pd/'+ia().id+'.jpg';
+   txt.placeholder='Falar com '+nome();txt.setAttribute('aria-label','Falar com '+nome());
+   clearTimeout(some);f.hidden=false;document.body.classList.add('comZ');pinta();campo();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('on')));
+  }
+  function fecha(){f.classList.remove('on','aberta');document.body.classList.remove('comZ');txt.blur();some=setTimeout(()=>f.hidden=true,300)}
+  const alterna=()=>f.classList.contains('on')?fecha():abre();
+  function expande(){f.classList.add('aberta');pinta();campo()}
+  function recolhe(){if(!f.classList.contains('aberta'))return fecha();f.classList.remove('aberta');txt.blur()}
+
+  async function manda(){
+   const t=txt.value.trim();if(!t||indo)return;
+   const antes=hist.slice(-16).map(m=>({de:m.de,t:m.t}));
+   hist.push({de:'equipe',t});txt.value='';indo=true;expande();
+   try{
+    if(X.ensaio)throw new Error('ensaio');
+    const r=await PDReal.php('pd-ia.php',{mensagem:t,historico:antes});
+    hist.push({de:'ia',t:r.reply||'Feito.',lote:r.desfazer?r.lote:null});if(r.lote)X.recarrega();
+   }catch(e){
+    if(!X.ensaio)hist.push({de:'ia',t:'Não consegui responder agora: '+e.message});
+    else{const a=X.procura(t);hist.push({de:'ia',t:'Nesta cópia de teste eu ainda não executo pedidos. '+(a?'Pelo que você escreveu, achei '+a.n+(a.n===1?' tarefa: ':' tarefas: ')+a.frase+'.':'As respostas e ações ficam ligadas na versão oficial.'),ver:a?.f})}
+   }
+   indo=false;campo();pinta();if(f.classList.contains('aberta')&&!X.sm.matches)txt.focus();
+  }
+
+  f.addEventListener('submit',e=>{e.preventDefault();manda()});
+  f.addEventListener('click',async e=>{
+   const b=e.target.closest('[data-z]');if(!b){if(!e.target.closest('button'))txt.focus();return}
+   const [k,i]=b.dataset.z.split(':'),m=hist[i];
+   if(k==='baixa')recolhe();
+   else if(k==='ver'){recolhe();X.ver(m.ver)}
+   else if(k==='desfaz'){b.disabled=true;try{await PDReal.php('pd-ia.php',{acao:'desfazer',lote:m.lote});m.lote=null;hist.push({de:'ia',t:'Desfeito.'});X.recarrega()}catch(err){hist.push({de:'ia',t:'Não desfez: '+err.message})}pinta()}
+  });
+  txt.addEventListener('focus',expande);
+  txt.addEventListener('input',campo);
+  f.addEventListener('keydown',e=>{
+   e.stopPropagation();
+   if(e.key==='Escape'){e.preventDefault();recolhe()}
+   else if(e.key==='Enter'&&e.target===txt&&!e.shiftKey&&!e.isComposing&&!X.sm.matches){e.preventDefault();manda()}
+  });
+  /* Esc fecha a faixa mesmo com o foco fora dela */
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!f.classList.contains('on')||f.contains(e.target)||document.querySelector('dialog[open]'))return;e.stopImmediatePropagation();e.preventDefault();recolhe()},true);
+  /* no celular, sobe junto com o teclado */
+  const vv=window.visualViewport;
+  const teclado=()=>{f.style.bottom=vv&&X.sm.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px':''};
+  vv?.addEventListener('resize',teclado);vv?.addEventListener('scroll',teclado);
+  return {alterna,abre,fecha};
+ }
+ return {criar};
+})();

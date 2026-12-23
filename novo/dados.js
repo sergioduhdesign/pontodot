@@ -24,6 +24,8 @@ const PDReal=(()=>{
  const TRAVA='Aqui no sd isso fica travado: envio, publicação e IA só na Pontodot atual.';
  function libera(u,m,corpo){
   if(m==='GET'||m==='HEAD'||m==='OPTIONS')return true;
+  /* as escolhas da própria pessoa (home, atalhos): só o campo prefs do próprio perfil */
+  if(m==='PATCH'&&eu&&u===URL_+'/rest/v1/profiles?id=eq.'+eu.id){try{return Object.keys(JSON.parse(corpo)).join()==='prefs'}catch{return false}}
   if(!u.startsWith(URL_))return !/^https?:/.test(u)||u.startsWith(location.origin);   /* os endereços PHP desta cópia têm a própria trava, no servidor */
   if(u.includes('/auth/v1/token'))return true;
   if(u.includes('/functions/v1/')||u.includes('/auth/v1/'))return false;
@@ -50,7 +52,7 @@ const PDReal=(()=>{
   const antes=new Date(Date.now()-30*864e5).toISOString();
   const ok=r=>{if(r.error)throw r.error;return r.data||[]};
   const [me,ab,en,pf,cl,pr,va,si,ss,je]=await Promise.all([
-   sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes').eq('id',uid).maybeSingle().then(r=>{if(r.error)throw r.error;return r.data}),
+   sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes,prefs').eq('id',uid).maybeSingle().then(r=>{if(r.error)throw r.error;return r.data}),
    tudo(()=>sb.from('tasks').select(CAMPOS).neq('status','ENTREGUE').order('date_int',{ascending:true,nullsFirst:false}).order('id')),
    sb.from('tasks').select(CAMPOS).eq('status','ENTREGUE').gte('updated_at',antes).order('updated_at',{ascending:false}).limit(60).then(ok),
    sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes').then(ok),
@@ -77,6 +79,9 @@ const PDReal=(()=>{
  D.carregar=async soSeMudou=>{const b=await buscar(ses.user.id);if(b.me?.active===false){D.limpaGuardado();location.reload();return null}const mudou=guardar(b);return soSeMudou&&!mudou?null:montar(b)};
  let frescar=null,esperando=null;
  D.aoFrescar=f=>{frescar=f;if(esperando){const l=esperando;esperando=null;f(l)||D.esquece()}};
+ D.prefs=()=>eu?.prefs?.pd_novo||null;
+ /* junta com o que já existe no perfil: a Pontodot atual guarda as coisas dela no mesmo campo */
+ D.guardaPrefs=async dado=>{const r=await sb.from('profiles').select('prefs').eq('id',eu.id).maybeSingle();if(r.error)throw r.error;const prefs={...(r.data?.prefs||{}),pd_novo:dado};const w=await sb.from('profiles').update({prefs}).eq('id',eu.id);if(w.error)throw w.error;eu.prefs=prefs};
  D.conversa=async t=>{
   const {data}=await sb.from('comments').select('id,body,created_at,meta,user_id,profiles(name)').eq('task_id',t.id).order('created_at',{ascending:false}).limit(60);
   t.messages=(data||[]).reverse().map(c=>({by:c.profiles?.name||c.meta?.author||'Cliente',text:c.body||'',at:Date.parse(c.created_at),db:1}));t.lida=true;

@@ -16,7 +16,7 @@ const PDEscrita=(()=>{
  }
  function init(f){
   aviso=f;
-  document.addEventListener('focusin',e=>{if(sm.matches&&e.target.matches('textarea'))entrar(e.target)});
+  document.addEventListener('focusin',e=>{if(sm.matches&&e.target.matches('textarea')&&!e.target.closest('#faixaZ'))entrar(e.target)});
   sm.addEventListener('change',()=>{if(!sm.matches)sair()});
  }
  return {init,sair,alvo:()=>alvo};

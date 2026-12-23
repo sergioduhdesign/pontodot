@@ -145,6 +145,7 @@ const PDInicio=(()=>{
  };
  const nada=t=>'<p class="notaC">'+t+'</p>';
  function barras(w,de,k){const l={};w.forEach(t=>{const n=de(t);(l[n]??=[0,0])[0]++;if(X.atrasada(t))l[n][1]++});const o=Object.entries(l).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6),mx=o[0]?.[1][0]||1;return o.map(([n,[q,a]])=>btn('verSo:'+k+','+n,(k==='quem'?X.avatar(n):X.badge(n))+'<span>'+h(k==='quem'?n.split(' ')[0]:n)+'</span><i><b style="width:'+q/mx*100+'%"></b></i><em>'+q+(a?'<small>'+a+' atrasada'+(a>1?'s':'')+'</small>':'')+'</em>','barC')).join('')}
+ const CAPAS=['capa-21-o-mapa-que-se-dobra','capa-01-o-ultimo-cotoco','capa-02-a-escalada-do-papel','capa-06-quatro-no-mesmo-fone','capa-07-a-xerox-da-turma','capa-08-correio-aereo','capa-16-prova-de-contato','capa-19-passo-de-impressao','05-leque-de-amostras','07-a-letra-de-madeira'];
  const PADRAO=['aprov','semana','social','campanhas','leads','crm','wallet','escola'];
  const pode=id=>CAIXAS[id]&&(!CAIXAS[id].adm||X.ADMIN);
  const cfg=()=>{const s=X.s();if(!s.home?.vis?.length)s.home={vis:[{id:'v1',nome:'Minhas tarefas',f:{...VAZIO(),quem:['@eu'],ordem:'importa'}}],caixas:PADRAO.filter(pode),...(s.home?.caixas?{caixas:s.home.caixas}:{})};return s.home};
@@ -166,8 +167,12 @@ const PDInicio=(()=>{
  function pagina(){
   const c=cfg(),n=new Date().getHours(),oi=n<12?'Bom dia':n<18?'Boa tarde':'Boa noite',data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),cel=X.sm.matches,l=c.caixas.filter(pode);
   l.forEach(id=>busca(id));
-  return X.page(X.banner(oi+', '+X.ME.split(' ')[0],data[0].toUpperCase()+data.slice(1),0)+
-   '<div class="acoesH">'+btn('new',ic('Plus')+'Nova tarefa','preto')+btn('visNovo',ic('ListChecks')+'Novo visualizador','claro')+btn('caixasEscolhe',ic('LayoutGrid')+'Caixas','claro','Escolher caixas')+'</div>'+
+  const minhas=X.s().work.filter(t=>t.lane!=='ENTREGUE'&&t.owner===X.ME),hoje=X.M.date(0);
+  const fato=(n,um,mais,filtro)=>btn('verSo:'+filtro,'<b>'+n+'</b><span>'+(n===1?um:mais)+'</span>','fatoH');
+  return X.page('<div class="heroH"><div class="heroT"><p>'+data[0].toUpperCase()+data.slice(1)+'</p><h1>'+oi+', '+h(X.ME.split(' ')[0])+'</h1>'+
+    '<div class="fatosH">'+fato(minhas.filter(t=>t.due===hoje).length,'vence hoje','vencem hoje','prazo,hoje')+fato(minhas.filter(X.atrasada).length,'atrasada','atrasadas','prazo,atrasada')+fato(minhas.length,'tarefa sua','tarefas suas','quem,@eu')+'</div>'+
+    '<div class="acoesH">'+btn('new',ic('Plus')+'Nova tarefa','preto')+btn('visNovo',ic('ListChecks')+'Novo visualizador','claro')+btn('caixasEscolhe',ic('LayoutGrid')+'Caixas','claro','Escolher caixas')+'</div></div>'+
+    btn('cover','<img src="pd/'+CAPAS[(X.s().coverOffset||0)%CAPAS.length]+'.webp" alt="Catum">','heroA','Trocar a imagem')+'</div>'+
    (cel?'<div class="iconesH">'+l.map(id=>btn('caixaAbre:'+id,'<span>'+ic(CAIXAS[id].i)+'</span>'+CAIXAS[id].n.split(' · ')[0])).join('')+'</div>'+c.vis.map((v,i)=>visual(v,i,c.vis.length)).join('')
     :'<div class="gradeH"><div class="colV">'+c.vis.map((v,i)=>visual(v,i,c.vis.length)).join('')+l.filter((x,i)=>i%3===2).map(caixa).join('')+'</div><div class="colC">'+l.filter((x,i)=>i%3!==2).map(caixa).join('')+'</div></div>'));
  }
@@ -198,6 +203,8 @@ const PDInicio=(()=>{
   }
   return false;
  }
- const api={pagina,comando,abreFiltro,bate,ordena,frase,temFiltro,resumo,VAZIO,ligaPop};
+ /* pedido escrito → tarefas, sem IA (a faixa de conversa usa quando ela não pode executar) */
+ function tenta(t){const {f,achou}=leLocal(t);if(!achou)return null;return {f,n:aplica(f).length,frase:frase(f)}}
+ const api={pagina,comando,abreFiltro,bate,ordena,frase,temFiltro,resumo,VAZIO,ligaPop,tenta};
  return {criar};
 })();
