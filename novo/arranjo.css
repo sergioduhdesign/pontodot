@@ -1,0 +1,70 @@
+#jobProfile{padding:4px 8px 4px 5px;min-height:40px;gap:8px;font-weight:500;font-size:.94rem;border-radius:28px;flex:none}
+#jobProfile .avatar{height:29px;width:29px;border-radius:50%;object-fit:cover}#jobProfile svg{width:14px;color:var(--hint)}
+#jobProfile span{white-space:nowrap}#crumb{margin-right:auto}
+#side #toolList .rh-organize{font-size:13px;color:var(--hint);margin-top:9px}
+.rh-profiles{display:grid;gap:16px}
+.rh-profiles .copy,.rh-order .copy{font-size:1rem;margin:0;color:var(--hint)}
+.rh-role{border:0;border-top:1px solid var(--line);border-radius:0;display:flex;align-items:center;gap:14px;padding:14px 6px;justify-content:flex-start;text-align:left;width:100%}
+.rh-role span{flex:1}.rh-role small{font-weight:400;margin-top:3px;line-height:1.25}.rh-role b{font-size:1.025rem;font-weight:510}
+.rh-role svg{width:19px;flex:none}.rh-role svg:last-child{color:var(--hint);width:16px}
+.rh-role.is-active{color:var(--green)}.rh-role.is-active svg:last-child{color:inherit}
+.rh-role.rh-owner{padding-inline:12px;border-radius:14px;border:1px solid #303030;background:#191919}
+.rh-owner :is(.badge,.avatar){width:38px;height:38px;object-fit:cover;border-radius:50%}.rh-owner .avatar{margin-left:-26px;outline:2px solid #191919}
+.rh-item{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding-block:4px}
+.rh-item span{flex:1;font-size:1rem;line-height:1.2;margin-left:6px}
+.rh-item button{width:44px;height:44px;flex:none;padding:0}.rh-item button:disabled{opacity:.18}
+.rh-up svg{transform:rotate(-90deg)}.rh-down svg{transform:rotate(90deg)}
+.rh-order .between{margin-bottom:12px}.rh-order .copy{padding-bottom:10px;font-size:.94rem}
+.rh-order>.quiet{margin-top:12px}
+.rh-cover{position:relative;overflow:hidden;display:grid;padding:4% 5% 6%;background:white;color:#090909;border-radius:14px;margin:auto;width:min(100%,610px)}
+.rh-art{width:100%;height:auto;aspect-ratio:1040/693;object-fit:contain}
+.rh-cover>div{display:flex;align-items:center;justify-content:space-between;margin-top:6%}.rh-cover strong{font-size:clamp(1rem,4.5vw,1.5rem);font-weight:550;letter-spacing:-.035em}
+.rh-cover div img{width:33%;height:auto}
+.rh-cover progress{position:absolute;inset:auto 0 0;accent-color:#111;height:3px;width:100%;border:0;background:#eee}
+.rh-cover progress::-webkit-progress-bar{background:#eee}.rh-cover progress::-webkit-progress-value{background:#111}
+#modal:has(.rh-cover){width:min(680px,96vw)}#pane:has(.rh-cover){display:grid;align-content:center;min-height:0}
+#view.catalogView{margin-top:0}#view.catalogView .rh-settings button{padding-inline:0;font-size:.92rem}
+.storyStart .primary img{height:29px;width:29px;object-fit:cover;border-radius:50%}
+@media(max-width:790px){
+ #jobProfile{font-size:.875rem;gap:5px;min-height:44px;padding:3px 6px}
+ #jobProfile .avatar{height:24px;width:24px}#jobProfile svg{width:13px}
+ header #queue{font-size:0;gap:0;padding:5px}header #queue svg:first-child{width:20px;height:20px}header #queue svg:last-child{display:none}
+ #modal:has(.rh-cover){width:100%}
+ .rh-role{min-height:56px;padding:13px 6px;gap:12px}.rh-role small{font-size:.89rem}
+ .rh-settings{gap:8px}.rh-settings button{min-height:44px}
+ #view.catalogView .page{gap:9px}
+}
+@media(max-width:355px){#jobProfile .avatar{display:none}.rh-item button{width:39px}.rh-item{gap:0}.rh-role{padding-block:11px}.mobileBrand img{max-width:80px}#view.catalogView .rh-settings button{font-size:.84rem}}
+/* Ferramentas abre na seleção da pessoa. A edição não disputa espaço com o uso. */
+.rh-stack{width:min(100%,710px);justify-self:center}
+.rh-stack h1{letter-spacing:-.04em}
+.rh-favorites{margin-top:20px}
+.rh-tool{width:100%;min-height:70px;display:flex;border-radius:0;gap:16px;padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:1.09rem;font-weight:500;line-height:1.22}
+.rh-tool>span:first-of-type{flex:1;overflow-wrap:break-word}
+.rh-tool>svg:first-child{width:21px;height:21px;color:#ddd;flex:none}
+.rh-tool>svg:last-child{color:#808080;width:17px;flex:none}
+.rh-tool .planMark{margin-left:0}
+.rh-people{display:flex;align-items:center;justify-content:flex-end}
+.rh-people:empty{display:none}
+.rh-people :is(.badge,.avatar){height:32px;width:32px;object-fit:cover;border-radius:50%;border:2px solid var(--bg);background:#222}
+.rh-people .badge+.badge{margin-left:-10px}.rh-people .alt{display:grid;place-items:center;font-size:11px}
+.rh-more{border-bottom:0;color:#aaa;font-size:1rem;font-weight:400}
+.rh-more>svg:first-child{color:#aaa}
+.rh-back svg{transform:rotate(180deg)}
+.rh-cat-head .flex{gap:4px}
+#view.catalogView :is(.rh-cat-head,.rh-stack) .quiet,#view.catalogView .rh-back{font-size:.94rem;min-width:40px;min-height:44px}
+#view.catalogView .rh-cat-head h1{font-size:clamp(1.4rem,3.4cqw,2rem)}
+body:not(.keyNav) #close:focus{outline:none}
+#modal .dialogTop{gap:10px}
+.keyNav #close:focus-visible{outline-offset:-2px}
+.rh-cover div img{width:10%;max-width:52px;filter:invert(1);aspect-ratio:1}
+.rh-cover>div{margin-top:4%}
+.rh-cover{padding:4% 5% 5%}
+@media(max-width:790px){
+ .rh-tool{min-height:64px;gap:13px;padding-inline:5px}
+ .rh-favorites{margin-top:8px}
+ .rh-stack>.between{padding:0 4px}
+ body[data-screen=catalog] #crumb{font-size:0}
+ body[data-screen=catalog] .mobileBrand{display:flex;margin-right:auto}
+}
+@media(max-width:355px){.rh-cat-head .quiet svg{display:none}.rh-tool{gap:10px}.rh-people .badge+.badge{margin-left:-14px}}

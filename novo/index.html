@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#050505"><meta name="color-scheme" content="dark">
+<title>Pontodot</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="arranjo.css"><link rel="stylesheet" href="toque.css"><link rel="stylesheet" href="faixa.css"><link rel="stylesheet" href="escola.css"><link rel="stylesheet" href="originais.css"><link rel="stylesheet" href="paginas.css"><link rel="stylesheet" href="casa.css"><link rel="stylesheet" href="real.css">
+<script>window.PD_NOVO='1'</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="icons.js"></script><script defer src="identity.js"></script><script defer src="lateral.js"></script><script defer src="arranjo.js"></script><script defer src="escola.js"></script><script defer src="catum-conteudo.js"></script><script defer src="escrita.js"></script><script defer src="toque.js"></script><script defer src="dados.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<button id="shade" data-cmd="collapse" aria-label="Fechar menu"></button>
+<aside id="side">
+  <div class="brand"><button data-cmd="home" class="logoHome" aria-label="Pontodot · Início" title="Início"><img src="pd/logo-pontodot-white.svg" alt="pontodot" width="130"></button><button data-cmd="collapse" aria-label="Recolher menu" id="toggle"></button></div>
+  <div id="sideScroll"><nav id="nav" aria-label="Principal"></nav>
+  <div class="toolHeader" id="allTools"></div><nav aria-label="Atalhos de ferramentas" id="toolList"></nav><section class="recents"><div class="minor">Recentes</div><div id="recent"></div></section>
+  </div><div class="end"><div id="catum"></div>
+  <button data-cmd="perfil" class="account" title="Eu e minha IA"><b></b><span>…<small>&nbsp;</small></span></button></div>
+</aside>
+<main>
+ <header><button id="mobile" data-cmd="collapse" aria-label="Abrir menu"></button><button id="voltaTopo" data-cmd="voltar" aria-label="Voltar" title="Voltar" hidden></button><button class="mobileBrand" data-cmd="home" aria-label="Pontodot · Início"><img width="94" alt="pontodot" src="pd/logo-pontodot-white.svg"></button><div id="crumb"></div><small id="ensaio" title="Só o Cliente Teste aceita mudanças. Zap, e-mail, publicações e anúncios estão travados nesta cópia." hidden>Ensaio</small><button id="jobProfile" data-cmd="profilePicker" aria-label="Perfil de trabalho"></button><button id="queue" data-cmd="queue"></button></header>
+ <dialog id="folha" aria-labelledby="modalTitle"><div class="folhaTopo"><button data-cmd="voltar" aria-label="Voltar" id="close"></button><h2 id="modalTitle"></h2><img id="folhaArte" alt=""></div><div id="pane"></div></dialog>
+ <div id="scroll"><section id="view"><p class="carregando">Carregando seus trabalhos…</p></section></div>
+ <footer>
+ <div id="notice" role="status" hidden></div>
+ <form id="chat">
+   <textarea id="prompt" maxlength="2400" rows="1" aria-label="Mensagem"></textarea>
+   <div class="actions">
+   <button type="button" data-cmd="actions" aria-label="Ações" title="Ações"></button>
+   <button type="button" id="who" data-cmd="who" aria-label="Escolher IA"></button><button type="button" id="context" data-cmd="switch" title="Trocar de trabalho"></button>
+   <button type="button" id="thread" data-cmd="chat"></button>
+   <button type="submit" aria-label="Enviar" id="send" disabled></button></div>
+ </form><small id="local"></small>
+ </footer>
+<nav aria-label="Navegação móvel" id="phoneBar"></nav></main>
+
+<noscript>Habilite o JavaScript para navegar no estudo.</noscript>
+</body></html>

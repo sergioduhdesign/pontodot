@@ -1,0 +1,49 @@
+/* Escola Agêntica: capa, introdução, cursos, alunos e quem ensina. Sempre branca. */
+#view .school{font-family:inherit;gap:22px}
+.school section{display:grid;gap:12px;min-width:0}
+.es-intro{display:grid;gap:10px}
+#view .school .es-intro h1{font-size:clamp(1.7rem,4.6cqw,2.5rem);font-weight:560;line-height:1.08;text-wrap:balance}
+.es-intro p{color:#3c3c40;line-height:1.5;text-wrap:pretty;max-width:62ch}
+.school h2{font-size:1.4rem;font-weight:560}.school h2 small{font-weight:400;font-size:1rem;margin-left:4px}
+.es-filtro{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
+.es-filtro::-webkit-scrollbar{display:none}
+.school .es-filtro button{flex:none;min-height:44px;padding:8px 13px;border-radius:22px;color:#56565a;font-size:.94rem}
+.school .es-filtro button[aria-pressed=true]{background:#161616;color:#fff}
+.es-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.school .es-curso{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;min-height:152px;padding:14px;border-radius:14px;background:#f3f3f1}
+.school .es-curso:hover{background:#eaeae7}
+.es-curso small{font-size:.82rem}.es-curso b{font-weight:560;font-size:1.04rem;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.es-pe{margin-top:auto;display:flex;align-items:center;gap:7px;font-size:.84rem;color:#56565a}
+.es-caras{display:flex}.es-caras .avatar{width:26px;height:26px;border-radius:50%;outline:2px solid #f3f3f1}.es-caras .avatar+.avatar{margin-left:-9px}
+.school .es-mais{min-height:46px;border:1px solid #d8d8d5;border-radius:12px;width:100%}
+.es-alunos{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.es-aluno{display:flex;width:100%;gap:12px;justify-content:flex-start;text-align:left;min-height:68px;padding:10px 2px;border-radius:0;border-top:1px solid #ededed}
+.es-aluno>span{flex:1;min-width:0;display:grid;gap:2px}.es-aluno b,.es-estudo b{font-weight:530}
+.es-aluno small{font-size:.89rem;line-height:1.3;margin:0}
+.es-aluno .avatar{width:46px;height:46px;flex:none}.es-aluno>svg,.es-estudo>svg{width:16px;flex:none;color:#8b8b8f}
+.es-aluno em{font-style:normal;font-size:.86rem;color:#56565a}
+.es-mestres{margin:0;display:grid;gap:0}.es-mestres div{border-top:1px solid #ededed;padding:13px 2px;display:grid;gap:3px}
+.es-mestres dt{font-weight:530}.es-mestres dd{margin:0;color:#56565a;line-height:1.45;text-wrap:pretty}
+/* Folhas de curso e de aluno */
+.es-folha{display:grid;gap:12px;max-width:640px;margin:0 auto;text-wrap:pretty}
+.es-folha small{color:var(--hint)}.es-folha .flex small{display:block}
+.es-folha h3{font-size:1rem;font-weight:560;margin:12px 0 0}.es-folha p{line-height:1.5;color:#c6c6ca;margin:0}
+.es-folha .es-para{font-size:1.12rem;color:var(--white)}
+.es-folha .es-aluno,.es-folha .es-estudo{border-top:1px solid var(--line)}
+.es-folha .es-estudo{display:flex;width:100%;text-align:left;justify-content:space-between;gap:12px;padding:13px 2px;border-radius:0}
+.es-estudo>span{display:grid;gap:4px;min-width:0}.es-estudo small{line-height:1.42;font-size:.92rem;margin:0}
+.es-estudo em{font-style:normal;color:var(--green);font-size:.9rem}
+.es-folha>button.primary,.es-folha>button.quiet{min-height:46px}
+@media(max-width:790px){
+
+ body[data-screen=school] #jobProfile{display:none}
+ #view .school{border-radius:16px;padding:16px}
+ .es-grade{grid-template-columns:1fr 1fr;gap:8px}
+ .es-alunos{grid-template-columns:1fr}
+ .school .es-curso{padding:12px;min-height:146px}
+}
+#view .school h2 small{display:inline;margin:0 0 0 6px}
+.es-pe{white-space:nowrap}.es-caras .avatar{width:24px;height:24px}
+.es-aluno small,.es-estudo small{text-wrap:pretty}
+#view .es-aluno>span>small{text-wrap:balance}
+.es-mural article{display:flex;gap:12px;padding:14px 2px;border-top:1px solid #ededed}.es-mural .avatar{width:42px;height:42px;flex:none}.es-mural b{font-weight:530}.es-mural p{margin:3px 0 0;color:#3c3c40;line-height:1.45;text-wrap:pretty}

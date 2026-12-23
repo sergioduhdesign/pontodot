@@ -1,0 +1,22 @@
+.telaPD{display:block;width:100%;height:100%;min-height:60vh;border:0;background:#fff}
+#folha:has(.telaPD) #pane{padding:0;overflow:hidden}
+a.linkBotao{display:inline-block;text-decoration:none}
+a.linkTf{text-decoration:none;color:inherit}
+.tfCapa{max-width:220px;max-height:220px;object-fit:contain;border-radius:8px}
+.tfLongo{white-space:pre-line;overflow-wrap:anywhere}
+.thread .bubble{overflow-wrap:anywhere}
+time.tarde{color:#ff7b7b}
+.es-post{max-width:100%;border-radius:8px;margin-top:8px}
+#ensaio{font-size:12px;border:1px solid currentColor;border-radius:20px;padding:3px 10px;opacity:.75;white-space:nowrap}
+.carregando{display:grid;place-items:center;min-height:60vh;opacity:.7}
+body:not(.pronto) footer,body:not(.pronto) #phoneBar{visibility:hidden}
+@media(max-width:760px){#ensaio{font-size:11px;padding:2px 8px}.tfCapa{max-width:100%}}
+/* a caixa de escrever só existe na tarefa: é ali que o comentário fica gravado */
+body:not([data-tela=work]) #chat,main:has(#folha[open]) #chat,#chat [data-cmd=actions],#chat #who,#chat #context,#chat #thread{display:none!important}
+#chat .actions{justify-content:flex-end}
+.badge.alt.tfMarca{display:grid!important;place-items:center;color:#fff!important}
+main>#folha[open]:has(.telaPD){display:flex;flex-direction:column;overflow:hidden}
+main>#folha:has(.telaPD)>*{width:100%;flex:none}
+main>#folha:has(.telaPD) #pane{flex:1;min-height:0;max-width:none}
+.telaPD{min-height:0}
+@media(max-width:760px){.telaPD{background:#0a0a0a}}

@@ -1,0 +1,112 @@
+/* Uma regra: toda tela abre no main, com a mesma faixa, largura e altura do Funil. */
+main{position:relative}
+main>#folha{position:static;flex:1;min-height:0;width:100%;max-width:none;height:auto;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--white);box-shadow:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#333 transparent;opacity:1;transform:none}
+main>#folha[open]{display:block}
+main:has(>#folha[open])>#scroll{display:none}
+#folha>*{max-width:1610px;margin-inline:auto}
+#view.wide,#view.wide.campus,#view.wide.catalogView{width:100%;max-width:1610px;margin:0 auto auto;padding:12px 32px 24px}
+#view.wide>.page{align-content:start}
+/* a mesma faixa em todas */
+.folhaTopo,#view .banner{position:relative;box-sizing:border-box;min-height:110px;height:124px;border-radius:16px;background:#fff;color:#121212;overflow:hidden;display:flex;align-items:center}
+.folhaTopo{margin:12px auto 0;width:calc(100% - 64px);padding:0 32px 0 14px;gap:8px;justify-content:flex-start}
+.folhaTopo h2{font-size:clamp(1.5rem,2.6cqw,2.3rem);font-weight:570;letter-spacing:-.05em;flex:1;min-width:0;line-height:1.08;text-wrap:balance}
+.folhaTopo #close{color:#121212;min-width:46px;min-height:46px;flex:none}.folhaTopo #close:hover{background:#eee}.folhaTopo #close svg{transform:none}
+.folhaTopo img{height:112px;width:auto;max-width:34%;object-fit:contain;flex:none;mix-blend-mode:multiply}
+#view .banner>button:not(.x){height:112px;min-height:0;padding:0;flex:none;max-width:34%;width:auto}#view .banner>button img{height:112px;width:auto;max-width:100%;object-fit:contain}
+#folha #pane{padding:20px 32px 32px}
+#pane>.page,#pane>.tc,#pane>.adm,#pane>.ap,#pane>.es-folha,#pane .pf-sheet,#pane>.dt{max-width:none;margin:0}
+#pane>.page{align-content:start}
+#pane p,#pane .copy{max-width:78ch}
+#pane .stack,#pane>.row{max-width:none}
+/* escola e catum na mesma largura */
+#view .school{max-width:none;width:100%;margin:0}
+#view .schoolImg img{width:100%;height:clamp(180px,30vh,330px);object-fit:cover}
+#view .landscape{width:100%;height:clamp(180px,34vh,360px);object-fit:cover}
+/* perfil */
+#pane .pf-sheet{padding:0}#pane .pf-status{position:static}
+/* tarefa */
+#view .tfTopo{padding-right:28px}.tfMarca.badge{width:68px;height:68px;border-radius:50%;flex:none;font-size:1.3rem}
+.tfBarra{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tfBarra>button{min-height:46px;padding:9px 14px;border-radius:12px;gap:8px}.tfBarra>.primary{border-radius:24px;padding-inline:22px}
+.tfBarra>button:not(.primary){color:var(--hint)}.tfBarra>button:not(.primary):hover{color:var(--white)}
+.tfEtapa{display:flex;align-items:center;gap:9px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:12px;min-height:46px}.tfEtapa select{border:0;background-color:transparent;min-height:44px;color:var(--white);padding-block:0;width:auto;font-size:max(1rem,16px)}.tfEtapa option{background:#181818}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px 44px;align-items:start;margin-top:8px}
+.tfPrincipal{display:grid;gap:34px;min-width:0}.tfSec{display:grid;gap:12px;min-width:0}.tfSec .between{min-height:0}
+.tf h2{font-size:1.1rem;font-weight:560;letter-spacing:-.025em}
+.tfEntrega{display:flex;gap:26px;align-items:flex-start}.tfEntrega>.poster{width:240px;border-radius:12px}.tfEntrega>div{flex:1;min-width:0;display:grid;gap:14px}.tfEntrega p{margin:0;line-height:1.5;font-size:1.08rem;white-space:pre-line;max-width:62ch;text-wrap:pretty}.tfEntrega p.sub{font-size:1rem}
+.tfBots{display:flex;flex-wrap:wrap;gap:8px}.tfBot{min-height:54px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;gap:11px;text-align:left}.tfBot small{display:block;margin:1px 0 0;color:var(--hint)}.tfBot:hover{background:#1b1b1b}
+.tfSec textarea{width:100%;border:1px solid transparent;border-radius:12px;background:#121212;color:var(--white);padding:13px 15px;line-height:1.5;resize:vertical;font-size:max(1rem,16px);field-sizing:content;min-height:74px}.tfSec textarea:focus{border-color:#4a4a4a}
+.tfSec .thread{max-width:760px;margin:0;width:100%}
+.tfLado{display:grid;gap:12px;min-width:0}.tfLado h2{margin-top:14px}
+.tfPassar{padding:12px;border:1px solid var(--line);border-radius:14px}.tfPassar .qcs{display:grid;grid-template-columns:repeat(4,1fr)}.tfPassar .qc{width:auto}
+.tfApoio{display:flex;gap:12px;align-items:center;padding:2px 12px}.tfApoio small{display:block;margin:0;color:var(--hint)}.tfApoio .avatar{width:42px;height:42px}
+.tfCampos{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;gap:1px;background:var(--line)}
+.tfCampo{display:grid;gap:1px;padding:9px 13px;background:var(--bg);min-width:0}.tfCampo:last-child{grid-column:1/-1}.tfCampo small{margin:0;color:var(--hint);font-size:.84rem}.tfCampo input{border:0;background:transparent;padding:0;min-height:30px;width:100%;color:var(--white);font-size:max(1rem,16px);border-radius:4px}.tfCampo:focus-within{background:#171717}
+/* funil: mover e filtrar sem abrir por cima */
+.tileMenu{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:10px;border-top:1px solid var(--line)}.tileMenu small{grid-column:1/-1;margin:0 0 4px 6px;color:var(--hint)}.tileMenu button{justify-content:flex-start;min-height:42px;font-size:.9rem;padding:6px 8px;gap:8px}
+.flBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:16px;border:1px solid var(--line);border-radius:16px}.flBox small{display:block;margin:0 0 8px;color:var(--hint)}.flBox .fl button{min-height:40px;padding:6px 12px}.flBox>.quiet{justify-self:start;align-self:end}
+@media(min-width:791px){
+ .qcs{flex-wrap:wrap;overflow:visible}
+ #newtask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;align-items:start}
+ #newtask>.ntTopo,#newtask>label:has([name=title]),#newtask>.ntQuem,#newtask>label:has(textarea),#newtask>.ntRec{grid-column:1/-1}
+ #newtask .ntQuem{grid-template-columns:auto 1fr;gap:8px 40px}#newtask .ntQuem>span,#newtask .ntQuem>p{grid-column:1/-1}
+ #pane>form.fields,#pane .page>form.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;align-content:start}
+ #pane form.fields>*{grid-column:1/-1}#pane form.fields>label:not(:has(textarea)){grid-column:auto}
+ #pane form.fields>.primary{justify-self:start;order:9}
+ #pane>.adm{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}#pane>.adm>h3,#pane>.adm>p,#pane>.adm>small{grid-column:1/-1}
+ #pane>.ap{grid-template-columns:minmax(0,1fr)}#pane>.ap>.apVisao{width:300px}#pane>.ap>.primary,#pane>.ap>.quiet{justify-self:start}
+ .apCards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+ .es-grade{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.es-alunos{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+ .campus .portraits{grid-template-columns:repeat(8,minmax(0,1fr))}
+ body[data-screen=new] footer #local{display:block}
+}
+@media(max-width:1150px){.tf{grid-template-columns:minmax(0,1fr) 290px;gap:20px 26px}.tfEntrega>.poster{width:180px}}
+@media(max-width:790px){
+ #view.wide,#view.wide.campus,#view.wide.catalogView{padding:6px 14px 20px}
+ .folhaTopo,#view .banner{height:68px;min-height:68px}
+ .folhaTopo{margin-top:6px;width:calc(100% - 28px);padding:0 10px 0 4px;gap:2px}.folhaTopo h2{font-size:1.2rem;font-weight:600;letter-spacing:-.035em}.folhaTopo img{height:60px}
+ #folha #pane{padding:14px 14px 24px}
+ body:has(#folha[open]) header{height:calc(58px + env(safe-area-inset-top,0px));min-height:calc(58px + env(safe-area-inset-top,0px))}
+ body:has(#folha[open]) .mobileBrand{display:flex;margin-right:auto}body:has(#folha[open]) #crumb{display:none}
+ #folha{scrollbar-width:none}
+ #view .tfTopo{padding-right:12px}.tfMarca.badge{width:46px;height:46px}
+ .tf{grid-template-columns:minmax(0,1fr);gap:26px}.tfPrincipal{gap:26px}
+ .tfEntrega{flex-direction:column;gap:16px}.tfEntrega>.poster{width:min(62vw,250px);align-self:center}.tfEntrega>div{width:100%}
+ .tfBarra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tfBarra>*{flex:none}.tfBarra::-webkit-scrollbar{display:none}
+ .tfLado{grid-row:1}.tfLado>h2,.tfLado>h2+div{order:3}
+ .tfPrincipal{grid-row:2}
+ .tfPassar .qcs{grid-template-columns:repeat(4,1fr)}
+ .flBox{grid-template-columns:1fr;gap:14px}
+ #folha:has(#searchBox) .folhaTopo img{display:none}
+}
+#view .rh-stack{width:100%;max-width:none}
+@media(min-width:791px){#view .rh-favorites{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 36px}#view .rh-stack>.rh-more{grid-column:1/-1}}
+#view .row>.badge.alt,#pane .row>.badge.alt{flex:none;width:32px;height:32px}
+.apCard{align-content:start}.apCard header>*{min-width:0}
+#pane>.es-folha>button.primary,#pane>.es-folha>button.quiet{justify-self:start;padding-inline:22px}
+@media(min-width:791px){#view .rh-stack>.between h1{display:none}#view .rh-stack>.between{justify-content:flex-end}.tfSec .thread{max-width:none}}
+@media(max-width:790px){
+ .tf{display:flex;flex-direction:column;align-items:stretch;gap:16px}.tfPrincipal,.tfLado{display:contents}
+ .tcDono,.tfPassar{order:0}.tfSec:first-child{order:1}.tfApoio,.tfCampos{order:2}.tfSec:not(:first-child){order:3}.tfLado>h2,.tfLado>h2+div{order:4}
+}
+
+/* voltar em toda tela, no mesmo ponto */
+.volta,#voltaTopo{min-width:46px;min-height:46px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
+#voltaTopo[hidden]{display:none}
+.volta svg,#voltaTopo svg{transform:rotate(180deg)}
+#view .banner>.volta{display:inline-flex;color:#121212;height:46px;width:46px;max-width:none;padding:0;margin-left:14px}
+#view .banner>.volta:hover{background:#eee}
+#view.comVolta .banner>div{flex:1;min-width:0;padding-left:8px}
+#view .school>.between>.volta{margin-right:auto;order:-1}#view .school>.between>.volta+img{margin-right:auto}
+#view .land{position:relative}#view .land>.volta{position:absolute;left:14px;top:14px;z-index:2;background:#fff;color:#121212;border-radius:50%}
+@media(max-width:790px){
+ #view.comVolta .faixa{display:none}#view.comVolta .faixa+.banner{display:flex}
+ #view .banner>.volta{margin-left:0;width:44px;min-width:44px}#view.comVolta .banner{padding-left:4px}#view.comVolta .banner>div{padding-left:2px}
+ #voltaTopo{min-width:44px;margin-left:-8px}
+}
+
+#view.comVolta .page>.banner.banner{padding-left:14px}#view.comVolta .page>.banner.banner>.volta{margin-left:0}
+#view .school>.between>.volta.volta{margin:0 4px 0 -8px}
+#view .land:has(>.volta) .catumMark{left:78px}
+@media(max-width:790px){#view.comVolta .page>.banner.banner{padding-left:4px}}
+#view .page>.banner>button.volta.volta{flex:none;display:inline-flex;justify-content:center;width:46px;min-width:46px;height:46px;min-height:46px}
+#view .page>.banner>button.volta.volta:hover{background:#eee!important}

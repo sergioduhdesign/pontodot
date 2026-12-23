@@ -1,0 +1,91 @@
+/* No celular a faixa de trabalho troca o perfil. As demais identificam a seção. */
+.faixa, .sectionArt, .reviewHead, .shortLanes { display:none }
+@media(max-width:790px) {
+  body:has(#view :is(.faixa,.banner)) header {
+    height:calc(58px + env(safe-area-inset-top,0px));
+    min-height:calc(58px + env(safe-area-inset-top,0px));
+  }
+  body:has(#view :is(.faixa,.banner)) .mobileBrand { display:flex; margin-right:auto; flex-shrink:1 }
+  body:has(#view :is(.faixa,.banner)) .mobileBrand img { min-width:0; object-fit:contain }
+  body:has(#view :is(.faixa,.banner)) #crumb,
+  body:has(#view .faixa) #jobProfile,
+  #view .banner button { display:none }
+  body:has(#view .banner) #jobProfile { min-width:44px; max-width:39vw }
+  body:has(#view .banner) #jobProfile span { min-width:0; overflow:hidden; text-overflow:ellipsis }
+  body[data-screen] #view:has(.faixa, .banner) {
+    width:100%; margin:0 auto auto; padding:6px 14px 20px;
+  }
+  body[data-screen] #view:has(.faixa, .banner)>.page {
+    gap:8px; grid-template-columns:minmax(0,1fr); align-content:start;
+  }
+  #view :is(.faixa,.banner) {
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; height:68px; min-height:68px; padding:0 10px 0 16px;
+    gap:6px; border-radius:16px; overflow:hidden; background:#fff; color:#101012;
+  }
+  #view .faixa+.banner { display:none }
+  #view :is(.faixa .stripText,.banner>div) { min-width:0; padding:0; text-align:left }
+  #view :is(.faixa strong,.banner h1) {
+    display:flex; align-items:center; gap:6px; font-size:1.2rem;
+    font-weight:600; line-height:1.2; letter-spacing:-.035em;
+  }
+  #view .faixa strong svg { width:15px; height:15px; stroke-width:2 }
+  #view :is(.stripText>span,.banner span) {
+    display:block; margin-top:3px; font-size:.84rem; color:#5c5c61; line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0;
+  }
+  #view :is(.faixa img,.sectionArt) {
+    display:block; height:62px; width:auto; max-width:42%; flex-shrink:0;
+    object-fit:contain; object-position:right center;
+  }
+  #view .faixa:active { background:#eee }
+  #view .faixa:focus-visible { outline-offset:-3px; outline-color:#585858 }
+  #view .jobTabs.between, #view .rh-stack>.between, #view .rh-cat-head,
+  #view .reviewHead, #view .newHint {
+    display:flex; align-items:center; justify-content:space-between;
+    min-height:44px; flex-wrap:nowrap; gap:0; margin:0;
+  }
+  #view .jobTabs.between .tabs {
+    flex:1; justify-content:flex-start; gap:0; flex-wrap:nowrap; min-width:0;
+  }
+  #view .jobTabs.between .tabs button { padding:0 9px; height:44px; white-space:nowrap }
+  #view .jobTabs.between .flex { flex:none; gap:0 }
+  #view .jobTabs.between .flex button { height:44px; min-width:44px; padding:0 6px }
+  #view .jobTabs.between .flex [data-cmd=filter] { font-size:0; gap:0 }
+  #view .jobTabs.between .flex [data-cmd=filter] svg { width:18px; height:18px }
+  #view .jobTabs.between .flex [data-cmd=lanes] { font-size:.8125rem; white-space:nowrap }
+  #view .jobTabs .filtered { color:var(--green) }
+  #view .reviewHead, #view .rh-stack>.between { padding-inline:4px }
+  #view .reviewHead span { color:var(--hint); font-size:1rem; margin-right:5px }
+  #view .reviewHead h2, #view .rh-stack h1, #view .rh-cat-head h1 {
+    font-size:1.35rem; font-weight:500; letter-spacing:-.035em;
+  }
+  #view .newHint { font-size:.97rem; line-height:1.35 }
+  #view .rh-stack { width:100% }
+  #view .rh-favorites { margin-top:8px }
+  #view .ribbon+.jobTabs { margin-top:0 }
+  #view .fullLanes { display:none }
+  #view .shortLanes { display:inline }
+}
+@media(max-width:375px) {
+  #view .jobTabs.between .tabs button { font-size:.84rem; padding-inline:6px }
+  #view .jobTabs.between .flex button[data-cmd=lanes] { font-size:.78rem; padding:0 3px }
+  body:has(#view .banner) #jobProfile .avatar { display:none }
+  body:has(#view .banner) header { gap:1px; padding-inline:5px }
+  #view :is(.faixa img,.sectionArt) { max-width:34% }
+}
+@media(max-width:340px) {
+  #view .jobTabs.between .tabs button { padding-inline:4px }
+  body:has(#view .banner) #jobProfile { max-width:34vw }
+  #view .jobTabs.between .flex button[data-cmd=lanes] { padding:0 1px }
+  #view .stripText>span { font-size:.8rem; letter-spacing:-.01em }
+}
+@media(max-width:790px) and (prefers-reduced-motion:no-preference) {
+  #view .faixa img { animation:pd-foto-perfil .35s ease-out }
+}
+@keyframes pd-foto-perfil { from { opacity:0; transform:translateX(24px) } }
+/* Uma barra vertical reservada em WebViews não pode mudar as margens entre telas. */
+@media(max-width:790px) {
+  #scroll:has(#view :is(.faixa,.banner)) { scrollbar-width:none }
+  #scroll:has(#view :is(.faixa,.banner))::-webkit-scrollbar { width:0 }
+}
