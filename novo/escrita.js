@@ -11,7 +11,9 @@ const PDEscrita=(()=>{
  function sair(calado){
   if(!alvo)return false;const el=alvo;alvo=null;
   document.body.classList.remove('escrevendo');document.querySelectorAll('.escritaTrilho,.escritaAlvo').forEach(n=>n.classList.remove('escritaTrilho','escritaAlvo'));
-  if(!calado){el.blur();el.isConnected&&el.dispatchEvent(new Event('input',{bubbles:true}));if(el.id!=='prompt')el.scrollIntoView({block:'center'});aviso()}
+  if(!calado){el.blur();el.isConnected&&el.dispatchEvent(new Event('input',{bubbles:true}));if(el.id!=='prompt')el.scrollIntoView({block:'center'});
+   /* o navegador pode arrastar a página inteira junto e esconder o topo: o app nunca rola por fora */
+   document.scrollingElement.scrollTop=0;aviso()}
   return true;
  }
  function init(f){

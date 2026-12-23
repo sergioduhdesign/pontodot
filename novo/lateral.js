@@ -37,7 +37,7 @@ const PDSidebar=(()=>{
    ['reminder','Lembretes','Timer','Brum','Definir o próximo retorno.',['Hoje','Amanhã','Próxima semana']]
   ],
   'Gestão':[
-   ['dig','Dig · CRM','Handshake',null,'',null,null,'sales'],
+   ['dig','CRM','Handshake',null,'',null,null,'sales'],
    ['leads','Leads','Users',null,'',null,null,'leads'],
    ['wallet','PD Wallet','Wallet',null,'',null,null,'finance'],
    ['reports','Termômetro','Reports','Kiro','Compare o volume de trabalho, os prazos e as entregas da equipe por período.',['Semana','Mês','Trimestre'],'Admin'],

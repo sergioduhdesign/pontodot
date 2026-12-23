@@ -50,7 +50,7 @@ function modal(title,body){
  if(!panel.open){pilha=[];origemMenu=ultimoCmd;voltaRolagem=[screen,$('scroll').scrollTop,$('board')?.scrollLeft||0]}
  novaOrigem=false;if(!body.includes('class="log"'))delete panel.dataset.grant;
  pintaFolha(title,body);if(!panel.open){panel.show();mobile(false)}
- p.scrollTop=y;panel.scrollTop=yf;if($('searchBox')||!sm.matches&&p.querySelector('form'))p.querySelector('input:not([type=hidden]):not([type=radio]):not([type=date])')?.focus({preventScroll:true});
+ p.scrollTop=y;panel.scrollTop=yf;if($('searchBox')||!sm.matches&&p.querySelector('form'))p.querySelector('input:not([type=hidden]):not([type=radio]):not([type=date]):not([data-ass])')?.focus({preventScroll:true});
  marcaMenu();setaTopo();
 }
 function pintaFolha(title,body){
@@ -64,7 +64,7 @@ function mostraFolha(v){
 }
 function voltar(){
  if(PDEscrita.sair())return;
- if(panel.open){const v=pilha.pop();if(v)mostraFolha(v);else panel.close();return}
+ if(panel.open){const v=pilha.pop();if(v){mostraFolha(v);Crm.pinta()}else panel.close();return}
  if(screen==='welcome')return;
  const v=trilha.pop();if(!v){if(screen!=='home')go('home');return}
  mobile(false);$('notice').hidden=true;
@@ -383,7 +383,6 @@ function realCommand(cmd,id){
  case 'doCliente':verLista({cli:[id]},'group');return true;
  case 'perfil':case 'account':case 'perfilIA':meuPerfil();return true;
  case 'agents':tela('Conectar IAs','ias.html');return true;
- case 'sales':tela('Dig · CRM','vendas.html');return true;
  case 'finance':tela('PD Wallet','financeiro.html');return true;
  case 'queue':verLista({eta:['EM ANDAMENTO']},'list');return true;
  case 'studio':modal('Estúdio',R.groups['Estúdio'].map(i=>btn('pick:'+i.id,ic(i.icon)+'<span>'+i.name+'</span>','row')).join(''));return true;
@@ -697,7 +696,7 @@ function entry(form){return Object.fromEntries([...new FormData(form)].map(([k,v
 function command(command,b){
  const [cmd,id]=command.split(':'), t=task();if(b&&!$('pane').contains(b)){ultimoCmd=command;novaOrigem=!!b.closest('#side,#phoneBar,header')}else if(b)novaOrigem=false;
  if(cmd==='falar'){mobile(false);Fala.alterna();return}
- if(Telas.comando(cmd,id)||Inicio.comando(cmd,id)||realCommand(cmd,id)||escolaCommand(cmd,id)||originais(cmd,id)||roleCommand(cmd,id,b)||railCommand(cmd,id)||designCommand(cmd,id,b))return;
+ if(Crm.comando(cmd,id)||Telas.comando(cmd,id)||Inicio.comando(cmd,id)||realCommand(cmd,id)||escolaCommand(cmd,id)||originais(cmd,id)||roleCommand(cmd,id,b)||railCommand(cmd,id)||designCommand(cmd,id,b))return;
  switch(cmd){
  case 'collapse':if(sm.matches)mobile(!$('side').classList.contains('mobileOpen'));else{s.compact=!s.compact;mobile();save()}return;
  case 'close':voltar();return;
@@ -795,6 +794,7 @@ const Telas=PDTelas.criar({s:()=>s,html,ic,btn,M,ADMIN,avatar,badge,modal,tela,t
  verData:()=>{s.mode='dates';go('list')},novaTarefa:d=>{s.newFields=d;go('new')},fecha:()=>command('close')});
 const Inicio=PDInicio.criar({s:()=>s,html,ic,btn,ME,ADMIN,M,sm,$,atrasada,stage:t=>stage(t),lanes:lanes,badge,avatar,row,quando,day,blank,page,banner,modal,go,toast,save,repinta,verLista,tela,minhaIA,K,catum,materia,resumoLote});
 const Fala=PDZumi.criar({html,ic,minhaIA,myName,sm,ensaio:PDReal.ensaio,recarrega,procura:t=>Inicio.tenta(t),ver:f=>verLista(f,'list')});
+const Crm=PDCrm.criar({s:()=>s,html,ic,btn,M,ME,ADMIN,badge,modal,tela,toast,atrasada,stage:t=>stage(t)[1],fecha1:()=>voltar(),novaTarefa:d=>{s.newFields=d;go('new')}});
 Inicio.ligaPop();PDReal.avisar(toast);
 aplicaPrefs();prefsBase=escolhas();
 /* o que só existe neste aparelho (primeira vez, ou apagado por engano no perfil) sobe */

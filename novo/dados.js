@@ -31,6 +31,8 @@ const PDReal=(()=>{
   if(u.includes('/functions/v1/')||u.includes('/auth/v1/'))return false;
   if(/\/storage\/v1\/object\/(sign|list|info)/.test(u)||LEITURAS.test(u)||RPCS.test(u))return true;
   if(u.includes('/storage/v1/object/'))return m!=='DELETE'&&u.includes('/object/aprovacao/');
+  /* CRM: anota e organiza. Nada que o robô de envio pegue (mensagem aprovada ou próximo passo agendado) sai daqui. */
+  if(/\/rest\/v1\/(pd_prospects|pd_prospect_contatos|pd_prospect_conversas|meta_leads)(\?|$)/.test(u))return (m==='POST'||m==='PATCH')&&!/"proximo_passo"/.test(corpo||'')&&!/"status":"(aguardando|aprovada|enviada)"/.test(u.includes('conversas')?corpo||'':'');
   if(!LIVRES.test(u)||m==='DELETE')return false;
   return !(u.includes('approval_sets')&&/"interno":false/.test(corpo)&&m!=='POST');   /* liberar lote para o cliente é envio */
  }
