@@ -328,6 +328,44 @@ html[data-theme*="claro"] .esc-marca .m-escuro{display:none}html[data-theme*="cl
   .esc-meio .feed-compose-top{min-width:0}.esc-meio .feed-compose-input{min-width:0;width:100%}
 }
 </style>
+<style id="funil-cartoes">
+/* Funil do verso. Preservar paletas, indicadores de estado e cores por cliente. */
+#view-kanban .kanban-board {gap:14px; padding:14px 16px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent}
+#view-kanban .k-col {width:clamp(225px,calc((100% - 56px)/5),300px); min-height:0}
+#view-kanban .k-col-head {padding:8px 6px 12px; background:none; border:0}
+#view-kanban .k-col-title {font-size:14px; letter-spacing:0; text-transform:none; color:var(--text)!important; text-wrap:balance}
+#view-kanban .k-col-count {margin-left:2px; font-size:13px; color:var(--text2)}
+#view-kanban .k-cards {gap:10px; border:1px solid transparent; padding:2px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent}
+#view-kanban .k-cards:not(.drag-over):not(.client-bg) {background:transparent}
+#view-kanban .k-cards.drag-over {border-color:var(--border2)}
+#view-kanban .k-card {box-shadow:none}
+#view-kanban .k-card, .k-card.touch-dragging {border-radius:12px; border-left-width:2px}
+/* A cópia móvel do cartão é inserida no body durante o arraste. */
+:is(#view-kanban, .k-card.touch-dragging) .card-body {padding:13px; gap:6px}
+:is(#view-kanban, .k-card.touch-dragging) .card-meta {margin:0; gap:7px}
+:is(#view-kanban, .k-card.touch-dragging) .card-product, :is(#view-kanban, .k-card.touch-dragging) .card-id {font-size:12px; color:var(--text2); letter-spacing:0}
+:is(#view-kanban, .k-card.touch-dragging) .card-id {white-space:nowrap}
+:is(#view-kanban, .k-card.touch-dragging) .card-product {min-width:0; text-transform:none; background:none; padding:0; font-weight:500}
+:is(#view-kanban, .k-card.touch-dragging) .card-project {font-size:13px; font-weight:500; text-transform:none; letter-spacing:0; margin:0}
+:is(#view-kanban, .k-card.touch-dragging) .card-action {font-size:16px; font-weight:600; line-height:1.3; letter-spacing:-.02em; text-wrap:pretty; overflow-wrap:anywhere}
+:is(#view-kanban, .k-card.touch-dragging) .card-footer {margin:3px 0 0; border:0; gap:8px; padding-top:2px}
+:is(#view-kanban, .k-card.touch-dragging) .card-client-tag {display:block; font-size:13px; color:var(--text2); padding:0; border:0}
+:is(#view-kanban, .k-card.touch-dragging) .funil-prazo {font-size:12px; color:var(--text2)}
+.funil-marca {display:grid; place-items:center; width:32px; height:32px; border-radius:50%; overflow:hidden; flex:none; font-size:12px; font-weight:600; background:var(--surface3)}
+.funil-marca img, .funil-marca span {grid-area:1 / 1}
+.funil-marca img {background:var(--surface); object-fit:cover; pointer-events:none}
+:is(#view-kanban, .k-card.touch-dragging) .card-week {align-self:flex-start; font-size:11px; margin-top:2px; padding:2px 6px}
+#view-kanban #kanban-week-label, #view-kanban .fx-lbl {color:var(--text2)!important}
+[data-theme="dark"] #view-kanban {background:#050505}
+[data-theme="dark"] :is(#view-kanban, .k-card.touch-dragging) .wk-esta {color:#aacbff}
+[data-theme="dark"] :is(#view-kanban, .k-card.touch-dragging) .wk-proxima {color:#cfbcff}
+[data-theme="dark"] :is(#view-kanban, .k-card.touch-dragging) .wk-atrasada {color:#ffb0b0}
+@media (max-width: 768px) {
+  #view-kanban .kanban-board {gap:10px; padding:10px 12px; scroll-padding-inline:12px; scroll-snap-type:x proximity}
+  #view-kanban .k-col {width:min(78vw,286px); scroll-snap-align:start}
+  #view-kanban .gantt-range-btn {min-height:42px; min-width:46px}
+}
+</style>
 <style id="simetria-interna">
 /* SIMETRIA (igual ao shell): botão 44px, 12px de respiro em cima e embaixo da faixa, 16px de lado */
 @media (max-width:768px){
@@ -4375,6 +4413,28 @@ function clientCreatedBadge(t){
   return `<div style="margin-top:6px;padding:5px 8px;border-radius:7px;background:${color}12;border:1px solid ${color}38;font-size:10.5px;font-weight:700;color:${color};line-height:1.4;display:flex;align-items:center;gap:5px">${sdIcon('entrada',color,13)}<span>Veio do cliente${when?' · '+when:''}</span></div>`;
 }
 
+// Marca e responsável vêm dos dados que o Funil já carregou.
+function marcaNoFunil(cliente){
+  if(!cliente?.name) return '';
+  const iniciais=cliente.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+  let imagem='';
+  if(cliente.logo_url){
+    try{
+      const url=new URL(cliente.logo_url, document.baseURI);
+      if(url.protocol==='https:' || (url.protocol==='http:' && url.origin===location.origin)){
+        imagem=`<img src="${escSafe(url.href)}" alt="" width="32" height="32" loading="lazy" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">`;
+      }
+    }catch{ /* Mantém as iniciais se o endereço da imagem estiver incompleto. */ }
+  }
+  return `<span class="funil-marca" aria-hidden="true"><span>${escSafe(iniciais)}</span>${imagem}</span>`;
+}
+
+function textoNoFunil(texto){
+  const s=String(texto??'').trim();
+  const curto=s.split(/\s+/).length<=3;
+  return escSafe(curto?s:s.replace(/ (\S{1,15})$/, '\u00a0$1'));
+}
+
 function cardHTML(t,color){
   const cn=t.clients?.name||'';
   const pn=t.products?.name||'';
@@ -4407,7 +4467,7 @@ function cardHTML(t,color){
     <div class="card-body">
       <div class="card-meta">
         <span class="card-id">${t.id}</span>
-        ${pn?`<span class="card-product">${pn}</span>`:''}
+        ${pn?`<span class="card-product">${escSafe(pn)}</span>`:''}
         <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px">
           ${isAlt?`<span title="Correção pedida pelo cliente">${sdIcon('refazer',COR_CORRECAO,16)}</span>`:''}
           ${t.status==='DELEGADA'?`<span title="Com o cliente">${sdIcon('espera',COR_CLIENTE,16)}</span>`:''}
@@ -4417,15 +4477,16 @@ function cardHTML(t,color){
           ${t.featured?starSvg:''}
         </span>
       </div>
-      <div class="card-project">${t.project||''}</div>
-      <div class="card-action">${t.action}</div>
+      <div class="card-project">${escSafe(t.project)}</div>
+      <div class="card-action">${textoNoFunil(t.action)}</div>
       ${wk}
       <div class="card-footer">
+        ${marcaNoFunil(t.clients)}
         <div style="flex:1;min-width:0;overflow:hidden">
-          <div class="card-client-tag" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cn}</div>
-          ${dateLabel?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${dateLabel}</div>`:''}
+          <div class="card-client-tag" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escSafe(cn)}</div>
+          ${dateLabel?`<div class="funil-prazo">${dateLabel}</div>`:''}
         </div>
-        ${respAvatarHTML(resp,t.resp,26)}
+        ${respAvatarHTML(resp,t.resp,32)}
       </div>
       ${clientActionBadge(t)}
       ${clientCreatedBadge(t)}
@@ -10116,7 +10177,9 @@ function makeColumnsResizable(tableId){
 }
 
 function initTouchDrag(){
-  document.querySelectorAll('.k-card').forEach(card=>{
+  // O toque segue os mesmos cartões habilitados para o arraste por mouse.
+  if (window.IS_CLIENT) return;
+  document.querySelectorAll('#view-kanban .k-card[draggable="true"]').forEach(card=>{
     let clone=null,timer=null,dragging=false,sx=0,sy=0;
     card.addEventListener('touchstart',e=>{if(e.touches.length>1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dragging=false;timer=setTimeout(()=>{dragging=true;dragId=card.id.replace('card-','');const fresh=card.cloneNode(true);fresh.classList.add('touch-dragging');fresh.style.left=(sx-120)+'px';fresh.style.top=(sy-40)+'px';fresh.style.pointerEvents='none';document.body.appendChild(fresh);clone=fresh;card.style.opacity='0.3';if(navigator.vibrate)navigator.vibrate(25);},480);},{passive:true});
     card.addEventListener('touchmove',e=>{const dx=Math.abs(e.touches[0].clientX-sx),dy=Math.abs(e.touches[0].clientY-sy);if(dx>10||dy>10)clearTimeout(timer);if(!clone||!dragging)return;e.preventDefault();const x=e.touches[0].clientX,y=e.touches[0].clientY;clone.style.left=(x-120)+'px';clone.style.top=(y-40)+'px';document.querySelectorAll('.k-cards').forEach(c=>c.classList.remove('drag-over'));document.elementFromPoint(x,y)?.closest('.k-cards')?.classList.add('drag-over');},{passive:false});
