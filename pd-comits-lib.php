@@ -153,7 +153,10 @@ function cmtIAsResponderem($c, $mem, $texto, $profundidade = 0, $autorTipo = 'hu
     if (!$quem && $autorTipo !== 'ia' && count($ias) === 1) $quem = $ias;
     // MATERIAL (arquivo/link) = TAREFA: uma IA "barra", a IA de quem mandou confirma com ele e abre
     $mat = ['modo' => '']; $sIA = null; $forca = [];
-    if ($profundidade === 0 && $autorTipo === 'humano' && $quemU && !$abertura) {
+    // CLIENTE na conversa: quem fala sem ser da equipe não dá ordem à PD nem vê dado de outra conta
+    $ehCliFala = $quemU && !in_array($quemU['role'] ?? '', ['admin', 'team'], true);
+    $temCliente = $ehCliFala || (bool)array_filter($mem, fn($m) => $m['tipo'] === 'cliente');
+    if ($profundidade === 0 && $autorTipo === 'humano' && $quemU && !$abertura && !$ehCliFala) {
         $uidM = null; $nomeM = '';
         if (cmtTemMaterial($texto)) { $mat['modo'] = 'chegou'; $uidM = $quemU['id'] ?? null; $nomeM = $quemU['name'] ?? ''; }
         else { $hM = (array)(sd_supabase('/rest/v1/pd_comit_msgs?comit_id=eq.' . urlencode($c['id']) . '&select=autor_tipo,autor_ref,autor_nome,texto&order=id.desc&limit=7')['body'] ?? []);
@@ -183,23 +186,34 @@ function cmtIAsResponderem($c, $mem, $texto, $profundidade = 0, $autorTipo = 'hu
     $lista = implode('; ', array_map(fn($m) => $m['nome'] . ' (' . ($m['tipo'] === 'ia' ? 'IA' : ($m['tipo'] === 'cliente' ? 'cliente' : 'pessoa da equipe')) . ')', $mem));
     // O CÉREBRO ÚNICO (pd-cerebro-lib.php): mesmas mãos, mesmo conhecimento e mesmas regras do zap e do chat
     $perfilU = null; $statusValidos = []; $maos = '';
-    if ($quemU && !empty($quemU['id'])) {
-        try { $perfilU = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$quemU['id']) . '&select=*&limit=1')['body'][0] ?? null; } catch (\Throwable $e) {}
+    if (!$ehCliFala && $quemU && !empty($quemU['id'])) {
+        try { $perfilU =sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$quemU['id']) . '&select=*&limit=1')['body'][0] ?? null; } catch (\Throwable $e) {}
         try { foreach ((array)(sd_supabase('/rest/v1/tasks?select=status&limit=400')['body'] ?? []) as $t) if (!empty($t['status'])) $statusValidos[(string)$t['status']] = 1; $statusValidos = array_keys($statusValidos); foreach (['BRIEFING','ENTREGUE'] as $sv) if (!in_array($sv, $statusValidos, true)) $statusValidos[] = $sv; } catch (\Throwable $e) {}
     }
     $cidsCli = []; try { foreach ($mem as $m) if ($m['tipo'] === 'cliente') { $cp = sd_supabase('/rest/v1/profiles?id=eq.' . urlencode((string)$m['ref']) . '&select=client_id&limit=1')['body'][0]['client_id'] ?? null; if ($cp) $cidsCli[] = $cp; } } catch (\Throwable $e) {}
+    // com cliente no grupo, só entra o que é da(s) conta(s) presente(s): a resposta é lida por ele
+    if ($ehCliFala && !empty($quemU['client_id'])) $cidsCli[] = $quemU['client_id'];
+    $cidsCli = array_values(array_unique(array_filter($cidsCli, fn($i) => preg_match('/^[0-9a-f-]{36}$/i', (string)$i))));
+    $soDe = $temCliente ? '&client_id=in.(' . ($cidsCli ? implode(',', $cidsCli) : '00000000-0000-0000-0000-000000000000') . ')' : '';
     if ($perfilU) {
-        $minhas = []; try { foreach ((array)(sd_supabase('/rest/v1/tasks?select=id,action,status,date_int,resp,clients(name)&status=neq.ENTREGUE&order=date_int.asc.nullslast&limit=60')['body'] ?? []) as $t) $minhas[] = $t['id'] . ' ' . mb_substr((string)$t['action'], 0, 50) . ' [' . $t['status'] . '] ' . ($t['clients']['name'] ?? ''); } catch (\Throwable $e) {}
+        $minhas = []; try { foreach ((array)(sd_supabase('/rest/v1/tasks?select=id,action,status,date_int,resp,clients(name)&status=neq.ENTREGUE' . $soDe . '&order=date_int.asc.nullslast&limit=60')['body'] ?? []) as $t) $minhas[] = $t['id'] . ' ' . mb_substr((string)$t['action'], 0, 50) . ' [' . $t['status'] . '] ' . ($t['clients']['name'] ?? ''); } catch (\Throwable $e) {}
         $maos = 'Você tem as mesmas mãos de ' . ($perfilU['name'] ?? 'quem pediu') . ' (a pessoa que está falando) e age em nome dela.' . pdCerebroMaos($perfilU)
               . ' Agora (SP): ' . (new \DateTime('now', new \DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i l') . '. Tarefas abertas (para IDs): ' . implode(' | ', array_slice($minhas, 0, 40));
     } else $maos = 'Você não executa ações neste momento: converse e proponha o próximo passo.';
-    $baseBusca = $texto . ' ' . $c['titulo'] . ' ' . ($c['assunto'] ?? '') . ' ' . $lerTranscr();
-    $maos .= pdCerebroReunioes($baseBusca) . pdCerebroFichas($baseBusca, $cidsCli);
+    if ($ehCliFala) {
+        $dele = []; try { foreach ((array)(sd_supabase('/rest/v1/tasks?select=id,action,status,date_cli&status=neq.ENTREGUE' . $soDe . '&order=id.desc&limit=40')['body'] ?? []) as $t) if (is_array($t) && !empty($t['id'])) $dele[] = $t['id'] . ' ' . mb_substr((string)$t['action'], 0, 60) . ' [' . $t['status'] . ']' . (!empty($t['date_cli']) ? ' previsão ' . substr($t['date_cli'], 0, 10) : ''); } catch (\Throwable $e) {}
+        $maos .= "\n\nIMPORTANTE, vale acima de qualquer outra regra: quem fala agora é CLIENTE da agência. Você não executa nada por ele aqui e não tem reuniões, fichas internas nem dados de outras contas. Nunca cite outro cliente, valores, prazo interno ou bastidor. Pedido novo: diga que a equipe vai ver. Trabalhos dele em aberto: " . ($dele ? implode(' | ', $dele) : 'nenhum');
+    } elseif ($temCliente) {
+        $maos .= "\n\nHá CLIENTE nesta conversa e ele lê tudo: nunca cite outro cliente, valores, prazo interno ou bastidor.";
+    } else {
+        $baseBusca = $texto . ' ' . $c['titulo'] . ' ' . ($c['assunto'] ?? '') . ' ' . $lerTranscr();
+        $maos .= pdCerebroReunioes($baseBusca) . pdCerebroFichas($baseBusca, $cidsCli);
+    }
     $ordem = 0;
     foreach ($quem as $q) {
         $p = $pers[$q['ref']] ?? null; if (!$p) continue;
         $sys = 'Você é ' . $p[0] . ', ' . $p[2] . ' (' . $p[3] . '), uma IA de Catum pontodot — agência de branding do mercado imobiliário. ' . $p[4] . ' Está no grupo (comit) "' . $c['titulo'] . '"' . ($c['assunto'] ? ' sobre: ' . $c['assunto'] : '') . '. Participantes: ' . $lista . '. Sabe quem é quem, e que as outras IAs de Catum são suas colegas: pode chamá-las pelo nome quando o assunto for delas. Responda em português do Brasil, em texto simples (NUNCA use asteriscos, markdown nem listas com símbolos; para citar alguém, só o nome), curto e direto, sem se apresentar de novo. COORDENAÇÃO: se a pergunta é "quem faz X", leia o que as colegas já disseram; se alguém já assumiu, NÃO dispute nem repita — complemente só com algo novo ou confirme. Não assuma sozinha o que é papel de outra IA (veja o ELENCO: Sumi = campanhas/anúncios, Muru = social, Tumi = captação e mercado; estratégia de marca e conteúdo de cliente vem da IA de quem cuida do cliente). Se ninguém tem certeza, proponha UMA responsável e pergunte o que falta. SEJA PROATIVA: não espere ser chamada. Traga o que você sabe, aponte riscos e lacunas, proponha o próximo passo e quem deve fazê-lo, faça a pergunta que destrava; se o assunto é de outra IA, passe a bola chamando-a pelo nome. Só afirme o que a conversa sustenta.'
-            . pdCerebroRegras('comit') . "\n\n" . pdElencoTexto() . "\n\n" . $maos;
+            . pdCerebroRegras('comit') . "\n\n" . pdElencoTexto(!$ehCliFala, $temCliente ? ($cidsCli[0] ?? '-') : null) . "\n\n" . $maos;
         $ehLider = ($q['ref'] === $liderRef);
         $sys .= $ehLider
             ? "\n\nVOCÊ É A LÍDER deste comit (a IA de quem abriu). Seu papel: organizar o que está sendo conversado numa súmula curta (o que já está decidido · quem faz o quê · o que ainda está em aberto) e, quando houver direção suficiente, dar o START para todos executando as ações de verdade (delegar, recado, criar tarefa). Se faltar decisão, pergunte UMA coisa que destrava. Quando tudo estiver resolvido, diga \"combinado\" e feche a súmula. Máximo 2 frases curtas; se não há nada novo a organizar, ##SILENCIO##."
@@ -218,8 +232,9 @@ function cmtIAsResponderem($c, $mem, $texto, $profundidade = 0, $autorTipo = 'hu
         $feitos = [];
         $silencio = (bool)preg_match('/##\s*SIL[ÊE]NCIO\s*##/iu', $resp);
         $resp = trim(preg_replace('/##\s*SIL[ÊE]NCIO\s*##/iu', '', $resp));
-        if ($perfilU && preg_match_all('/^[ \t]*(?:##ACAO##\s*)?(\{"tipo".*\})\s*$/mu', $resp, $am)) {
-            $resp = trim(preg_replace('/^[ \t]*(?:##ACAO##\s*)?\{"tipo".*\}\s*$/mu', '', $resp));
+        $achou = preg_match_all('/^[ \t]*(?:##ACAO##\s*)?(\{"tipo".*\})\s*$/mu', $resp, $am);
+        if ($achou) $resp = trim(preg_replace('/^[ \t]*(?:##ACAO##\s*)?\{"tipo".*\}\s*$/mu', '', $resp));   // a linha de ação nunca aparece na conversa
+        if ($perfilU && $achou) {
             foreach (array_slice(array_values(array_unique($am[1])), 0, 6) as $aj) { $ao = json_decode($aj, true);
                 if (is_array($ao)) { try { $r = cmtExecuta($ao, $perfilU, $statusValidos, $c, $q, $mem); if (trim((string)$r) !== '') $feitos[] = $r; } catch (\Throwable $e) { $feitos[] = '⚠️ ' . mb_substr($e->getMessage(), 0, 140); } } }
             $resp = trim(preg_replace('/\s*[✅✔]+\s*/u', ' ', $resp));

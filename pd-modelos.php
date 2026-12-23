@@ -5,6 +5,7 @@ require_once __DIR__ . '/sd-auth.php';
 require_once __DIR__ . '/pd-lib.php';
 require_once __DIR__ . '/pd-series-lib.php';
 $u = sd_current_user(); if (!$u) { http_response_code(401); header('Content-Type: application/json'); echo json_encode(['ok' => false, 'erro' => 'Entre na plataforma.']); exit; }
+if (!in_array($u['role'] ?? '', ['admin', 'team'], true)) sd_fail('Só a equipe.', 403);   // a vistoria é interna e cobre todos os clientes
 $b = sd_body(); $acao = (string)($b['acao'] ?? 'lista');
 if ($acao === 'baixar') {
     $cfg = vsConfig(); $id = $cfg['planilha_id'] ?? null; if (!$id) sd_fail('Planilha não configurada.', 404);

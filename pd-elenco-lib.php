@@ -24,7 +24,7 @@ function pdElencoPapeis() {
             'palavras' => ['atendimento', 'cliente pediu', 'receptivo', 'boas-vindas', 'onboarding']],
     ];
 }
-function pdElencoTexto($acoes = true) {
+function pdElencoTexto($acoes = true, $soCliente = null) {   // $soCliente: resposta lida por cliente — só orientações gerais e as da conta dele
     $t = "ELENCO DAS IAs DA CASA (todas se conhecem e se pedem coisas; comunicação é de todos para todos, de forma leve e rápida; use o papel certo de cada uma):\n";
     foreach (pdElencoPapeis() as $id => $x) $t .= '- ' . $x['nome'] . ' (' . $x['papel'] . '): ' . $x['faz'] . ' Executa: ' . $x['executa'] . '. Fica no ' . $x['onde'] . ".\n";
     $t .= "- Cada pessoa da equipe também tem a IA parceira dela (veja time_e_suas_ias). Pedir algo a essa IA é levar o recado à pessoa, pela IA dela.\n";
@@ -33,7 +33,7 @@ function pdElencoTexto($acoes = true) {
         . "Se você mesma é a IA do papel, é seu: faça. Nunca diga que alguém \"não está na equipe\": as IAs de Catum são parte da equipe. "
         . "ORIENTAÇÃO PARA TODAS AS IAs: quando a pessoa pedir para avisar/lembrar as IAs de uma regra válida por um tempo (\"a partir de agora não citem o sócio X\", \"em novembro é Novembro Azul\", \"esse mês nada de promessa de valorização\"), guarde com ##ACAO## {\"tipo\":\"orientar\",\"texto\":\"a regra, clara\",\"ate\":\"AAAA-MM-DD ou vazio\",\"cliente\":\"nome do cliente ou vazio\"} — ela passa a valer para todas as IAs de Catum (ou só para aquele cliente).";
     else $t .= "Se o pedido cabe no papel de outra IA, diga com naturalidade quem é ela e onde pedir (no painel dela ou pelo WhatsApp da equipe); você conhece todas e fala delas como colegas. Nunca diga que alguém \"não está na equipe\".";
-    $t .= pdOrientacoesTexto();
+    $t .= pdOrientacoesTexto($soCliente);
     return $t;
 }
 /** Orientações vigentes da PD (painel › Escola, zap ou chat): valem hoje, para todas as IAs; as de cliente citam o cliente. */

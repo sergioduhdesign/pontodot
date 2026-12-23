@@ -207,7 +207,8 @@ function iaExecutar($nome, $args, $u, $lote, $podeEscrever) {
 
 // ---------- DESFAZER um lote inteiro (ordem inversa) ----------
 function iaDesfazer($lote, $u) {
-    $acs = (array)(sd_supabase('/rest/v1/pd_ia_acoes?lote=eq.' . urlencode($lote) . '&desfeita_em=is.null&select=*&order=id.desc')['body'] ?? []);
+    $so = ($u['role'] ?? '') === 'client' ? '&user_id=eq.' . urlencode((string)($u['id'] ?? '')) : '';   // cliente só desfaz o que ele mesmo pediu
+    $acs = (array)(sd_supabase('/rest/v1/pd_ia_acoes?lote=eq.' . urlencode($lote) . $so . '&desfeita_em=is.null&select=*&order=id.desc')['body'] ?? []);
     if (!$acs) return ['ok' => false, 'texto' => 'Esse lote já foi desfeito (ou o registro não existe).'];
     $out = [];
     foreach ($acs as $a) {
@@ -547,6 +548,12 @@ function iaCatalogo($u) {
     return $T;
 }
 function iaExecutarTudo($nome, $args, $u, $lote) {
+    // CONTA DE CLIENTE: só as ferramentas dele, e só no que é da empresa dele (vale para chat, comit e conector de IA)
+    if (($u['role'] ?? '') === 'client' || !empty($GLOBALS['PD_IA_CLIENTE'])) {
+        if (empty($GLOBALS['PD_IA_CLIENTE'])) $GLOBALS['PD_IA_CLIENTE'] = (string)($u['client_id'] ?? '') ?: '-';
+        if (!in_array($nome, array_column(iaCatalogoCliente($u), 'name'), true)) return ['texto' => '⚠️ essa ação é da equipe', 'ids' => []];
+        if (($nome === 'comentar' || $nome === 'ver_tarefa') && !iaClienteTarefaDele($args['id'] ?? '')) return ['texto' => '⚠️ essa tarefa não é da sua empresa', 'ids' => []];
+    }
     switch ($nome) {
         case 'serie_semanal':   require_once __DIR__ . '/pd-series-lib.php'; return iaSerieSemanal($args, $u);
         case 'alterar_tarefas': return iaAlterar($args, $u, $lote);

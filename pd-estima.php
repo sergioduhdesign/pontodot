@@ -42,8 +42,9 @@ $casa = $mediana(array_map($min, array_filter($hist, 'is_array')));
 $porCli = []; foreach ($hist as $h) if (is_array($h) && !empty($h['client_id'])) $porCli[$h['client_id']][] = $min($h);
 $peso = function ($cid) use ($porCli, $casa, $mediana) { if (!$cid || $casa <= 0 || count($porCli[$cid] ?? []) < 4) return 1.0; return max(.7, min(2.2, round($mediana($porCli[$cid]) / $casa, 2))); };
 $palavras = fn($s) => array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower((string)$s)), fn($w) => mb_strlen($w) > 3));
-$parecidas = function ($tar) use ($hist, $palavras, $min) { $p = $palavras($tar['action'] ?? ''); if (!$p) return []; $r = [];
-    foreach ($hist as $h) { if (!is_array($h)) continue; $n = count(array_intersect($p, $palavras($h['action'] ?? ''))); if ($n < 1) continue; $r[] = [$n + ((($h['client_id'] ?? '') === ($tar['client_id'] ?? '-')) ? 1 : 0), mb_substr((string)$h['action'], 0, 70) . ' = ' . $min($h) . ' min']; }
+$soDe = ($u['role'] ?? '') === 'client' ? (string)($u['client_id'] ?? '-') : null;   // para cliente, a nota não pode citar tarefa de outra conta
+$parecidas = function ($tar) use ($hist, $palavras, $min, $soDe) { $p = $palavras($tar['action'] ?? ''); if (!$p) return []; $r = [];
+    foreach ($hist as $h) { if (!is_array($h) || ($soDe !== null && ($h['client_id'] ?? '') !== $soDe)) continue;$n = count(array_intersect($p, $palavras($h['action'] ?? ''))); if ($n < 1) continue; $r[] = [$n + ((($h['client_id'] ?? '') === ($tar['client_id'] ?? '-')) ? 1 : 0), mb_substr((string)$h['action'], 0, 70) . ' = ' . $min($h) . ' min']; }
     usort($r, fn($a, $c) => $c[0] <=> $a[0]); return array_map(fn($x) => $x[1], array_slice($r, 0, 5)); };
 
 $linhasCat = implode("\n", array_map(fn($c) => ($c['codigo'] ?? '') . ' | ' . ($c['categoria'] ?? '') . ' | ' . ($c['tarefa'] ?? '') . ' | ' . (int)($c['rapido_min'] ?? 0) . '/' . (int)($c['medio_min'] ?? 0) . '/' . (int)($c['longo_min'] ?? 0) . ' min' . (!empty($c['unidade']) ? ' | ' . mb_substr((string)$c['unidade'], 0, 60) : ''), array_filter($cat, 'is_array')));

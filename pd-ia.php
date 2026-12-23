@@ -100,8 +100,8 @@ if ($ehCliente) {
     $cl = sd_supabase('/rest/v1/clients?id=eq.' . urlencode($cid) . '&select=*')['body'][0] ?? ['name' => 'seu cliente'];
     $pers = strtolower(trim((string)($cl['ia_zap'] ?? ''))) ?: 'gigi'; $pc = pdPersonagens()[$pers] ?? pdPersonagens()['gigi'];
     $prodsC = []; foreach ($prods as $p) if ((string)$p['client_id'] === $cid) $prodsC[] = $p['name'];
-    $tarefasC = []; foreach ($tarefas as $t) if (($t['cliente'] ?? '') === ($cl['name'] ?? '')) { unset($t['resp']); $tarefasC[] = $t; }
-    $aprov = []; try { $ar = (array)(sd_supabase('/rest/v1/approval_sets?client_id=eq.' . urlencode($cid) . '&select=id,titulo,status,created_at&order=created_at.desc&limit=20')['body'] ?? []); foreach ($ar as $a) $aprov[] = ['id' => $a['id'], 'titulo' => $a['titulo'] ?? '', 'status' => $a['status'] ?? '']; } catch (Throwable $e) {}
+    $tarefasC = []; foreach ($tarefas as $t) if (($t['cliente'] ?? '') === ($cl['name'] ?? '')) { unset($t['resp'], $t['prazo']); $tarefasC[] = $t; }   // prazo interno não vai para o cliente
+    $aprov = []; try { $ar = sd_supabase('/rest/v1/approval_sets?client_id=eq.' . urlencode($cid) . '&interno=not.is.true&select=id,title,status,created_at&order=created_at.desc&limit=20'); foreach (($ar['code'] ?? 500) < 300 ? (array)$ar['body'] : [] as $a) $aprov[] = ['id' => $a['id'], 'titulo' => $a['title'] ?? '', 'status' => $a['status'] ?? '']; } catch (Throwable $e) {}
     $memC = []; try { $mr = (array)(sd_supabase('/rest/v1/sd_memoria?select=assunto,conteudo&ativo=is.true&escopo=eq.cliente&escopo_id=eq.' . urlencode($cid) . '&order=created_at.desc&limit=150')['body'] ?? []); foreach ($mr as $m) $memC[] = $m['assunto'] . ': ' . $m['conteudo']; } catch (Throwable $e) {}
     $entC = []; foreach ($entregues as $e) if (strpos($e, '(' . ($cl['name'] ?? '') . ')') !== false) $entC[] = $e;
     $equipeH = []; foreach (iaEquipe() as $e) $equipeH[] = $e['nome'];
@@ -166,8 +166,8 @@ $chamar = function ($corpo) use ($base) {
 };
 $lote = sprintf('%08x-%04x-4%03x-%04x-%012x', mt_rand(0, 0xffffffff), mt_rand(0, 0xffff), mt_rand(0, 0xfff), mt_rand(0x8000, 0xbfff), mt_rand(0, 0xffffffffffff));
 $podeEscrever = true; $feitos = []; $ids = []; $texto = ''; $usoIn = 0; $usoOut = 0; $houveFerramenta = false;
+$sys .= "\n\n" . pdElencoTexto(!$ehCliente, $ehCliente ? (string)$u['client_id'] : null);   // uma vez só (dentro do laço o texto se acumulava a cada volta)
 for ($volta = 0; $volta < 8; $volta++) {
-    $sys .= "\n\n" . pdElencoTexto(!$ehCliente);
     [$code, $j, $raw] = $chamar(['model' => $model, 'max_tokens' => 4000, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''), 'tools' => $tools, 'messages' => $msgs]);
     if ($code !== 200) { $err = (string)($j['error']['message'] ?? mb_substr((string)$raw, 0, 200)); sd_fail('A IA não respondeu (HTTP ' . $code . '): ' . $err, 502); }
     $usoIn += (int)($j['usage']['input_tokens'] ?? 0); $usoOut += (int)($j['usage']['output_tokens'] ?? 0);
