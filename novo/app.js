@@ -294,7 +294,10 @@ document.addEventListener('load',e=>{
  const f=e.target;if(!f.classList?.contains('telaPD'))return;
  try{
   const d=f.contentDocument,w=f.contentWindow,st=d.createElement('style');
-  st.textContent='html.emb:root{background:#fff!important}@media(max-width:760px){html.emb:root{background:#0a0a0a!important}}html.emb body{padding:0!important}html.emb .folha{max-width:none!important;min-height:100vh!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}#app-header,#splash-screen,#esc-rodape{display:none!important}#btVolta{display:none!important}';
+  const claro=document.documentElement.classList.contains('dia')&&!matchMedia('(max-width:999px)').matches;
+  /* tela que já tem noite própria (texto claro de nascença) não é invertida de novo pelo tema */
+  const cor=(w.getComputedStyle(d.body).color.match(/[\d.]+/g)||[0,0,0]).map(Number);if(cor[0]+cor[1]+cor[2]>420){d.documentElement.classList.add('pd-noite-nao');d.documentElement.classList.remove('pd-noite')}
+  st.textContent='html.emb:root{background:'+(claro?'#fff':'#0a0a0a')+'!important}html.emb.pd-noite:root{background:#fff!important}html.emb body{padding:0!important}html.emb .folha{max-width:none!important;min-height:100vh!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}html.emb .top{padding-top:10px!important}html.emb #hero{top:76px!important}#app-header,#splash-screen,#esc-rodape,#btVolta,#btFechar{display:none!important}';
   d.head.append(st);
   if(f.dataset.vista){let n=0;const t=setInterval(()=>{n++;try{const a=d.getElementById('app');if(a&&a.style.display!=='none'&&w.setView){w.setView(f.dataset.vista);clearInterval(t)}}catch{}if(n>60||!f.isConnected)clearInterval(t)},250)}
  }catch{}
@@ -435,6 +438,13 @@ async function atualiza(){
  if(document.hidden||escrevendoNaTela()||document.body.classList.contains('escrevendo')||panel.open||screen==='new'||passando||menuCartao||dragged)return;
  try{const l=await PDReal.carregar(),v=task();if(escrevendoNaTela()||panel.open)return;for(const t of l){const o=s.work.find(w=>w.id===t.id);if(o?.lida){t.messages=o.messages;t.lida=t.id!==v?.id||screen!=='work'}}s.work=l;const x=$('board')?.scrollLeft||0;chrome();repinta();if($('board'))$('board').scrollLeft=x}catch(e){console.warn('[atualiza]',e.message)}
 }
+/* foto que não está neste servidor: tenta aqui o mesmo caminho e, se faltar, usa as iniciais */
+document.addEventListener('error',e=>{
+ const i=e.target;if(i.tagName!=='IMG'||!i.matches('.avatar,.badge'))return;
+ if(!i.dataset.v&&i.src.startsWith('https://pontodot.ai/')&&location.hostname!=='pontodot.ai'){i.dataset.v=1;i.src=i.src.replace('https://pontodot.ai','');return}
+ const b=document.createElement('b');b.className='initials '+i.className.replace(/\b(avatar|badge|logo)\b/g,'');b.textContent=(i.alt||'').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();i.replaceWith(b);
+},true);
+document.documentElement.classList.toggle('dia',(()=>{try{return localStorage.getItem('sd_tema')==='dia'}catch{return false}})());
 /* ===== Escola Agêntica: a home de uma escola. Conteúdo em catum-conteudo.js. Sempre branca. ===== */
 const K=PDCatum,catum=id=>CATUM.find(c=>c.id===id),plural=(n,um,mais)=>n+' '+(n===1?um:mais);
 const esp=(titulo,corpo)=>modal(titulo,'<div class="es-p">'+corpo+'</div>');
@@ -520,7 +530,7 @@ function school(){
   '<div class="es-titulo"><h1>Escola Agêntica <span>de <img src="pd/catum.svg" alt="Catum"></span></h1><p>Portal dos alunos · Ano letivo 2026</p><p class="es-clima"><b>'+w.t+'</b> '+w.tempo+', '+w.nota+'</p></div>'+
   '<nav class="es-atalhos" aria-label="Escola">'+atalhos.map(([c,i,n])=>btn(c,ic(i)+n)).join('')+'</nav>'+
   '<section>'+cab('Cursos em destaque',verTudo('cursosPg','Ver os '+PDEscola.cursos.length))+'<div class="es-destaques">'+[['koda','vida-koda'],['nami','vida-nami'],['arte-social','vida-iro']].map(([id,im])=>{const c=PDEscola.curso(id),n=PDEscola.alunosDe(id).length;return btn('curso:'+id,foto(im)+'<span><small>'+html(c.familia)+'</small><b>'+html(c.nome)+'</b><em>'+(n?n+' estudando':'Inscrições abertas')+'</em></span>','es-destaque')}).join('')+'</div></section>'+
-  '<div class="es-casa"><div class="es-meio"><section>'+cab('Mural de avisos',verTudo('avisos','Ver tudo'))+muralReal.slice(0,1).map(p=>'<article class="es-aviso"><div class="es-fala">'+avatar(p.profiles?.name||'Equipe')+'<div><b>'+html(p.profiles?.name||'Equipe')+'</b><small>'+new Date(p.created_at).toLocaleDateString('pt-BR')+'</small><p>'+comLink(p.body||'')+'</p>'+(p.image_url?'<img class="es-post" loading="lazy" src="'+html(PDReal.url(p.image_url))+'" alt="">':'')+'</div></div></article>').join('')+avisos().slice(0,4).map(avisoHtml).join('')+'</section></div>'+
+  '<div class="es-casa"><div class="es-meio"><section>'+cab('Mural de avisos',verTudo('avisos','Ver tudo'))+muralReal.slice(0,1).map(p=>'<article class="es-aviso"><div class="es-fala">'+avatar(p.profiles?.name||'Equipe')+'<div><b>'+html(p.profiles?.name||'Equipe')+'</b><small>'+new Date(p.created_at).toLocaleDateString('pt-BR')+'</small><p>'+comLink((p.body||'').replace(/[\p{Extended_Pictographic}️]\s*/gu,'').replace(/^\s*·\s*/,''))+'</p>'+(p.image_url?'<img class="es-post" loading="lazy" src="'+html(PDReal.url(p.image_url))+'" alt="">':'')+'</div></div></article>').join('')+avisos().slice(0,4).map(avisoHtml).join('')+'</section></div>'+
   '<div class="es-lado"><section class="es-minha">'+cab('Minha IA')+btn('course:'+CATUM.indexOf(eu),avatar(eu.name)+'<span><b>'+html(eu.full_name)+'</b><small>'+(meus.length?'Em '+html(meus[0].curso.nome):'Ainda sem curso')+'</small></span>'+ic('ChevronRight'),'es-aluno')+btn('cursosPg','Inscrever em um curso','es-cta')+'</section>'+
   '<section>'+cab('Pontuações',verTudo('placar','Ver tudo'))+melhores().map(([a,i])=>linhaAula(i)).join('')+K.medias.slice(0,3).map(linhaPlacar).join('')+'<p class="es-nota">No alto, quem passou de 80. Abaixo, as melhores médias.</p></section>'+jogo()+'</div></div>'+
   '<section>'+cab('Salas de aula',verTudo('salas','Ver todas'),salasDe().length)+'<div class="es-salas">'+salasDe().slice(0,4).map(salaCartao).join('')+'</div></section>'+

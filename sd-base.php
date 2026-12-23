@@ -90,13 +90,13 @@ if (!function_exists('pdDormente')) {
         $L = [
             'pd-escola.php' => 'inicio cursos_catalogo curso_info area_quem aulas_documento termometro ias_casa escola_config esc_skills esc_ias resumo_admin perm_lista arte_clientes curriculo_lista',
             'pd-aula.php' => 'painel ver', 'pd-seo.php' => 'ultima historico quem agenda_ler',
-            'pd-vendas.php' => 'listar funil inbox termometro ver caixas dig_listar dig_catalogo dig_agenda_listar lotes auto_ler',
+            'pd-vendas.php' => 'listar funil inbox termometro ver caixa caixas dig_listar dig_catalogo dig_agenda_listar lotes auto_ler',
             'pd-copy.php' => 'inicio abrir', 'pd-estudio.php' => 'listar abrir elementos fontes banco_listar banco_ver projetos_cliente trabalhos_da_tarefa voz_listar tarefas_sugeridas tarefa_ver',
             'pd-estudio-ia.php' => 'familias kit_status licoes pauta_listar pauta_abrir quem_faz refs_listar',
             'pd-chaves.php' => 'listar minhas_ias pessoas log mensagens ia_perm_ver', 'pd-funcoes.php' => 'catalogo',
             'pd-cortes.php' => 'projetos projeto render_status', 'pd-oficina.php' => 'inicio log ver', 'pd-refs.php' => 'listar bloco',
             'pd-banco.php' => 'fontes', 'pd-acervo.php' => 'listar', 'pd-comits.php' => 'listar ver painel pessoas',
-            'social-bi.php' => 'clientes', 'pd-captar.php' => 'isca_listar publico_listar gatilho_listar gatilho_log', 'pd-cliente.php' => 'clientes',
+            'social-bi.php' => 'clientes bi', 'meta-ads.php' => 'resumo campanhas bi', 'pd-captar.php' => 'isca_listar publico_listar gatilho_listar gatilho_log', 'pd-cliente.php' => 'clientes',
         ];
         if (!isset($L[$arq])) return false;
         $b = json_decode((string)file_get_contents('php://input'), true);
@@ -104,7 +104,7 @@ if (!function_exists('pdDormente')) {
     }
     if (PHP_SAPI !== 'cli' && pdDormente() && !pdEnsaioLe(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? ''))) && !in_array(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')), ['pd-dormente.php', 'pd-saude-teste.php', 'pd-faxina.php', 'pd-ping.php', 'pd-worker.php', 'social-publish-worker.php', 'lembretes.php', 'lembrete-prazo.php'], true)) {
         http_response_code(503); header('Content-Type: application/json; charset=utf-8'); header('Retry-After: 3600');
-        echo json_encode(['error' => 'Esta cópia da Pontodot está dormente (a plataforma está rodando em outro servidor). Use pontodot.ai.', 'dormente' => true], JSON_UNESCAPED_UNICODE); exit;
+        echo json_encode(['error' => 'Ensaio: esta parte fica travada nesta cópia de testes. Para usar de verdade, abra pontodot.ai.', 'dormente' => true], JSON_UNESCAPED_UNICODE); exit;
     }
 }
 
