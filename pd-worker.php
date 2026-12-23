@@ -558,8 +558,10 @@ function w_relatorios() {
         if (defined('SD_ANTHROPIC_KEY') && SD_ANTHROPIC_KEY) {
             $analise = w_analisar($nomeCli, $corpo);
         }
-        sd_supabase('/rest/v1/pd_relatorios', 'POST', ['client_id' => $clientId, 'dia' => $hoje,
+        $gr = sd_supabase('/rest/v1/pd_relatorios', 'POST', ['client_id' => $clientId, 'dia' => $hoje,
             'corpo' => $corpo, 'analise' => $analise]);
+        // dois relógios ao mesmo tempo: o banco só aceita um relatório por cliente e dia; quem perdeu a corrida não avisa ninguém
+        if (($gr['code'] ?? 500) >= 300) continue;
         $gasto = 0; foreach ($corpo['contas'] as $x) $gasto += (float)($x['ontem']['gasto'] ?? 0);
         pub_avisa_relatorio($nomeCli, 'R$ ' . number_format($gasto, 2, ',', '.') . ' ontem · ' . $corpo['leads_24h'] . ' lead(s) nas últimas 24h'
             . ($analise ? ' · com leitura estratégica' : ''), $clientId);
