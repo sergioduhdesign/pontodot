@@ -16,6 +16,10 @@ O `index.html` ficou só com o HTML (cerca de 900 linhas). O resto saiu para arq
 - Antes de entregar mudança em `js/app/`: `node --check` no arquivo mexido.
 - `app.html` (o verso) ainda é um arquivo só.
 
+# Modelo novo (`/novo`)
+- A página carrega `pd.min.js` e `pd.min.css`. Depois de mexer em QUALQUER `.js`/`.css` de `novo/` (ou em `js/pd-mini.js`), rode `novo/monta.sh` e suba o pacote junto.
+- Imagem em lista, avatar ou grade passa por `pdMini(url,largura)` (`js/pd-mini.js` + `mini.php`): nunca a original de centenas de KB para aparecer pequena.
+
 # Regras fixas da PD (leia antes de criar/alterar qualquer tela)
 
 ## Ferramenta aberta na home / no app (iframe, `html.emb`)

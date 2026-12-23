@@ -2213,6 +2213,9 @@ showSplash();
   setHeaderUser();
   {const tb=document.getElementById('theme-btn'); if(tb) tb.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀':'◑';}
   setupEmojiPickers();
+  // aberto pelo modelo novo já numa área: não monta o mural (e as artes dele) só para trocar em seguida
+  const VISTA=(new URLSearchParams(location.search).get('vista')||'').match(/^(kanban|lista|clientes|gantt|fila|mural|admin|saude)$/)?.[0];
+  if(VISTA)currentView='';
   await loadData();
   await loadMyLikes();
   checkBirthdays();
@@ -2224,6 +2227,7 @@ showSplash();
     initPullToRefresh(async () => { await loadTasks(); });
   }
   if(profile.role==='client') setView('gantt');
+  else if(VISTA) setView(VISTA);
   // Rede de seguranca: garante que a tela apareca mesmo se algo abaixo falhar
   const _app=document.getElementById('app'); if(_app) _app.style.display='flex';
   setTimeout(initPushNotifications, 2000);

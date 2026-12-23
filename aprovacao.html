@@ -495,6 +495,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
+<script src="/js/pd-mini.js"></script>
 <script src="/js/aprovacao-comum.js?v=817"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script src="/js/briefing-ia.js?v=1"></script>
@@ -887,7 +888,7 @@ function cardHTML(it){
       mediaHTML += `<div class="ap-strip" data-item="${it.id}">${
         media.map((m,i) => ehVideo(m)
           ? `<video src="${esc(m.url||m.thumb)}" data-i="${i}" class="${i===0?'on':''}" muted preload="metadata"></video>`
-          : `<img src="${esc(m.thumb||m.url)}" data-i="${i}" class="${i===0?'on':''}" loading="lazy">`).join('')
+          : `<img src="${esc(pdMini(m.thumb||m.url,192))}" data-i="${i}" class="${i===0?'on':''}" loading="lazy">`).join('')
       }</div>`;
     }
   }
@@ -1166,7 +1167,7 @@ function editarPeca(id){
     <div class="ed-art" data-i="${i}" title="${esc(m.name || '')}">
       ${AP.ehVideo(m)
         ? `<video src="${esc(m.url)}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:6px;border:1px solid var(--border)"></video>`
-        : `<img src="${esc(m.thumb || m.url)}">`}
+        : `<img src="${esc(pdMini(m.thumb || m.url,480))}" loading="lazy" decoding="async">`}
       ${(it.media||[]).length > 1 ? `<span class="num">${i+1}</span>` : ''}
       <button onclick="removerArte('${id}',${i})" title="Remover">✕</button>
       <button class="sw" onclick="trocarArte('${id}',${i})" title="Trocar esta arte (mantém a posição)">↻</button>
@@ -1263,7 +1264,7 @@ async function verHistorico(id){
     <div class="v"><b>V${v.version} · ${new Date(v.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</b>
       ${(v.media||[]).map((m,i) => AP.ehVideo(m)
         ? `<span style="font-size:10px;color:var(--text3)">vídeo</span>`
-        : `<img src="${esc(m.thumb || m.url)}" onclick="lbOpen({media:versoes['${id}'].find(x=>x.id==='${v.id}').media},${i})">`).join('')}
+        : `<img src="${esc(pdMini(m.thumb || m.url,192))}" loading="lazy" onclick="lbOpen({media:versoes['${id}'].find(x=>x.id==='${v.id}').media},${i})">`).join('')}
     </div>`).join('');
 }
 
@@ -2564,7 +2565,7 @@ function mediaTagHTML(m, i){
   if (ehVideo(m)) {
     return `<video src="${esc(m.url || m.thumb)}" data-i="${i}" controls playsinline preload="metadata"></video>`;
   }
-  return `<img src="${esc(m.thumb || m.url)}" data-i="${i}" loading="lazy"
+  return `<img src="${esc(pdMini(m.thumb || m.url,480))}" data-i="${i}" loading="lazy"
     onerror="this.closest('.ap-media').innerHTML='<div style=&quot;padding:38px 16px;text-align:center;color:var(--text3);font-size:12px;line-height:1.5&quot;>Não consegui carregar esta imagem.<br>Confira o compartilhamento da pasta no Drive.</div>'">`;
 }
 // Clique abre o lightbox — só pra imagem; vídeo tem os próprios controles.

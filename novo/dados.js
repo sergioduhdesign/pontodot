@@ -44,25 +44,39 @@ const PDReal=(()=>{
  }
  const visitas=()=>{try{return JSON.parse(localStorage.getItem('pd.novo.visitas')||'{}')}catch{return {}}};
  D.visitou=id=>{const v=visitas();v[id]=Date.now();const l=Object.entries(v).sort((a,b)=>b[1]-a[1]).slice(0,60);try{localStorage.setItem('pd.novo.visitas',JSON.stringify(Object.fromEntries(l)))}catch{}};
- D.carregar=async()=>{
+ /* busca tudo de uma vez; o retrato fica guardado no aparelho para a próxima abertura ser imediata */
+ const GUARDA='pd.novo.dados';
+ async function buscar(uid){
   const antes=new Date(Date.now()-30*864e5).toISOString();
-  const [ab,en,pf,cl,pr,va,si,ss,je]=await Promise.all([
+  const ok=r=>{if(r.error)throw r.error;return r.data||[]};
+  const [me,ab,en,pf,cl,pr,va,si,ss,je]=await Promise.all([
+   sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes').eq('id',uid).maybeSingle().then(r=>{if(r.error)throw r.error;return r.data}),
    tudo(()=>sb.from('tasks').select(CAMPOS).neq('status','ENTREGUE').order('date_int',{ascending:true,nullsFirst:false}).order('id')),
-   sb.from('tasks').select(CAMPOS).eq('status','ENTREGUE').gte('updated_at',antes).order('updated_at',{ascending:false}).limit(60),
-   sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes'),
-   sb.from('clients').select('id,name,color,logo_url,active,drive_url').order('name'),
-   sb.from('products').select('id,name,client_id,status').order('name'),
+   sb.from('tasks').select(CAMPOS).eq('status','ENTREGUE').gte('updated_at',antes).order('updated_at',{ascending:false}).limit(60).then(ok),
+   sb.from('profiles').select('id,name,role,client_id,avatar_url,team_key,active,funcoes').then(ok),
+   sb.from('clients').select('id,name,color,logo_url,active,drive_url').order('name').then(ok),
+   sb.from('products').select('id,name,client_id,status').order('name').then(ok),
    tudo(()=>sb.from('v_task_approval').select('*').order('set_id')),
-   sb.from('approval_sets').select('id,task_id,client_id,title,status,interno,created_at').order('created_at',{ascending:false}).limit(600),
-   sb.from('task_sessions').select('id,task_id').eq('user_id',eu.id).is('ended_at',null),
-   sb.from('pd_jeito').select('user_id,personagem,apelido')]);
-  perfis=pf.data||[];clientes=cl.data||[];produtos=pr.data||[];jeitos=Object.fromEntries((je.data||[]).map(j=>[j.user_id,j]));
+   sb.from('approval_sets').select('id,task_id,client_id,title,status,interno,created_at').order('created_at',{ascending:false}).limit(600).then(ok),
+   sb.from('task_sessions').select('id,task_id').eq('user_id',uid).is('ended_at',null).then(ok),
+   sb.from('pd_jeito').select('user_id,personagem,apelido').then(r=>r.data||[])]);
+  return {me,ab,en,pf,cl,pr,va,si,ss,je};
+ }
+ function montar(b){
+  eu=b.me;perfis=b.pf;clientes=b.cl;produtos=b.pr;jeitos=Object.fromEntries(b.je.map(j=>[j.user_id,j]));
+  const va=b.va;
   aprov={};for(const v of va)if(v.set_status!=='cancelado'&&(!aprov[v.task_id]||String(v.ultima_revisao||'')>String(aprov[v.task_id].ultima_revisao||'')))aprov[v.task_id]=v;
-  internos={};const vistos={};for(const x of si.data||[]){if(!x.task_id||vistos[x.task_id]||x.status==='cancelado')continue;vistos[x.task_id]=x;if(x.interno)internos[x.task_id]=x.id;const v=va.find(v=>v.set_id===x.id);aprov[x.task_id]=v||{set_id:x.id,total:0,pendentes:0,aprovados:0,ajustes:0}}
-  sessoes=Object.fromEntries((ss.data||[]).map(x=>[x.task_id,x.id]));
-  const l=[...ab,...(en.data||[])];
-  return l.map(monta);
- };
+  internos={};const vistos={};for(const x of b.si){if(!x.task_id||vistos[x.task_id]||x.status==='cancelado')continue;vistos[x.task_id]=x;if(x.interno)internos[x.task_id]=x.id;const v=va.find(v=>v.set_id===x.id);aprov[x.task_id]=v||{set_id:x.id,total:0,pendentes:0,aprovados:0,ajustes:0}}
+  sessoes=Object.fromEntries(b.ss.map(x=>[x.task_id,x.id]));
+  return [...b.ab,...b.en].map(monta);
+ }
+ let retrato='';
+ const guardar=b=>{const t=JSON.stringify(b),mudou=t!==retrato;retrato=t;if(mudou)try{localStorage.setItem(GUARDA,t)}catch{}return mudou};
+ D.esquece=()=>{retrato=''};
+ D.limpaGuardado=()=>{retrato='';try{for(const k of Object.keys(localStorage))if(k===GUARDA||k.startsWith('pd.novo.caixas.'))localStorage.removeItem(k)}catch{}};
+ D.carregar=async soSeMudou=>{const b=await buscar(ses.user.id);if(b.me?.active===false){D.limpaGuardado();location.reload();return null}const mudou=guardar(b);return soSeMudou&&!mudou?null:montar(b)};
+ let frescar=null,esperando=null;
+ D.aoFrescar=f=>{frescar=f;if(esperando){const l=esperando;esperando=null;f(l)||D.esquece()}};
  D.conversa=async t=>{
   const {data}=await sb.from('comments').select('id,body,created_at,meta,user_id,profiles(name)').eq('task_id',t.id).order('created_at',{ascending:false}).limit(60);
   t.messages=(data||[]).reverse().map(c=>({by:c.profiles?.name||c.meta?.author||'Cliente',text:c.body||'',at:Date.parse(c.created_at),db:1}));t.lida=true;
@@ -118,12 +132,20 @@ const PDReal=(()=>{
   const erro=t=>{document.getElementById('view').innerHTML='<div class="page"><h1>Não consegui abrir</h1><p class="copy">'+t+'</p><p><a href="/index.html?login=1">Ir para a entrada da Pontodot</a></p></div>'};
   try{
    sb=supabase.createClient(URL_,CHAVE);window.sb=sb;
-   ses=(await sb.auth.getSession()).data.session;if(!ses){try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');return}
-   const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).maybeSingle();eu=p;
-   if(!eu||eu.active===false){erro('Seu acesso não está ativo.');return}
-   if(eu.role==='client'){location.replace('/index.html?classico=1');return}
-   const work=await D.carregar();app(work);
+   ses=(await sb.auth.getSession()).data.session;if(!ses){D.limpaGuardado();try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');return}
+   const pode=p=>{if(!p||p.active===false){D.limpaGuardado();erro('Seu acesso não está ativo.');return false}if(p.role==='client'){D.limpaGuardado();location.replace('/index.html?classico=1');return false}return true};
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sb.auth.getSession()});
+   let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA))}catch{}
+   if(g?.me?.id===ses.user.id&&g.me.role!=='client'&&g.me.active!==false){
+    /* abre com o que está guardado e atualiza por trás */
+    let aberto=false;
+    try{app(montar(g));aberto=true}catch(e){console.warn('[guardado]',e);D.limpaGuardado()}
+    if(aberto){
+     buscar(ses.user.id).then(b=>{if(!pode(b.me))return;if(!guardar(b))return;const l=montar(b);if(frescar)frescar(l)||D.esquece();else esperando=l}).catch(e=>{console.warn('[frescar]',e.message);avisa('Sem conexão agora: mostrando o que estava guardado.')});
+     return;
+    }
+   }
+   const b=await buscar(ses.user.id);if(!pode(b.me))return;guardar(b);app(montar(b));
   }catch(e){console.error(e);erro('A conexão com a Pontodot falhou. Recarregue a página. ('+String(e.message||e).replace(/</g,'&lt;')+')')}
  };
  return D;

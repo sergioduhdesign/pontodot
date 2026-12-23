@@ -1,7 +1,15 @@
-# Arquivos do app: o navegador sempre confere se mudou (responde 304 quando não mudou). Sem cache cego.
+# Página e arquivos soltos: o navegador sempre confere se mudou (304 quando não mudou).
+# Pacote (pd.min.*?h=), fonte e biblioteca com versão no nome: guardados no aparelho, sem pergunta.
 <IfModule mod_expires.c>
   ExpiresActive Off
 </IfModule>
 <IfModule mod_headers.c>
   Header set Cache-Control "no-cache"
+  <FilesMatch "^(pd\.min\.(js|css)|supabase-[0-9.]+\.js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|ttf|png|jpe?g|webp|svg)$">
+    Header set Cache-Control "public, max-age=86400, stale-while-revalidate=2592000"
+  </FilesMatch>
 </IfModule>
+AddType font/woff2 .woff2
