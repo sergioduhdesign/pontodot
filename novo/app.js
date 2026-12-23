@@ -296,7 +296,8 @@ document.addEventListener('load',e=>{
   const d=f.contentDocument,w=f.contentWindow,st=d.createElement('style');
   const claro=document.documentElement.classList.contains('dia')&&!matchMedia('(max-width:999px)').matches;
   /* tela que já tem noite própria (texto claro de nascença) não é invertida de novo pelo tema */
-  const cor=(w.getComputedStyle(d.body).color.match(/[\d.]+/g)||[0,0,0]).map(Number);if(cor[0]+cor[1]+cor[2]>420){d.documentElement.classList.add('pd-noite-nao');d.documentElement.classList.remove('pd-noite')}
+  const noite=()=>{const c=(w.getComputedStyle(d.body).color.match(/[\d.]+/g)||[0,0,0]).map(Number);if(c[0]+c[1]+c[2]>420){d.documentElement.classList.add('pd-noite-nao');d.documentElement.classList.remove('pd-noite')}};
+  noite();let v=0;const olha=setInterval(()=>{if(++v>20||!f.isConnected)return clearInterval(olha);try{noite()}catch{clearInterval(olha)}},400);
   st.textContent='html.emb:root{background:'+(claro?'#fff':'#0a0a0a')+'!important}html.emb.pd-noite:root{background:#fff!important}html.emb body{padding:0!important}html.emb .folha{max-width:none!important;min-height:100vh!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}html.emb .top{padding-top:10px!important}html.emb #hero{top:76px!important}#app-header,#splash-screen,#esc-rodape,#btVolta,#btFechar{display:none!important}';
   d.head.append(st);
   if(f.dataset.vista){let n=0;const t=setInterval(()=>{n++;try{const a=d.getElementById('app');if(a&&a.style.display!=='none'&&w.setView){w.setView(f.dataset.vista);clearInterval(t)}}catch{}if(n>60||!f.isConnected)clearInterval(t)},250)}
