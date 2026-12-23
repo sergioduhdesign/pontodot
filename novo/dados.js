@@ -1,10 +1,10 @@
 /* Dados reais da PD para o novo modelo. Lê e grava direto no banco, com as permissões de quem entrou.
-   No servidor de testes (ensaio) só o Cliente Teste aceita gravação. */
+   No sd.sergioduh.com o trabalho do dia grava; envio, publicação, IA e exclusão ficam travados. */
 const PDReal=(()=>{
  const URL_='https://ibkflplbraltewsjjsqm.supabase.co',CHAVE='sb_publishable_M5Wws9n27ONN9JmG_qXbSg_e3U1xFxD';
- const TESTE='755a2d7a-9a71-4998-9649-6ec0febaa0df',ensaio=/(^|\.)sergioduh\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+ const ensaio=/(^|\.)sergioduh\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
  const CAMPOS='id,client_id,product_id,project,action,resp,status,week,date_int,date_cli,obs,cover_url,link,created_by,created_at,updated_at,client_last_action,client_last_comment,recurrence,tarefa_mae_id,total_seconds,prompt_ia,checklist,clients(name,color,logo_url,active),products(name)';
- let sb,ses,eu,perfis=[],clientes=[],produtos=[],aprov={},internos={},sessoes={},jeitos={},liberados=new Set([TESTE]),avisa=()=>{};
+ let sb,ses,eu,perfis=[],clientes=[],produtos=[],aprov={},internos={},sessoes={},jeitos={},avisa=()=>{};
  const D={sb:()=>sb,eu:()=>eu,ensaio,clientes:()=>clientes,produtos:()=>produtos,perfis:()=>perfis,aprov:()=>aprov,jeitos:()=>jeitos};
  const semAcento=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
  const chaveDe=p=>{const k=semAcento(p?.team_key);return k&&k!=='OUTROS'?k:semAcento(String(p?.name||'').split(' ')[0])};
@@ -17,27 +17,23 @@ const PDReal=(()=>{
  D.logo=n=>url(clientes.find(c=>c.name===n)?.logo_url);
  D.ehIA=n=>{const p=perfis.find(p=>p.name===n);return !!p&&(/ias\/avatares|icone-ia/.test(p.avatar_url||'')||/^(dot|muse|claude|chatgpt|tod)\b/i.test(p.name))};
  D.time=()=>perfis.filter(p=>p.active!==false&&p.role!=='client'&&!p.client_id).map(p=>p.name).sort((a,b)=>(b===eu.name)-(a===eu.name)||D.ehIA(a)-D.ehIA(b)||a.localeCompare(b));
- D.podeGravar=t=>!ensaio||(t?.raw?t.raw.client_id===TESTE:t===TESTE);
  /* trava usada pelas telas da PD que abrem aqui dentro */
  const LEITURAS=/\/rpc\/(next_task_id|sd_ia_consumo|pd_saude|sd_ia_config_ler|qr_resumo|pd_lixeira_lista|pd_ias_participantes|pd_fila_carga|pd_escola_alunos|pd_elegiveis|pd_coringa_clientes|my_perms|fin_meu_acesso|get_[a-z_]+)(\?|$)/;
- const FORA=/\/rest\/v1\/(scheduled_posts|scheduled_post_targets|pd_publicacao|notifications|social_)/;   /* agenda de publicação e avisos: o robô da produção reagiria */
- const tem=x=>[...liberados].some(id=>x.includes(id));
- /* mudar ou apagar: algum filtro do endereço tem de apontar só para coisas do Cliente Teste */
- const soTeste=u=>[...new URL(u).searchParams].some(([k,v])=>{if(!/(^|_)id$/.test(k))return false;const m=v.match(/^(?:eq\.(.+)|in\.\((.+)\))$/);return !!m&&(m[1]?[m[1]]:m[2].split(',').map(x=>x.replace(/"/g,''))).every(x=>liberados.has(x))});
+ /* O trabalho do dia grava de verdade. O que mandaria algo para fora ou acionaria IA fica travado nesta cópia. */
+ const LIVRES=/\/rest\/v1\/(tasks|comments|task_sessions|approval_items|approval_comments|approval_sets)(\?|$)/,RPCS=/\/rpc\/(set_internal_review|update_approval_item|review_approval_item|register_approval_version)(\?|$)/;
+ const TRAVA='Aqui no sd isso fica travado: envio, publicação e IA só na Pontodot atual.';
  function libera(u,m,corpo){
   if(m==='GET'||m==='HEAD'||m==='OPTIONS')return true;
   if(!u.startsWith(URL_))return !/^https?:/.test(u)||u.startsWith(location.origin);   /* os endereços PHP desta cópia têm a própria trava, no servidor */
   if(u.includes('/auth/v1/token'))return true;
-  if(u.includes('/functions/v1/')||u.includes('/auth/v1/')||FORA.test(u))return false;
-  if(/\/storage\/v1\/object\/(sign|list|info)/.test(u)||LEITURAS.test(u))return true;
-  if(u.includes('/storage/v1/object/'))return tem(decodeURIComponent(u));
-  if(u.includes('/rpc/'))return tem(corpo);
-  if(m!=='POST')return soTeste(u);
-  try{const b=JSON.parse(corpo),l=Array.isArray(b)?b:[b];return l.length>0&&l.every(x=>[...liberados].some(id=>Object.values(x).includes(id)))}catch{return false}
+  if(u.includes('/functions/v1/')||u.includes('/auth/v1/'))return false;
+  if(/\/storage\/v1\/object\/(sign|list|info)/.test(u)||LEITURAS.test(u)||RPCS.test(u))return true;
+  if(u.includes('/storage/v1/object/'))return m!=='DELETE'&&u.includes('/object/aprovacao/');
+  if(!LIVRES.test(u)||m==='DELETE')return false;
+  return !(u.includes('approval_sets')&&/"interno":false/.test(corpo)&&m!=='POST');   /* liberar lote para o cliente é envio */
  }
  let ultimo=0;
- const aprende=async(u,r)=>{if(!u.startsWith(URL_+'/rest/v1/')||u.includes('/rpc/'))return;try{const j=await r.json();(Array.isArray(j)?j:[j]).forEach(x=>x?.id&&liberados.add(x.id))}catch{}};
- if(ensaio)window.PD_ENSAIO={libera,aprende,barrou:clique=>{if(clique&&Date.now()-ultimo>4000){ultimo=Date.now();avisa('Ensaio: só o Cliente Teste aceita mudanças.')}}};
+ if(ensaio)window.PD_ENSAIO={libera,aprende(){},barrou:clique=>{if(clique&&Date.now()-ultimo>4000){ultimo=Date.now();avisa(TRAVA)}}};
  D.avisar=f=>avisa=f;
  async function tudo(q){const o=[],P=500;for(let i=0;i<10;i++){const {data,error}=await q().range(i*P,i*P+P-1);if(error)throw error;o.push(...data);if(data.length<P)break}return o}
  function base(t){return JSON.stringify([t.title,t.client,t.product,t.project,t.lane,t.owner,t.due,t.dueCli,t.brief,t.mae||'',(t.check||[]).map(c=>[c.t,c.ok])])}
@@ -65,7 +61,6 @@ const PDReal=(()=>{
   internos={};const vistos={};for(const x of si.data||[]){if(!x.task_id||vistos[x.task_id]||x.status==='cancelado')continue;vistos[x.task_id]=x;if(x.interno)internos[x.task_id]=x.id;const v=va.find(v=>v.set_id===x.id);aprov[x.task_id]=v||{set_id:x.id,total:0,pendentes:0,aprovados:0,ajustes:0}}
   sessoes=Object.fromEntries((ss.data||[]).map(x=>[x.task_id,x.id]));
   const l=[...ab,...(en.data||[])];
-  if(ensaio){liberados=new Set([TESTE]);l.filter(t=>t.client_id===TESTE).forEach(t=>liberados.add(t.id));const ts=(si.data||[]).filter(x=>x.client_id===TESTE).map(x=>x.id);ts.forEach(i=>liberados.add(i));if(ts.length){const {data}=await sb.from('approval_items').select('id').in('set_id',ts);(data||[]).forEach(i=>liberados.add(i.id))}}
   return l.map(monta);
  };
  D.conversa=async t=>{
@@ -73,7 +68,6 @@ const PDReal=(()=>{
   t.messages=(data||[]).reverse().map(c=>({by:c.profiles?.name||c.meta?.author||'Cliente',text:c.body||'',at:Date.parse(c.created_at),db:1}));t.lida=true;
  };
  D.comentar=async(t,texto)=>{
-  if(!D.podeGravar(t))throw new Error('Ensaio: só o Cliente Teste aceita mudanças.');
   const {error}=await sb.from('comments').insert({task_id:t.id,user_id:eu.id,body:texto});if(error)throw error;
  };
  /* compara com o que veio do banco e grava só o que mudou */
@@ -81,11 +75,10 @@ const PDReal=(()=>{
   if(!t||base(t)===t._b)return false;
   const [title,client,product,project,lane,owner,due,dueCli,brief,mae,check]=JSON.parse(t._b);
   const volta=()=>Object.assign(t,{title,client,product,project,lane,owner,agent:owner,due,dueCli,brief,mae,check:t.raw.checklist?.map?.(c=>({...c,ok:!!c.f}))||[]});
-  if(!D.podeGravar(t)){volta();throw new Error('Ensaio: só o Cliente Teste aceita mudanças.')}
   const up={};
   if(t.title!==title)up.action=t.title;if(t.lane!==lane)up.status=t.lane;if(t.owner!==owner)up.resp=D.respDe(t.owner);
   if(t.due!==due)up.date_int=t.due||null;if(t.dueCli!==dueCli)up.date_cli=t.dueCli||null;if(t.brief!==brief)up.obs=t.brief||null;if(t.project!==project)up.project=t.project||'GERAL';
-  if(t.client!==client){const c=clientes.find(c=>c.name===t.client);if(!c||ensaio&&c.id!==TESTE){volta();throw new Error(c?'Ensaio: a tarefa fica no Cliente Teste.':'Escolha um cliente da lista.')}up.client_id=c.id;up.product_id=null}
+  if(t.client!==client){const c=clientes.find(c=>c.name===t.client);if(!c){volta();throw new Error('Escolha um cliente da lista.')}up.client_id=c.id;up.product_id=null}
   if(t.product!==product){const p=produtos.find(p=>p.name===t.product&&p.client_id===(up.client_id||t.raw.client_id));if(!p){volta();throw new Error('Escolha um produto da lista.')}up.product_id=p.id}
   if(JSON.stringify(t.check.map(c=>[c.t,c.ok]))!==JSON.stringify(check))up.checklist=t.check.map(({ok,...c})=>({...c,f:ok,por:ok?(c.f?c.por:eu.name):null,em:ok?(c.f?c.em:new Date().toISOString()):null}));
   const {error}=await sb.from('tasks').update(up).eq('id',t.id);
@@ -94,17 +87,15 @@ const PDReal=(()=>{
  };
  D.criar=async d=>{
   const c=clientes.find(c=>c.name===d.client);if(!c)throw new Error('Escolha um cliente da lista.');
-  if(ensaio&&c.id!==TESTE)throw new Error('Ensaio: crie a tarefa no Cliente Teste.');
   const p=produtos.find(p=>p.name===d.product&&p.client_id===c.id);
   const {data:id,error:e1}=await sb.rpc('next_task_id');if(e1||!id)throw new Error('Não consegui o número da tarefa.');
   const nova={id,action:d.title,status:'BRIEFING',resp:D.respDe(d.owner),project:d.project||'GERAL',week:'ESTA SEMANA',created_by:eu.id,client_id:c.id,product_id:p?.id||null,date_int:d.due||null,date_cli:d.dueCli||null,obs:d.brief||null,tarefa_mae_id:d.mae||null};
   if(d.itens?.length)nova.checklist=d.itens.map(t=>({t,f:false}));
   const {data,error}=await sb.from('tasks').insert(nova).select(CAMPOS).single();if(error)throw new Error('Não criou: '+error.message);
-  liberados.add(data.id);return monta(data);
+  return monta(data);
  };
- D.excluir=async t=>{if(!D.podeGravar(t))throw new Error('Ensaio: só o Cliente Teste aceita mudanças.');const {error}=await sb.from('tasks').delete().eq('id',t.id);if(error)throw error};
+ D.excluir=async t=>{if(ensaio)throw new Error('Excluir fica travado aqui no sd: não tem volta. Use a Pontodot atual.');const {error}=await sb.from('tasks').delete().eq('id',t.id);if(error)throw error};
  D.crono=async t=>{
-  if(!D.podeGravar(t))throw new Error('Ensaio: só o Cliente Teste aceita mudanças.');
   if(sessoes[t.id]){const {error}=await sb.from('task_sessions').update({ended_at:new Date().toISOString()}).eq('id',sessoes[t.id]);if(error)throw error;delete sessoes[t.id]}
   else{const {data,error}=await sb.from('task_sessions').insert({task_id:t.id,user_id:eu.id}).select('id').single();if(error)throw error;sessoes[t.id]=data.id}
   t.crono=!!sessoes[t.id];
@@ -127,10 +118,10 @@ const PDReal=(()=>{
   const erro=t=>{document.getElementById('view').innerHTML='<div class="page"><h1>Não consegui abrir</h1><p class="copy">'+t+'</p><p><a href="/index.html?login=1">Ir para a entrada da Pontodot</a></p></div>'};
   try{
    sb=supabase.createClient(URL_,CHAVE);window.sb=sb;
-   ses=(await sb.auth.getSession()).data.session;if(!ses){location.replace('/index.html?login=1');return}
+   ses=(await sb.auth.getSession()).data.session;if(!ses){try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');return}
    const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).maybeSingle();eu=p;
    if(!eu||eu.active===false){erro('Seu acesso não está ativo.');return}
-   if(eu.role==='client'){location.replace('/index.html');return}
+   if(eu.role==='client'){location.replace('/index.html?classico=1');return}
    const work=await D.carregar();app(work);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sb.auth.getSession()});
   }catch(e){console.error(e);erro('A conexão com a Pontodot falhou. Recarregue a página. ('+String(e.message||e).replace(/</g,'&lt;')+')')}

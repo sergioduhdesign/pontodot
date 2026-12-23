@@ -24,6 +24,10 @@ ErrorDocument 503 /500.html
   RewriteCond %{HTTP:Authorization} ^(.*)
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
   # Home pública no endereço principal e por idioma. Com qualquer parâmetro (?login=1, ?task=...) o endereço principal continua sendo o app.
+  # sd.sergioduh.com abre direto no novo modelo (a pontodot.ai segue na home pública)
+  RewriteCond %{HTTP_HOST} ^sd\.sergioduh\.com$ [NC]
+  RewriteCond %{QUERY_STRING} ^$
+  RewriteRule ^$ /novo/ [R=302,L]
   RewriteCond %{QUERY_STRING} ^$
   RewriteRule ^$ home.php [L]
   RewriteRule ^beta(?:/(en|es|fr|ar))?/?$ /invite/$1 [R=301,L]

@@ -285,7 +285,7 @@ function teamView(){
 }
 /* ===== Telas que a PD já tem, abertas dentro do main ===== */
 const PAG={copy:'copy.html',art:'estudio.html?area=digital',edit:'estudio.html?area=grafica',voice:'audio.html',video:'filme.html',cuts:'cortes.html',design:'design.html',social:'social-bi.html',socialbi:'social-bi.html',campaign:'campanha-bi.html',adbi:'campanha-bi.html',seo:'seo.html',qr:'qr.html',dig:'vendas.html',leads:'vendas.html',wallet:'financeiro.html',conectar:'ias.html',minhaIA:'ias.html',sala:'sala.html',publicar:'app.html#fila',mural:'app.html#mural',admin:'app.html#admin',health:'app.html#saude',reports:'app.html#admin',clientes:'app.html#clientes',portal:'cliente-painel.html'};
-const deHoje=(n,id)=>modal(n,page('<p class="copy">Esta ferramenta ainda abre na tela atual da Pontodot, em outra aba, com o mesmo acesso.</p><p><a class="primary linkBotao" href="/index.html?login=1" target="_blank" rel="noopener">Abrir na Pontodot atual</a></p>'));
+const deHoje=(n,id)=>modal(n,page('<p class="copy">Esta ferramenta ainda abre na tela atual da Pontodot, em outra aba, com o mesmo acesso.</p><p><a class="primary linkBotao" href="/index.html?classico=1" target="_blank" rel="noopener">Abrir na Pontodot atual</a></p>'));
 function tela(titulo,arq){
  const [url,vista]=arq.split('#');
  modal(titulo,'<iframe class="telaPD" title="'+html(titulo)+'" data-vista="'+(vista||'')+'" allow="clipboard-write; microphone; fullscreen" src="/'+html(url+(url.includes('?')?'&':'?')+'v='+encodeURIComponent(window.PD_NOVO))+'"></iframe>');
@@ -313,7 +313,7 @@ function resumoLote(t){const v=t.v;if(!t.set)return 'Nenhum material enviado';if
 function meuPerfil(){
  const j=PDReal.jeitos()[PDReal.eu().id],ia=j&&CATUM.find(c=>c.id===String(j.personagem).toLowerCase());
  modal('Eu e minha IA',page('<div class="flex">'+avatar(ME,'big')+'<div><b>'+html(ME)+'</b><small>'+(ADMIN?'Administrador':'Equipe')+' · '+html(W.current(s))+'</small></div></div>'+(ia?'<div class="flex">'+avatar(ia.name,'big')+'<div><b>'+html(j.apelido||ia.full_name)+'</b><small>Minha IA · '+html(ia.especialidade)+'</small></div></div>':'<p class="copy">Você ainda não tem uma IA. O teste para descobrir a sua está na Pontodot atual.</p>')+
-  btn('profilePicker',ic('LayoutGrid')+'Perfil de trabalho','row')+(ia?btn('course:'+CATUM.indexOf(ia),ic('BookOpen')+'Como ela vai na Escola','row'):'')+btn('pick:conectar',ic('Link2')+'Conectar IAs','row')+'<p><a class="linkBotao" href="/index.html?login=1" target="_blank" rel="noopener">Editar dados na Pontodot atual</a></p>'));
+  btn('profilePicker',ic('LayoutGrid')+'Perfil de trabalho','row')+(ia?btn('course:'+CATUM.indexOf(ia),ic('BookOpen')+'Como ela vai na Escola','row'):'')+btn('pick:conectar',ic('Link2')+'Conectar IAs','row')+'<p><a class="linkBotao" href="/index.html?classico=1" target="_blank" rel="noopener">Editar dados na Pontodot atual</a></p>'));
 }
 function equipePg(){modal('Equipe',M.team.map((n,i)=>{const l=s.work.filter(t=>t.owner===n&&t.lane!=='ENTREGUE'),a=l.filter(atrasada).length;return btn('daEquipe:'+i,avatar(n)+'<span>'+html(n)+'<small>'+(M.isAI(n)?'IA':'Pessoa')+'</small></span><em>'+plural(l.length,'tarefa','tarefas')+(a?' · '+a+' atrasada'+(a>1?'s':''):'')+'</em>'+ic('ChevronRight'),'row')}).join(''))}
 /* ===== Tarefa ===== */
@@ -344,7 +344,7 @@ function work(){
   '<details class="tfMais"><summary>Mais opções</summary><div>'+linha('crono',t.crono?'Pause':'Timer',t.crono?'Pausar tempo':'Contar tempo')+linha('copiarTudo','ClipboardList','Copiar tudo')+(mae?btn('open:'+mae.id,ic('ChevronRight')+'<span>Vem de<b>'+html(mae.title)+'</b></span>','tcLinha'):'')+filhas.map(f=>btn('open:'+f.id,ic('ChevronRight')+'<span>Gerou<b>'+html(f.title)+'</b></span>','tcLinha')).join('')+linha('filhaDe','Plus','Criar tarefa a partir desta')+linha('tarefaCompleta','Settings2','Recorrência, Drive e mais')+linha('excluir','Archive','Excluir')+'</div></details></div>');
 }
 function novaTarefa(){
- const d=s.newFields||{},dono=d.owner||ME,cs=PDReal.clientes().filter(c=>c.active!==false),cl=d.client??(PDReal.ensaio?'Cliente Teste':''),ps=PDReal.produtos().filter(p=>p.client_id===cs.find(c=>c.name===cl)?.id);
+ const d=s.newFields||{},dono=d.owner||ME,cs=PDReal.clientes().filter(c=>c.active!==false),cl=d.client??'',ps=PDReal.produtos().filter(p=>p.client_id===cs.find(c=>c.name===cl)?.id);
  const opt=(n,l,v='',ty='text',a='')=>field(l,n,v,ty,a).replace(' required ',' ');
  return page(banner('Nova tarefa','Do briefing à entrega',3)+'<form id="newtask" class="fields"><div class="between ntTopo">'+btn('limparNova','Limpar','quiet')+'<button class="primary" type="submit">Criar tarefa</button></div>'+
   field('Nome da tarefa','title',d.title||'','text','maxlength="160" placeholder="O que precisa ser feito"')+
@@ -412,7 +412,7 @@ function realCommand(cmd,id){
  case 'studio':modal('Estúdio',R.groups['Estúdio'].map(i=>btn('pick:'+i.id,ic(i.icon)+'<span>'+i.name+'</span>','row')).join(''));return true;
  case 'health':tela('Saúde da plataforma','app.html#saude');return true;
  case 'vault':deHoje('Cofre');return true;
- case 'comecar':t.lane='EM ANDAMENTO';guarda(t,'Etapa: Em andamento').then(()=>{if(t.lane==='EM ANDAMENTO'&&!t.crono&&PDReal.podeGravar(t))PDReal.crono(t).then(()=>repinta()).catch(()=>{})});return true;
+ case 'comecar':t.lane='EM ANDAMENTO';guarda(t,'Etapa: Em andamento').then(()=>{if(t.lane==='EM ANDAMENTO'&&!t.crono)PDReal.crono(t).then(()=>repinta()).catch(()=>{})});return true;
  case 'entregar':t.lane='ENTREGUE';guarda(t,'Tarefa entregue.');return true;
  case 'crono':PDReal.crono(t).then(()=>{repinta();toast(t.crono?'Tempo rodando.':'Tempo pausado.')}).catch(e=>toast(e.message));return true;
  case 'dar':{const n=M.team[id];t.owner=t.agent=n;passando=false;repinta();guarda(t,'Agora com '+n+'.');return true}
@@ -422,7 +422,7 @@ function realCommand(cmd,id){
  case 'copiarTudo':{const x=[t.id+' · '+t.title,t.client+' · '+t.product,'Quem cuida: '+t.owner,t.due?'Entrega interna: '+day(t.due):'',t.dueCli?'Entrega cliente: '+day(t.dueCli):'','',t.brief,...t.check.map(c=>(c.ok?'[x] ':'[ ] ')+c.t)].filter((l,i)=>l||i===5).join('\n');navigator.clipboard?.writeText(x).then(()=>toast('Copiado.'),()=>toast('O navegador não deixou copiar.'));return true}
  case 'excluir':modal('Excluir '+t.id+'?',page('<p class="copy">'+html(t.title)+'</p><p class="copy">A tarefa e a conversa dela saem da Pontodot. Isso não volta.</p><div class="buttons">'+btn('excluirSim','Excluir','primary')+btn('close','Cancelar','quiet')+'</div>'));return true;
  case 'excluirSim':PDReal.excluir(t).then(()=>{s.work=s.work.filter(w=>w!==t);trilha=[];s.mode='group';semVolta=true;go('list');toast('Tarefa excluída.')}).catch(e=>toast(e.message));return true;
- case 'inscrever':toast('A matrícula abre junto com a virada. No ensaio ela fica travada.');return true;
+ case 'inscrever':toast('A matrícula fica travada aqui no sd.');return true;
  case 'naSala':tela('Sala de aula','sala.html?aula='+encodeURIComponent(id));return true;
  case 'pick':{const i=R.byId(id);if(!i)return true;mobile(false);if(['calendar','listTasks','equipe','aprov','elenco','escola'].includes(id)&&i.command&&id!=='equipe')return false;if(id==='equipe'){equipePg();return true}if(id==='studio')return false;abreFerramenta(i);return true}
  }
@@ -806,6 +806,6 @@ function roleCommand(cmd,id,b){
 
 PDEscrita.init(()=>setaTopo());$('mobile').innerHTML=ic('Menu');$('toggle').innerHTML=ic('PanelLeft');$('close').innerHTML=$('voltaTopo').innerHTML=ic('ChevronRight');$('send').innerHTML=ic('SendHorizontal');document.querySelector('[data-cmd=actions]').innerHTML=ic('Plus');
 PDReal.avisar(toast);mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});escolaViva();setInterval(atualiza,90000);
-if(PDReal.ensaio){$('local').textContent='Ensaio · dados reais · só o Cliente Teste aceita mudanças';$('ensaio').hidden=false}
+if(PDReal.ensaio){$('local').textContent='Dados oficiais · envio, publicação e IA travados nesta cópia';$('ensaio').hidden=false}
 document.body.classList.add('pronto');
 });
