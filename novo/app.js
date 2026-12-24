@@ -81,13 +81,8 @@ function seta(){
  lugar.insertAdjacentHTML('afterbegin','<button type="button" class="volta" data-cmd="voltar" aria-label="Voltar" title="Voltar">'+ic('ChevronRight')+'</button>');
  setaTopo();
 }
-/* Com a página rolada, a seta passa para a barra de cima. */
-function setaTopo(){
- if(document.body.classList.contains('escrevendo')){$('voltaTopo').hidden=false;return}
- const alvo=panel.open?$('close'):$('view').querySelector('.volta');
- $('voltaTopo').hidden=!alvo||alvo.getBoundingClientRect().bottom>document.querySelector('header').getBoundingClientRect().bottom+4;
-}
-document.addEventListener('scroll',e=>{if(['scroll','folha','pane'].includes(e.target.id))setaTopo()},true);
+/* Na barra de cima a seta só existe na caixa de texto em tela cheia; no resto, o logo já leva ao início. */
+function setaTopo(){$('voltaTopo').hidden=!document.body.classList.contains('escrevendo')}
 function desenha(){if(document.body.classList.contains('escrevendo')&&$('view').contains(PDEscrita.alvo()))return;$('view').innerHTML=body();seta()}
 function marcaMenu(){
  if(!panel.open)return;
