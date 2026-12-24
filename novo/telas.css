@@ -101,3 +101,16 @@
 #view .ferP{flex:none;align-self:center;width:36px;height:36px;margin-right:10px;border-radius:50%;border:1px solid #47474c;justify-content:center;padding:0}
 #view .ferC.on .ferP{background:#fff;border-color:#fff;color:#111}
 #toolList .grupoT{margin:12px 0 3px;padding-left:12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+
+/* campanhas: período numa linha só e os números numa linha só */
+.campT>.chipsT{flex-wrap:nowrap;gap:4px}
+.campT>.chipsT .chipF{flex:1 1 auto;min-width:0;white-space:nowrap}
+@media(max-width:560px){
+ .campT>.chipsT .chipF{padding-inline:6px;font-size:.8rem}
+ .campT>.numC{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .campT>.numC>div{padding:9px 6px}
+ .campT>.numC b{font-size:1.02rem;white-space:nowrap;overflow-wrap:normal;letter-spacing:-.03em}
+ .campT>.numC small{font-size:.68rem;display:block;white-space:nowrap}
+ .campC .numC b{font-size:.98rem;white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
+ .campC .numC>div{padding-inline:8px}
+}

@@ -75,6 +75,16 @@ html.emb body{padding:68px 20px 28px}
 .folha .corpo{max-width:none;margin:0;padding:18px 22px 40px}
 html{scrollbar-width:thin}
 @media(max-width:999px){html.emb body{padding:calc(var(--safe,0px) + 60px) 0 0}.folha{border-radius:0;border:0;box-shadow:none;min-height:100vh}.folha .corpo{padding:14px 12px 60px}.cols,.cols3{grid-template-columns:1fr}.hero .t{font-size:20px}.kk{grid-template-columns:repeat(2,minmax(0,1fr))}.top .sub{display:none}}
+html.fino .top{display:none}
+html.fino .ctl{flex-wrap:nowrap;gap:5px}
+html.fino .ctl>span{display:none}
+html.fino select.sl{appearance:none;-webkit-appearance:none;height:38px;padding:0 20px 0 11px;font-size:13px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 12px center,right 8px center;background-size:4px 4px;background-repeat:no-repeat;flex:none}
+html.fino select.sl{field-sizing:content;max-width:104px}
+html.fino #selCli{flex:1 1 0;min-width:78px;max-width:none;width:0;field-sizing:fixed}
+html.fino #btPdf2{padding:0 10px}
+html.fino .ctl .bt{flex:none;height:38px;padding:0 12px;display:grid;place-items:center}
+html.fino #btAtu{width:38px;padding:0}
+html.fino #btAtu svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -96,8 +106,11 @@ html{scrollbar-width:thin}
 <script>
 (function(){
 'use strict';
+let FINO = false;
 try{
   const R = document.documentElement, emb = self !== top; if (emb) R.classList.add('emb');
+  // modelo novo no celular: tudo numa linha só (o título e a volta já estão no banner de fora)
+  FINO = emb && (()=>{ try { return !!parent.PD_NOVO && matchMedia('(max-width:700px)').matches; } catch(e) { return false; } })(); if (FINO) R.classList.add('fino');
   const sf = new URLSearchParams(location.search).get('safe'); if (sf) R.style.setProperty('--safe', Number(sf) + 'px');
   R.setAttribute('data-theme', matchMedia('(max-width:999px)').matches ? 'dark' : 'light');   // desktop: caixa branca; celular (app): escuro
 }catch(e){}
@@ -169,6 +182,11 @@ async function abre(id, fresco){
 }
 function controles(){
   const cli = CLIS.find(x => x.id === CID) || {}, redes = cli.redes || [];
+  const rs = [['todas', 'Todas'], ['instagram', 'Instagram'], ['facebook', 'Facebook']].filter(r => r[0] === 'todas' || redes.includes(r[0]));
+  const op = (l, v) => l.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+  if (FINO) return '<div class="ctl"><select class="sl" id="selCli" aria-label="Cliente">' + CLIS.map(c => '<option value="' + c.id + '"' + (c.id === CID ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' +
+    '<select class="sl" id="selPer" aria-label="Período">' + op(PERS, PER) + '</select>' + (redes.length > 1 ? '<select class="sl" id="selRede" aria-label="Rede">' + op(rs, REDE) + '</select>' : '') +
+    '<button class="bt sec" id="btAtu" aria-label="Atualizar" title="Atualizar"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button><button class="bt" id="btPdf2" disabled>PDF</button></div>';
   return '<div class="ctl"><select class="sl" id="selCli">' + CLIS.map(c => '<option value="' + c.id + '"' + (c.id === CID ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' +
     '<span class="pills" id="pPer">' + PERS.map(p => '<button data-p="' + p[0] + '" class="' + (PER === p[0] ? 'on' : '') + '">' + p[1] + '</button>').join('') + '</span>' +
     (redes.length > 1 ? '<span class="pills" id="pRede">' + [['todas', 'Todas'], ['instagram', 'Instagram'], ['facebook', 'Facebook']].filter(r => r[0] === 'todas' || redes.includes(r[0])).map(r => '<button data-r="' + r[0] + '" class="' + (REDE === r[0] ? 'on' : '') + '">' + r[1] + '</button>').join('') + '</span>' : '') +
@@ -179,6 +197,9 @@ function ligaControles(){
   document.querySelectorAll('#pPer button').forEach(b => b.onclick = () => { PER = b.dataset.p; abre(CID); });
   document.querySelectorAll('#pRede button').forEach(b => b.onclick = () => { REDE = b.dataset.r; pinta(); });
   const a = $('#btAtu'); if (a) a.onclick = () => abre(CID, true);
+  const sp = $('#selPer'); if (sp) sp.onchange = () => { PER = sp.value; abre(CID); };
+  const sr = $('#selRede'); if (sr) sr.onchange = () => { REDE = sr.value; pinta(); };
+  const p2 = $('#btPdf2'); if (p2) p2.onclick = () => $('#btPdf').click();
 }
 
 // ------------------------------------------------------------------ números
@@ -299,6 +320,7 @@ function pinta(){
   }
   $('#cont').innerHTML = h; ligaControles();
   const b = $('#btPdf'); if (b){ b.disabled = !r.cs.length; b.onclick = () => gerarPdf(r); }
+  const b2 = $('#btPdf2'); if (b2) b2.disabled = !r.cs.length;
 }
 
 // ------------------------------------------------------------------ PDF (pdfDoc da PD: capa preta + páginas em pé sem corte)

@@ -138,7 +138,7 @@ const PDTelas=(()=>{
    if(!conta){
     le(cp.resumo,p,{acao:'resumo',periodo:p});
     const d=cp.resumo[p],l=d?.v?.contas||[],ok=l.filter(c=>!c.erro),g=ok.reduce((a,c)=>a+(c.gasto||0),0),ld=ok.reduce((a,c)=>a+(c.leads||0),0);
-    X.modal('Campanhas','<div class="page telaT campT">'+topo+(d?.v?nums([[reais(g),'investido'],[ld,'leads'],[ld?reais(g/ld):'sem leads','custo por lead'],[ok.filter(c=>c.gasto>0).length,'contas rodando']])+
+    X.modal('Campanhas','<div class="page telaT campT">'+topo+(d?.v?nums([[reais(g),'investido'],[ld,'leads'],[ld?reais(g/ld):'sem leads','por lead'],[ok.filter(c=>c.gasto>0).length,'contas']])+
      '<div class="campG">'+l.map(c=>btn('cpConta:'+c.conta,'<span class="ct">'+X.badge(c.cliente||c.nome||'Conta')+'<span><b>'+h(c.cliente||c.nome||c.conta)+'</b><small>'+h(c.nome||'')+'</small></span></span>'+(c.erro?'<p class="notaC">'+h(c.erro)+'</p>':nums([[reais(c.gasto,c.moeda),'investido'],[c.leads||0,'leads'],[c.cpl!=null?reais(c.cpl,c.moeda):'–','por lead']])),'campC')).join('')+'</div>'
      :'<p class="notaC">'+h(d?.erro||'Buscando os números na Meta…')+'</p>')+'<p>'+btn('cpAntigo','Criar ou editar campanha','chipF')+'</p></div>');
     return;
