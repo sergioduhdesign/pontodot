@@ -11,7 +11,7 @@ const PDZumi=(()=>{
    '<form class="zLinha"><img class="zRosto" alt=""><textarea rows="1" maxlength="2400"></textarea><button type="submit" class="zOk">Enviar</button><button type="button" class="zBaixa" data-z="baixa" aria-label="Recolher" title="Recolher">'+X.ic('ChevronRight')+'</button></form></div>';
   document.body.append(f);
   const msgs=f.querySelector('.zMsgs'),txt=f.querySelector('textarea'),ok=f.querySelector('.zOk');
-  const hist=[];let indo=false,some;
+  const hist=[];let indo=false,some,saindo=false;
 
   function pinta(){
    msgs.innerHTML=hist.map((m,i)=>'<div class="zMsg '+(m.de==='equipe'?'eu':'ela')+'"><p>'+X.html(m.t)+'</p>'+(m.ver?'<button type="button" data-z="ver:'+i+'">Ver as tarefas</button>':'')+(m.lote?'<button type="button" data-z="desfaz:'+i+'">Desfazer</button>':'')+'</div>').join('')+(indo?'<div class="zMsg ela"><p class="zIndo">Pensando…</p></div>':'');
@@ -26,14 +26,16 @@ const PDZumi=(()=>{
    f.style.setProperty('--cor',c);f.style.setProperty('--tx',claro(c)?'#111':'#fff');
    f.querySelector('.zRosto').src='pd/'+ia().id+'.jpg';
    txt.placeholder='Falar com '+nome();txt.setAttribute('aria-label','Falar com '+nome());
-   clearTimeout(some);f.hidden=false;document.body.classList.add('comZ');pinta();campo();assenta();
-   requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('on')));
+   clearTimeout(some);saindo=false;f.hidden=false;document.body.classList.add('comZ');pinta();campo();assenta();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!saindo)f.classList.add('on')}));
   }
-  function fecha(){f.classList.remove('on','aberta');document.body.classList.remove('comZ');txt.blur();some=setTimeout(()=>f.hidden=true,300)}
+  /* sai como está: a conversa só recolhe e o lugar só muda depois de a faixa sumir */
+  function fecha(){saindo=true;f.classList.remove('on');document.body.classList.remove('comZ');txt.blur();clearTimeout(some);some=setTimeout(()=>{f.hidden=true;f.classList.remove('aberta')},380)}
   const alterna=()=>f.classList.contains('on')?fecha():abre();
   function expande(){f.classList.add('aberta');pinta();campo()}
   /* nunca por cima do menu: no celular fica acima da barra de baixo (ou do teclado); no computador começa depois do menu lateral */
   function assenta(){
+   if(saindo)return;
    const vv=window.visualViewport,cel=X.sm.matches,bar=document.getElementById('phoneBar'),lado=document.getElementById('side');
    const teclado=cel&&vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,r=bar?.getBoundingClientRect();
    f.style.bottom=cel?Math.max(teclado,teclado<100&&r?.height?innerHeight-r.top:0)+'px':'';
@@ -79,7 +81,7 @@ const PDZumi=(()=>{
   vv?.addEventListener('resize',assenta);vv?.addEventListener('scroll',assenta);addEventListener('resize',assenta);
   const olho=new ResizeObserver(()=>{if(!f.hidden)assenta()});for(const id of ['phoneBar','side']){const e=document.getElementById(id);if(e)olho.observe(e)}
   /* botão de chat do topo: já abre a conversa, pronta para escrever */
-  const conversa=()=>{if(f.classList.contains('aberta'))return fecha();abre();expande();txt.focus({preventScroll:true})};
+  const conversa=()=>{if(!saindo&&f.classList.contains('aberta'))return fecha();abre();expande();txt.focus({preventScroll:true})};
   return {alterna,abre,fecha,conversa};
  }
  return {criar};

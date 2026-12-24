@@ -1,6 +1,10 @@
 /* ---------- faixa "Falar com" ---------- */
-#faixaZ{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--cor);color:var(--tx);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .25s;box-shadow:0 -8px 30px #0005}
-#faixaZ.on{transform:none}
+#faixaZ{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--cor);color:var(--tx);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:0 -8px 30px #0003;clip-path:inset(100% 0 0 0);pointer-events:none;transition:clip-path .3s cubic-bezier(.4,0,.2,1) .06s,opacity .25s}
+/* abre desdobrando de baixo para cima, sem passar por cima do menu; o conteúdo chega logo depois */
+#faixaZ.on{clip-path:inset(-40px 0 0 0);pointer-events:auto;transition:clip-path .46s cubic-bezier(.22,1,.36,1),opacity .25s,bottom .22s ease}
+.zIn{opacity:0;transform:translateY(10px);transition:opacity .14s ease,transform .24s ease}
+#faixaZ.on .zIn{opacity:1;transform:none;transition:opacity .32s ease .1s,transform .5s cubic-bezier(.22,1,.36,1) .06s}
+@media(prefers-reduced-motion:reduce){#faixaZ,#faixaZ .zIn{transition:none!important}}
 #faixaZ.comTexto:not(:hover):not(:focus-within){opacity:.45}
 .zIn{max-width:920px;margin:0 auto;display:grid;gap:10px}
 .zMsgs{display:none;max-height:44dvh;overflow-y:auto;scrollbar-width:thin;gap:8px;align-content:start}
