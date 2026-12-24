@@ -98,9 +98,8 @@
  main>header .mobileBrand img{width:32px;height:32px;min-width:32px}
  body[data-tela=work] main>header .mobileBrand{display:none!important}
  main>header #mobile,main>header #voltaTopo{min-width:40px;flex:none}
- /* o aviso de cópia de teste vai para baixo do ícone, sem ocupar a linha */
- body:not(.opening) main>header{position:relative}
- main>header #ensaio{position:absolute;bottom:0;left:72px;translate:-50% 0;font-size:9px;line-height:1.2;padding:0 6px;opacity:.6;pointer-events:none}
+ /* no celular o aviso de cópia de teste não aparece no topo */
+ main>header #ensaio{display:none}
  body:not(.opening) main>header #jobProfile,body:has(#view .banner) main>header #jobProfile{display:inline-flex;align-items:center;min-height:42px;max-width:46vw;padding:4px 12px 4px 5px;gap:8px;border-radius:24px;background:#fff;color:#111;font-weight:600;font-size:.9rem;margin-right:2px;box-shadow:0 0 0 2px var(--green)}
  main>header #jobProfile span{min-width:0;overflow:hidden;text-overflow:ellipsis;color:inherit}
  main>header #jobProfile .avatar,body:has(#view .banner) main>header #jobProfile .avatar{display:block;width:30px;height:30px;flex:none}
@@ -110,9 +109,8 @@
  body[data-tela=home] main:not(:has(#folha[open]))>header #jobProfile :is(span,svg){color:#fff}
  main>header :is(#pdTalk,#queue){width:40px;min-width:40px!important;min-height:44px;padding:0!important;justify-content:center;flex:none}
 }
- @media(max-width:790px){body[data-tela=work] main>header #ensaio{display:none}body[data-tela=work] main>header #jobProfile{margin-left:auto}}
+ @media(max-width:790px){body[data-tela=work] main>header #jobProfile{margin-left:auto}}
 @media(max-width:355px){main>header #jobProfile span{display:none}}
-body.escrevendo main>header #ensaio{display:none}
 /* menu lateral: o item aberto fica em pílula branca */
 #side #nav button.active,#side #catum button.active{background:#fff;color:#111;border-radius:12px}
 #side #nav button.active :is(svg,span,em,kbd),#side #catum button.active :is(svg,span){color:#111}
