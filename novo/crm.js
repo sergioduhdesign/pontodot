@@ -90,7 +90,7 @@ const PDCrm=(()=>{
   function listaObjeto(tipo){
    const l=filtrados(tipo),modo=est.modo[tipo],v=est.vista[tipo];
    const cab='<div class="crmF">'+'<select data-crm-vista="'+tipo+'" aria-label="Modo de exibição">'+VISTAS[tipo].map(([k,n])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+n+'</option>').join('')+'</select>'+carteiras()+busca('Buscar nesta lista')+
-    '<div class="chipsT">'+btn('crmModo:lista',ic('List')+'Lista',modo==='lista'?'chipF on':'chipF')+btn('crmModo:kanban',ic('Columns3')+'Kanban',modo==='kanban'?'chipF on':'chipF')+'</div>'+btn('crmNovo:'+tipo,ic('Plus')+(tipo==='leads'?'Novo lead':'Nova oportunidade'),'chipF on')+'</div>'+
+    '<div class="crmAcoes"><div class="segC" role="group" aria-label="Forma de ver">'+btn('crmModo:lista',ic('List')+'Lista',modo==='lista'?'on':'')+btn('crmModo:kanban',ic('Columns3')+'Kanban',modo==='kanban'?'on':'')+'</div>'+btn('crmNovo:'+tipo,ic('Plus')+(tipo==='leads'?'Novo lead':'Nova oportunidade'),'novoC')+'</div></div>'+
     '<p class="notaC">'+l.length+(l.length===1?' registro':' registros')+(tipo==='opps'&&temValor()?' · '+reais(soma(l)):'')+'</p>';
    if(!l.length)return cab+vazio(tipo==='opps'?'Nenhuma oportunidade aqui. Abra um lead engajado e use "Converter".':'Nenhum lead neste modo de exibição.');
    if(modo==='kanban'){
@@ -112,7 +112,7 @@ const PDCrm=(()=>{
    const fazer=leads.filter(x=>x.estagio==='novo'&&x.nota>=70&&!conversasDe(x.id).length).sort((a,b)=>b.nota-a.nota).slice(0,6);
    const parados=ab.concat(leads.filter(x=>x.estagio!=='novo')).filter(x=>dias(x.ultimo_contato||x.updated_at)>=7).slice(0,6);
    const funil=['novo','abordado','engajado',...ABERTAS,'ganho'],mx=Math.max(1,...funil.map(e=>p.filter(x=>x.estagio===e).length));
-   return '<div class="crmF">'+carteiras()+'<span></span>'+btn('crmNovo:leads',ic('Plus')+'Novo lead','chipF on')+'</div>'+
+   return '<div class="crmF">'+carteiras()+'<span></span>'+btn('crmNovo:leads',ic('Plus')+'Novo lead','novoC')+'</div>'+
     '<div class="numC">'+[[leads.length,'leads abertos'],[ab.length,'oportunidades em aberto'],...(temValor()?[[reais(soma(ab)),'em negociação']]:[]),[ganhos.length,'ganhos'],[meta.length,'leads da Meta esperando']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div>'+
     '<div class="termG">'+
     bloco('Fila da IA',(resp.length?'<h4>Respostas para ler</h4>'+resp.map(x=>de(x.prospect_id)?linhaP(de(x.prospect_id),x.corpo.slice(0,90)):'').join(''):'')+

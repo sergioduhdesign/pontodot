@@ -1,7 +1,7 @@
 /* A home do novo modelo: visualizadores de tarefas (cada um com o próprio filtro) e as caixas que a pessoa escolhe. */
 const PDInicio=(()=>{
- let X,sb,ctx={},caixaDados={},popEstado=null;
- const criar=c=>{X=c;sb=PDReal.sb();try{caixaDados=JSON.parse(localStorage.getItem('pd.novo.caixas.'+PDReal.eu().id))||{};for(const k in caixaDados)caixaDados[k].em=0,delete caixaDados[k].indo}catch{}document.body.insertAdjacentHTML('beforeend','<dialog id="popFiltro" aria-label="Filtrar tarefas"></dialog>');return api};
+ let X,sb,P,ctx={},caixaDados={},popEstado=null;
+ const criar=c=>{X=c;P=PDPainel(c);sb=PDReal.sb();try{caixaDados=JSON.parse(localStorage.getItem('pd.novo.caixas.'+PDReal.eu().id))||{};for(const k in caixaDados)caixaDados[k].em=0,delete caixaDados[k].indo}catch{}document.body.insertAdjacentHTML('beforeend','<dialog id="popFiltro" aria-label="Filtrar tarefas"></dialog>');return api};
  const h=x=>X.html(x),ic=n=>X.ic(n),btn=(...a)=>X.btn(...a);
  const nm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const plural=(n,a,b)=>n+' '+(n===1?a:b);
@@ -167,19 +167,17 @@ const PDInicio=(()=>{
  function pagina(){
   const c=cfg(),n=new Date().getHours(),oi=n<12?'Bom dia':n<18?'Boa tarde':'Boa noite',data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),cel=X.sm.matches,l=c.caixas.filter(pode);
   l.forEach(id=>busca(id));
-  const minhas=X.s().work.filter(t=>t.lane!=='ENTREGUE'&&t.owner===X.ME),hoje=X.M.date(0);
-  const fato=(n,um,mais,filtro)=>btn('verSo:'+filtro,'<b>'+n+'</b><span>'+(n===1?um:mais)+'</span>','fatoH');
-  return X.page('<div class="heroH"><div class="heroT"><p>'+data[0].toUpperCase()+data.slice(1)+'</p><h1>'+oi+', '+h(X.ME.split(' ')[0])+'</h1>'+
-    '<div class="fatosH">'+fato(minhas.filter(t=>t.due===hoje).length,'vence hoje','vencem hoje','prazo,hoje')+fato(minhas.filter(X.atrasada).length,'atrasada','atrasadas','prazo,atrasada')+fato(minhas.length,'tarefa sua','tarefas suas','quem,@eu')+'</div>'+
+  return X.page('<div class="heroH"><div class="heroT"><p>'+data[0].toUpperCase()+data.slice(1)+'</p><h1>'+oi+',<br><em>'+h(X.ME.split(' ')[0])+'</em></h1>'+
     '<div class="acoesH">'+btn('new',ic('Plus')+'Nova tarefa','preto')+btn('visNovo',ic('ListChecks')+'Novo visualizador','claro')+btn('caixasEscolhe',ic('LayoutGrid')+'Caixas','claro','Escolher caixas')+'</div></div>'+
     btn('cover','<img src="pd/'+CAPAS[(X.s().coverOffset||0)%CAPAS.length]+'.webp" alt="Catum">','heroA','Trocar a imagem')+'</div>'+
+   (c.semPainel?'':P.pagina())+
    (cel?'<div class="iconesH">'+l.map(id=>btn('caixaAbre:'+id,'<span>'+ic(CAIXAS[id].i)+'</span>'+CAIXAS[id].n.split(' · ')[0])).join('')+'</div>'+c.vis.map((v,i)=>visual(v,i,c.vis.length)).join('')
     :'<div class="gradeH"><div class="colV">'+c.vis.map((v,i)=>visual(v,i,c.vis.length)).join('')+l.filter((x,i)=>i%3===2).map(caixa).join('')+'</div><div class="colC">'+l.filter((x,i)=>i%3!==2).map(caixa).join('')+'</div></div>'));
  }
  function escolhe(){
   const c=cfg(),on=c.caixas.filter(pode),off=Object.keys(CAIXAS).filter(id=>pode(id)&&!on.includes(id));
   const li=(id,i)=>'<div class="escH">'+btn('caixaLiga:'+id,'<i class="tcBox'+(i>=0?' ok':'')+'">'+(i>=0?ic('Check'):'')+'</i><span class="icoH">'+ic(CAIXAS[id].i)+'</span><span><b>'+CAIXAS[id].n+'</b><small>'+CAIXAS[id].d+'</small></span>','','')+(i>=0?btn('caixaSobe:'+id,ic('ChevronDown'),'mini sobeH','Subir '+CAIXAS[id].n):'')+'</div>';
-  X.modal('Caixas da home','<div class="page"><p class="copy">Marque o que aparece na sua home. A ordem daqui é a ordem de lá.</p><h3>Na sua home</h3>'+(on.map(li).join('')||nada('Nenhuma caixa.'))+(off.length?'<h3>Disponíveis</h3>'+off.map(id=>li(id,-1)).join(''):'')+btn('caixasPadrao','Voltar ao padrão','quiet')+'</div>');
+  X.modal('Caixas da home','<div class="page"><p class="copy">Marque o que aparece na sua home. A ordem daqui é a ordem de lá.</p><div class="escH">'+btn('painelLiga','<i class="tcBox'+(c.semPainel?'':' ok')+'">'+(c.semPainel?'':ic('Check'))+'</i><span class="icoH">'+ic('Reports')+'</span><span><b>Panorama</b><small>Gráficos das tarefas no alto da home</small></span>','','')+'</div><h3>Na sua home</h3>'+(on.map(li).join('')||nada('Nenhuma caixa.'))+(off.length?'<h3>Disponíveis</h3>'+off.map(id=>li(id,-1)).join(''):'')+btn('caixasPadrao','Voltar ao padrão','quiet')+'</div>');
  }
  const grava=()=>X.save();
  function comando(cmd,id){
@@ -190,13 +188,15 @@ const PDInicio=(()=>{
    case 'visTira':{const [,k,...r]=id.split(','),val=r.join(',');if(k==='txt')v.f.txt='';else v.f[k]=v.f[k].filter(x=>x!==val);grava();X.repinta();return true}
    case 'visFora':c.vis=c.vis.filter(x=>x!==v);grava();X.repinta();return true;
    case 'visMais':v.max=(v.max||(c.vis.indexOf(v)||X.sm.matches?5:8))+12;X.repinta();return true;
+   case 'painelLiga':c.semPainel=!c.semPainel;grava();X.repinta();escolhe();return true;
+   case 'painelLista':case 'painelGrupo':case 'painelEscopo':case 'diaAbre':return P.comando(cmd,id,VAZIO);
    case 'visAbre':X.verLista({...v.f},'group');return true;
    case 'verSo':{const [k,...r]=id.split(',');X.verLista({...VAZIO(),[k]:[r.join(',')]},'list');return true}
    case 'verEtapa':X.verLista({...VAZIO(),eta:[id]},'list');return true;
    case 'caixasEscolhe':escolhe();return true;
-   case 'caixaLiga':c.caixas=c.caixas.includes(id)?c.caixas.filter(x=>x!==id):[...c.caixas,id];grava();escolhe();return true;
-   case 'caixaSobe':{const i=c.caixas.indexOf(id);if(i>0)[c.caixas[i-1],c.caixas[i]]=[c.caixas[i],c.caixas[i-1]];grava();escolhe();return true}
-   case 'caixasPadrao':c.caixas=PADRAO.filter(pode);grava();escolhe();return true;
+   case 'caixaLiga':c.caixas=c.caixas.includes(id)?c.caixas.filter(x=>x!==id):[...c.caixas,id];grava();X.repinta();escolhe();return true;
+   case 'caixaSobe':{const i=c.caixas.indexOf(id);if(i>0)[c.caixas[i-1],c.caixas[i]]=[c.caixas[i],c.caixas[i-1]];grava();X.repinta();escolhe();return true}
+   case 'caixasPadrao':c.caixas=PADRAO.filter(pode);grava();X.repinta();escolhe();return true;
    case 'caixaAbre':busca(id);X.modal(CAIXAS[id].n,'<div class="page cxFolha"><div class="between"><p class="copy">'+CAIXAS[id].d+'</p>'+btn(CAIXAS[id].abre,'Abrir'+ic('ChevronRight'),'primary')+'</div><div class="corpoH" data-caixa="'+id+'">'+corpo(id)+'</div></div>');return true;
    case 'loteId':X.tela('Aprovação','aprovacao.html?set='+encodeURIComponent(id));return true;
   }

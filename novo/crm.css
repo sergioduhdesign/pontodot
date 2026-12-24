@@ -24,7 +24,7 @@
 .e-ganho{background:#1c3315;color:#c9ebaa}.e-perdido{background:#331a1a;color:#ffaca5}.e-engajado{background:#12302f;color:#9ce3de}
 #pane .linC{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-align:left;padding:8px 6px;border-radius:10px;min-height:48px}
 #pane .linC:hover{background:#1a1a1d}
-.linC>span,.metaL>span{flex:1;min-width:0;display:grid}
+.linC>span:not(.badge,.initials),.metaL>span{flex:1;min-width:0;display:grid}
 .linC b,.linC small,.metaL b,.metaL small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .linC b,.metaL b{font-size:.88rem;font-weight:500}
 .linC small,.metaL small{font-size:.76rem;color:#9a9aa0;margin:0}
@@ -113,3 +113,14 @@
  #pane .crmF .chipsT{margin-left:0}
  #pane .crmF select{flex:1 1 140px;min-width:0}
 }
+
+/* Forma de ver (um seletor só) e o botão de novo registro */
+.crmAcoes{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.segC{display:flex;gap:2px;padding:3px;border-radius:12px;background:#141416;border:1px solid #2b2b2e}
+#pane .segC button{min-height:34px;padding:5px 12px;border-radius:9px;gap:6px;font-size:.84rem;color:#a9a9b0;border:0}
+#pane .segC button.on{background:#2c2c31;color:#fff}
+#pane .segC svg{width:15px;height:15px}
+#pane .novoC{min-height:42px;padding:8px 16px;border-radius:12px;background:#fff;color:#111;font-weight:600;font-size:.86rem;gap:6px;flex:none;border:0}
+#pane .novoC:hover{background:#e6e6e6;color:#111}
+#pane .novoC svg{width:15px;height:15px}
+@media(max-width:999px){.crmAcoes{width:100%;margin-left:0;justify-content:space-between}}
