@@ -38,6 +38,11 @@ const PDPainel=(X=>{
  function entregas(w){
   const l=dias(14).map(x=>({...x,n:w.filter(t=>t.due===x.d).length})),mx=Math.max(1,...l.map(x=>x.n)),tot=l.reduce((a,x)=>a+x.n,0);
   const pico=l.reduce((a,x)=>x.n>a.n?x:a,l[0]);
+  if(!tot){ /* sem prazo nos 14 dias: em vez do gráfico vazio, o que vem depois ou o que venceu por último */
+   const H=X.M.date(0),frente=w.filter(t=>t.due>=H).sort((a,b)=>a.due.localeCompare(b.due)),atr=w.filter(X.atrasada).sort((a,b)=>b.due.localeCompare(a.due)),fila=(frente.length?frente:atr).slice(0,5);
+   return cartao('pnDias','Próximas entregas',frente.length?'Nada em 14 dias. O que vem depois':fila.length?'Nenhum prazo à frente. Venceram por último':'Nenhuma tarefa com prazo marcado',
+    '<div class="pnFila">'+(fila.map(t=>btn('open:'+t.id,X.badge(t.client)+'<span><b>'+h(t.title)+'</b><small>'+h(t.client)+'</small></span><em>'+curto(t.due)+'</em>','')).join('')||'<p class="pnNada">Marque a data numa tarefa para ela aparecer aqui.</p>')+'</div>');
+  }
   return cartao('pnDias','Próximas entregas',tot?plural(tot,'tarefa','tarefas')+' em 14 dias · pico em '+curto(pico.d):'Nenhum prazo nos próximos 14 dias',
    '<div class="pnCols">'+l.map(x=>{const fds=['dom','sáb'].includes(semana(x.d));return btn('diaAbre:'+x.d,'<em>'+(x.n||'')+'</em><i><b style="height:'+(x.n?Math.max(6,x.n/mx*100):0)+'%"></b></i><span>'+semana(x.d)[0].toUpperCase()+'</span><u>'+Number(x.d.slice(8))+'</u>',(x.i?'':'hoje ')+(fds?'fds':''),curto(x.d)+': '+plural(x.n,'entrega','entregas'))}).join('')+'</div>');
  }

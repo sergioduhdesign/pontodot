@@ -74,18 +74,28 @@ const PDInicio=(()=>{
  const opc=k=>{const l={},c=popEstado?.f.cli||[];for(const t of X.s().work){if((k==='prod')&&c.length&&!c.includes(t.client))continue;const v=k==='prod'?t.product:t.project;if(v)l[v]=(l[v]||0)+1}return Object.entries(l).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
  const conta=f=>X.s().work.filter(t=>bate(t,f)&&(t.lane!=='ENTREGUE'||f.eta.includes('ENTREGUE'))).length;
  function abreFiltro(f,cb,op={}){
-  popEstado={f:{...VAZIO(),...JSON.parse(JSON.stringify(f||{}))},cb,op,ped:'',msg:'',nome:op.nome||'',todos:{}};pintaPop();
+  popEstado={f:{...VAZIO(),...JSON.parse(JSON.stringify(f||{}))},cb,op,ped:'',msg:'',nome:op.nome||'',aberto:'',busca:'',rol:0};pintaPop();
   const d=X.$('popFiltro');if(!d.open)d.showModal();d.scrollTop=0;
  }
- const chip=(k,v,n)=>{const on=k==='ordem'?popEstado.f.ordem===v:popEstado.f[k].includes(v);return '<button type="button" class="chipF" data-pf="'+k+'" data-v="'+h(v)+'" aria-pressed="'+on+'">'+h(n)+'</button>'};
+ /* cada grupo é um botão de seleção: fechado mostra o que está escolhido; aberto, a lista para marcar (um grupo por vez) */
+ const semAcento=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ function selecao(tit,k,l){
+  const P=popEstado,f=P.f,um=k==='ordem',sel=um?[f.ordem]:f[k]||[];
+  if(!l.length||(l.length===1&&l[0][0]==='GERAL'&&!sel.length))return '';
+  const nomes=l.filter(x=>sel.includes(x[0])).map(x=>x[1]),ab=P.aberto===k;
+  const val=!nomes.length?'Todos':nomes.length>2?nomes.length+' marcados':nomes.join(', ');
+  return '<section class="selF'+(ab?' ab':'')+'"><button type="button" class="selB'+(nomes.length&&!um?' tem':'')+'" data-pf="abre" data-v="'+k+'" aria-expanded="'+ab+'"><span>'+tit+'</span><b>'+h(val)+'</b>'+X.ic('ChevronDown')+'</button>'+
+   (ab?(l.length>9?'<input type="search" class="selQ" placeholder="Procurar" aria-label="Procurar em '+tit+'" value="'+h(P.busca)+'">':'')+
+    '<div class="selL'+(um?' um':'')+'">'+l.map(([a,b])=>'<button type="button" data-pf="'+k+'" data-v="'+h(a)+'" data-q="'+h(semAcento(b))+'" aria-pressed="'+sel.includes(a)+'"'+(P.busca&&!semAcento(b).includes(semAcento(P.busca))?' hidden':'')+'><i aria-hidden="true"></i><span>'+h(b)+'</span></button>').join('')+'</div>':'')+'</section>';
+ }
  function pintaPop(){
   const P=popEstado,f=P.f,d=X.$('popFiltro'),n=conta(f),ia=X.minhaIA();
-  const g=(tit,k,l,lim=99)=>{if(!l.length||(l.length===1&&l[0][0]==='GERAL'&&!f[k]?.length))return '';const v=P.todos[k]?l:l.filter((x,i)=>i<lim||f[k]?.includes?.(x[0]));return '<section><h3>'+tit+'</h3><div class="chipsF">'+v.map(([a,b])=>chip(k,a,b)).join('')+(l.length>v.length?'<button type="button" class="chipF mais" data-pf="todos" data-v="'+k+'">Mais '+(l.length-v.length)+'</button>':'')+'</div></section>'};
+  const g=selecao;
   const pes=PDReal.time().filter(p=>X.s().work.some(t=>t.owner===p)||p===X.ME);
   d.innerHTML='<div class="popTopo"><h2>'+h(P.op.titulo||'Filtrar tarefas')+'</h2><span>'+plural(n,'tarefa','tarefas')+'</span><button type="button" class="chipF" data-pf="limpa">Limpar</button><button type="button" class="okF" data-pf="ok">'+h(P.op.ok||'Mostrar')+'</button></div>'+
-   '<form class="pedeIA" data-pede><img src="pd/'+ia.id+'.jpg" alt=""><input id="pedeTxt" autocomplete="off" maxlength="600" placeholder="Peça do seu jeito: atrasadas da Joy na VF, por urgência" aria-label="Pedido para '+h(ia.name)+'" value="'+h(P.ped)+'"><button type="submit" class="okF"'+(P.indo?' disabled':'')+'>'+(P.indo?'Lendo…':'Pedir')+'</button></form>'+(P.msg?'<p class="msgF" role="status">'+h(P.msg)+'</p>':'')+
+   '<form class="pedeIA" data-pede><img src="pd/'+ia.id+'.jpg" alt=""><input id="pedeTxt" autocomplete="off" maxlength="600" placeholder="Ou peça do seu jeito" aria-label="Pedido para '+h(ia.name)+'" value="'+h(P.ped)+'"><button type="submit" class="okF"'+(P.indo?' disabled':'')+'>'+(P.indo?'Lendo…':'Pedir')+'</button></form>'+(P.msg?'<p class="msgF" role="status">'+h(P.msg)+'</p>':'')+
    (P.op.nomear?'<label class="nomeF">Nome deste visualizador<input id="nomeF" maxlength="40" value="'+h(P.nome)+'" placeholder="Minhas tarefas"></label>':'')+
-   '<div class="gruposF">'+g('Quem cuida','quem',[['@eu','Eu'],...pes.filter(p=>p!==X.ME).map(p=>[p,p])])+g('Cliente','cli',clientesDe().map(c=>[c,c]),14)+g('Produto','prod',opc('prod').map(c=>[c,c]),10)+g('Projeto','proj',opc('proj').map(c=>[c,c]),8)+g('Etapa','eta',X.lanes.map(l=>[l[0],l[1]]))+g('Prazo','prazo',Object.entries(PRAZOS))+g('Aprovação','apr',Object.entries(APR))+g('Situação','com',Object.entries(COM))+g('Quem criou','criou',[...new Set(X.s().work.map(t=>nomeId(t.raw.created_by)).filter(Boolean))].map(c=>[c===X.ME?'@eu':c,c===X.ME?'Eu':c]),8)+
+   '<div class="gruposF">'+g('Quem cuida','quem',[['@eu','Eu'],...pes.filter(p=>p!==X.ME).map(p=>[p,p])])+g('Cliente','cli',clientesDe().map(c=>[c,c]))+g('Produto','prod',opc('prod').map(c=>[c,c]))+g('Projeto','proj',opc('proj').map(c=>[c,c]))+g('Etapa','eta',X.lanes.map(l=>[l[0],l[1]]))+g('Prazo','prazo',Object.entries(PRAZOS))+g('Aprovação','apr',Object.entries(APR))+g('Situação','com',Object.entries(COM))+g('Quem criou','criou',[...new Set(X.s().work.map(t=>nomeId(t.raw.created_by)).filter(Boolean))].map(c=>[c===X.ME?'@eu':c,c===X.ME?'Eu':c]))+
    '<section><h3>Palavra</h3><input id="txtF" type="search" maxlength="60" placeholder="No nome, código ou briefing" value="'+h(f.txt)+'"></section>'+g('Ordenar por','ordem',Object.entries(ORDEM))+'</div>'+(P.op.remover?'<button type="button" class="tiraF" data-pf="remove">Remover este visualizador</button>':'');
  }
  async function pede(){
@@ -103,15 +113,18 @@ const PDInicio=(()=>{
   d.addEventListener('click',e=>{
    if(e.target===d){d.close();return}
    const b=e.target.closest('[data-pf]');if(!b)return;const P=popEstado,k=b.dataset.pf,v=b.dataset.v,y=d.scrollTop;
+   P.rol=d.querySelector('.selL')?.scrollTop||0;
    if(X.$('nomeF'))P.nome=X.$('nomeF').value;if(X.$('pedeTxt'))P.ped=X.$('pedeTxt').value;
    if(k==='ok'){d.close();P.cb(P.f,P.nome.trim());return}
    if(k==='remove'){d.close();P.op.remover();return}
-   if(k==='limpa'){P.f={...VAZIO(),funil:P.f.funil};P.msg=''}else if(k==='todos')P.todos[v]=true;else if(k==='ordem')P.f.ordem=v;
+   if(k==='limpa'){P.f={...VAZIO(),funil:P.f.funil};P.msg=''}else if(k==='abre'){P.aberto=P.aberto===v?'':v;P.busca='';P.rol=0}else if(k==='ordem'){P.f.ordem=v;P.aberto=''}
    else P.f[k]=P.f[k].includes(v)?P.f[k].filter(x=>x!==v):[...P.f[k],v];
-   pintaPop();d.scrollTop=y;
+   pintaPop();d.scrollTop=y;const l=d.querySelector('.selL');if(l)l.scrollTop=P.rol;
+   if(k==='abre'&&P.aberto)d.querySelector('.selF.ab').scrollIntoView({block:'nearest'});
   });
   d.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();pede()});
-  d.addEventListener('input',e=>{if(e.target.id==='txtF'){popEstado.f.txt=e.target.value;d.querySelector('.popTopo span').textContent=plural(conta(popEstado.f),'tarefa','tarefas')}if(e.target.id==='nomeF')popEstado.nome=e.target.value});
+  d.addEventListener('input',e=>{if(e.target.id==='txtF'){popEstado.f.txt=e.target.value;d.querySelector('.popTopo span').textContent=plural(conta(popEstado.f),'tarefa','tarefas')}if(e.target.id==='nomeF')popEstado.nome=e.target.value;
+   if(e.target.classList.contains('selQ')){const q=semAcento(popEstado.busca=e.target.value);d.querySelectorAll('.selL button').forEach(b=>b.hidden=!b.dataset.q.includes(q))}});
  }
 
  /* ---------- caixas: o resumo que cada boxe da home antiga mostrava ---------- */
