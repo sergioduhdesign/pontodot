@@ -26,13 +26,19 @@ const PDZumi=(()=>{
    f.style.setProperty('--cor',c);f.style.setProperty('--tx',claro(c)?'#111':'#fff');
    f.querySelector('.zRosto').src='pd/'+ia().id+'.jpg';
    txt.placeholder='Falar com '+nome();txt.setAttribute('aria-label','Falar com '+nome());
-   clearTimeout(some);f.hidden=false;document.body.classList.add('comZ');pinta();campo();
+   clearTimeout(some);f.hidden=false;document.body.classList.add('comZ');pinta();campo();assenta();
    requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('on')));
   }
   function fecha(){f.classList.remove('on','aberta');document.body.classList.remove('comZ');txt.blur();some=setTimeout(()=>f.hidden=true,300)}
   const alterna=()=>f.classList.contains('on')?fecha():abre();
   function expande(){f.classList.add('aberta');pinta();campo()}
-  function recolhe(){if(!f.classList.contains('aberta'))return fecha();f.classList.remove('aberta');txt.blur()}
+  /* nunca por cima do menu: no celular fica acima da barra de baixo (ou do teclado); no computador começa depois do menu lateral */
+  function assenta(){
+   const vv=window.visualViewport,cel=X.sm.matches,bar=document.getElementById('phoneBar'),lado=document.getElementById('side');
+   const teclado=cel&&vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,r=bar?.getBoundingClientRect();
+   f.style.bottom=cel?Math.max(teclado,teclado<100&&r?.height?innerHeight-r.top:0)+'px':'';
+   f.style.left=!cel&&lado?Math.max(0,lado.getBoundingClientRect().right)+'px':'';
+  }
 
   async function manda(){
    const t=txt.value.trim();if(!t||indo)return;
@@ -53,23 +59,25 @@ const PDZumi=(()=>{
   f.addEventListener('click',async e=>{
    const b=e.target.closest('[data-z]');if(!b){if(!e.target.closest('button'))txt.focus();return}
    const [k,i]=b.dataset.z.split(':'),m=hist[i];
-   if(k==='baixa')recolhe();
-   else if(k==='ver'){recolhe();X.ver(m.ver)}
+   if(k==='baixa')fecha();
+   else if(k==='ver'){fecha();X.ver(m.ver)}
    else if(k==='desfaz'){b.disabled=true;try{await PDReal.php('pd-ia.php',{acao:'desfazer',lote:m.lote});m.lote=null;hist.push({de:'ia',t:'Desfeito.'});X.recarrega()}catch(err){hist.push({de:'ia',t:'Não desfez: '+err.message})}pinta()}
   });
+  /* tocar num botão da faixa não fecha o teclado antes: um toque só resolve */
+  f.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
   txt.addEventListener('focus',expande);
   txt.addEventListener('input',campo);
   f.addEventListener('keydown',e=>{
    e.stopPropagation();
-   if(e.key==='Escape'){e.preventDefault();recolhe()}
+   if(e.key==='Escape'){e.preventDefault();fecha()}
    else if(e.key==='Enter'&&e.target===txt&&!e.shiftKey&&!e.isComposing&&!X.sm.matches){e.preventDefault();manda()}
   });
   /* Esc fecha a faixa mesmo com o foco fora dela */
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!f.classList.contains('on')||f.contains(e.target)||document.querySelector('dialog[open]'))return;e.stopImmediatePropagation();e.preventDefault();recolhe()},true);
-  /* no celular, sobe junto com o teclado */
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!f.classList.contains('on')||f.contains(e.target)||document.querySelector('dialog[open]'))return;e.stopImmediatePropagation();e.preventDefault();fecha()},true);
+  /* acompanha teclado, barra de baixo e menu lateral */
   const vv=window.visualViewport;
-  const teclado=()=>{f.style.bottom=vv&&X.sm.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px':''};
-  vv?.addEventListener('resize',teclado);vv?.addEventListener('scroll',teclado);
+  vv?.addEventListener('resize',assenta);vv?.addEventListener('scroll',assenta);addEventListener('resize',assenta);
+  const olho=new ResizeObserver(()=>{if(!f.hidden)assenta()});for(const id of ['phoneBar','side']){const e=document.getElementById(id);if(e)olho.observe(e)}
   /* botão de chat do topo: já abre a conversa, pronta para escrever */
   const conversa=()=>{if(f.classList.contains('aberta'))return fecha();abre();expande();txt.focus({preventScroll:true})};
   return {alterna,abre,fecha,conversa};

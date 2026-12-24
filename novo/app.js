@@ -175,7 +175,7 @@ function chrome(){document.body.dataset.tela=screen;
  toolsNav();
  document.body.dataset.screen=screen;
  const quick=visibleTools()[0];
- $('jobProfile').innerHTML=avatar(myFace())+'<span>'+html(W.current(s))+'</span>'+ic('ChevronDown');
+ $('jobProfile').innerHTML=avatar(ME)+'<span>'+html(W.current(s))+'</span>'+ic('ChevronDown');
  $('jobProfile').title='Perfil de trabalho · '+W.current(s);
  $('phoneBar').innerHTML=[['list','Columns3','Funil'],['catalog','LayoutGrid','Ferramentas'],['new','Plus','Novo'],['review','CircleCheck','Aprovações'],quick?['pick:'+quick.id,quick.icon,({art:'Arte',dig:'Dig',edit:'Edição',voice:'Locução',campaign:'Campanhas'})[quick.id]||quick.name]:['previous','History','Recentes']].map(([cmd,icon,n])=>btn(cmd,ic(icon)+'<span>'+n+'</span>',topic()===cmd?'chosen':'' )).join('');
  
@@ -432,7 +432,8 @@ function aplica(l){
 let ultimaBusca=Date.now();
 /* só redesenha quando algo mudou no banco */
 const recarrega=()=>{PDReal.carregar(true).then(l=>{if(l)aplica(l)||PDReal.esquece()}).catch(e=>console.warn('[atualiza]',e.message))};
-function marcaFala(){const b=document.querySelector('.falaZ'),i=b.querySelector('img'),n=myName(),src='pd/'+minhaIA().id+'.jpg';if(i.getAttribute('src')!==src)i.src=src;b.querySelector('span').textContent='Falar com '+n;b.title='Falar com '+n}
+/* minha IA mora no topo: o rosto dela é o botão de conversar */
+function marcaFala(){const b=$('pdTalk');if(!b)return;const n=myName(),src='pd/'+minhaIA().id+'.jpg';let i=b.querySelector('img');if(!i){b.innerHTML='<img alt="" width="36" height="36">';i=b.firstChild}if(i.getAttribute('src')!==src)i.src=src;b.dataset.cmd='falar';b.setAttribute('aria-label','Falar com '+n);b.title='Falar com '+n}
 async function atualiza(){
  if(document.hidden||Date.now()-ultimaBusca<45000)return;ultimaBusca=Date.now();
  try{const l=await PDReal.carregar(true);if(l)aplica(l)||PDReal.esquece()}catch(e){console.warn('[atualiza]',e.message)}
