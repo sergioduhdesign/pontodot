@@ -70,7 +70,9 @@ const PDZumi=(()=>{
   const vv=window.visualViewport;
   const teclado=()=>{f.style.bottom=vv&&X.sm.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px':''};
   vv?.addEventListener('resize',teclado);vv?.addEventListener('scroll',teclado);
-  return {alterna,abre,fecha};
+  /* botão de chat do topo: já abre a conversa, pronta para escrever */
+  const conversa=()=>{if(f.classList.contains('aberta'))return fecha();abre();expande();txt.focus({preventScroll:true})};
+  return {alterna,abre,fecha,conversa};
  }
  return {criar};
 })();

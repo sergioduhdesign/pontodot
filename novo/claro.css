@@ -1,0 +1,548 @@
+/* gerado por claro.js: não editar */
+main.claro{--bg:#ffffff;--rail:#fafafa;--line:#eaeaea;--hint:#656566;--white:#1e1e1f;--green:#c3f292;color:var(--white);background:var(--bg);color-scheme:light}
+button:is(main.claro,main.claro *):not(.school,.school *),select:is(main.claro,main.claro *):not(.school,.school *),input:is(main.claro,main.claro *):not(.school,.school *),textarea:is(main.claro,main.claro *):not(.school,.school *){color:inherit;background:none;border:0}
+button:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px}
+button:enabled:hover:is(main.claro,main.claro *):not(.school,.school *),button.active:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeef;color:#161616}
+button:disabled:is(main.claro,main.claro *):not(.school,.school *){color:#828282}
+button:focus-visible:is(main.claro,main.claro *):not(.school,.school *),a:focus-visible:is(main.claro,main.claro *):not(.school,.school *),select:focus-visible:is(main.claro,main.claro *):not(.school,.school *),input:focus-visible:is(main.claro,main.claro *):not(.school,.school *){outline:2px solid #3f7d1f;outline-offset:2px}
+small:is(main.claro,main.claro *):not(.school,.school *),.minor:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.brand b:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+#toggle:is(main.claro,main.claro *):not(.school,.school *),#mobile:is(main.claro,main.claro *):not(.school,.school *){color:#585859}
+.end button:is(main.claro,main.claro *):not(.school,.school *){color:#353536}
+kbd:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+kbd:is(main.claro,main.claro *):not(.school,.school *){color:#787878}
+.account b:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;background:#eaeaea}
+#crumb:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+#crumb strong:is(main.claro,main.claro *):not(.school,.school *){color:#232324}
+#crumb svg:is(main.claro,main.claro *):not(.school,.school *){color:#aeaeae}
+#queue:is(main.claro,main.claro *):not(.school,.school *){color:#484848}
+#scroll:is(main.claro,main.claro *):not(.school,.school *){scrollbar-color:#e5e5e5 transparent}
+.poster:is(main.claro,main.claro *):not(.school,.school *){border-radius:6px}
+.status:is(main.claro,main.claro *):not(.school,.school *){color:#4f4f51}
+.dot:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;border:1px solid #6d6d6e}
+.dot.review:is(main.claro,main.claro *):not(.school,.school *){border-color:#3f7d1f;background:var(--green)}
+.dot.run:is(main.claro,main.claro *):not(.school,.school *){border:1.5px solid #606063;border-right-color:transparent}
+.dot.ok:is(main.claro,main.claro *):not(.school,.school *){background:#757577}
+.copy:is(main.claro,main.claro *):not(.school,.school *){color:#5c5c5e}
+.sub:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.buttons button:not(.primary):is(main.claro,main.claro *):not(.school,.school *){color:#4b4b4c}
+.primary:is(main.claro,main.claro *):not(.school,.school *){background:#1d1d1d!important;color:#f8f8f8!important;border-radius:25px}
+.primary:hover:is(main.claro,main.claro *):not(.school,.school *){background:#303030!important}
+.quiet:is(main.claro,main.claro *):not(.school,.school *){color:#58585a}
+.minorTitle:is(main.claro,main.claro *):not(.school,.school *){color:#525254}
+#chat:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f5;border:1px solid #e6e6e6;border-radius:24px}
+#chat:focus-within:is(main.claro,main.claro *):not(.school,.school *){border-color:#a9a9aa}
+#prompt:is(main.claro,main.claro *):not(.school,.school *){outline:0}
+#prompt:is(main.claro,main.claro *):not(.school,.school *)::placeholder{color:#69696b}
+.actions:is(main.claro,main.claro *):not(.school,.school *){color:#454547}
+.actions #send:is(main.claro,main.claro *):not(.school,.school *){background:#1e1e1e;color:#fefefe;border-radius:50%}
+.actions #send:disabled:is(main.claro,main.claro *):not(.school,.school *){background:#e2e2e2;color:#565656}
+#local:is(main.claro,main.claro *):not(.school,.school *){color:#757577}
+#notice:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeee;color:#1e1e1e;border:1px solid #e4e4e4;border-radius:13px;box-shadow:0 7px 24px #00000025}
+dialog:is(main.claro,main.claro *):not(.school,.school *){border-radius:20px;background:#f7f7f7;color:var(--white);border:1px solid #e5e5e5;box-shadow:0 16px 80px #0000001e}
+.row em:is(main.claro,main.claro *):not(.school,.school *),.row svg:is(main.claro,main.claro *):not(.school,.school *){color:#656565}
+.stack>.row+.row:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #f0f0f0;border-radius:0}
+.tabs button:is(main.claro,main.claro *):not(.school,.school *){color:#5d5d5e}
+.tabs button.active:is(main.claro,main.claro *):not(.school,.school *){color:#161616}
+.fields label:is(main.claro,main.claro *):not(.school,.school *){color:#585858}
+input:is(main.claro,main.claro *):not(.school,.school *),select:is(main.claro,main.claro *):not(.school,.school *),.fields textarea:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e1e1e1;border-radius:10px;background:#f3f3f3;color:var(--white)}
+select:is(main.claro,main.claro *):not(.school,.school *){background:#f3f3f3 url("chevron.svg") no-repeat right 14px center}
+.board .row:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f5}
+.board .row:hover:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeee}
+.bubble small:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+.mine:is(main.claro,main.claro *):not(.school,.school *){background:#f0f0f0;border-radius:20px}
+.track:is(main.claro,main.claro *):not(.school,.school *){background:#ececec;border-radius:4px}
+.track b:is(main.claro,main.claro *):not(.school,.school *){background:var(--green)}
+.blank:is(main.claro,main.claro *):not(.school,.school *){color:#656565}
+@container (max-width:575px){#chat:is(main.claro,main.claro *):not(.school,.school *){border-radius:20px}
+}
+main.claro{--bg:#fefefe;--rail:#fcfcfc;--green:#c9ebaa}
+.avatar:is(main.claro,main.claro *):not(.school,.school *),.initials:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.initials:is(main.claro,main.claro *):not(.school,.school *){background:#eaeaeb}
+.actions #who:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+#board:is(main.claro,main.claro *):not(.school,.school *){scrollbar-color:#dbdbdb transparent}
+.lane.over:is(main.claro,main.claro *):not(.school,.school *){background:#eff4f3;border-radius:12px}
+.laneHead:is(main.claro,main.claro *):not(.school,.school *){color:#232323}
+.signal:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.tile:is(main.claro,main.claro *):not(.school,.school *){background:#f6f6f6;box-shadow:inset 0 0 0 1px #00000038;border-radius:13px}
+.tile:hover:is(main.claro,main.claro *):not(.school,.school *){box-shadow:inset 0 0 0 1px #cfcfcf}
+.tileBody:is(main.claro,main.claro *):not(.school,.school *){border-radius:13px}
+.tileBody>.sub:is(main.claro,main.claro *):not(.school,.school *){color:#565656}
+.cardFoot:is(main.claro,main.claro *):not(.school,.school *){color:#434343}
+.cardFoot time:is(main.claro,main.claro *):not(.school,.school *){color:#656565}
+.tile .move:is(main.claro,main.claro *):not(.school,.school *){color:#626262}
+.tag:is(main.claro,main.claro *):not(.school,.school *){color:#6a7c5a}
+.landscape:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.school:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#f5f5f5;border-radius:19px}
+.school .sub:is(main.claro,main.claro *):not(.school,.school *),.school small:is(main.claro,main.claro *):not(.school,.school *){color:#c5c5c6}
+.schoolImg:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.school button:hover:is(main.claro,main.claro *):not(.school,.school *){background:#1f1f1f;color:#f5f5f5}
+.classes button:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #232323;border-radius:0}
+@container(max-width:530px){.wide .between>.flex button:is(main.claro,main.claro *):not(.school,.school *){color:#5f5f5f}
+}
+.suggestion:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e6e6e6;background:#f6f6f6;border-radius:15px}
+.suggestion small:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+.danger:is(main.claro,main.claro *):not(.school,.school *){color:#855552}
+.badge:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;background:#eeeeee}
+.badge.alt:is(main.claro,main.claro *):not(.school,.school *){background:#e4e4e4;color:#161616}
+.cardClient:is(main.claro,main.claro *):not(.school,.school *){color:#2e2e2e}
+.cardClient small:is(main.claro,main.claro *):not(.school,.school *){color:#656565}
+.duet>*+*:is(main.claro,main.claro *):not(.school,.school *){box-shadow:0 0 0 2px #00000038}
+.first .homeLogo:hover:is(main.claro,main.claro *):not(.school,.school *){background:none}
+.storyHero:is(main.claro,main.claro *):not(.school,.school *){background:#161616;border-radius:22px;color:#fefefe}
+.storyHero p:is(main.claro,main.claro *):not(.school,.school *){color:#cecece}
+.withGigi:is(main.claro,main.claro *):not(.school,.school *){border-radius:50px;border:1px solid #e5e5e5}
+fieldset:is(main.claro,main.claro *):not(.school,.school *){border:0}
+legend:is(main.claro,main.claro *):not(.school,.school *){color:#585858}
+.fields label.radio:is(main.claro,main.claro *):not(.school,.school *){border-radius:11px;color:#232323;border:1px solid #eaeaea}
+.fields label.radio:has(input:checked):is(main.claro,main.claro *):not(.school,.school *){border-color:#8b8b8b;background:#eeeeee}
+.radio input:is(main.claro,main.claro *):not(.school,.school *){accent-color:#3f7d1f}
+.ribbon:is(main.claro,main.claro *):not(.school,.school *){border-radius:16px;background:#f5f5f5;border:1px solid #eaeaea}
+.ribbon small:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+.ribbon .initials:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#f6f6f6}
+.toolHeader:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #ededed;background:var(--rail)}
+.toolRow:is(main.claro,main.claro *):not(.school,.school *){border-radius:9px}
+.toolRow .mini:is(main.claro,main.claro *):not(.school,.school *),.toolHeader .mini:is(main.claro,main.claro *):not(.school,.school *){color:#646466}
+.toolRow:hover:is(main.claro,main.claro *):not(.school,.school *),.toolRow:focus-within:is(main.claro,main.claro *):not(.school,.school *){background:#f2f2f2}
+.mini:hover:is(main.claro,main.claro *):not(.school,.school *){background:#e5e5e6}
+.planMark:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.end:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #eeeeee}
+.compact .toolset+.toolset:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #ececec}
+.shelf .toolRow .toolName:is(main.claro,main.claro *):not(.school,.school *){color:#272729}
+.shelf .toolRow .mini.adding:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f;background:#f0f3ef}
+.feature:is(main.claro,main.claro *):not(.school,.school *){background:#f1f1f1;border-radius:14px}
+@media(max-width:790px){#chat:is(main.claro,main.claro *):not(.school,.school *){border-radius:21px}
+#chat:not(:focus-within):not(.hasText):is(main.claro,main.claro *):not(.school,.school *){border-radius:28px}
+.shelf h2:is(main.claro,main.claro *):not(.school,.school *){color:#535355}
+.shelf .toolRow:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #f1f1f1;border-radius:0}
+}
+.toolWindow .dialogTop:is(main.claro,main.claro *):not(.school,.school *){background:inherit}
+@media(min-width:1000px){.toolWindow:is(main.claro,main.claro *):not(.school,.school *){color:#f5f5f5;background:#161616;--hint:#cbcbcb;color-scheme:light;border:0}
+.toolWindow .fields label:is(main.claro,main.claro *):not(.school,.school *),.toolWindow .copy:is(main.claro,main.claro *):not(.school,.school *),.toolWindow .quiet:is(main.claro,main.claro *):not(.school,.school *){color:#d8d8d8}
+.toolWindow select:is(main.claro,main.claro *):not(.school,.school *),.toolWindow .fields textarea:is(main.claro,main.claro *):not(.school,.school *){background-color:#1d1d1d;color:#f5f5f5;border-color:#303030}
+.toolWindow select:is(main.claro,main.claro *):not(.school,.school *){background-image:none}
+.toolWindow .fields .primary:is(main.claro,main.claro *):not(.school,.school *){background:#ffffff!important;color:#161616!important}
+.toolWindow .fields .primary:hover:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeee!important}
+.toolWindow .dialogTop:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #2a2a2a}
+.toolWindow button:enabled:hover:not(.primary):is(main.claro,main.claro *):not(.school,.school *){background:#222222;color:#f6f6f6}
+}
+@media(max-width:790px){.toolWindow:is(main.claro,main.claro *):not(.school,.school *){border:none;border-radius:0;background:var(--bg)}
+.toolWindow .dialogTop:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid var(--line)}
+#stageNav button:is(main.claro,main.claro *):not(.school,.school *){color:#585858}
+#stageNav button.current:is(main.claro,main.claro *):not(.school,.school *){color:#161616;background:#f1f1f1}
+}
+#jobProfile:is(main.claro,main.claro *):not(.school,.school *){border-radius:28px}
+#jobProfile .avatar:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+#jobProfile svg:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.rh-profiles .copy:is(main.claro,main.claro *):not(.school,.school *),.rh-order .copy:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.rh-role:is(main.claro,main.claro *):not(.school,.school *){border:0;border-top:1px solid var(--line);border-radius:0}
+.rh-role svg:last-child:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.rh-role.is-active:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+.rh-role.is-active svg:last-child:is(main.claro,main.claro *):not(.school,.school *){color:inherit}
+.rh-role.rh-owner:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px;border:1px solid #e6e6e6;background:#f3f3f3}
+.rh-owner :is(.badge,.avatar):is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.rh-owner .avatar:is(main.claro,main.claro *):not(.school,.school *){outline:2px solid #f3f3f3}
+.rh-item:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid var(--line)}
+.rh-cover:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#fefefe;border-radius:14px}
+.rh-cover progress:is(main.claro,main.claro *):not(.school,.school *){accent-color:#f8f8f8;border:0;background:#232323}
+.rh-cover progress:is(main.claro,main.claro *):not(.school,.school *)::-webkit-progress-bar{background:#232323}
+.rh-cover progress:is(main.claro,main.claro *):not(.school,.school *)::-webkit-progress-value{background:#f8f8f8}
+.storyStart .primary img:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.rh-tool:is(main.claro,main.claro *):not(.school,.school *){border-radius:0;border-bottom:1px solid var(--line)}
+.rh-tool>svg:first-child:is(main.claro,main.claro *):not(.school,.school *){color:#303030}
+.rh-tool>svg:last-child:is(main.claro,main.claro *):not(.school,.school *){color:#8b8b8b}
+.rh-people :is(.badge,.avatar):is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;border:2px solid var(--bg);background:#eeeeee}
+.rh-more:is(main.claro,main.claro *):not(.school,.school *){border-bottom:0;color:#656565}
+.rh-more>svg:first-child:is(main.claro,main.claro *):not(.school,.school *){color:#656565}
+body:not(.keyNav) #close:focus:is(main.claro,main.claro *):not(.school,.school *){outline:none}
+.keyNav #close:focus-visible:is(main.claro,main.claro *):not(.school,.school *){outline-offset:-2px}
+@media (max-width:790px){main.claro{--pd-safe-left:env(safe-area-inset-left,0px);--pd-safe-right:env(safe-area-inset-right,0px);--pd-bottom:env(safe-area-inset-bottom,0px)}
+body.pdTyping:is(main.claro,main.claro *):not(.school,.school *){--pd-bottom:0px}
+.danger:is(main.claro,main.claro *):not(.school,.school *){color:#3d3d3f}
+#scroll:is(main.claro,main.claro *):not(.school,.school *),#pane:is(main.claro,main.claro *):not(.school,.school *){scrollbar-color:#dcdcdc transparent}
+body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) #pdTalk:is(main.claro,main.claro *):not(.school,.school *){color:#353536}
+body.pdTouch[data-screen=new] #chat:not(:focus-within):not(.hasText):is(main.claro,main.claro *):not(.school,.school *){border:0}
+body.pdTouch[data-screen=new] #chat:not(:focus-within):not(.hasText) + #pdStartNew:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e3e3e3;background:#f4f4f4;color:#222222;border-radius:26px}
+body[data-screen=new] #newtask select:is(main.claro,main.claro *):not(.school,.school *){background-position:right 8px center}
+body[data-screen=work] #view :is(.details>.buttons,.page>.ribbon>.buttons,
+                                 .page>button[data-cmd^="approve:"]):is(main.claro,main.claro *):not(.school,.school *){background:var(--bg)}
+body[data-screen=work] #view .details>.buttons button:is([data-cmd=detail],[data-cmd=tools]):is(main.claro,main.claro *):not(.school,.school *){background:#f4f4f4}
+#modal:is(main.claro,main.claro *):not(.school,.school *),#modal.toolWindow:is(main.claro,main.claro *):not(.school,.school *){border:0;border-radius:0;background:var(--bg);color:var(--white);color-scheme:light}
+#modal .dialogTop:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid var(--line);background:inherit}
+#modal .dialogTop:is(main.claro,main.claro *):not(.school,.school *)::before{border-radius:5px;background:#cecece}
+#modal #pane .fields[data-kind]>.primary:is(main.claro,main.claro *):not(.school,.school *){box-shadow:0 0 0 10px var(--bg)}
+#board.pdDragging .lane:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+#board.pdDragging .lane.over:is(main.claro,main.claro *):not(.school,.school *){background:#eff2f0;box-shadow:inset 0 0 0 1px #3f7d1f}
+.pdCarry:is(main.claro,main.claro *):not(.school,.school *){background:#1c1c1c;color:#f9f9f9;border-radius:13px;border:1px solid #3d3d3d;box-shadow:0 8px 32px #0000001e}
+.pdCarry small:is(main.claro,main.claro *):not(.school,.school *){color:#c6c6c6}
+}
+@media(max-width:790px){#view .faixa:active:is(main.claro,main.claro *):not(.school,.school *){background:#232323}
+#view .faixa:focus-visible:is(main.claro,main.claro *):not(.school,.school *){outline-offset:-3px;outline-color:#c6c6c6}
+#view .jobTabs .filtered:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+#view .reviewHead span:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+}
+@media(max-width:790px){body:not(.opening) main>header #jobProfile:is(main.claro,main.claro *):not(.school,.school *){border-radius:24px;background:#161616;color:#f8f8f8;box-shadow:0 0 0 2px #3f7d1f}
+main>header #jobProfile span:is(main.claro,main.claro *):not(.school,.school *){color:inherit}
+main>header #jobProfile svg:is(main.claro,main.claro *):not(.school,.school *){color:inherit}
+}
+.qcGrupo>small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.qc:is(main.claro,main.claro *):not(.school,.school *){border:1.5px solid transparent;border-radius:14px;color:var(--hint)}
+.qc :is(.avatar,.badge,.initials):is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.qc .initials:is(main.claro,main.claro *):not(.school,.school *){background:#e9e9e9}
+.qc small:is(main.claro,main.claro *):not(.school,.school *){color:inherit}
+.qc.on:is(main.claro,main.claro *):not(.school,.school *){border-color:var(--white);color:var(--white)}
+.fields .ntChk input:is(main.claro,main.claro *):not(.school,.school *),.ntDias input:is(main.claro,main.claro *):not(.school,.school *){accent-color:#3f7d1f}
+.ntRec:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:14px}
+.ntDias span:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:10px;color:var(--hint)}
+.ntDias input:checked+span:is(main.claro,main.claro *):not(.school,.school *){background:var(--white);color:#f8f8f8}
+.ntDias input:focus-visible+span:is(main.claro,main.claro *):not(.school,.school *){outline:2px solid #3f7d1f}
+.tc p:is(main.claro,main.claro *):not(.school,.school *),.adm p:is(main.claro,main.claro *):not(.school,.school *){color:#474748}
+.tcAcoes button:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:22px}
+.tcDono:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px;background:#f5f5f5}
+.tcDono em:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tcDono :is(.avatar,.badge):is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.tcGrade:is(main.claro,main.claro *):not(.school,.school *){background:var(--line);border-radius:14px;border:1px solid var(--line)}
+.tcCampo:is(main.claro,main.claro *):not(.school,.school *){background:var(--bg);border-radius:0}
+.tcCampo small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tcLinha:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid var(--line);border-radius:0}
+.tcLinha span:has(b):is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tcLinha span b:is(main.claro,main.claro *):not(.school,.school *){color:var(--white)}
+.tcBox:is(main.claro,main.claro *):not(.school,.school *){border:1.5px solid #bfbfbf;border-radius:6px}
+.tcBox.ok:is(main.claro,main.claro *):not(.school,.school *){background:var(--green);border-color:#3f7d1f;color:#111}
+.tcSai:is(main.claro,main.claro *):not(.school,.school *){color:#7f5a57}
+.apAbas button:is(main.claro,main.claro *):not(.school,.school *),.apFiltro button:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px;color:var(--hint)}
+.apAbas [aria-pressed=true]:is(main.claro,main.claro *):not(.school,.school *),.apFiltro [aria-pressed=true]:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeee;color:var(--white)}
+#apBusca:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e6e6e6;border-radius:12px;background:#f8f8f8}
+.apTopo small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.apBarra:is(main.claro,main.claro *):not(.school,.school *){background:#eaeaea;border-radius:4px}
+.apBarra i:is(main.claro,main.claro *):not(.school,.school *){background:var(--green)}
+.apVisao:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px;background:#f5f5f5}
+.apVisao button:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px;color:var(--hint)}
+.apVisao [aria-pressed=true]:is(main.claro,main.claro *):not(.school,.school *){background:#e8e8e8;color:var(--white)}
+.apMais summary:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.apCard:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:16px;background:#f8f8f8}
+.apCard header:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.apCard header em:is(main.claro,main.claro *):not(.school,.school *){color:#63597d}
+.apCard[data-st=aprovado] header em:is(main.claro,main.claro *):not(.school,.school *){color:#3f7d1f}
+.apCard[data-st=ajustar] header em:is(main.claro,main.claro *):not(.school,.school *){color:#855168}
+.apCard .poster:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px}
+.apArte:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px;background:#f0f0f1;color:var(--hint)}
+.apArte b:is(main.claro,main.claro *):not(.school,.school *){color:var(--white)}
+.apCard label:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.apCard textarea:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e6e6e6;border-radius:10px;background:#fcfcfc;color:var(--white)}
+.apBots button:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e0e0e0;border-radius:12px}
+.apBots .primary:is(main.claro,main.claro *):not(.school,.school *){border-color:transparent}
+.apFalas p:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px;background:#f0f0f1}
+.apFalas .cli:is(main.claro,main.claro *):not(.school,.school *){background:#eee6ea}
+.apFalas small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.admLinha:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid var(--line);border-radius:0}
+.admLinha small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.admLinha>svg:last-child:is(main.claro,main.claro *):not(.school,.school *){color:#8c8c8e}
+.fl button:is(main.claro,main.claro *):not(.school,.school *){border-radius:22px;border:1px solid var(--line);color:var(--hint)}
+.fl [aria-pressed=true]:is(main.claro,main.claro *):not(.school,.school *){background:var(--white);color:#f8f8f8}
+main>#folha:is(main.claro,main.claro *):not(.school,.school *){border:0;border-radius:0;background:var(--bg);color:var(--white);box-shadow:none;scrollbar-color:#e5e5e5 transparent}
+.tfMarca.badge:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.tfBarra>button:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.tfBarra>.primary:is(main.claro,main.claro *):not(.school,.school *){border-radius:24px}
+.tfBarra>button:not(.primary):is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tfBarra>button:not(.primary):hover:is(main.claro,main.claro *):not(.school,.school *){color:var(--white)}
+.tfEtapa:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:12px}
+.tfEtapa select:is(main.claro,main.claro *):not(.school,.school *){border:0;background-color:transparent;color:var(--white)}
+.tfEtapa option:is(main.claro,main.claro *):not(.school,.school *){background:#f4f4f4}
+.tfEntrega>.poster:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.tfBot:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:14px}
+.tfBot small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tfBot:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f2f2f2}
+.tfSec textarea:is(main.claro,main.claro *):not(.school,.school *){border:1px solid transparent;border-radius:12px;background:#f8f8f8;color:var(--white)}
+.tfSec textarea:focus:is(main.claro,main.claro *):not(.school,.school *){border-color:#d4d4d4}
+.tfPassar:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:14px}
+.tfApoio small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tfCampos:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:14px;background:var(--line)}
+.tfCampo:is(main.claro,main.claro *):not(.school,.school *){background:var(--bg)}
+.tfCampo small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tfCampo input:is(main.claro,main.claro *):not(.school,.school *){border:0;background:transparent;color:var(--white);border-radius:4px}
+.tfCampo:focus-within:is(main.claro,main.claro *):not(.school,.school *){background:#f4f4f4}
+.tileMenu:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid var(--line)}
+.tileMenu small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.flBox:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:16px}
+.flBox small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.volta:is(main.claro,main.claro *):not(.school,.school *),#voltaTopo:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.logoHome:hover:is(main.claro,main.claro *):not(.school,.school *){background:none!important}
+.hm-num:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:16px}
+.hm-num span:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.hm-num:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f4f4f4}
+.hm-num.zero b:is(main.claro,main.claro *):not(.school,.school *){color:#a0a0a2}
+.es-cab h2 small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.es-ver:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint);text-decoration:none}
+.es-ver:hover:is(main.claro,main.claro *):not(.school,.school *){background:none!important;color:var(--white)}
+.hm-areas button:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:14px}
+.hm-areas button:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f4f4f4}
+.hm-cli button:is(main.claro,main.claro *):not(.school,.school *),.hm-eq button:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.hm-cli .badge:is(main.claro,main.claro *):not(.school,.school *),.hm-eq .badge:is(main.claro,main.claro *):not(.school,.school *),.hm-eq .avatar:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.hm-cli small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.hm-eq button:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid var(--line);border-radius:0}
+.hm-eq em:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.hm .es-materia small:is(main.claro,main.claro *):not(.school,.school *),.hm .es-materia em:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.tfCampos .tfCampo:first-child:is(main.claro,main.claro *):not(.school,.school *){border-radius:13px 0 0 13px}
+.tfCampos .tfCampo:last-child:is(main.claro,main.claro *):not(.school,.school *){border-radius:0 13px 13px 0}
+.qmAtual:hover:is(main.claro,main.claro *):not(.school,.school *){background:none!important}
+.qmAtual svg:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint)}
+.qmAtual :is(.avatar,.badge,.initials):is(main.claro,main.claro *):not(.school,.school *),.qmItem :is(.avatar,.badge,.initials):is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.qmLista:is(main.claro,main.claro *):not(.school,.school *){background:#f3f3f3;border:1px solid #e4e4e4;border-radius:14px;scrollbar-color:#d8d8d8 transparent}
+.qmItem:is(main.claro,main.claro *):not(.school,.school *){border-radius:9px}
+.qmItem:hover:is(main.claro,main.claro *):not(.school,.school *),.qmItem[aria-selected=true]:is(main.claro,main.claro *):not(.school,.school *){background:#eaeaea}
+#newtask .qm:is(main.claro,main.claro *):not(.school,.school *){border:1px solid var(--line);border-radius:12px}
+.tfMais summary:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint);border-top:1px solid var(--line)}
+.tfMais summary:is(main.claro,main.claro *):not(.school,.school *)::after{border:solid currentColor;border-width:0 1.5px 1.5px 0}
+#folha:has(>#pane>.es-p):is(main.claro,main.claro *):not(.school,.school *){--bg:#161616;--white:#f8f8f8;--hint:#b6b6b8;--line:#2b2b29;background:#161616;color:#f8f8f8;scrollbar-color:#464646 transparent}
+.es-p:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+.es-p p:is(main.claro,main.claro *):not(.school,.school *){color:#dcdcde}
+.es-p ul:is(main.claro,main.claro *):not(.school,.school *){color:#dcdcde}
+.es-p button:hover:is(main.claro,main.claro *):not(.school,.school *),#view .school button:hover:is(main.claro,main.claro *):not(.school,.school *){background:#212120}
+.es-p button.primary:is(main.claro,main.claro *):not(.school,.school *){background:#f8f8f8;color:#161616}
+.es-p button.primary:hover:is(main.claro,main.claro *):not(.school,.school *){background:#e5e5e5}
+.es-p button.quiet:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #363635;border-radius:12px;color:#f8f8f8}
+.es-p .es-ver:hover:is(main.claro,main.claro *):not(.school,.school *),#view .school .es-ver:hover:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+#view .school .es-ver:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+#view .school>.schoolImg img:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-titulo p:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-clima b:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+.es-atalhos:is(main.claro,main.claro *):not(.school,.school *){border-block:1px solid #2b2b29}
+#view .school .es-atalhos button:is(main.claro,main.claro *):not(.school,.school *){border-radius:0}
+.es-destaque:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+#view .school .es-destaque:hover:is(main.claro,main.claro *):not(.school,.school *){background:none}
+.es-destaque>img:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-destaque small:is(main.claro,main.claro *):not(.school,.school *),.es-destaque em:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-ext:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.es-aviso:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #2b2b29}
+.es-fala .avatar:is(main.claro,main.claro *):not(.school,.school *),.es-fala .badge:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.es-fala small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-fala p:is(main.claro,main.claro *):not(.school,.school *){color:#e7e7e8}
+.es-minha:is(main.claro,main.claro *):not(.school,.school *){background:#20201f;border-radius:16px}
+#view .school .es-minha .es-aluno:is(main.claro,main.claro *):not(.school,.school *){border:0}
+#view .school .es-cta:is(main.claro,main.claro *):not(.school,.school *){background:#f8f8f8;color:#161616;border-radius:24px}
+#view .school .es-cta:hover:is(main.claro,main.claro *):not(.school,.school *){background:#e5e5e5}
+.es-n.ok:is(main.claro,main.claro *):not(.school,.school *){color:#087a3d}
+.es-n.vazio:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-aluno:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+.es-p .es-aluno:is(main.claro,main.claro *):not(.school,.school *),.es-p .es-estudo:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #2b2b29;border-radius:0}
+.es-p .es-aluno small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-pos:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-barra:is(main.claro,main.claro *):not(.school,.school *){border-radius:3px;background:#282827}
+.es-barra i:is(main.claro,main.claro *):not(.school,.school *){background:#f8f8f8;border-radius:3px}
+.es-nota:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8!important}
+.es-sala:is(main.claro,main.claro *):not(.school,.school *){border-radius:16px;background:#20201f}
+.es-p .es-sala:hover:is(main.claro,main.claro *):not(.school,.school *),#view .school .es-sala:hover:is(main.claro,main.claro *):not(.school,.school *){background:#282826}
+.es-prof small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-sala em:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-sala .es-caras .avatar:is(main.claro,main.claro *):not(.school,.school *){outline-color:#20201f}
+.es-resumo:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #2b2b29;border-radius:14px}
+.es-resumo>*:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-resumo>*+*:is(main.claro,main.claro *):not(.school,.school *){border-left:1px solid #2b2b29;border-radius:0}
+.es-resumo small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-rodada:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #2b2b29}
+.es-rodada small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-folhinha:is(main.claro,main.claro *):not(.school,.school *){border-radius:8px}
+.es-folhinha img:is(main.claro,main.claro *):not(.school,.school *){border-radius:8px;border:1px solid #333331}
+.es-folhona img:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #333331;border-radius:10px}
+.es-jogo:is(main.claro,main.claro *):not(.school,.school *){border-radius:16px;color:#161616;text-decoration:none}
+.es-jogo small:is(main.claro,main.claro *):not(.school,.school *){color:#161616}
+.es-jogo b:is(main.claro,main.claro *):not(.school,.school *){background:#ffd84d;color:#1a1a1a;border-radius:7px;box-shadow:0 4px 0 #a87e00}
+.es-jogo:hover b:is(main.claro,main.claro *):not(.school,.school *){box-shadow:0 2px 0 #a87e00}
+.es-materia:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.es-p .es-materia:hover:is(main.claro,main.claro *):not(.school,.school *),#view .es-materia:hover:is(main.claro,main.claro *):not(.school,.school *){background:none}
+.es-materia>img:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.es-materia small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-materia em:is(main.claro,main.claro *):not(.school,.school *){color:#dcdcde}
+.es-materia:hover b:is(main.claro,main.claro *):not(.school,.school *){text-decoration:underline;text-decoration-thickness:1px}
+.es-capaJ>div .es-materia:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #2b2b29;border-radius:0}
+.es-capaJ>div .es-materia:first-child:is(main.claro,main.claro *):not(.school,.school *){border:0}
+.es-data:is(main.claro,main.claro *):not(.school,.school *){border-block:1px solid #f8f8f8}
+.es-jornal section h3:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #f8f8f8}
+.es-texto>img:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-texto small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-texto .es-lead:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+.es-texto blockquote:is(main.claro,main.claro *):not(.school,.school *){background:#20201f;border-radius:16px}
+.es-texto blockquote .avatar:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.es-livro:is(main.claro,main.claro *):not(.school,.school *){border-radius:6px 12px 12px 6px}
+#view .school .es-livro:hover:is(main.claro,main.claro *):not(.school,.school *){background:none}
+.es-livro img:is(main.claro,main.claro *):not(.school,.school *){border-radius:4px 12px 12px 4px;box-shadow:inset 7px 0 9px -5px #0000001a,0 12px 24px -14px #0000001e}
+.es-livro small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-leitor nav button:is(main.claro,main.claro *):not(.school,.school *){border-radius:9px;color:#b6b6b8}
+.es-leitor nav .on:is(main.claro,main.claro *):not(.school,.school *){background:#222221;color:#f8f8f8}
+.es-vira small:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+.es-mini:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.es-foto>img:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-mapa:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-p .es-curso:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px;background:#20201f}
+.es-p .es-curso:hover:is(main.claro,main.claro *):not(.school,.school *){background:#282826}
+.es-p .es-filtro button:is(main.claro,main.claro *):not(.school,.school *){border-radius:22px;color:#c5c5c6}
+.es-p .es-filtro button[aria-pressed=true]:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f5;color:#161616}
+.es-p.es-folha p:is(main.claro,main.claro *):not(.school,.school *){color:#dcdcde}
+.es-p.es-folha>img:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.es-p.es-folha .es-para:is(main.claro,main.claro *):not(.school,.school *){color:#f8f8f8}
+.es-p .es-estudo em:is(main.claro,main.claro *):not(.school,.school *){color:#b6b6b8}
+@media(max-width:1200px){#view .tfCampos .tfCampo:is(main.claro,main.claro *):not(.school,.school *){border-radius:0}
+#view .tfCampos .tfCampo:nth-child(1):is(main.claro,main.claro *):not(.school,.school *){border-radius:13px 0 0}
+#view .tfCampos .tfCampo:nth-child(3):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 13px 0 0}
+#view .tfCampos .tfCampo:nth-child(4):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 0 0 13px}
+#view .tfCampos .tfCampo:nth-child(6):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 0 13px}
+}
+@media(max-width:790px){.hm-num:is(main.claro,main.claro *):not(.school,.school *){border-radius:13px}
+#view .tfCampos .tfCampo:is(main.claro,main.claro *):not(.school,.school *){border-radius:0}
+#view .tfCampos .tfCampo:nth-child(1):is(main.claro,main.claro *):not(.school,.school *){border-radius:13px 0 0}
+#view .tfCampos .tfCampo:nth-child(2):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 13px 0 0}
+#view .tfCampos .tfCampo:nth-child(5):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 0 0 13px}
+#view .tfCampos .tfCampo:nth-child(6):is(main.claro,main.claro *):not(.school,.school *){border-radius:0 0 13px}
+.es-capaJ>div .es-materia:is(main.claro,main.claro *):not(.school,.school *),.es-capaJ>div .es-materia:first-child:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #2b2b29}
+.es-resumo>button:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #2b2b29}
+.es-resumo>:nth-child(2):is(main.claro,main.claro *):not(.school,.school *){border:0}
+.es-resumo>:nth-child(2):is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #2b2b29}
+.es-resumo>:nth-child(3):is(main.claro,main.claro *):not(.school,.school *){border:0}
+body.escrevendo .escritaTrilho:is(main.claro,main.claro *):not(.school,.school *){border:0!important;border-radius:0!important;background:var(--bg)!important}
+body.escrevendo textarea.escritaAlvo:is(main.claro,main.claro *):not(.school,.school *){border:0!important;border-radius:0!important;outline:0!important;background:var(--bg)!important;color:var(--white)}
+}
+#newtask .qm:is(main.claro,main.claro *):not(.school,.school *){border:0;border-radius:0;background:none}
+#newtask .qm>small:is(main.claro,main.claro *):not(.school,.school *){color:#585858}
+#newtask .qmAtual:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e1e1e1;border-radius:10px;background:#f3f3f3}
+#newtask .qmAtual:hover:is(main.claro,main.claro *):not(.school,.school *){background:#eeeeee!important}
+.telaPD:is(main.claro,main.claro *):not(.school,.school *){border:0;background:#161616}
+a.linkBotao:is(main.claro,main.claro *):not(.school,.school *){text-decoration:none}
+a.linkTf:is(main.claro,main.claro *):not(.school,.school *){text-decoration:none;color:inherit}
+.tfCapa:is(main.claro,main.claro *):not(.school,.school *){border-radius:8px}
+time.tarde:is(main.claro,main.claro *):not(.school,.school *){color:#914646}
+.es-post:is(main.claro,main.claro *):not(.school,.school *){border-radius:8px}
+#ensaio:is(main.claro,main.claro *):not(.school,.school *){border:1px solid currentColor;border-radius:20px}
+.badge.alt.tfMarca:is(main.claro,main.claro *):not(.school,.school *){color:#161616!important}
+main>#folha:has(.telaPD) #pane:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px 14px 0 0}
+@media(max-width:790px){main>#folha:has(.telaPD) #pane:is(main.claro,main.claro *):not(.school,.school *){border-radius:0}
+}
+@media(max-width:999px){.telaPD:is(main.claro,main.claro *):not(.school,.school *){background:#fdfdfd}
+}
+body[data-tela=home] main:has(#folha[open]):is(main.claro,main.claro *):not(.school,.school *){background:var(--bg);color:var(--white);color-scheme:light}
+body:not([data-tela=home]) #view .barraF button:is(main.claro,main.claro *):not(.school,.school *){color:#232323;border-color:#dfdfe0;background:transparent}
+body:not([data-tela=home]) #view .barraF button:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f1f1f1}
+.chipF.on:is(main.claro,main.claro *):not(.school,.school *){background:#161616;border-color:#161616;color:#f8f8f8}
+#view .chipF.on:hover:is(main.claro,main.claro *):not(.school,.school *),#pane .chipF.on:hover:is(main.claro,main.claro *):not(.school,.school *){background:#272727;color:#f8f8f8}
+.telaT h3 small:is(main.claro,main.claro *):not(.school,.school *){color:var(--hint,#707070)}
+.numC .alerta b:is(main.claro,main.claro *):not(.school,.school *),.alerta:is(main.claro,main.claro *):not(.school,.school *){color:#944742}
+.telaT .cxH:is(main.claro,main.claro *):not(.school,.school *){background:transparent;border-color:#e8e8e9}
+.telaT .cxH>header:is(main.claro,main.claro *):not(.school,.school *){border-color:#e8e8e9}
+#view .calSeta:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;border:1px solid #dfdfe0}
+.calG:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e8e8e9;border-radius:16px;background:#e8e8e9}
+.calS:is(main.claro,main.claro *):not(.school,.school *){background:#f8f8f8;color:#6c6c6f}
+.calC:is(main.claro,main.claro *):not(.school,.school *){background:#fafafb}
+.calC.fds:is(main.claro,main.claro *):not(.school,.school *){background:#fcfcfd}
+.calC.sel:is(main.claro,main.claro *):not(.school,.school *){box-shadow:inset 0 0 0 1px #919191}
+#view .calN:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+#view .calC.hoje .calN:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#f8f8f8}
+#view .calI:is(main.claro,main.claro *):not(.school,.school *){border-radius:6px;background:#f1f1f2;color:#202020;text-decoration:none}
+#view .calI:hover:is(main.claro,main.claro *):not(.school,.school *){background:#eaeaec}
+.calI>i:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.calI time:is(main.claro,main.claro *):not(.school,.school *){color:#626265}
+#view .calI.cli:is(main.claro,main.claro *):not(.school,.school *){background:transparent;box-shadow:inset 0 0 0 1px #00000038}
+#view .calI.ag:is(main.claro,main.claro *):not(.school,.school *){background:#e7e9ec}
+.calI.fim>span:is(main.claro,main.claro *):not(.school,.school *){text-decoration:line-through}
+.calI.atr>span:is(main.claro,main.claro *):not(.school,.school *){color:#87534f}
+#view .calMais:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+#view .calI.largo:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px}
+.calI.largo small:is(main.claro,main.claro *):not(.school,.school *){color:#626265}
+.calG.cel:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+#view .calG.cel .calC:is(main.claro,main.claro *):not(.school,.school *){border-radius:0}
+.calG.cel .calC b:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.calG.cel .calC.hoje b:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#f8f8f8}
+.calG.cel .calC i:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.calG.cel .calC em:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+#view .calG.cel .calC.sel:is(main.claro,main.claro *):not(.school,.school *){background:#ececed;box-shadow:none}
+#pane .pesC:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e8e8e9;border-radius:18px}
+#pane .pesC:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f5;border-color:#d3d3d5}
+#pane .pesC .avatar:is(main.claro,main.claro *):not(.school,.school *),#pane .pesC .initials:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.pesC>small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.pesC .numC>div:is(main.claro,main.claro *):not(.school,.school *){background:transparent}
+.cargaT:is(main.claro,main.claro *):not(.school,.school *){border-radius:4px;background:#eeeeee}
+.cargaT b:is(main.claro,main.claro *):not(.school,.school *){background:#313133}
+.pesTopo .avatar:is(main.claro,main.claro *):not(.school,.school *),.pesTopo .initials:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.pesTopo p:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+#pane .carT:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f6;border:1px solid #eaeaec;border-radius:14px}
+#pane .carT:hover:is(main.claro,main.claro *):not(.school,.school *){border-color:#d0d0d2}
+.carT .ct small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.carT .badge:is(main.claro,main.claro *):not(.school,.school *),.carT .initials:is(main.claro,main.claro *):not(.school,.school *),.campC .badge:is(main.claro,main.claro *):not(.school,.school *),.campC .initials:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.carT .cp:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+#pane .campC:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e8e8e9;border-radius:16px}
+#pane .campC:hover:is(main.claro,main.claro *):not(.school,.school *){border-color:#d0d0d2;background:#f6f6f7}
+.campC .ct small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.campL:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e8e8e9;border-radius:14px}
+.campL small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.ferS h2:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.ferC:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #eaeaeb;border-radius:14px}
+.ferC:hover:is(main.claro,main.claro *):not(.school,.school *){border-color:#d3d3d5}
+#view .ferB:is(main.claro,main.claro *):not(.school,.school *){border-radius:14px}
+.ferB small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.ferB .icoH:is(main.claro,main.claro *):not(.school,.school *){background:#efeff1;color:inherit}
+#view .ferP:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%;border:1px solid #d3d3d5}
+#view .ferC.on .ferP:is(main.claro,main.claro *):not(.school,.school *){background:#161616;border-color:#161616;color:#f8f8f8}
+.crmT .crmAbas:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #e8e8e9}
+#pane .crmAbas button:is(main.claro,main.claro *):not(.school,.school *){border-radius:0;border-bottom:2px solid transparent;color:#6c6c6f}
+#pane .crmAbas button.on:is(main.claro,main.claro *):not(.school,.school *){color:#161616;border-bottom-color:#161616}
+#pane .crmF select:is(main.claro,main.claro *):not(.school,.school *),#pane .crmF input[type=search]:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f6;border:1px solid #e8e8e9;border-radius:10px;color:#161616}
+.telaT .notaC:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.crmT h4:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.crmT .barC em small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.notaL:is(main.claro,main.claro *):not(.school,.school *){border-radius:6px;background:#eeeeef;color:#424244}
+.notaL.alta:is(main.claro,main.claro *):not(.school,.school *){background:#eaf0e6;color:#6a7c5a}
+.etq:is(main.claro,main.claro *):not(.school,.school *){border-radius:20px;background:#efeff1;color:#48484a}
+.e-qualificando:is(main.claro,main.claro *):not(.school,.school *){background:#e8e9ec;color:#556781}
+.e-proposta:is(main.claro,main.claro *):not(.school,.school *){background:#eae8ec;color:#65597d}
+.e-negociando:is(main.claro,main.claro *):not(.school,.school *){background:#ebeae7;color:#8b764b}
+.e-ganho:is(main.claro,main.claro *):not(.school,.school *){background:#eaf3e7;color:#6a7c5a}
+.e-perdido:is(main.claro,main.claro *):not(.school,.school *){background:#f1e7e7;color:#825854}
+.e-engajado:is(main.claro,main.claro *):not(.school,.school *){background:#e9f5f4;color:#577f7c}
+#pane .linC:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px}
+#pane .linC:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f1f1f2}
+.linC small:is(main.claro,main.claro *):not(.school,.school *),.metaL small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.crmT .linC .badge:is(main.claro,main.claro *):not(.school,.school *),.crmT .linC .initials:is(main.claro,main.claro *):not(.school,.school *),.tabC .badge:is(main.claro,main.claro *):not(.school,.school *),.tabC .initials:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.metaL:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #eeeef0}
+.metaL a:is(main.claro,main.claro *):not(.school,.school *){color:#556781}
+.tabC:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e8e8e9;border-radius:14px}
+.tabC .tabH:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f6;color:#6c6c6f}
+#pane .tabC .tabL:is(main.claro,main.claro *):not(.school,.school *){border-radius:0;border-top:1px solid #eeeef0}
+#pane .tabC .tabL:hover:is(main.claro,main.claro *):not(.school,.school *){background:#f5f5f5}
+.tabL .nm small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.kanC>section:is(main.claro,main.claro *):not(.school,.school *){background:#f7f7f8;border:1px solid #ececed;border-radius:14px}
+.kanC header:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #ececed}
+.kanC header span:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+#pane .carC:is(main.claro,main.claro *):not(.school,.school *){background:#f2f2f3;border:1px solid #e9e9ea;border-radius:10px}
+#pane .carC:hover:is(main.claro,main.claro *):not(.school,.school *){border-color:#c4c4c7}
+.carC small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.carC span:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.campoC:is(main.claro,main.claro *):not(.school,.school *){background:#ececed;border:1px solid #ececed;border-radius:14px}
+.campoC>div:is(main.claro,main.claro *):not(.school,.school *){background:#f9f9fa}
+.campoC small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.campoC a:is(main.claro,main.claro *):not(.school,.school *){color:#556781}
+#pane .pathC button:is(main.claro,main.claro *):not(.school,.school *){background:#f0f0f1;color:#48484a;border-radius:0}
+#pane .pathC button:first-child:is(main.claro,main.claro *):not(.school,.school *){border-radius:10px 0 0 10px}
+#pane .pathC button.feito:is(main.claro,main.claro *):not(.school,.school *){background:#eaf0e6;color:#6a7c5a}
+#pane .pathC button.atual:is(main.claro,main.claro *):not(.school,.school *){background:#161616;color:#f8f8f8}
+.pathC button:focus-visible:is(main.claro,main.claro *):not(.school,.school *){outline:2px solid #556781;outline-offset:-4px}
+.iaC:is(main.claro,main.claro *):not(.school,.school *){background:#f7f7f8;border:1px solid #e7e7e8;border-radius:16px}
+.iaC header img:is(main.claro,main.claro *):not(.school,.school *){border-radius:50%}
+.iaC small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.sinais em:is(main.claro,main.claro *):not(.school,.school *){border-radius:20px;background:#eeeeef;color:#48484a}
+.rascC:is(main.claro,main.claro *):not(.school,.school *){border-top:1px solid #e7e7e8}
+#pane .rascC input:is(main.claro,main.claro *):not(.school,.school *),#pane .rascC textarea:is(main.claro,main.claro *):not(.school,.school *),#pane .regA textarea:is(main.claro,main.claro *):not(.school,.school *),#pane .formC input:is(main.claro,main.claro *):not(.school,.school *),#pane .formC select:is(main.claro,main.claro *):not(.school,.school *),#pane .formC textarea:is(main.claro,main.claro *):not(.school,.school *){background:#fcfcfd;border:1px solid #e8e8e9;border-radius:10px;color:#161616}
+.regA label.chipF:is(main.claro,main.claro *):not(.school,.school *){border:1px solid #e3e3e4;border-radius:20px}
+.regA label.chipF:has(input:checked):is(main.claro,main.claro *):not(.school,.school *){background:#161616;border-color:#161616;color:#f8f8f8}
+.regA label.chipF:has(input:focus-visible):is(main.claro,main.claro *):not(.school,.school *){outline:2px solid #556781}
+.tempoC li:is(main.claro,main.claro *):not(.school,.school *){border-left:2px solid #e3e3e4}
+.tempoC li.ent:is(main.claro,main.claro *):not(.school,.school *){border-color:#6a7c5a}
+.tempoC small:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.formC label:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+.relC>div:is(main.claro,main.claro *):not(.school,.school *){border-bottom:1px solid #eeeef0}
+.relC>div:first-child:is(main.claro,main.claro *):not(.school,.school *){color:#6c6c6f}
+@media(max-width:999px){.tabC:is(main.claro,main.claro *):not(.school,.school *){border:0;border-radius:0}
+}
+.segC:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px;background:#f5f5f6;border:1px solid #e8e8e9}
+#pane .segC button:is(main.claro,main.claro *):not(.school,.school *){border-radius:9px;color:#626265;border:0}
+#pane .segC button.on:is(main.claro,main.claro *):not(.school,.school *){background:#e6e6e8;color:#161616}
+#pane .novoC:is(main.claro,main.claro *):not(.school,.school *){border-radius:12px;background:#161616;color:#f8f8f8;border:0}
+#pane .novoC:hover:is(main.claro,main.claro *):not(.school,.school *){background:#292929;color:#f8f8f8}

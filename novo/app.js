@@ -180,9 +180,9 @@ function chrome(){document.body.dataset.tela=screen;
  $('phoneBar').innerHTML=[['list','Columns3','Funil'],['catalog','LayoutGrid','Ferramentas'],['new','Plus','Novo'],['review','CircleCheck','Aprovações'],quick?['pick:'+quick.id,quick.icon,({art:'Arte',dig:'Dig',edit:'Edição',voice:'Locução',campaign:'Campanhas'})[quick.id]||quick.name]:['previous','History','Recentes']].map(([cmd,icon,n])=>btn(cmd,ic(icon)+'<span>'+n+'</span>',topic()===cmd?'chosen':'' )).join('');
  
  document.body.classList.toggle('opening',screen==='welcome');
- document.querySelector('.account b').innerHTML=badge(ME);marcaFala();
+ document.querySelector('.account b').innerHTML=badge(ME);marcaFala();pintaIas();
  
- document.querySelector('.recents').hidden=!s.work.length;document.querySelector('.account small').textContent=ADMIN?'Administrador':'Equipe';document.querySelector('.account span').firstChild.textContent=ME;
+ document.querySelector('.recents').hidden=!s.work.length;document.querySelector('.account small').textContent=ADMIN?'Administrador':'Equipe';document.querySelector('.account>span').firstChild.textContent=ME;
  updateFace();
  const t=task(),a=topic(),n=pending().length,r=s.work.filter(t=>t.lane==='EM ANDAMENTO').length;
  const nav=(id,icon,title,extra='')=>btn(id,ic(icon)+'<span>'+title+'</span>'+extra,id===a||id==='sales'&&a==='finance'?'active':'',title);
@@ -294,11 +294,11 @@ document.addEventListener('load',e=>{
  const f=e.target;if(!f.classList?.contains('telaPD'))return;
  try{
   const d=f.contentDocument,w=f.contentWindow,st=d.createElement('style');
-  const claro=document.documentElement.classList.contains('dia')&&!matchMedia('(max-width:999px)').matches;
-  /* tela que já tem noite própria (texto claro de nascença) não é invertida de novo pelo tema */
-  const noite=()=>{const c=(w.getComputedStyle(d.body).color.match(/[\d.]+/g)||[0,0,0]).map(Number);if(c[0]+c[1]+c[2]>420){d.documentElement.classList.add('pd-noite-nao');d.documentElement.classList.remove('pd-noite')}};
+  /* ferramenta que nasce escura (no celular, quase todas) é invertida para o visual claro; fotos voltam à cor certa */
+  const noite=()=>{const c=(w.getComputedStyle(d.body).color.match(/[\d.]+/g)||[0,0,0]).map(Number),escura=c[0]+c[1]+c[2]>420,r=d.documentElement.classList;r.toggle('pdv-inv',escura);if(escura){r.add('pd-noite-nao');r.remove('pd-noite')}};
   noite();let v=0;const olha=setInterval(()=>{if(++v>20||!f.isConnected)return clearInterval(olha);try{noite()}catch{clearInterval(olha)}},400);
-  st.textContent='html.emb:root{background:'+(claro?'#fff':'#0a0a0a')+'!important}html.emb.pd-noite:root{background:#fff!important}html.emb body{padding:0!important}html.emb .folha{max-width:none!important;min-height:100vh!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}html.emb .top{padding-top:10px!important}html.emb #hero{top:76px!important}#app-header,#splash-screen,#esc-rodape,#btVolta,#btFechar{display:none!important}';
+  const INV='{filter:invert(1) hue-rotate(180deg)}';
+  st.textContent='html.emb:root{background:#fff!important}html.emb.pdv-inv:root{background:#000!important}html.pdv-inv'+INV+'html.pdv-inv :is(img,video,canvas,picture,iframe,embed,object,[style*="background-image"],.pd-keep)'+INV+'html.pdv-inv .pd-keep :is(img,video,canvas){filter:none}html.emb body{padding:0!important}html.emb .folha{max-width:none!important;min-height:100vh!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}html.emb .top{padding-top:10px!important}html.emb #hero{top:76px!important}#app-header,#splash-screen,#esc-rodape,#btVolta,#btFechar{display:none!important}';
   d.head.append(st);
   if(f.dataset.vista){let n=0;const t=setInterval(()=>{n++;try{const a=d.getElementById('app');if(a&&a.style.display!=='none'&&w.setView){w.setView(f.dataset.vista);clearInterval(t)}}catch{}if(n>60||!f.isConnected)clearInterval(t)},250)}
  }catch{}
@@ -310,10 +310,20 @@ const showTool=abreFerramenta;
 function loteSheet(id){const t=s.work.find(w=>w.id===id);if(!t)return;s.selected=id;if(!t.set){tela('Subir material','novo-lote.html?embed=1&task='+encodeURIComponent(id));return}tela('Aprovação','aprovacao.html?set='+encodeURIComponent(t.set))}
 function resumoLote(t){const v=t.v;if(!t.set)return 'Nenhum material enviado';if(!v||!v.total)return t.status==='review'?'Em revisão interna':'Material enviado';if(t.status==='review')return v.total+(v.total===1?' peça':' peças')+' em revisão interna';return v.ajustes?v.ajustes+(v.ajustes===1?' peça pede correção':' peças pedem correção'):v.aprovados===v.total?'Tudo aprovado pelo cliente':v.pendentes+' de '+v.total+' com o cliente'}
 /* ===== Perfil ===== */
+/* IAs externas da pessoa (Claude, GPT e outras ligadas por chave): aparecem com o perfil e empilhadas no avatar */
+let iasExt=null;
+const fotoIA=x=>x.avatar_url?'<img class="avatar big" alt="" loading="lazy" src="'+html(pdMini(PDReal.url(x.avatar_url),96))+'">':'<span class="badge alt big" aria-hidden="true">'+html(x.nome.slice(0,2).toUpperCase())+'</span>';
+function pintaIas(){
+ const b=document.querySelector('.account b');if(b&&iasExt?.length){b.classList.add('iaPilha');b.innerHTML=badge(ME)+iasExt.slice(0,2).map(fotoIA).join('')}
+ const d=$('iasExt');if(!d)return;
+ d.innerHTML=iasExt===null?'<p class="copy">Não consegui buscar suas IAs externas agora.</p>':iasExt.length?iasExt.map(x=>btn('pick:conectar',fotoIA(x)+'<span><b>'+html(x.nome)+'</b><small>IA externa · '+(x.ultimo_uso?'última visita '+new Date(x.ultimo_uso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'ainda não entrou')+'</small></span>','row iaExt')).join(''):'<p class="copy">Nenhuma IA externa conectada ainda.</p>';
+}
+async function carregaIas(){try{iasExt=(await PDReal.php('pd-chaves.php',{acao:'minhas_ias'})).ias||[]}catch(e){iasExt=null}pintaIas()}
 function meuPerfil(){
  const j=PDReal.jeitos()[PDReal.eu().id],ia=j&&CATUM.find(c=>c.id===String(j.personagem).toLowerCase());
  modal('Eu e minha IA',page('<div class="flex">'+avatar(ME,'big')+'<div><b>'+html(ME)+'</b><small>'+(ADMIN?'Administrador':'Equipe')+' · '+html(W.current(s))+'</small></div></div>'+(ia?'<div class="flex">'+avatar(ia.name,'big')+'<div><b>'+html(j.apelido||ia.full_name)+'</b><small>Minha IA · '+html(ia.especialidade)+'</small></div></div>':'<p class="copy">Você ainda não tem uma IA. O teste para descobrir a sua está na Pontodot atual.</p>')+
-  btn('profilePicker',ic('LayoutGrid')+'Perfil de trabalho','row')+(ia?btn('course:'+CATUM.indexOf(ia),ic('BookOpen')+'Como ela vai na Escola','row'):'')+btn('pick:conectar',ic('Link2')+'Conectar IAs','row')+'<p><a class="linkBotao" href="/index.html?classico=1" target="_blank" rel="noopener">Editar dados na Pontodot atual</a></p>'));
+  btn('profilePicker',ic('LayoutGrid')+'Perfil de trabalho','row')+(ia?btn('course:'+CATUM.indexOf(ia),ic('BookOpen')+'Como ela vai na Escola','row'):'')+'<h3 class="iasTit">IAs externas</h3><div id="iasExt"><p class="copy">Buscando…</p></div>'+btn('pick:conectar',ic('Link2')+'Conectar IAs','row')+'<p><a class="linkBotao" href="/index.html?classico=1" target="_blank" rel="noopener">Editar dados na Pontodot atual</a></p>'));
+ if(iasExt)pintaIas();carregaIas();
 }
 /* ===== Tarefa ===== */
 const atrasada=t=>!['ENTREGUE','BRIEFING'].includes(t.lane)&&!!t.due&&t.due<M.date(0);
@@ -433,7 +443,10 @@ document.addEventListener('error',e=>{
  if(!i.dataset.v&&i.getAttribute('src').startsWith('https://pontodot.ai/')&&location.hostname!=='pontodot.ai'){i.dataset.v=1;i.src=i.src.replace('https://pontodot.ai','');return}
  const b=document.createElement('b');b.className='initials '+i.className.replace(/\b(avatar|badge|logo)\b/g,'');b.textContent=(i.alt||'').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();i.replaceWith(b);
 },true);
-document.documentElement.classList.toggle('dia',(()=>{try{return localStorage.getItem('sd_tema')==='dia'}catch{return false}})());
+/* visual claro em todas as telas: o main veste a classe (o Início já é claro) e as ferramentas seguem o dia */
+document.documentElement.classList.add('dia');
+{const m=document.querySelector('main'),veste=()=>m.classList.toggle('claro',document.body.dataset.tela!=='home'||$('folha').open);
+ const o=new MutationObserver(veste);o.observe(document.body,{attributes:true,attributeFilter:['data-tela']});o.observe($('folha'),{attributes:true,attributeFilter:['open']});veste()}
 /* ===== Escola Agêntica: a home de uma escola. Conteúdo em catum-conteudo.js. Sempre branca. ===== */
 const K=PDCatum,catum=id=>CATUM.find(c=>c.id===id),plural=(n,um,mais)=>n+' '+(n===1?um:mais);
 const esp=(titulo,corpo)=>modal(titulo,'<div class="es-p">'+corpo+'</div>');
@@ -697,7 +710,7 @@ function find(query){
 function entry(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))}
 function command(command,b){
  const [cmd,id]=command.split(':'), t=task();if(b&&!$('pane').contains(b)){ultimoCmd=command;novaOrigem=!!b.closest('#side,#phoneBar,header')}else if(b)novaOrigem=false;
- if(cmd==='falar'){mobile(false);Fala.alterna();return}
+ if(cmd==='falar'||cmd==='chat'){mobile(false);Fala.conversa();return}
  if(Crm.comando(cmd,id)||Telas.comando(cmd,id)||Inicio.comando(cmd,id)||realCommand(cmd,id)||escolaCommand(cmd,id)||originais(cmd,id)||roleCommand(cmd,id,b)||railCommand(cmd,id)||designCommand(cmd,id,b))return;
  switch(cmd){
  case 'collapse':if(sm.matches)mobile(!$('side').classList.contains('mobileOpen'));else{s.compact=!s.compact;mobile();save()}return;
@@ -805,4 +818,5 @@ mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>scre
 PDReal.aoFrescar(aplica);
 if(PDReal.ensaio){$('local').textContent='Dados oficiais · envio, publicação e IA travados nesta cópia';$('ensaio').hidden=false}
 document.body.classList.add('pronto');
+carregaIas();
 });
