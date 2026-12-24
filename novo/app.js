@@ -815,7 +815,7 @@ Inicio.ligaPop();PDReal.avisar(toast);
 aplicaPrefs();prefsBase=escolhas();
 /* o que só existe neste aparelho (primeira vez, ou apagado por engano no perfil) sobe */
 if(!PDReal.prefs()&&(s.home||s.arrangements))prefsBase='',setTimeout(save,1500);
-mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});escolaViva();setInterval(atualiza,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
+mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});marcaFala();/* o botão do topo nasce no init: pinta o rosto já na entrada */escolaViva();setInterval(atualiza,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
 PDReal.aoFrescar(aplica);
 if(PDReal.ensaio){$('local').textContent='Dados oficiais · envio, publicação e IA travados nesta cópia';$('ensaio').hidden=false}
 document.body.classList.add('pronto');
