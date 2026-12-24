@@ -4,6 +4,7 @@ const PDZumi=(()=>{
  /* a cor de fundo do avatar de cada uma */
  const COR={nix:'#ea278f',zumi:'#e2eb16',iro:'#fe6102',kiro:'#2c2293',koda:'#e1511c',brum:'#dc9e19',gigi:'#01b9d1',muru:'#0c5cef',nami:'#fb5137',oru:'#5728ac',raku:'#fefefe',sago:'#008197',sumi:'#15155f',taro:'#b43723',tumi:'#0cc0a3',boku:'#000000'};
  const claro=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return r*.299+g*.587+b*.114>150};
+ const cor=id=>{const c=COR[id]||'#e2eb16';return [c,claro(c)?'#111':'#fff']};
  function criar(X){
   const ia=()=>X.minhaIA(),nome=()=>X.myName();
   const f=document.createElement('section');f.id='faixaZ';f.hidden=true;
@@ -84,5 +85,5 @@ const PDZumi=(()=>{
   const conversa=()=>{if(!saindo&&f.classList.contains('aberta'))return fecha();abre();expande();txt.focus({preventScroll:true})};
   return {alterna,abre,fecha,conversa};
  }
- return {criar};
+ return {criar,cor};
 })();

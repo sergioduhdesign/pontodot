@@ -85,18 +85,19 @@ const PDInicio=(()=>{
   const nomes=l.filter(x=>sel.includes(x[0])).map(x=>x[1]),ab=P.aberto===k;
   const val=!nomes.length?'Todos':nomes.length>2?nomes.length+' marcados':nomes.join(', ');
   return '<section class="selF'+(ab?' ab':'')+'"><button type="button" class="selB'+(nomes.length&&!um?' tem':'')+'" data-pf="abre" data-v="'+k+'" aria-expanded="'+ab+'"><span>'+tit+'</span><b>'+h(val)+'</b>'+X.ic('ChevronDown')+'</button>'+
-   (ab?(l.length>9?'<input type="search" class="selQ" placeholder="Procurar" aria-label="Procurar em '+tit+'" value="'+h(P.busca)+'">':'')+
-    '<div class="selL'+(um?' um':'')+'">'+l.map(([a,b])=>'<button type="button" data-pf="'+k+'" data-v="'+h(a)+'" data-q="'+h(semAcento(b))+'" aria-pressed="'+sel.includes(a)+'"'+(P.busca&&!semAcento(b).includes(semAcento(P.busca))?' hidden':'')+'><i aria-hidden="true"></i><span>'+h(b)+'</span></button>').join('')+'</div>':'')+'</section>';
+   (ab?'<div class="selD">'+(l.length>9?'<input type="search" class="selQ" placeholder="Procurar" aria-label="Procurar em '+tit+'" value="'+h(P.busca)+'">':'')+
+    '<div class="selL'+(um?' um':'')+'">'+l.map(([a,b])=>'<button type="button" data-pf="'+k+'" data-v="'+h(a)+'" data-q="'+h(semAcento(b))+'" aria-pressed="'+sel.includes(a)+'"'+(P.busca&&!semAcento(b).includes(semAcento(P.busca))?' hidden':'')+'><i aria-hidden="true"></i><span>'+h(b)+'</span></button>').join('')+'</div></div>':'')+'</section>';
  }
  function pintaPop(){
   const P=popEstado,f=P.f,d=X.$('popFiltro'),n=conta(f),ia=X.minhaIA();
-  const g=selecao;
+  const g=selecao,[cor,tx]=PDZumi.cor(ia.id);
   const pes=PDReal.time().filter(p=>X.s().work.some(t=>t.owner===p)||p===X.ME);
-  d.innerHTML='<div class="popTopo"><h2>'+h(P.op.titulo||'Filtrar tarefas')+'</h2><span>'+plural(n,'tarefa','tarefas')+'</span><button type="button" class="chipF" data-pf="limpa">Limpar</button><button type="button" class="okF" data-pf="ok">'+h(P.op.ok||'Mostrar')+'</button></div>'+
-   '<form class="pedeIA" data-pede><img src="pd/'+ia.id+'.jpg" alt=""><input id="pedeTxt" autocomplete="off" maxlength="600" placeholder="Ou peça do seu jeito" aria-label="Pedido para '+h(ia.name)+'" value="'+h(P.ped)+'"><button type="submit" class="okF"'+(P.indo?' disabled':'')+'>'+(P.indo?'Lendo…':'Pedir')+'</button></form>'+(P.msg?'<p class="msgF" role="status">'+h(P.msg)+'</p>':'')+
+  d.innerHTML='<div class="popTopo"><button type="button" class="voltaF" data-pf="sai" aria-label="Voltar" title="Voltar">'+X.ic('ChevronRight')+'</button><h2>'+h(P.op.titulo||'Filtrar tarefas')+'</h2><span>'+plural(n,'tarefa','tarefas')+'</span><button type="button" class="chipF" data-pf="limpa">Limpar</button><button type="button" class="okF" data-pf="ok">'+h(P.op.ok||'Filtrar')+'</button></div>'+
    (P.op.nomear?'<label class="nomeF">Nome deste visualizador<input id="nomeF" maxlength="40" value="'+h(P.nome)+'" placeholder="Minhas tarefas"></label>':'')+
    '<div class="gruposF">'+g('Quem cuida','quem',[['@eu','Eu'],...pes.filter(p=>p!==X.ME).map(p=>[p,p])])+g('Cliente','cli',clientesDe().map(c=>[c,c]))+g('Produto','prod',opc('prod').map(c=>[c,c]))+g('Projeto','proj',opc('proj').map(c=>[c,c]))+g('Etapa','eta',X.lanes.map(l=>[l[0],l[1]]))+g('Prazo','prazo',Object.entries(PRAZOS))+g('Aprovação','apr',Object.entries(APR))+g('Situação','com',Object.entries(COM))+g('Quem criou','criou',[...new Set(X.s().work.map(t=>nomeId(t.raw.created_by)).filter(Boolean))].map(c=>[c===X.ME?'@eu':c,c===X.ME?'Eu':c]))+
-   '<section><h3>Palavra</h3><input id="txtF" type="search" maxlength="60" placeholder="No nome, código ou briefing" value="'+h(f.txt)+'"></section>'+g('Ordenar por','ordem',Object.entries(ORDEM))+'</div>'+(P.op.remover?'<button type="button" class="tiraF" data-pf="remove">Remover este visualizador</button>':'');
+   g('Ordenar por','ordem',Object.entries(ORDEM))+'<section class="palF"><input id="txtF" type="search" maxlength="60" placeholder="Palavra" aria-label="Palavra no nome, código ou briefing" value="'+h(f.txt)+'"></section></div>'+(P.op.remover?'<button type="button" class="tiraF" data-pf="remove">Remover este visualizador</button>':'')+
+   /* a caixa de pedido é a mesma faixa da IA da pessoa, fixa na base */
+   '<form class="pedeIA" data-pede style="--cor:'+cor+';--tx:'+tx+'">'+(P.msg?'<p class="msgF" role="status">'+h(P.msg)+'</p>':'')+'<div><img src="pd/'+ia.id+'.jpg" alt=""><input id="pedeTxt" autocomplete="off" maxlength="600" placeholder="Ou peça do seu jeito" aria-label="Pedido para '+h(ia.name)+'" value="'+h(P.ped)+'"><button type="submit" class="okF"'+(P.indo?' disabled':'')+'>'+(P.indo?'Lendo…':'Pedir')+'</button></div></form>';
  }
  async function pede(){
   const P=popEstado,txt=X.$('pedeTxt').value.trim();if(!txt||P.indo)return;P.ped=txt;P.indo=true;P.msg='';pintaPop();
@@ -111,16 +112,21 @@ const PDInicio=(()=>{
  function ligaPop(){
   const d=X.$('popFiltro');
   d.addEventListener('click',e=>{
-   if(e.target===d){d.close();return}
+   if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){d.close();return}}
+   /* toque fora da caixa aberta recolhe o seletor */
+   const ab=d.querySelector('.selF.ab');if(ab&&!ab.contains(e.target)){ab.classList.remove('ab');ab.querySelector('.selD')?.remove();ab.querySelector('.selB').setAttribute('aria-expanded','false');popEstado.aberto=''}
    const b=e.target.closest('[data-pf]');if(!b)return;const P=popEstado,k=b.dataset.pf,v=b.dataset.v,y=d.scrollTop;
    P.rol=d.querySelector('.selL')?.scrollTop||0;
    if(X.$('nomeF'))P.nome=X.$('nomeF').value;if(X.$('pedeTxt'))P.ped=X.$('pedeTxt').value;
+   if(k==='sai'){d.close();return}
    if(k==='ok'){d.close();P.cb(P.f,P.nome.trim());return}
    if(k==='remove'){d.close();P.op.remover();return}
    if(k==='limpa'){P.f={...VAZIO(),funil:P.f.funil};P.msg=''}else if(k==='abre'){P.aberto=P.aberto===v?'':v;P.busca='';P.rol=0}else if(k==='ordem'){P.f.ordem=v;P.aberto=''}
    else P.f[k]=P.f[k].includes(v)?P.f[k].filter(x=>x!==v):[...P.f[k],v];
    pintaPop();d.scrollTop=y;const l=d.querySelector('.selL');if(l)l.scrollTop=P.rol;
-   if(k==='abre'&&P.aberto)d.querySelector('.selF.ab').scrollIntoView({block:'nearest'});
+   /* a lista desce (ou sobe, se couber mais) sem cobrir os botões de cima nem a faixa da IA */
+   const lista=d.querySelector('.selD');if(lista){const c=lista.parentNode.getBoundingClientRect(),cima=c.top-d.querySelector('.popTopo').getBoundingClientRect().bottom-10,baixo=d.querySelector('.pedeIA').getBoundingClientRect().top-c.bottom-10;
+    const sobe=lista.offsetHeight>baixo&&cima>baixo;if(sobe)lista.classList.add('sobe');const l=lista.querySelector('.selL');l.style.maxHeight=Math.max(96,Math.min(l.offsetHeight,(sobe?cima:baixo)-(lista.offsetHeight-l.offsetHeight)))+'px'}
   });
   d.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();pede()});
   d.addEventListener('input',e=>{if(e.target.id==='txtF'){popEstado.f.txt=e.target.value;d.querySelector('.popTopo span').textContent=plural(conta(popEstado.f),'tarefa','tarefas')}if(e.target.id==='nomeF')popEstado.nome=e.target.value;

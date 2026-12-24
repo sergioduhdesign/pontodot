@@ -75,7 +75,7 @@ function voltar(){
 }
 function seta(){
  const view=$('view');view.classList.remove('comVolta');$('voltaTopo').hidden=true;
- if(['welcome','home'].includes(screen)||screen==='list'&&!trilha.length)return;
+ if(['welcome','home'].includes(screen))return;
  view.classList.add('comVolta');
  const lugar=view.querySelector('.banner,.school>.between,.land,.page>.flex')||view.querySelector('.page')||view;
  lugar.insertAdjacentHTML('afterbegin','<button type="button" class="volta" data-cmd="voltar" aria-label="Voltar" title="Voltar">'+ic('ChevronRight')+'</button>');
@@ -129,7 +129,7 @@ function catalog(term=''){
 }
 function shelfPage(){
  const editing=toolMode==='edit';
- return page(profileStrip()+banner('Ferramentas',editing?'Marque o que fica no seu menu':'Cada função no seu lugar',4)+
+ return page(banner('Ferramentas',editing?'Marque o que fica no seu menu':'Cada função no seu lugar',4)+
   '<div class="ferTopo"><input type="search" placeholder="Buscar ferramenta" aria-label="Buscar ferramenta" id="filterTools">'+
   (editing?btn('ordenar',ic('List')+'Ordenar','chipF')+btn('showAll','Padrão do perfil','chipF')+btn('catalog',ic('Check')+'Pronto','chipF on'):btn('customize',ic('PenLine')+'Escolher o que fica no menu','chipF'))+'</div>'+
   '<div class="shelves" id="libraryTools">'+catalog()+'</div>');
@@ -138,7 +138,6 @@ function repaintTools(){
  if(screen!=='catalog')return;
  if($('libraryTools')&&$('filterTools')){
   $('libraryTools').innerHTML=catalog($('filterTools').value);
-  refreshProfileStrip();
  }
  else desenha();
 }
@@ -230,20 +229,6 @@ const filtrado=()=>Inicio.temFiltro(funil);
 const filteredJobs=()=>Inicio.ordena(s.work.filter(t=>Inicio.bate(t,{...funil,funil:true})&&(s.mode!=='list'||funil.eta?.includes('ENTREGUE')||t.lane!=='ENTREGUE')),funil.ordem||'prazo');
 const jobCaption=n=>n+' '+(n===1?'trabalho':'trabalhos')+' · '+Inicio.frase(funil);
 const verLista=(f,modo)=>{funil={...f};s.mode=modo;go('list')};
-function profileStrip(){
- const role=W.current(s),count=visibleTools().length;
- const caption=screen==='catalog'?count+(count===1?' ferramenta':' ferramentas'):jobCaption(filteredJobs().length);
- const label='<span class="stripText"><strong>'+html(role)+ic('ChevronDown')+'</strong><span>'+html(caption)+'</span></span>';
- return btn('profilePicker',label+'<img src="'+W.cover(s)+'" alt="">','faixa','Perfil de trabalho · '+role+' · '+caption);
-}
-// Trocar apenas o botão mantém os cartões e a posição do Funil.
-function refreshProfileStrip(){
- const strip=$('view').querySelector('.faixa');
- if(!strip)return;
- const focus=document.activeElement===strip;
- strip.outerHTML=profileStrip();
- if(focus)$('view').querySelector('.faixa').focus({preventScroll:true});
-}
 function stage(t){return lanes.find(l=>l[0]===(t.lane||'BRIEFING'))||lanes[0]}
 function move(t,key){const l=lanes.find(l=>l[0]===key);if(!l||stage(t)===l)return;t.lane=key;const x=$('board')?.scrollLeft||0;repinta();if($('board'))$('board').scrollLeft=x;guarda(t,'Movido para '+l[1]+'.')}
 function moveMenu(t){menuCartao=menuCartao===t.id?'':t.id;const x=$('board')?.scrollLeft||0,y=$('scroll').scrollTop;desenha();if($('board'))$('board').scrollLeft=x;$('scroll').scrollTop=y}
@@ -270,7 +255,7 @@ function jobs(){
  const header=banner('Trabalhos',jobCaption(tasks.length),0);
  const bar='<div class="between jobTabs"><div class="tabs">'+tabs.map(([k,ico,n])=>btn('mode:'+k,ic(ico)+n,mode===k?'active':'')).join('')+'</div><div class="flex">'+(mode==='group'?btn('lanes',allLanes?'<span class="fullLanes">Ocultar vazias</span><span class="shortLanes">Reduzir</span>':'7 etapas','quiet',allLanes?'Ocultar etapas vazias':'Mostrar as 7 etapas'):'')+btn('filter',ic('Settings2')+'Filtrar',filtrado()?'quiet filtered':'quiet','Filtrar · '+Inicio.frase(funil))+'</div></div>';
  const content=mode==='group'?kanban(tasks):mode==='list'?rows(tasks):Telas.calendario(tasks);
- return page(profileStrip()+header+bar+filtros()+content);
+ return page(header+bar+filtros()+content);
 }
 function faces(choose=false){
  return '<div class="portraits">'+CATUM.map((c,i)=>choose&&['tumi','gigi'].includes(c.id)?'':btn((choose?'choose:':'persona:')+i,avatar(c.name)+'<span>'+html(c.name)+'</span>','portrait',c.full_name+' · '+c.especialidade)).join('')+'</div>';
@@ -773,6 +758,24 @@ function chooseProfile(opening){
  const head=opening?'':btn('perfil',badge(ME)+avatar(myFace())+'<span>Eu e minha IA<small>'+html(ME+' · '+myName())+'</small></span>'+ic('ChevronRight'),'rh-role rh-owner');
  modal(title,'<section class="rh-profiles">'+head+'<p class="copy">'+(opening?'Escolha um ponto de partida. Depois você pode mudar tudo.':'Troque os atalhos sem mudar seus acessos.')+'</p><div class="rh-grid">'+items+'</div>'+(opening?'':'<div class="buttons">'+btn('ordenar',ic('List')+'Organizar atalhos')+btn('moreTools','Ver todas','quiet')+'</div>')+'</section>');
 }
+/* o perfil desce da própria caixa do topo, como um seletor */
+function fechaPerfil(){const d=$('perfilSel');if(!d)return;d.remove();$('jobProfile').setAttribute('aria-expanded','false')}
+function abrePerfil(){
+ if($('perfilSel'))return fechaPerfil();
+ if(panel.open)panel.close();mobile(false);
+ const d=document.createElement('div');d.id='perfilSel';d.setAttribute('role','dialog');d.setAttribute('aria-label','Perfil de trabalho');
+ d.innerHTML=btn('perfil',badge(ME)+avatar(myFace())+'<span><b>Eu e minha IA</b><small>'+html(ME+' · '+myName())+'</small></span>'+ic('ChevronRight'),'psEu')+
+  W.roles.map((name,i)=>{const t=W.presets[name],on=W.current(s)===name;return btn('workAs:'+i,ic(profileIcons[i])+'<span><b>'+html(name)+'</b><small>'+html(t?t.map(id=>R.byId(id).name).join(' · '):'Todas as ferramentas visíveis')+'</small></span>'+(on?ic('Check'):''),on?'psOp on':'psOp')}).join('')+
+  '<div class="psPe">'+btn('ordenar','Organizar atalhos')+btn('moreTools','Ver todas')+'</div>';
+ document.body.append(d);
+ const r=$('jobProfile').getBoundingClientRect(),w=d.offsetWidth;
+ d.style.left=Math.max(12,Math.min(r.left+r.width/2-w/2,innerWidth-w-12))+'px';d.style.top=r.bottom+8+'px';
+ $('jobProfile').setAttribute('aria-expanded','true');
+}
+/* toque fora, Escape ou escolher: fecha */
+document.addEventListener('click',e=>{if(!$('perfilSel')||e.target.closest('#jobProfile,[data-cmd=profilePicker]'))return;if(!e.target.closest('#perfilSel')){fechaPerfil();e.preventDefault();e.stopPropagation()}else if(e.target.closest('button'))setTimeout(fechaPerfil)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('perfilSel')){e.stopPropagation();e.preventDefault();fechaPerfil()}},true);
+addEventListener('resize',fechaPerfil);
 function orderPage(){
  const items=visibleTools();
  const line=(item,i)=>'<div class="rh-item">'+ic(item.icon)+'<span>'+html(item.name)+'</span>'+
@@ -784,11 +787,11 @@ function orderPage(){
 function roleCommand(cmd,id,b){
  if(false)return true;
  switch(cmd){
-  case 'profilePicker':chooseProfile(false);return true;
+  case 'profilePicker':abrePerfil();return true;
   case 'workAs':case 'beginAs':{
    const name=W.roles[Number(id)],t=s;
    if(!W.select(t,name,R.all))return true;
-   {panel.close();mobile(false);const pos=$('scroll').scrollTop;chrome();toolMode='pinned';if(screen==='catalog')desenha();else refreshProfileStrip();$('scroll').scrollTop=screen==='catalog'?0:pos;save();toast('Atalhos de '+name+' aplicados.')}
+   {panel.close();mobile(false);const pos=$('scroll').scrollTop;chrome();toolMode='pinned';desenha();$('scroll').scrollTop=screen==='catalog'?0:pos;save();toast('Atalhos de '+name+' aplicados.')}
    return true}
   case 'ordenar':orderPage();return true;
   case 'doneOrder':voltar();return true;
