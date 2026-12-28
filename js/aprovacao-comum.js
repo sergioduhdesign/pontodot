@@ -1677,5 +1677,16 @@ AP.projetos = {
   }
 };
 
+/* Decisão presa à versão que a pessoa está vendo (vale depois do SQL v945; sem ele, segue como antes) */
+AP.decidirPresa = async function (sb, funcao, args, item) {
+  const it = item || {};
+  let r = await sb.rpc(funcao + '_v', Object.assign({}, args, { p_version: it.version || null, p_status_visto: it.status || null }));
+  if (r.error && (r.error.code === 'PGRST202' || r.error.code === '42883')) r = await sb.rpc(funcao, args);
+  if (r.error && /PD_MUDOU/.test(r.error.message)) {
+    return { mudou: true, error: { message: r.error.message.replace(/^.*PD_MUDOU:\s*/, '') + ' Atualizei a tela: confira e decida de novo.' } };
+  }
+  return r;
+};
+
 window.AP = AP;
 })();

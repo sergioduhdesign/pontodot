@@ -452,7 +452,16 @@ function iaComit($args, $u, $lote) {
 
 // ---- lembrete, recado, produção (mesmas rotinas do zap) ----
 function iaLembrete($args, $u, $lote) { $a = $args; $a['tipo'] = 'lembrete'; return ['texto' => pdZapLembrete($a, $u), 'ids' => []]; }
-function iaEscolaStatus($args, $u, $lote) { return ['texto' => pdEscolaStatus($args, $u), 'ids' => []]; }
+function iaEscolaStatus($args, $u, $lote) {
+    $texto = (string)pdEscolaStatus($args, $u); $f = trim((string)($args['filtro'] ?? ''));
+    if ($f === '') return ['texto' => $texto, 'ids' => []];
+    $linhas = explode("\n", $texto); $achou = 0;
+    $so = array_values(array_filter($linhas, function ($l) use ($f, &$achou) {   // só as aulas que batem com o filtro (ex.: nome da IA)
+        if (mb_strpos($l, '• Aula ') !== 0) return true;
+        $bate = mb_stripos($l, $f) !== false; if ($bate) $achou++; return $bate; }));
+    $nota = $achou ? "Aulas filtradas por \"$f\" ($achou). As linhas de currículo e observações são da escola toda.\n" : "Nenhuma aula recente bate com \"$f\". Abaixo, o panorama geral da escola.\n";
+    return ['texto' => $nota . implode("\n", $achou ? $so : $linhas), 'ids' => []];
+}
 function iaStatusPedidos($args, $u, $lote) { return ['texto' => pdPedidosStatus($args, $u), 'ids' => []]; }
 function iaDelegar($args, $u, $lote) { return ['texto' => pdDelegar($args, $u), 'ids' => []]; }
 function iaRecado($args, $u, $lote) { return ['texto' => pdZapRecado(['para' => $args['para'] ?? '', 'texto' => $args['texto'] ?? ''], $u), 'ids' => []]; }

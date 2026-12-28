@@ -1,0 +1,147 @@
+/* Prévia de toque. A folha usa o diálogo e o botão de voltar da própria PD. */
+#pdTalk, #pdStartNew { display: none }
+@media (max-width:790px) {
+  body {
+    --pd-safe-left: env(safe-area-inset-left,0px);
+    --pd-safe-right: env(safe-area-inset-right,0px);
+    --pd-bottom: env(safe-area-inset-bottom,0px);
+    height: var(--pd-height,100dvh);
+    padding-inline: var(--pd-safe-left) var(--pd-safe-right);
+  }
+  body.pdTyping { --pd-bottom: 0px; position:fixed; inset:var(--pd-offset,0px) 0 auto }
+  body.pdTyping #phoneBar { display:none }
+  body.pdTyping #prompt { scroll-margin:0 }
+  #side.mobileOpen {
+    padding-inline-start: max(var(--pd-safe-left),10px);
+    padding-bottom: max(var(--pd-bottom),9px);
+    height: var(--pd-height,100dvh);
+  }
+  #side #nav button, #side #toolList .toolName, #side #toolList .mini,
+  #side .end button, .tile .move { min-height:44px }
+  #side #toolList .mini, .tile .move { min-width:44px }
+  .danger { color: #ceced2 }
+  #scroll, #pane { overscroll-behavior: contain; scrollbar-width:thin; scrollbar-color:#404040 transparent }
+  #pane :is(input,select,textarea), #newtask :is(input,select), #prompt { font-size: max(1rem,16px) }
+  #view .copy, #pane p { text-wrap:pretty }
+  #crumb, #crumb strong { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #phoneBar { padding-bottom:max(5px,var(--pd-bottom)) }
+  #phoneBar button { max-width:25% }
+  #phoneBar span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  #queue { min-width:44px; min-height:44px }
+  #notice { z-index:5; pointer-events:none }
+  #local { display:none }
+  /* A conversa dos módulos secundários continua disponível no topo. */
+  body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) #pdTalk { display:inline-flex; min-width:44px; padding:8px; flex:none; color:#d5d5d8 }
+  body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) #chat { display:none }
+  body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) footer { margin-block:0 }
+  body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) #queue { font-size:0; gap:0 }
+  body.pdTouch:not(:is([data-screen=list],[data-screen=work],[data-screen=chat],[data-screen=new],.opening)) #queue svg:last-child { display:none }
+  body.pdTouch[data-screen=new] #chat:not(:focus-within):not(.hasText) {
+    position:absolute; overflow:hidden; clip-path:inset(50%); height:1px; width:1px; inset:0 auto auto 0;
+    padding:0; border:0;
+  }
+  body.pdTouch[data-screen=new] #chat:not(:focus-within):not(.hasText) + #pdStartNew {
+    display:flex; gap:9px; width:100%; padding:9px 14px; border:1px solid #363636;
+    background:#181818; color:#efefef; border-radius:26px; font-size:1rem; min-height:44px;
+  }
+  body[data-screen=new] #newtask .duo { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+  body[data-screen=new] #newtask select { padding-inline:9px 26px; background-position:right 8px center }
+  body[data-screen=new] #newtask input { padding-inline:9px }
+  body:is([data-screen=review],[data-screen=work],[data-screen=new],[data-screen=queue]) #view {
+    margin-block:0 auto; padding-top:6px;
+  }
+  /* As ações continuam ligadas à versão visível. Nada é duplicado. */
+  body[data-screen=work] #scroll { scroll-padding-block-start:64px }
+  body[data-screen=work] #view .proof {
+    display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:13px;
+  }
+  body[data-screen=work] #view .proof .details { display:contents }
+  body[data-screen=work] #view .proof .poster { justify-self:center; width:min(58vw,30dvh,260px) }
+  body[data-screen=work] #view .proof :is(h1,.copy,.status) { justify-self:center; text-align:center }
+  body[data-screen=work] #view .page>.ribbon:has(>.buttons) { display:contents }
+  body[data-screen=work] #view :is(.details>.buttons,.page>.ribbon>.buttons,
+                                 .page>button[data-cmd^="approve:"]) {
+    grid-row:1; position:sticky; top:0; z-index:3; justify-content:center;
+    width:100%; margin:0; background:var(--bg); padding-block:4px 8px;
+  }
+  body[data-screen=work] #view .details>.buttons {
+    gap:3px; flex-wrap:nowrap; justify-content:space-between;
+  }
+  body[data-screen=work] #view .details>.buttons button { padding-inline:7px; gap:4px }
+  body[data-screen=work] #view .details>.buttons .primary { flex:1; padding-inline:9px; text-align:center }
+  body[data-screen=work] #view .details>.buttons button:is([data-cmd=detail],[data-cmd=tools]) {
+    background:#181818; flex:none; padding-inline:9px;
+  }
+  body[data-screen=work] #view .details>.buttons button[data-cmd=versions] { white-space:nowrap }
+  body[data-screen=work] #view .details>.buttons button[data-cmd=versions] svg { width:15px }
+  /* Entra em tela cheia. O título e o seletor de voltar ficam fora da rolagem. */
+  #modal, #modal.toolWindow {
+    position:fixed; inset:var(--pd-offset,0px) 0 auto; z-index:40; margin:0;
+    width:100%; max-width:100%; height:var(--pd-height,100dvh); max-height:none;
+    padding:0 var(--pd-safe-right) 0 var(--pd-safe-left); overflow:hidden;
+    border:0; border-radius:0; background:var(--bg); color:var(--white); color-scheme:dark;
+    overscroll-behavior:none; opacity:0; transform:translateY(var(--pd-slide,8px));
+    transition:opacity .17s ease,transform .17s ease;
+  }
+  #modal[open] { display:flex; flex-direction:column; opacity:1; transform:translateY(var(--pd-slide,0px)) }
+  #modal.pdPull { transition:none }
+  #modal::backdrop { background:#000b }
+  #modal .dialogTop {
+    position:relative; top:auto; min-height:0; flex:none; margin:0; touch-action:none; user-select:none;
+    padding:calc(16px + env(safe-area-inset-top,0px)) 15px 6px 6px;
+    border-bottom:1px solid var(--line); background:inherit;
+  }
+  #modal .dialogTop::before {
+    content:""; position:absolute; left:50%; top:calc(7px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%); width:36px; height:4px; border-radius:5px; background:#525252;
+  }
+  #modal #modalTitle { font-size:1.2rem; min-width:0; overflow-wrap:anywhere; line-height:1.2 }
+  #modal #close { flex:none; min-width:44px; min-height:44px }
+  #modal #pane {
+    min-height:0; flex:1; overflow:auto; scroll-padding-block:68px 24px;
+    padding:14px 16px max(20px,var(--pd-bottom)); overflow-wrap:anywhere;
+  }
+  #modal #pane .fields[data-kind] { padding:0; align-content:start; gap:15px }
+  #modal #pane .fields[data-kind]>.primary {
+    position:sticky; top:0; z-index:2; grid-row:1; justify-self:stretch;
+    box-shadow:0 0 0 10px var(--bg); min-height:44px; text-align:center;
+  }
+  #modal #pane .fields[data-kind] :is(input,textarea,select) { scroll-margin-top:6px }
+  @supports (transition-behavior:allow-discrete) {
+    #modal:not(.pdPull) {
+      transition:opacity .17s ease, transform .17s ease, overlay .17s allow-discrete, display .17s allow-discrete;
+    }
+    @starting-style { #modal[open] { opacity:0; transform:translateY(8px) } }
+  }
+  @media (max-width:349px) {
+    body[data-screen=new] #newtask .duo { grid-template-columns:minmax(0,1fr) }
+    body[data-screen=work] #view .details>.buttons { flex-wrap:wrap }
+    body[data-screen=work] #view .details>.buttons button { font-size:.84rem }
+    body[data-screen=work] #view .details>.buttons button[data-cmd=versions] svg { display:none }
+  }
+  @media (max-height:500px) {
+    #modal .dialogTop { padding-top:calc(11px + env(safe-area-inset-top,0px)); padding-bottom:1px }
+    #modal #pane { padding-top:9px }
+    header { min-height:46px }
+    #phoneBar button { min-height:44px; gap:2px; padding-block:1px }
+    #phoneBar { padding-top:2px }
+  }
+  #board .tile, #board .tileBody, #board .tileBody * {
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none;
+  }
+  #board.pdDragging { scroll-snap-type:none; scroll-behavior:auto; overflow-anchor:none }
+  #board.pdDragging .lane { border-radius:14px }
+  #board.pdDragging .lane.over { background:#19221b; box-shadow:inset 0 0 0 1px var(--green) }
+  #board.pdDragging .laneHead { display:flex }
+  #board.pdDragging .pdOrigin { opacity:.4 }
+  .pdCarry {
+    position:fixed; pointer-events:none; z-index:10; display:grid; place-items:center;
+    padding:10px 13px; max-width:min(74vw,260px); gap:3px; background:#f7f7f7;
+    color:#101010; font-size:.93rem; border-radius:13px; border:1px solid #d1d1d1;
+    text-align:center; transform:translate(-50%,-100%); box-shadow:0 8px 32px #0008;
+  }
+  .pdCarry small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#585858 }
+}
+@media (max-width:790px) and (prefers-reduced-motion:reduce) {
+  #modal, #modal[open], #modal::backdrop, .pdCarry { transition:none!important; animation:none!important }
+}

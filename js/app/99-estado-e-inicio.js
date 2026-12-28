@@ -1321,7 +1321,7 @@ setTimeout(ofiSonda, 6000);
 
 // Link direto para uma tela (hoje: pontodot.ai/conectar-ia). A intenção fica guardada durante o login e some da barra de endereço.
 try { const mCv = /^#c=(pdc_[0-9a-f]{40})$/.exec(location.hash || ''); if (mCv) { sessionStorage.setItem('pd_convite', mCv[1]); sessionStorage.setItem('pd_abrir', 'ias'); history.replaceState(null, '', location.pathname + location.search); } } catch(e){}   // convite para conectar IA: o código vem depois do # (não vai a servidor nenhum no endereço)
-try { const mAbrir = /[?&]abrir=(ias)\b/.exec(location.search); if (mAbrir) { sessionStorage.setItem('pd_abrir', mAbrir[1]); history.replaceState(null, '', location.pathname + (/[?&]login=1/.test(location.search) ? '?login=1' : '')); } } catch(e){}
+try { const mAbrir = /[?&]abrir=(ias|campanhas)\b/.exec(location.search); if (mAbrir) { sessionStorage.setItem('pd_abrir', mAbrir[1]); history.replaceState(null, '', location.pathname + (/[?&]login=1/.test(location.search) ? '?login=1' : '')); } } catch(e){}
 
 // Legenda própria da Pontodot nos atalhos da Home: aparece assim que o cursor passa, sem a dica nativa do navegador.
 try { (() => {

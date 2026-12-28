@@ -131,6 +131,8 @@ function pdn_voz(array &$blocos, array $personagens) {
     @file_put_contents($arq, json_encode($cache, JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
+$soLer = isset($_GET['leitura']);   // /novo só lê a edição publicada: não gera texto nem gasta
+
 if (!is_dir(PDN_CACHE)) { @mkdir(PDN_CACHE, 0755, true); @file_put_contents(PDN_CACHE . '/.htaccess', "Deny from all\n"); }
 $arq = PDN_CACHE . '/narrativas.json';
 $velho = is_file($arq) ? json_decode((string)file_get_contents($arq), true) : null;
@@ -159,7 +161,7 @@ try {
     foreach ($docs as $d) {
         $l = pdn_ponte('reuniao_ler', ['doc_id' => $d['id']]);
         $bl = pdn_blocos($l['texto'] ?? '', $IDS);
-        pdn_voz($bl, $PERS);
+        if (!$soLer) pdn_voz($bl, $PERS);
         $semanas[] = ['data' => $d['data'], 'blocos' => $bl];
     }
     $pers = [];
@@ -168,7 +170,7 @@ try {
         if ($a || $p) $pers[$id] = ['semana' => $a, 'anterior' => $p];
     }
     $dados = ['semana' => $semanas[0]['data'] ?? null, 'anterior' => $semanas[1]['data'] ?? null, 'personagens' => (object)$pers];
-    @file_put_contents($arq, json_encode(['v' => 2, 'em' => time(), 'hoje' => $hoje, 'dados' => $dados], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    if (!$soLer) @file_put_contents($arq, json_encode(['v' => 2, 'em' => time(), 'hoje' => $hoje, 'dados' => $dados], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
     pdn_sai(['ok' => true, 'fonte' => 'drive'] + $dados);
 } catch (Exception $e) {
     if (is_array($velho) && !empty($velho['dados'])) pdn_sai(['ok' => true, 'fonte' => 'cache-antigo', 'aviso' => 'Drive fora do ar agora.'] + $velho['dados']);

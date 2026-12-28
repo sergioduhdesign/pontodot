@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script src="/pd-tema.js?v=650"></script>
+<head><script src="/js/pd-ensaio.js"></script><script src="/pd-tema.js?v=650"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -133,6 +133,7 @@ const CANTOS = [['square', 'Reto'], ['extra-rounded', 'Redondo'], ['dot', 'Ponto
 const PADRAO = { modo: 'simples', variante: '', cor: '#0B0C0B', fundo: '#FFFFFF', forma: 'square', canto: 'square', logo: '' };
 
 let QS = [], CLIS = [], PASTA = '', BUSCA = '', VIEW = 'lista', ED = null, EU = null, PAPEL = '';
+const MEUS = new URLSearchParams(location.search).has('meus');
 
 function porta(h){ $('#porta').classList.remove('hid'); $('#app').classList.add('hid'); $('#porta').innerHTML = '<div class="pcx">' + h + '</div>'; }
 function topo(titulo, sub, voltar, acoes){
@@ -149,8 +150,9 @@ async function boot(){
   EU = session.user.id;
   const me = await sb.from('profiles').select('role').eq('id', EU).single();
   PAPEL = (me.data && me.data.role) || '';
+  let lista = sb.from('qr_codigos').select('*'); if (MEUS) lista = lista.eq('dono', EU);   // acesso pessoal: só os que a pessoa criou
   const [q, c] = await Promise.all([
-    sb.from('qr_codigos').select('*').is('conta_id', null).neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
+    lista.is('conta_id', null).neq('status', 'arquivado').order('atualizado_em', { ascending: false }).limit(1000),
     sb.from('clients').select('id,name,active,logo_url').order('name')
   ]);
   if (q.error) return porta('<h2>Falta preparar o banco</h2><p>Rode o <b>migration_v207_qr.sql</b> no Supabase.</p>');
@@ -180,7 +182,7 @@ function desenha(el, dados, est, tam){ el.innerHTML = ''; const q = new QRCodeSt
 // ------------------------------------------------------------------ lista
 function vLista(){
   VIEW = 'lista'; ED = null;
-  topo('QR Codes', QS.length ? QS.length + ' ativo' + (QS.length === 1 ? '' : 's') : '', fecha, equipe() ? '<button class="bt mini" id="btNovo">Novo QR</button>' : '');
+  topo(MEUS ? 'Meus QR Codes' : 'QR Codes', QS.length ? QS.length + ' ativo' + (QS.length === 1 ? '' : 's') : '', fecha, equipe() ? '<button class="bt mini" id="btNovo">Novo QR</button>' : '');
   if ($('#btNovo')) $('#btNovo').onclick = () => vEditor(null);
   const pastas = [...new Set(QS.map(q => q.pasta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
   const b = BUSCA.toLowerCase();

@@ -1,0 +1,19 @@
+/* Visual claro no main: o que o gerador (claro.js) não decide sozinho. */
+main.claro{background:#fff;color:#161616;color-scheme:light}
+main.claro .folhaTopo,main.claro #view .banner{background:#f4f4f1!important;color:#161616}
+main.claro .folhaTopo #close,main.claro #view .banner button{background:#f4f4f1!important;color:#161616}
+main.claro>header .mobileBrand img{filter:invert(1)}
+/* Eu e minha IA: as IAs externas ficam junto do perfil */
+.iaPilha{display:flex;align-items:center;flex:none}
+.iaPilha>*{margin-left:-9px;box-shadow:0 0 0 2px #0e0e0e}
+.iaPilha>:first-child{margin-left:0}
+#side .account .iaPilha{margin-right:2px}
+#side .account .iaPilha :is(img,.badge){width:30px;height:30px;border-radius:50%;object-fit:cover}
+#side.compact .account .iaPilha>:not(:first-child){display:none}
+#pane .iaExt img.avatar{object-fit:cover}
+#pane h3.iasTit{margin:14px 0 4px;font-size:1rem}
+main.claro .banner img,main.claro .folhaTopo img{mix-blend-mode:multiply}
+#side .account b.iaPilha{display:flex;width:auto;height:30px;background:none}
+#side .account .iaPilha .badge{display:grid;place-items:center;font-size:.68rem}
+main.claro .portraits .avatar{box-shadow:0 0 0 1px #00000014}
+main.claro #pane button[data-cmd=perfil]{padding-left:22px}

@@ -956,6 +956,8 @@ function prefsSubir(){
   prefsT = setTimeout(async () => {
     if (!window.REAL || !perfil || !sbR || prefsServ === null) return;
     const p = {}; for (const k of PREFS_CHAVES) p[k] = localStorage.getItem(k);   // null = apagada
+    // o modelo novo guarda as escolhas dele no mesmo campo (pd_novo): não apagar
+    try { const r = await sbR.from('profiles').select('prefs').eq('id', perfil.id).maybeSingle(); const n = r.data && r.data.prefs && r.data.prefs.pd_novo; if (n) p.pd_novo = n; } catch(e){}
     try { await sbR.from('profiles').update({ prefs: p }).eq('id', perfil.id); prefsServ = p; } catch(e){}
   }, 900);
 }
@@ -1013,6 +1015,7 @@ async function entrarReal(session){
     .then(({data}) => {
     PERFIS = (data || []).filter(x => !(x.eh_ia && x.active === false));
     iasRespCarrega();   // IA que saiu da equipe some das listas
+    try { if (sessionStorage.getItem('pd_abrir') === 'campanhas') { sessionStorage.removeItem('pd_abrir'); setTimeout(() => { try { abrirTodasCampanhas(); } catch(e){} }, 700); } } catch(e){}   // vem do modelo novo (criar ou editar campanha)
     try { if (sessionStorage.getItem('pd_abrir') === 'ias') { sessionStorage.removeItem('pd_abrir'); setTimeout(() => { try { abrirIAs(); } catch(e){} }, 700); } } catch(e){}   // veio pelo link pontodot.ai/conectar-ia
     const n = [...new Set(PERFIS.filter(x => !x.eh_ia).map(x=>(x.name||'').split(' ')[0].toUpperCase()).filter(Boolean))];   // IA entra no seletor pela chave dela (IAS_RESP), não pelo primeiro nome
     if (n.length) EQUIPE = n;

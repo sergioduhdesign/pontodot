@@ -32,6 +32,7 @@ jobs:
             LEIAME.txt
             **/fonte/**
             sql/**
+            novo/monta.sh
             hg-envio/strat/**
             hg-envio/sd-autoria/**
             *.sql

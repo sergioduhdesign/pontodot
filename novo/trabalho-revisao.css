@@ -1,0 +1,99 @@
+/* Trabalhos e Aprovações usam o mesmo fluxo e ocupam a área disponível sem ampliar a página. */
+#scroll:has(#board) #view.wide{display:flex;flex:1;flex-direction:column;min-height:0;padding-bottom:12px}
+#view.wide>.page:has(>#board){display:flex;flex:1;min-height:0;flex-direction:column;justify-content:flex-start}
+#view.wide>.page:has(>#board)>:not(#board){flex:none;min-width:0}
+#view.wide>.page:has(>#board)>.barraF{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+#view.wide>.page:has(>#board)>.barraF>button{flex:none}
+#view #board{
+ flex:1 0 170px;min-height:170px;min-width:0;grid-template-rows:minmax(0,1fr);gap:18px;
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding-bottom:10px;
+ scrollbar-width:auto;scrollbar-color:#909096 #f2f2f1;
+}
+#view #board>.lane{
+ min-height:0;overflow-x:hidden;overflow-y:auto;padding:0 5px 12px 2px;gap:10px;
+ scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#afb0b2 transparent;
+ overscroll-behavior-y:contain;scroll-padding-top:38px;
+}
+#view #board>.lane:not(.empty)~.lane:not(.empty){border-left:1px solid #e5e5e3;padding-left:12px;margin-left:-9px}
+#view #board .laneHead{position:sticky;top:0;z-index:2;min-height:34px;background:#fff;padding:2px 4px 9px}
+#view #board .laneHead,#view #board .tile{flex:none}
+#view #board .laneVazia{padding:8px;color:#777}
+#view #board[data-quadro=review] .tile{cursor:pointer}
+#view #board[data-quadro=review] .cardClient{width:100%}
+#view #board .tileBody{gap:9px}
+#view #board .tileBody strong{text-wrap:pretty}
+#view #board .tileBody .tag{padding:0}
+#view #board .move{z-index:1}
+#view #board .tileMenu{grid-template-columns:minmax(0,1fr)}
+#view #board .tileMenu button{width:100%}
+#view #board .lane:focus-visible,#view #board:focus-visible{outline:2px solid #676767;outline-offset:-2px}
+#view .jobTabs .flex{gap:4px}
+#view .jobTabs .donoJobs{position:relative;display:inline-flex;align-items:center;min-height:44px;gap:5px;border-radius:24px;padding:4px 6px;cursor:pointer;font-size:.84rem}
+#view .donoJobs .avatar,#view .donoJobs .initials{width:32px;height:32px}
+#view .donoJobs svg{width:14px;flex:none}
+#view .donoJobs:hover{background:#8881}
+#view .donoJobs:focus-within{outline:2px solid #707070}
+#view .donoJobs select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#view .jobLista{gap:7px;grid-template-columns:minmax(0,1fr)}
+#view .jobLista .row.jobCor{border-radius:11px;padding:12px;min-width:0;border-top:0}
+#view .jobLista .jobPrazo{text-align:right;max-width:30%;text-wrap:balance}
+#view .calSemData summary{cursor:pointer;padding:12px 0}
+#view .calSemData .jobCor{margin-block:5px}
+/* Tons de prazo independentes dos pontos coloridos da etapa ou cliente. */
+.jobCor{--tom:110,121,139;--textoPrazo:#626265}
+.jobCor.critica{--tom:198,58,43;--textoPrazo:#962e24}
+.jobCor.dia{--tom:217,136,20;--textoPrazo:#794800}
+.jobCor.breve{--tom:66,117,211;--textoPrazo:#265196}
+.jobCor.feita{--tom:51,139,92;--textoPrazo:#266947}
+#view #board .jobCor,#view .jobLista .jobCor,#scroll #view .calT .jobCor.calI{
+ background:rgba(var(--tom),.055);box-shadow:inset 0 0 0 1px rgba(var(--tom),.28)
+}
+#view #board .jobCor:hover,#view .jobLista .jobCor:hover,#scroll #view .calT .jobCor.calI:hover{
+ background:rgba(var(--tom),.11);box-shadow:inset 0 0 0 1px rgba(var(--tom),.5)
+}
+#view #board .jobCor .tileBody:hover{background:transparent}
+#view .jobCor .jobPrazo,#view #board .jobCor time,#view .calT .calI.critica>span{color:var(--textoPrazo)}
+#view .jobCor .jobPrazo{font-size:.8125rem}
+#view .jobCor .jobPrazo small{font-variant-numeric:tabular-nums}
+#view #board .jobCor:focus-within{outline:2px solid #737373;outline-offset:-2px}
+@media(min-width:791px){
+ #view #board{grid-auto-columns:minmax(210px,1fr);scroll-snap-type:none}
+ #view #board .lane.over{background:#4e88331a}
+}
+@media(max-width:790px){
+ #view #board{gap:14px;padding-bottom:7px}
+ #view #board .lane{scroll-padding-top:3px;scrollbar-gutter:auto}
+ #view #board>.lane:not(.empty)~.lane:not(.empty){margin-left:0;padding-left:6px}
+ #view #stageNav{min-height:40px}
+ #view .jobTabs.between .donoJobs{padding-inline:4px}
+ #view .jobTabs.between .donoJobs span{display:none}
+}
+@media(max-width:520px){
+ #view.wide .jobTabs.between{flex-wrap:wrap;justify-content:space-between;row-gap:0}
+ #view.wide .jobTabs.between .tabs{flex:0 0 100%;width:100%;justify-content:flex-start;gap:5px}
+ #view.wide .jobTabs.between .tabs button{flex:1;font-size:.91rem}
+ #view.wide .jobTabs.between .flex{flex:0 0 100%;gap:6px;justify-content:flex-end}
+ #view.wide .jobTabs.between .flex button[data-cmd=lanes]{margin-right:auto;font-size:.86rem}
+ #view.wide .jobTabs.between .flex button[data-cmd=filter]{font-size:.86rem;gap:6px}
+ #view .jobLista .row.jobCor{gap:9px;padding-inline:8px}
+ #view .jobTabs.between .donoJobs span{display:inline}
+}
+@media(max-height:500px){
+ #view.wide>.page:has(>#board)>.banner{height:54px;min-height:54px}
+ #view.wide>.page:has(>#board){gap:3px}
+ #view #board{flex-basis:145px;min-height:145px}
+}
+@media(min-width:791px) and (pointer:fine){
+ #view #board::-webkit-scrollbar{height:12px}
+ #view #board>.lane::-webkit-scrollbar{width:8px}
+ #view #board::-webkit-scrollbar-thumb,#view #board>.lane::-webkit-scrollbar-thumb{background:#a6a6ac;border:2px solid #fff;border-radius:12px}
+ #view #board::-webkit-scrollbar-thumb:hover,#view #board>.lane::-webkit-scrollbar-thumb:hover{background:#737379}
+}
+#view .jobTabs.between .tabs button:enabled:hover,#view .jobTabs.between .tabs button.active{background:#efefed;color:#141414}
+#view .jobTabs.between .flex button:enabled:hover{background:#efefed;color:#141414}
+#view .jobTabs.between .tabs button:focus-visible,#view .jobTabs.between .flex button:focus-visible{outline-offset:-2px}
+#view #board .tile .tag{color:#50585b}
+#view #board .tileBody:hover{color:#141414}
+
+#scroll:has(#board) #view.wide{padding-bottom:70px}
+@media(max-width:790px){#scroll:has(#board) #view.wide{padding-bottom:55px}}

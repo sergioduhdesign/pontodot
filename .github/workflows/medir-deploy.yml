@@ -1,0 +1,15 @@
+name: Medição — instalar nos sites
+# Grava a linha de medição (pacotes _pacotes/medir-*.zip) nas pastas dos sites, conferindo antes o que está no ar.
+on:
+  workflow_dispatch:
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Instalar
+        env:
+          U: ${{ secrets.CPANEL_USER }}
+          H: ${{ secrets.CPANEL_HOST }}
+          T: ${{ secrets.CPANEL_TOKEN }}
+        run: python3 .github/scripts/medir_envia.py

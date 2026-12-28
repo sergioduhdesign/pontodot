@@ -41,3 +41,5 @@ function monta(){
 window.QR4Gigi = { abre: function(){ monta(); if (!aberto) abre(); }, recarrega: function(){ var b = document.getElementById('qgB'), p = document.getElementById('qgP'); if (b) b.parentNode.remove(); M = null; hist = []; aberto = false; monta(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
 })();
+
+;(function(){if(window.__pdMedir)return;var s=document.createElement('script');s.src='https://sd.sergioduh.com/medir/pd-medir.js';s.defer=true;(document.head||document.documentElement).appendChild(s)})();

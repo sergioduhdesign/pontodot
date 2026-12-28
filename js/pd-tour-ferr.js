@@ -4,6 +4,8 @@
 // botão "?" no topo, ou pdTourFerr(true) (ex.: item "Como funciona" no menu de segurar).
 // ============================================================================
 (function(){
+  // DESLIGADO a pedido (23/12): volta quando a nova experiência estiver fechada e as ferramentas testadas; aí os passos são refeitos.
+  const LIGADO = false; if (!LIGADO) { window.pdTourFerr = () => {}; return; }
   const ARQ = (location.pathname.split('/').pop() || '').replace(/\.html.*$/, '');
   const MOB = () => matchMedia('(max-width:820px)').matches;
   const T = {

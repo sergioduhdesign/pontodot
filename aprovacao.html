@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script src="/pd-tema.js?v=650"></script>
+<head><script src="/js/pd-ensaio.js"></script><script src="/pd-tema.js?v=650"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Aprovação — Pontodot</title>
@@ -495,7 +495,8 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
-<script src="/js/aprovacao-comum.js?v=817"></script>
+<script src="/js/pd-mini.js"></script>
+<script src="/js/aprovacao-comum.js?v=945"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script src="/js/briefing-ia.js?v=1"></script>
 <script src="/js/ui.js"></script>
@@ -772,8 +773,8 @@ function render(){
     btT.textContent = kindF === 'all' ? `✓ Aprovar tudo (${faltaB})` : `✓ Aprovar ${kl(kindF).toLowerCase()} (${faltaB})`;
     if (bp && !equipe) bp.style.marginLeft = btT.style.display === 'none' ? 'auto' : '';
     btT.onclick = () => AP.aprovarTudo(base, async (id, decision, comment) => {
-      const { error } = await sb.rpc('review_approval_item', { p_item_id: id, p_decision: decision,
-        p_comment: comment || null, p_anchor: null });
+      const { error } = await AP.decidirPresa(sb, 'review_approval_item', { p_item_id: id, p_decision: decision,
+        p_comment: comment || null, p_anchor: null }, items.find(x => x.id === id));
       if (error) throw error;
     }, async r => {
       showToast(`${r.aprovadas} aprovada(s)` + (r.corrigir ? `, ${r.corrigir} pra corrigir` : '') + (r.falhas ? ` · ${r.falhas} falharam` : '') + '.',
@@ -887,7 +888,7 @@ function cardHTML(it){
       mediaHTML += `<div class="ap-strip" data-item="${it.id}">${
         media.map((m,i) => ehVideo(m)
           ? `<video src="${esc(m.url||m.thumb)}" data-i="${i}" class="${i===0?'on':''}" muted preload="metadata"></video>`
-          : `<img src="${esc(m.thumb||m.url)}" data-i="${i}" class="${i===0?'on':''}" loading="lazy">`).join('')
+          : `<img src="${esc(pdMini(m.thumb||m.url,192))}" data-i="${i}" class="${i===0?'on':''}" loading="lazy">`).join('')
       }</div>`;
     }
   }
@@ -1125,11 +1126,12 @@ async function decide(id, decision){
   card.querySelectorAll('.ap-btn').forEach(b => b.disabled = true);
 
   // O comentário viaja junto da decisão — inclusive numa aprovação.
-  const { data, error } = await sb.rpc('review_approval_item', {
+  const { data, error, mudou } = await AP.decidirPresa(sb, 'review_approval_item', {
     p_item_id: id, p_decision: decision, p_comment: comment || null, p_anchor: null
-  });
+  }, items.find(x => x.id === id));
 
   card.querySelectorAll('.ap-btn').forEach(b => b.disabled = false);
+  if (mudou) { const g = [ta && ta.value, tt && tt.value]; await load(); ['ta_', 'tt_'].forEach((p, n) => { const e = document.getElementById(p + id); if (e && g[n]) e.value = g[n]; }); showToast(error.message, 'warn'); return; }
   if (error) { showToast('Erro: ' + error.message, 'error'); return; }
 
   showToast(decision === 'aprovado' ? 'Peça aprovada.' : 'Ajuste registrado.', 'success');
@@ -1166,7 +1168,7 @@ function editarPeca(id){
     <div class="ed-art" data-i="${i}" title="${esc(m.name || '')}">
       ${AP.ehVideo(m)
         ? `<video src="${esc(m.url)}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:6px;border:1px solid var(--border)"></video>`
-        : `<img src="${esc(m.thumb || m.url)}">`}
+        : `<img src="${esc(pdMini(m.thumb || m.url,480))}" loading="lazy" decoding="async">`}
       ${(it.media||[]).length > 1 ? `<span class="num">${i+1}</span>` : ''}
       <button onclick="removerArte('${id}',${i})" title="Remover">✕</button>
       <button class="sw" onclick="trocarArte('${id}',${i})" title="Trocar esta arte (mantém a posição)">↻</button>
@@ -1263,7 +1265,7 @@ async function verHistorico(id){
     <div class="v"><b>V${v.version} · ${new Date(v.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</b>
       ${(v.media||[]).map((m,i) => AP.ehVideo(m)
         ? `<span style="font-size:10px;color:var(--text3)">vídeo</span>`
-        : `<img src="${esc(m.thumb || m.url)}" onclick="lbOpen({media:versoes['${id}'].find(x=>x.id==='${v.id}').media},${i})">`).join('')}
+        : `<img src="${esc(pdMini(m.thumb || m.url,192))}" loading="lazy" onclick="lbOpen({media:versoes['${id}'].find(x=>x.id==='${v.id}').media},${i})">`).join('')}
     </div>`).join('');
 }
 
@@ -2102,11 +2104,17 @@ async function linkWhats(){
     const ov = document.createElement('div'); ov.className = 'ap-warn';
     ov.innerHTML = `<div class="ap-warn-box"><h3>Link da copy</h3><p>Para aprovação interna. O cliente só recebe quando você mandar.</p>
       <input class="ap-ta" value="${esc(link)}" readonly style="min-height:0;margin-bottom:14px">
-      <div class="ap-warn-acts"><button class="no" id="lkCopy">Copiar link</button><button class="yes" id="lkWa" style="background:#16a34a;border-color:#16a34a">WhatsApp</button></div></div>`;
+      <div class="ap-warn-acts"><button class="no" id="lkTroca">Cancelar este link e gerar outro</button><button class="no" id="lkCopy">Copiar link</button><button class="yes" id="lkWa" style="background:#16a34a;border-color:#16a34a">WhatsApp</button></div></div>`;
     document.body.appendChild(ov);
     ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
     ov.querySelector('#lkCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('Link copiado.', 'success'); } catch(e){} };
     ov.querySelector('#lkWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    ov.querySelector('#lkTroca').onclick = async () => {
+      if (!confirm('Quem tiver o link atual perde o acesso. Gerar um link novo?')) return;
+      const { error: et } = await sb.from('approval_sets').update({ share_token: crypto.randomUUID() }).eq('id', SET_ID);
+      if (et) { showToast('Não consegui trocar o link: ' + et.message, 'error'); return; }
+      ov.remove(); showToast('Link antigo cancelado.', 'success'); await load(); linkWhats();
+    };
   } catch(err){ showToast('Erro ao gerar o link: ' + err.message, 'error'); }
 }
 
@@ -2564,7 +2572,7 @@ function mediaTagHTML(m, i){
   if (ehVideo(m)) {
     return `<video src="${esc(m.url || m.thumb)}" data-i="${i}" controls playsinline preload="metadata"></video>`;
   }
-  return `<img src="${esc(m.thumb || m.url)}" data-i="${i}" loading="lazy"
+  return `<img src="${esc(pdMini(m.thumb || m.url,480))}" data-i="${i}" loading="lazy"
     onerror="this.closest('.ap-media').innerHTML='<div style=&quot;padding:38px 16px;text-align:center;color:var(--text3);font-size:12px;line-height:1.5&quot;>Não consegui carregar esta imagem.<br>Confira o compartilhamento da pasta no Drive.</div>'">`;
 }
 // Clique abre o lightbox — só pra imagem; vídeo tem os próprios controles.
