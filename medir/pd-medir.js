@@ -119,7 +119,7 @@
     var l = (document.documentElement.lang || navigator.language || 'pt').slice(0, 2), t = TXT[l] || TXT.en;
     var b = document.createElement('div'); b.id = 'pdMedirAviso'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', t[0]);
     if (l === 'ar') b.dir = 'rtl';
-    b.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:min(330px,calc(100vw - 96px));background:#111;color:#f4f2ee;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28)';
+    b.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;box-sizing:border-box;max-width:min(330px,calc(100vw - 96px));background:#111;color:#f4f2ee;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28)';
     var p = document.createElement('p'); p.textContent = t[0]; p.style.cssText = 'margin:0 0 9px;text-wrap:pretty'; b.appendChild(p);
     [['granted', t[1], 'background:#f4f2ee;color:#111;border:1px solid #f4f2ee'], ['denied', t[2], 'background:transparent;color:#f4f2ee;border:1px solid rgba(255,255,255,.3)']].forEach(function (o) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = o[1];
