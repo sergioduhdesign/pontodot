@@ -17,7 +17,14 @@ JS = ("\n;(function(){if(window.__pdMedir)return;var s=document.createElement('s
       "s.src='https://sd.sergioduh.com/medir/pd-medir.js';s.defer=true;(document.head||document.documentElement).appendChild(s)})();\n")
 
 
+TEXTOS = [('medição da Meta para', 'medição do Google e da Meta para'), ('use Meta measurement', 'use Google and Meta measurement'),
+          ('medición de Meta para', 'medición de Google y Meta para'), ('mesure de Meta pour', 'mesure de Google et Meta pour'),
+          ('بالقياس من Meta لنفهم', 'بالقياس من Google وMeta لنفهم')]
+
+
 def antes(novo):
+    for velho, atualizado in TEXTOS:
+        novo = novo.replace(atualizado, velho)
     return novo.replace(TAG, '').replace(JS, '').replace('assets/site.js?v=29', 'assets/site.js?v=28').replace(
         '/assets/pd-funil.js?v=2', '/assets/pd-funil.js?v=1')
 
@@ -45,7 +52,9 @@ for site, pasta in PASTAS.items():
         if atual is None:
             print('falhou a leitura ', rotulo); falhas += 1; continue
         limpo = lambda s: s.replace('\r\n', '\n').rstrip('\n')
-        if 'medir/pd-medir.js' in atual:
+        if 'medir/pd-medir.js' in atual and arq != 'index.html':
+            print('ja estava        ', rotulo); continue
+        if limpo(atual) == limpo(novo):
             print('ja estava        ', rotulo); continue
         if limpo(atual) != limpo(antes(novo)):
             print('MUDOU NO AR, pulei', rotulo, len(atual), len(antes(novo))); falhas += 1; continue

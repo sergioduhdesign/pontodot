@@ -446,11 +446,11 @@ window.pdMeta=function(nome){if(!on)return;try{var id=nome+'.'+Date.now().toStri
 window.pdMeta1=function(nome){if(!on)return;window.__pdm=window.__pdm||{};if(window.__pdm[nome])return;window.__pdm[nome]=1;window.pdMeta(nome)};
 window.pdConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]');if(a)window.pdMeta('Contact')},true);
-var TX={pt:['Usamos cookies de medição da Meta para entender o que funciona no site. Você escolhe.','Aceitar','Recusar'],
-en:['We use Meta measurement cookies to understand what works on this site. It is your choice.','Accept','Decline'],
-es:['Usamos cookies de medición de Meta para entender qué funciona en el sitio. Tú eliges.','Aceptar','Rechazar'],
-fr:['Nous utilisons des cookies de mesure de Meta pour comprendre ce qui fonctionne sur le site. À vous de choisir.','Accepter','Refuser'],
-ar:['نستخدم ملفات تعريف الارتباط الخاصة بالقياس من Meta لنفهم ما ينجح في الموقع. القرار لك.','قبول','رفض']};
+var TX={pt:['Usamos cookies de medição do Google e da Meta para entender o que funciona no site. Você escolhe.','Aceitar','Recusar'],
+en:['We use Google and Meta measurement cookies to understand what works on this site. It is your choice.','Accept','Decline'],
+es:['Usamos cookies de medición de Google y Meta para entender qué funciona en el sitio. Tú eliges.','Aceptar','Rechazar'],
+fr:['Nous utilisons des cookies de mesure de Google et Meta pour comprendre ce qui fonctionne sur le site. À vous de choisir.','Accepter','Refuser'],
+ar:['نستخدم ملفات تعريف الارتباط الخاصة بالقياس من Google وMeta لنفهم ما ينجح في الموقع. القرار لك.','قبول','رفض']};
 function banner(){if(document.getElementById('pdck'))return;var l=window.PD_LANG||(/\.com\.br$/.test(location.hostname)?'pt':'en'),t=TX[l]||TX.en,b=document.createElement('div');
  b.id='pdck';b.setAttribute('role','dialog');b.setAttribute('aria-live','polite');if(l==='ar')b.dir='rtl';
  var p=document.createElement('p');p.textContent=t[0];var r=document.createElement('div');
