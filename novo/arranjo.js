@@ -4,11 +4,11 @@ const PDArranjo=(()=>{
   'Social media':['copy','art','social'],
   Redator:['copy','voice'],
   Designer:['art','edit','video'],
-  Atendimento:['clientes','zap','calendar'],
+  Atendimento:['clientes','zap','mural'],
   'Tráfego':['campaign','leads','art','copy'],
   Vendas:['dig','leads','zap'],
-  Gestor:['equipe','calendar','campaign','reports'],
-  Geral:null
+  Gestor:['equipe','clientes','campaign','reports'],
+  Geral:['copy','mural']
  };
  const roles=Object.keys(presets);
  const covers={
@@ -16,9 +16,24 @@ const PDArranjo=(()=>{
   'Tráfego':'trafego', Vendas:'vendas', Gestor:'gestor', Geral:'geral'
  };
  const cover=s=>'pd/faixa-'+covers[current(s)]+'.webp';
- const current=s=>roles.includes(s.jobProfile)?s.jobProfile:s.personal?'Geral':'Gestor';
- const forbidden=new Set(['admin','health','cofre','sitefiles','sala']);
- const allowed=(s,i)=>!!i&&(!s.personal||!forbidden.has(i.id));
+ function current(s){
+  if(roles.includes(s.jobProfile))return s.jobProfile;
+  const p=PDReal.eu(),f=[p?.funcoes].flat().map(x=>String(x).trim().toLowerCase());
+  return roles.find(r=>f.includes(r.toLowerCase()))||(!s.personal&&p?.role==='admin'?'Gestor':'Geral');
+ }
+ // O perfil de trabalho nunca concede acesso. Usar o cadastro autenticado da PD.
+ const fora=new Set(['chat','studio','oficina','calendar','listTasks','aprov','minhaIA','elenco','escola','conectar','admin','health','cofre','sitefiles','sala','portal','adbi','socialbi','retro','pedidos','clientReview','historico','modelos']);
+ const areas={art:'digital',edit:'grafica',voice:'audio',video:'video',cuts:'video',dig:'vendas',leads:'vendas',zap:'zap'};
+ const adm=new Set(['wallet','reports','qr']);
+ function allowed(s,i){
+  if(!i||fora.has(i.id))return false;
+  const p=PDReal.eu();
+  if(!p||p.active===false||p.role==='client')return false;
+  if(p.role==='admin')return true;
+  if(adm.has(i.id)||i.access==='Admin')return false;
+  if(areas[i.id])return Array.isArray(p.studio_areas)&&p.studio_areas.includes(areas[i.id]);
+  return true;
+ }
  const catalog=(s,all)=>all.filter(i=>allowed(s,i));
  const base=(name,all)=>presets[name]||all.map(i=>i.id);
  function ids(s,all){

@@ -28,9 +28,10 @@ const PDTelas=(()=>{
      if(document.querySelector('.calT'))X.repinta();
     });
   }
-  function itens(tarefas){
-   const d={},add=(k,o)=>(d[k]??=[]).push(o),c=camadas(),x=extras[mes]||{};
-   for(const t of tarefas){const fim=t.lane==='ENTREGUE',base={cmd:'open:'+t.id,t:t.title,cor:cor(t.client),fim};
+  function itens(tarefas,op){
+   const d={},add=(k,o)=>(d[k]??=[]).push(o),c=camadas(),x=op.restrito?{}:extras[mes]||{};
+   for(const t of tarefas){const fim=t.lane==='ENTREGUE',[nivel,urg]=op.urgencia(t),base={cmd:op.cmd(t),t:t.title,cor:cor(t.client),fim,nivel,urg};
+    if(op.revisao){if(t.dueCli||t.due)add(t.dueCli||t.due,{...base,s:t.client+' · '+t.owner});continue}
     if(c.int&&t.due)add(t.due,{...base,s:t.client+' · '+t.owner,atr:X.atrasada(t)});
     if(c.cli&&t.dueCli&&t.dueCli!==t.due)add(t.dueCli,{...base,s:'Entrega ao cliente · '+t.client,tipo:'cli'});
    }
@@ -39,12 +40,12 @@ const PDTelas=(()=>{
    for(const k in d)d[k].sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
    return d;
   }
-  const corpoItem=(i,largo)=>'<i style="background:'+i.cor+'"></i><span>'+(i.hora?'<time>'+i.hora+'</time> ':'')+h(i.t)+(largo?'<small>'+h(i.s)+'</small>':'')+'</span>';
-  const item=(i,largo)=>{const cls='calI'+(i.tipo?' '+i.tipo:'')+(i.fim?' fim':'')+(i.atr?' atr':'')+(largo?' largo':'');
-   return i.tipo==='ag'?(i.link?'<a class="'+cls+'" href="'+h(i.link)+'" target="_blank" rel="noopener">'+corpoItem(i,largo)+'</a>':'<div class="'+cls+'">'+corpoItem(i,largo)+'</div>'):btn(i.cmd,corpoItem(i,largo),cls,i.t+' · '+i.s)};
-  function calendario(tarefas){
-   busca();
-   const d=itens(tarefas),[a,b]=intervalo(),hoje=iso(new Date()),cel=X.sm.matches,c=camadas();
+  const corpoItem=(i,largo)=>'<i style="background:'+i.cor+'"></i><span>'+(i.hora?'<time>'+i.hora+'</time> ':'')+h(i.t)+(largo?'<small>'+h([i.s,i.urg].filter(Boolean).join(' · '))+'</small>':'')+'</span>';
+  const item=(i,largo)=>{const cls='calI'+(i.nivel?' jobCor '+i.nivel:'')+(i.tipo?' '+i.tipo:'')+(i.fim?' fim':'')+(i.atr?' atr':'')+(largo?' largo':'');
+   return i.tipo==='ag'?(i.link?'<a class="'+cls+'" href="'+h(i.link)+'" target="_blank" rel="noopener">'+corpoItem(i,largo)+'</a>':'<div class="'+cls+'">'+corpoItem(i,largo)+'</div>'):btn(i.cmd,corpoItem(i,largo),cls,[i.t,i.s,i.urg].filter(Boolean).join(' · '))};
+  function calendario(tarefas,op){
+   if(!op.restrito)busca();
+   const d=itens(tarefas,op),[a,b]=intervalo(),hoje=iso(new Date()),cel=X.sm.matches,c=camadas();
    let cells='';
    for(const x=new Date(a);x<=b;x.setDate(x.getDate()+1)){
     const k=iso(x),l=d[k]||[],cls='calC'+(k.slice(0,7)!==mes?' fora':'')+(k===hoje?' hoje':'')+(k===dia?' sel':'')+(x.getDay()%6?'':' fds');
@@ -52,12 +53,14 @@ const PDTelas=(()=>{
      :'<div class="'+cls+'">'+btn('calDia:'+k,String(x.getDate()),'calN','Ver o dia '+x.getDate())+l.slice(0,4).map(i=>item(i)).join('')+(l.length>4?btn('calDia:'+k,'mais '+(l.length-4),'calMais'):'')+'</div>';
    }
    const nome=data(mes+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}),ld=d[dia]||[];
+   const semData=tarefas.filter(t=>!t.due&&!t.dueCli);
+   const semPrazo=semData.length?'<details class="calSemData"><summary>'+plural(semData.length,'item sem prazo','itens sem prazo')+'</summary>'+semData.map(t=>item({cmd:op.cmd(t),t:t.title,s:t.client+' · '+t.owner,nivel:op.urgencia(t)[0],urg:op.urgencia(t)[1],cor:cor(t.client)},true)).join('')+'</details>':'';
    return '<div class="calT"><div class="calTopo"><h2>'+nome[0].toUpperCase()+nome.slice(1)+'</h2>'+btn('calMes:-1',ic('ChevronRight'),'calSeta ant','Mês anterior')+btn('calHoje','Hoje','chipF')+btn('calMes:1',ic('ChevronRight'),'calSeta','Próximo mês')+
-    '<div class="calCam">'+CAM.map(([k,n])=>btn('calCam:'+k,n,c[k]?'chipF on':'chipF')).join('')+btn('agenda',ic('CalendarDays')+(ligada?'Google Agenda':'Conectar Google Agenda'),'chipF')+'</div></div>'+
-    (extras[mes]?.erro?'<p class="notaC">'+h(extras[mes].erro)+'</p>':'')+
+    (op.revisao?'':'<div class="calCam">'+CAM.filter(([k])=>!op.restrito||k==='int'||k==='cli').map(([k,n])=>btn('calCam:'+k,n,c[k]?'chipF on':'chipF')).join('')+(op.restrito?'':btn('agenda',ic('CalendarDays')+(ligada?'Google Agenda':'Conectar Google Agenda'),'chipF'))+'</div>')+'</div>'+
+    (!op.restrito&&extras[mes]?.erro?'<p class="notaC">'+h(extras[mes].erro)+'</p>':'')+
     '<div class="calG'+(cel?' cel':'')+'">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(n=>'<div class="calS">'+n+'</div>').join('')+cells+'</div>'+
-    '<section class="calDiaL" id="calDiaL"><div class="between"><h3>'+data(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</h3>'+btn('calNova:'+dia,ic('Plus')+'Tarefa neste dia','chipF')+'</div>'+
-    (ld.map(i=>item(i,true)).join('')||'<p class="notaC">Nada marcado neste dia.</p>')+'</section></div>';
+    '<section class="calDiaL" id="calDiaL"><div class="between"><h3>'+data(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</h3>'+(op.revisao?'':btn('calNova:'+dia,ic('Plus')+'Tarefa neste dia','chipF'))+'</div>'+
+    (ld.map(i=>item(i,true)).join('')||'<p class="notaC">Nada marcado neste dia.</p>')+'</section>'+semPrazo+'</div>';
   }
   const muda=n=>{const p=data(mes+'-01');p.setMonth(p.getMonth()+n);mes=iso(p).slice(0,7);dia=mes===iso(new Date()).slice(0,7)?iso(new Date()):mes+'-01';X.repinta()};
   function agenda(){

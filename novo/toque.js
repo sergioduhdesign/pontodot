@@ -41,7 +41,7 @@ window.PDToque = (() => {
     talk.dataset.cmd = 'chat';
     talk.setAttribute('aria-label', 'Abrir conversa');
     talk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M21 11.5a9 9 0 0 1-9 9 9.3 9.3 0 0 1-4.2-1L3 21l1.5-4.9a9 9 0 1 1 16.5-4.6Z"/></svg>';
-    $('queue').before(talk);
+    document.body.append(talk);
     const start = document.createElement('button');
     start.id = 'pdStartNew';
     start.type = 'button';

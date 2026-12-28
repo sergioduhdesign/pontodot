@@ -8,7 +8,7 @@ const PDZumi=(()=>{
  function criar(X){
   const ia=()=>X.minhaIA(),nome=()=>X.myName();
   const f=document.createElement('section');f.id='faixaZ';f.hidden=true;
-  f.innerHTML='<div class="zIn"><div class="zMsgs" role="log" aria-live="polite"></div>'+
+  f.innerHTML='<div class="zIn"><div class="zBar"><b></b><small></small></div><div class="zMsgs" role="log" aria-live="polite"></div>'+
    '<form class="zLinha"><img class="zRosto" alt=""><textarea rows="1" maxlength="2400"></textarea><button type="submit" class="zOk">Enviar</button><button type="button" class="zBaixa" data-z="baixa" aria-label="Recolher" title="Recolher">'+X.ic('ChevronRight')+'</button></form></div>';
   document.body.append(f);
   const msgs=f.querySelector('.zMsgs'),txt=f.querySelector('textarea'),ok=f.querySelector('.zOk');
@@ -24,6 +24,9 @@ const PDZumi=(()=>{
   }
   function abre(){
    const c=COR[ia().id]||'#e2eb16';
+   f.querySelector('.zBar b').textContent=nome();
+   f.querySelector('.zBar small').textContent=X.ensaio?'Teste · só busca local. A IA está desligada.':'Minha IA';
+   document.getElementById('pdTalk')?.setAttribute('aria-expanded','true');
    f.style.setProperty('--cor',c);f.style.setProperty('--tx',claro(c)?'#111':'#fff');
    f.querySelector('.zRosto').src='pd/'+ia().id+'.jpg';
    txt.placeholder='Falar com '+nome();txt.setAttribute('aria-label','Falar com '+nome());
@@ -31,7 +34,9 @@ const PDZumi=(()=>{
    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!saindo)f.classList.add('on')}));
   }
   /* sai como está: a conversa só recolhe e o lugar só muda depois de a faixa sumir */
-  function fecha(){saindo=true;f.classList.remove('on');document.body.classList.remove('comZ');txt.blur();clearTimeout(some);some=setTimeout(()=>{f.hidden=true;f.classList.remove('aberta')},380)}
+  function fecha(){saindo=true;
+   const talk=document.getElementById('pdTalk');talk?.setAttribute('aria-expanded','false');
+   if(f.contains(document.activeElement))talk?.focus({preventScroll:true});f.classList.remove('on');document.body.classList.remove('comZ');txt.blur();clearTimeout(some);some=setTimeout(()=>{f.hidden=true;f.classList.remove('aberta')},380)}
   const alterna=()=>f.classList.contains('on')?fecha():abre();
   function expande(){f.classList.add('aberta');pinta();campo()}
   /* nunca por cima do menu: no celular fica acima da barra de baixo (ou do teclado); no computador começa depois do menu lateral */
@@ -50,10 +55,10 @@ const PDZumi=(()=>{
    try{
     if(X.ensaio)throw new Error('ensaio');
     const r=await PDReal.php('pd-ia.php',{mensagem:t,historico:antes});
-    hist.push({de:'ia',t:r.reply||'Feito.',lote:r.desfazer?r.lote:null});if(r.lote)X.recarrega();
+    hist.push({de:'ia',t:r.reply||'Não recebi confirmação. Confira o trabalho antes de repetir o pedido.',lote:r.desfazer?r.lote:null});if(r.lote)X.recarrega();
    }catch(e){
-    if(!X.ensaio)hist.push({de:'ia',t:'Não consegui responder agora: '+e.message});
-    else{const a=X.procura(t);hist.push({de:'ia',t:'Nesta cópia de teste eu ainda não executo pedidos. '+(a?'Pelo que você escreveu, achei '+a.n+(a.n===1?' tarefa: ':' tarefas: ')+a.frase+'.':'As respostas e ações ficam ligadas na versão oficial.'),ver:a?.f})}
+    if(!X.ensaio)hist.push({de:'ia',t:'Não consegui confirmar o pedido. Confira o trabalho antes de tentar de novo.'});
+    else{const a=X.procura(t);hist.push({de:'ia',t:''+(a?'Achei '+a.n+(a.n===1?' tarefa: ':' tarefas: ')+a.frase+'.':'Tente filtrar por responsável, etapa ou prazo.'),ver:a?.f})}
    }
    indo=false;campo();pinta();if(f.classList.contains('aberta')&&!X.sm.matches)txt.focus();
   }
