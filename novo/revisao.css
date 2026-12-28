@@ -114,3 +114,4 @@ body.comZ #pdTalk,body:has(#side.mobileOpen) #pdTalk,body.escrevendo #pdTalk,bod
 #view .page a:focus-visible,#pane a:focus-visible{outline:3px solid #9075f6;outline-offset:2px}
 .zMsg .zFeito{display:block;margin:2px 0 4px;font-size:.72rem;opacity:.75}
 #pane button.es-materia:enabled:hover,#view button.es-materia:enabled:hover{color:inherit}
+.comecoH{display:grid;gap:16px;margin:8px 0 22px}.comecoH h2{text-wrap:balance}.comecoH .acoesH{flex-wrap:wrap}

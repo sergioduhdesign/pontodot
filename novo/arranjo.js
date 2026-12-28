@@ -24,7 +24,7 @@ const PDArranjo=(()=>{
  // O perfil de trabalho nunca concede acesso. Usar o cadastro autenticado da PD.
  const fora=new Set(['chat','studio','oficina','calendar','listTasks','aprov','minhaIA','elenco','escola','conectar','admin','health','cofre','sitefiles','sala','portal','adbi','socialbi','retro','pedidos','clientReview','historico','modelos']);
  const areas={art:'digital',edit:'grafica',voice:'audio',video:'video',cuts:'video',dig:'vendas',leads:'vendas',zap:'zap'};
- const adm=new Set(['wallet','reports','qr']);
+ const adm=new Set(['wallet','reports']);
  function allowed(s,i){
   if(!i||fora.has(i.id))return false;
   const p=PDReal.eu();

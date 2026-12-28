@@ -252,12 +252,15 @@ const PDInicio=(()=>{
   const c=cfg(),data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),l=c.caixas.filter(pode),v=c.vis.filter(v=>!v.oculto);
   l.forEach(id=>busca(id));
   const imagem=faixaArtePorTitulo(secao())||PDArranjo.cover(X.s());
-  const itens=v.map((v,i)=>visual(v,i,c.vis.length)).join(''),principal=v.length?itens:'';
+  // quem ainda não tem trabalho nenhum vê o que pode começar, em vez de gráficos zerados
+  const novato=!X.ADMIN&&c.escopo!=='equipe'&&!X.s().work.some(t=>t.owner===X.ME);
+  const comeco=novato?'<section class="comecoH"><h2>O que você quer fazer agora?</h2><div class="acoesH">'+[['qr','Qr','Criar QR Code'],['arquivos','FolderClosed','Visualizar arquivo']].filter(([id])=>PDArranjo.allowed(X.s(),PDSidebar.byId(id))).map(([id,i,t])=>btn('pick:'+id,ic(i)+t,'claro')).join('')+(X.temPermissao('tarefa.criar')?btn('new',ic('Plus')+'Criar tarefa','preto'):'')+'</div></section>':'';
+  const itens=v.map((v,i)=>visual(v,i,c.vis.length)).join(''),principal=v.length&&!novato?itens:'';
   return X.page('<div class="heroH"><div class="heroT"><p>'+data[0].toUpperCase()+data.slice(1)+'</p><div id="falaDaIA">'+fala()+'</div>'+
-    '<div class="acoesH">'+(X.temPermissao('tarefa.criar')?btn('new',ic('Plus')+'Nova tarefa','preto'):'')+btn('visNovo',ic('ListChecks')+'Novo visualizador','claro')+btn('caixasEscolhe',ic('LayoutGrid')+'Caixas','claro','Escolher caixas')+'</div></div>'+
+    (novato?'':'<div class="acoesH">'+(X.temPermissao('tarefa.criar')?btn('new',ic('Plus')+'Nova tarefa','preto'):'')+btn('visNovo',ic('ListChecks')+'Novo visualizador','claro')+btn('caixasEscolhe',ic('LayoutGrid')+'Caixas','claro','Escolher caixas')+'</div>')+'</div>'+
     '<div class="heroA"><img src="'+h(imagem)+'" alt=""></div></div>'+
-   (c.semPainel?'':P.pagina())+
-   (principal||l.length?'<div class="gradeH'+(!principal||!l.length?' cheiaH':'')+'">'+(principal?'<div class="colV">'+principal+l.filter((x,i)=>i%3===2).map(caixa).join('')+'</div>':'')+(l.length?'<div class="colC">'+l.filter((x,i)=>!principal||i%3!==2).map(caixa).join('')+'</div>':'')+'</div>':btn('caixasEscolhe','Escolher caixas para a Home','quiet')));
+   comeco+(c.semPainel||novato?'':P.pagina())+
+   (novato?'':principal||l.length?'<div class="gradeH'+(!principal||!l.length?' cheiaH':'')+'">'+(principal?'<div class="colV">'+principal+l.filter((x,i)=>i%3===2).map(caixa).join('')+'</div>':'')+(l.length?'<div class="colC">'+l.filter((x,i)=>!principal||i%3!==2).map(caixa).join('')+'</div>':'')+'</div>':btn('caixasEscolhe','Escolher caixas para a Home','quiet')));
  }
  function escolhe(){
   const c=cfg(),on=c.caixas.filter(pode),off=Object.keys(CAIXAS).filter(id=>pode(id)&&!on.includes(id));

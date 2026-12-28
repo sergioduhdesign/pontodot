@@ -404,7 +404,7 @@ document.addEventListener('load',e=>{
  }catch{}
 },true);
 addEventListener('message',e=>{if(e.origin===location.origin&&/-fechar$/.test(e.data?.tipo||'')&&panel.open)voltar()});
-const abreFerramenta=i=>PAG[i.id]?tela(i.name,PAG[i.id]):deHoje(i.name,i.id);
+const abreFerramenta=i=>PAG[i.id]?tela(i.name,i.id==='qr'&&!ADMIN?'qr.html?meus=1':PAG[i.id]):deHoje(i.name,i.id);   // QR: quem não administra abre só os próprios
 const showTool=abreFerramenta;
 /* ===== Aprovação: a mesma tela da PD, para a equipe e para o cliente ===== */
 function loteSheet(id){const t=s.work.find(w=>w.id===id);if(!t)return;s.selected=id;if(!t.set){tela('Subir material','novo-lote.html?embed=1&task='+encodeURIComponent(id));return}tela('Aprovação','aprovacao.html?set='+encodeURIComponent(t.set))}
