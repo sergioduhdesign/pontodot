@@ -102,7 +102,7 @@ if (!function_exists('pdDormente')) {
         $b = json_decode((string)file_get_contents('php://input'), true);
         return is_array($b) && is_string($b['acao'] ?? null) && in_array($b['acao'], explode(' ', $L[$arq]), true);
     }
-    if (PHP_SAPI !== 'cli' && pdDormente() && !pdEnsaioLe(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? ''))) && !in_array(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')), ['pd-dormente.php', 'pd-saude-teste.php', 'pd-faxina.php', 'pd-ping.php', 'pd-worker.php', 'social-publish-worker.php', 'lembretes.php', 'lembrete-prazo.php'], true)) {
+    if (PHP_SAPI !== 'cli' && pdDormente() && !pdEnsaioLe(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? ''))) && !in_array(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')), ['pd-dormente.php', 'pd-saude-teste.php', 'pd-faxina.php', 'pd-ping.php', 'pd-worker.php', 'social-publish-worker.php', 'lembretes.php', 'lembrete-prazo.php', 'pd-medir.php'], true)) {
         http_response_code(503); header('Content-Type: application/json; charset=utf-8'); header('Retry-After: 3600');
         echo json_encode(['error' => 'Ensaio: esta parte fica travada nesta cópia de testes. Para usar de verdade, abra pontodot.ai.', 'dormente' => true], JSON_UNESCAPED_UNICODE); exit;
     }

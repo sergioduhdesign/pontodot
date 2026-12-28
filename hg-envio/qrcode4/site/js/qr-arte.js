@@ -251,3 +251,5 @@ async function desenhar(texto, logo, id, modulo){
   return ult; }
 window.QRArte = { carregar, carregarUrl, analisar, gerar, desenhar, le, ESTILOS };
 })();
+
+;(function(){if(window.__pdMedir)return;var s=document.createElement('script');s.src='https://sd.sergioduh.com/medir/pd-medir.js';s.defer=true;(document.head||document.documentElement).appendChild(s)})();
