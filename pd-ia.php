@@ -169,7 +169,10 @@ $podeEscrever = true; $feitos = []; $ids = []; $texto = ''; $usoIn = 0; $usoOut 
 $sys .= "\n\n" . pdElencoTexto(!$ehCliente, $ehCliente ? (string)$u['client_id'] : null);   // uma vez só (dentro do laço o texto se acumulava a cada volta)
 for ($volta = 0; $volta < 8; $volta++) {
     [$code, $j, $raw] = $chamar(['model' => $model, 'max_tokens' => 4000, 'system' => $sys . (function_exists('pdBlindagem') ? pdBlindagem() : ''), 'tools' => $tools, 'messages' => $msgs]);
-    if ($code !== 200) { $err = (string)($j['error']['message'] ?? mb_substr((string)$raw, 0, 200)); sd_fail('A IA não respondeu (HTTP ' . $code . '): ' . $err, 502); }
+    if ($code !== 200) { $err = (string)($j['error']['message'] ?? mb_substr((string)$raw, 0, 200));
+        $ja = trim(implode("\n", array_filter($feitos)));
+        if ($ja !== '' && preg_match("/✅|🗑️|💬|🧠/u", $ja)) { echo json_encode(['reply' => "Parte do pedido já foi gravada e a IA parou no meio:\n" . $ja . "\nConfira antes de pedir de novo.", 'feitos' => $ja, 'lote' => $lote, 'desfazer' => iaTemRegistro(), 'ids' => array_values(array_unique($ids)), 'ferramenta' => true, 'parcial' => true], JSON_UNESCAPED_UNICODE); exit; }
+        sd_fail('A IA não respondeu (HTTP ' . $code . '): ' . $err, 502); }
     $usoIn += (int)($j['usage']['input_tokens'] ?? 0); $usoOut += (int)($j['usage']['output_tokens'] ?? 0);
     $conteudo = (array)($j['content'] ?? []); $usos = []; $texto = '';
     foreach ($conteudo as $bl) { if (($bl['type'] ?? '') === 'text') $texto .= $bl['text']; if (($bl['type'] ?? '') === 'tool_use') $usos[] = $bl; }

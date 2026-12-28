@@ -15,7 +15,7 @@ const PDZumi=(()=>{
   const hist=[];let indo=false,some,saindo=false;
 
   function pinta(){
-   msgs.innerHTML=hist.map((m,i)=>'<div class="zMsg '+(m.de==='equipe'?'eu':'ela')+'"><p>'+X.html(m.t)+'</p>'+(m.ver?'<button type="button" data-z="ver:'+i+'">Ver as tarefas</button>':'')+(m.lote?'<button type="button" data-z="desfaz:'+i+'">Desfazer</button>':'')+'</div>').join('')+(indo?'<div class="zMsg ela"><p class="zIndo">Pensando…</p></div>':'');
+   msgs.innerHTML=hist.map((m,i)=>'<div class="zMsg '+(m.de==='equipe'?'eu':'ela')+'"><p>'+X.html(m.t)+'</p>'+(m.gravado?'<small class="zFeito">Gravado na Pontodot</small>':'')+(m.tenta?'<button type="button" data-z="tenta:'+i+'">Tentar de novo</button>':'')+(m.ver?'<button type="button" data-z="ver:'+i+'">Ver as tarefas</button>':'')+(m.lote?'<button type="button" data-z="desfaz:'+i+'">Desfazer</button>':'')+'</div>').join('')+(indo?'<div class="zMsg ela"><p class="zIndo">Pensando…</p></div>':'');
    msgs.scrollTop=msgs.scrollHeight;
   }
   function campo(){
@@ -55,9 +55,10 @@ const PDZumi=(()=>{
    try{
     if(X.ensaio)throw new Error('ensaio');
     const r=await PDReal.php('pd-ia.php',{mensagem:t,historico:antes});
-    hist.push({de:'ia',t:r.reply||'Não recebi confirmação. Confira o trabalho antes de repetir o pedido.',lote:r.desfazer?r.lote:null});if(r.lote)X.recarrega();
+    hist.push({de:'ia',t:r.reply||'Não recebi confirmação. Confira o trabalho antes de repetir o pedido.',lote:r.desfazer?r.lote:null,gravado:!!r.lote&&!r.parcial});if(r.lote)X.recarrega();
    }catch(e){
-    if(!X.ensaio)hist.push({de:'ia',t:'Não consegui confirmar o pedido. Confira o trabalho antes de tentar de novo.'});
+    if(!X.ensaio){const nada=[400,401,403,429,503].includes(e.status);
+     hist.push({de:'ia',t:nada?'A IA não pôde atender agora: '+e.message+' Nada foi gravado.':'Não recebi a confirmação. Confira o trabalho antes de repetir o pedido.',tenta:nada?t:''})}
     else{const a=X.procura(t);hist.push({de:'ia',t:''+(a?'Achei '+a.n+(a.n===1?' tarefa: ':' tarefas: ')+a.frase+'.':'Tente filtrar por responsável, etapa ou prazo.'),ver:a?.f})}
    }
    indo=false;campo();pinta();if(f.classList.contains('aberta')&&!X.sm.matches)txt.focus();
@@ -68,6 +69,7 @@ const PDZumi=(()=>{
    const b=e.target.closest('[data-z]');if(!b){if(!e.target.closest('button'))txt.focus();return}
    const [k,i]=b.dataset.z.split(':'),m=hist[i];
    if(k==='baixa')fecha();
+   else if(k==='tenta'){if(!indo){txt.value=m.tenta;m.tenta='';manda()}}
    else if(k==='ver'){fecha();X.ver(m.ver)}
    else if(k==='desfaz'){b.disabled=true;try{await PDReal.php('pd-ia.php',{acao:'desfazer',lote:m.lote});m.lote=null;hist.push({de:'ia',t:'Desfeito.'});X.recarrega()}catch(err){hist.push({de:'ia',t:'Não desfez: '+err.message})}pinta()}
   });

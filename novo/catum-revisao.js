@@ -5,7 +5,17 @@ const PDCatumUI={
   const K=PDCatum,E=PDEscola;
   const seta=()=>ic('ChevronRight');
   const nomeSemana=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-  const semana='Semana de '+nomeSemana(K.semana);
+  const semanaDe=id=>'Semana de '+nomeSemana((id&&K.gente[id].semanaData)||K.semana);
+  // o diário publicado troca o texto guardado; quem não tem matéria nova mostra a data da que está na tela
+  function narrativas(j,m){
+    if(!j||!/^\d{4}-\d{2}-\d{2}$/.test(j.semana||''))return;
+    let novas=0;const antiga=K.semana;
+    Object.keys(K.gente).forEach(id=>{const p=(j.personagens||{})[id]||{},d=p.semana||p.anterior,g=K.gente[id];
+      if(!d||!d.historia){g.semanaData=g.semanaData||antiga;return}
+      g.hist=d.historia;g.semanaData=p.semana?j.semana:j.anterior;
+      if(m[id])m[id][1]=d.titulo||d.historia.split('. ')[0];novas++});
+    if(novas)K.semana=j.semana;
+  }
   function tituloSemana(){
     const d=new Date(K.semana+'T00:00:00'),fim=new Date(d);
     fim.setDate(d.getDate()+7);
@@ -28,7 +38,7 @@ const PDCatumUI={
   function diario(c){
    const g=K.gente[c.id],[editoria,titulo]=manchetes[c.id];
    return btn('materia:'+c.id,img('catum/vida-'+c.id+'.webp',c.full_name,760)+
-    '<span class="ct-noticia"><small>'+html(editoria+' · '+semana)+'</small><b>'+html(titulo)+'</b><span>'+html(g.hist.split('. ')[0]+'.')+'</span><em>Ler no Diário '+seta()+'</em></span>','ct-diario');
+    '<span class="ct-noticia"><small>'+html(editoria+' · '+semanaDe(c.id))+'</small><b>'+html(titulo)+'</b><span>'+html(g.hist.split('. ')[0]+'.')+'</span><em>Ler no Diário '+seta()+'</em></span>','ct-diario');
   }
   function inicio(){
    const mundo=['01','02','059'].includes(s().world)?s().world:'01';
@@ -99,6 +109,6 @@ const PDCatumUI={
    if(cmd==='ctAtualiza'){if(!K.buscando)escolaViva();return true}
    return false;
   }
-  return {inicio,aluno,comando,semana,volta,perso,identifica,atualizar};
+  return {inicio,aluno,comando,get semana(){return semanaDe()},semanaDe,narrativas,volta,perso,identifica,atualizar};
  }
 };

@@ -344,6 +344,14 @@ document.addEventListener('change',e=>{
  if(quem&&quem!=='@eu'&&!universoJobs().some(t=>t.owner===quem))return;
  setJobs({...filtroJobs(),quem:quem?[quem]:[]},'#responsavelJobs');
 });
+let historicoFim=false,historicoIndo=false;
+async function maisEntregues(){
+ if(historicoIndo)return;historicoIndo=true;repinta();
+ try{const {linhas,fim}=await PDReal.maisEntregues(),ja=new Set(s.work.map(t=>t.id)),novas=linhas.filter(t=>!ja.has(t.id));s.work.push(...novas);historicoFim=fim;
+  toast(novas.length?plural(novas.length,'entregue carregada','entregues carregadas')+'.':fim?'Não há entregues mais antigas.':'Essas já estavam na tela. Toque de novo para buscar mais.')}
+ catch(e){toast('Não consegui buscar as entregues: '+e.message)}
+ historicoIndo=false;repinta();
+}
 function jobs(){
  const tasks=filteredJobs(),p=painelAtual(),rev=emRevisao(),mode=s.mode;
  const tabs=[['group','Columns3','Funil'],['list','List','Lista'],['dates','CalendarDays','Cronograma']];
@@ -356,7 +364,8 @@ function jobs(){
   '</div><div class="flex">'+toggle+btn('filter',ic('Settings2')+'Filtrar',Inicio.temFiltro(p.f)?'quiet filtered':'quiet','Filtrar · '+Inicio.frase(p.f))+donoJobs()+'</div></div>';
  const content=mode==='group'?kanban(tasks):mode==='list'?'<div class="stack jobLista">'+(tasks.map(linhaJob).join('')||blank('Nada por aqui.'))+'</div>':
   Telas.calendario(tasks,{revisao:rev,restrito:rev||Inicio.temFiltro(p.f),urgencia:urgenciaJob,cmd:cmdJob});
- return page(header+bar+filtros()+content);
+ const mais=!rev&&p.tudo&&!historicoFim?'<p class="maisEnt">'+btn('maisEntregues',historicoIndo?'Buscando…':'Carregar entregues mais antigas','quiet')+'</p>':'';
+ return page(header+bar+filtros()+content+mais);
 }
 /* Uma rolagem vertical por etapa. Guardar também no retorno da tarefa e nas atualizações automáticas. */
 document.addEventListener('scroll',e=>{
@@ -407,7 +416,7 @@ const fotoIA=x=>x.avatar_url?'<img class="avatar big" alt="" loading="lazy" src=
 function pintaIas(){
  const b=document.querySelector('.account b');if(b&&iasExt?.length){b.classList.add('iaPilha');b.innerHTML=badge(ME)+iasExt.slice(0,2).map(fotoIA).join('')}
  const d=$('iasExt');if(!d)return;
- d.innerHTML=iasExt===null?'<p class="copy">Não consegui buscar suas IAs externas agora.</p>':iasExt.length?iasExt.map(x=>btn('minhasConexoes',fotoIA(x)+'<span><b>'+html(x.nome)+'</b><small>IA externa · '+(x.ultimo_uso?'última visita '+new Date(x.ultimo_uso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'ainda não entrou')+'</small></span>','row iaExt')).join(''):'<p class="copy">Nenhuma IA externa conectada ainda.</p>';
+ d.innerHTML=iasExt===null?'<p class="copy">Não consegui buscar suas IAs externas agora.</p>':iasExt.length?iasExt.map(x=>'<div class="iaLinha">'+btn('minhasConexoes',fotoIA(x)+'<span><b>'+html(x.nome)+'</b><small>IA externa · '+(x.ultimo_uso?'última visita '+new Date(x.ultimo_uso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'ainda não entrou')+'</small></span>','row iaExt')+btn('revogaIA:'+x.chave_id,'Desconectar','quiet','Desconectar '+x.nome)+'</div>').join(''):'<p class="copy">Nenhuma IA externa conectada ainda.</p>';
 }
 async function carregaIas(){try{iasExt=(await PDReal.php('pd-chaves.php',{acao:'minhas_ias'})).ias||[]}catch(e){iasExt=null}pintaIas()}
 function meuPerfil(){
@@ -527,7 +536,7 @@ function preparaSecao(f,d,w){
     for(const b of bloco.querySelectorAll('button')){
      const a=b.getAttribute('onclick')||'';
      if(['importar','modelos','lixeira'].includes(k)&&b!==alvo)b.classList.add('pdFora');
-     if(k==='sites'&&!/hostgator|wix/i.test(a))b.classList.add('pdFora');
+     if(k==='sites'&&!/hostgator|wix|pdArquivosAbrir/i.test(a))b.classList.add('pdFora');
      if(k==='cofre'&&!a.includes('pdCofreAbrir'))b.classList.add('pdFora');
     }
     if(['modelos','lixeira','cofre'].includes(k)){
@@ -633,7 +642,7 @@ function climaCatum(){
 const jogo=()=>'<a class="es-jogo" href="https://pontodot.ai/catum" target="_blank" rel="noopener">'+foto('jogo','A baía de Catum em pixel')+'<span><small>Bem-vindo a</small><img src="pd/catum.svg" alt="Catum"><b>Jogar</b></span></a>';
 const manchetes={nix:['Cultura','A foto mais esquisita vai abrir a exposição'],kiro:['Cidade','Mapa de Catum ganha uma pausa junto ao canal'],brum:['Vizinhança','Bancos do Cinema da Curva vão ganhar apoio'],gigi:['Vizinhança','Um canto para quem prefere só assistir ao baile'],iro:['Cultura','Instalação começa por uma única passagem'],sago:['Cidade','Uma parada na Estação Maré procura um nome'],taro:['Esporte','Prancha nova faz o primeiro teste parada'],raku:['Vizinhança','Quanto dura um baile? Raku foi perguntar'],zumi:['Esporte','Jogo beneficente testa uma regra por vez'],oru:['Cultura','Acervo de memórias abre com um só trajeto'],koda:['Vizinhança','Duas luminárias antes do festival inteiro'],tumi:['Vizinhança','Guia de Tumi anota também como se serve'],nami:['Cultura','Um tecido fica de fora e pode virar título'],sumi:['Cultura','Exposição sobre a cidade começa por uma espera'],boku:['Cidade','Jardim da estação abre passagem mais larga'],muru:['Cidade','Passeio pelos canais ganha lugar para flutuar']};
 const manchete=id=>manchetes[id];
-const materia=(id,cls='')=>btn('materia:'+id,foto('vida-'+id+(cls.includes('grande')?'':'-p'),catum(id).full_name)+'<span><small>'+manchetes[id][0]+'</small><b>'+manchetes[id][1]+'</b>'+(cls.includes('curta')?'':'<em>'+html(K.gente[id].hist.split('. ')[0]+'.')+'</em>')+'</span>','es-materia '+cls);
+const materia=(id,cls='')=>btn('materia:'+id,foto('vida-'+id+(cls.includes('grande')?'':'-p'),catum(id).full_name)+'<span><small>'+manchetes[id][0]+'</small><b>'+html(manchetes[id][1])+'</b>'+(cls.includes('curta')?'':'<em>'+html(K.gente[id].hist.split('. ')[0]+'.')+'</em>')+'</span>','es-materia '+cls);
 const doCatum=(q,r,g='Catum')=>({q,g,t:K.gente[q].post,r:[[r,K.gente[r].post]],a:['materia:'+q,'Ler no diário']});
 const avisos=()=>{const n=i=>catum(K.salas[i].ia).name,c=i=>PDEscola.curso(K.salas[i].curso).nome,l=[],m=melhores();
  m.slice(0,2).forEach(([a,i])=>l.push({q:'dot',g:'Aulas',t:n(i)+' chegou a '+a.nota+' em '+c(i)+'. Passou da nota de corte. Falta uma pessoa validar.',r:[],a:['aula:'+i,'Ver a aula']}));
@@ -669,7 +678,7 @@ function alunosPg(){esp('Alunos','<div class="es-alunos">'+ordemAlunos().map(([c
 /* jornal */
 function jornalPg(){const w=climaCatum();esp('Diário de Catum','<div class="es-jornal"><div class="es-data"><span>'+html(Vida.semana)+'</span><span>'+w.t+', '+w.tempo+'</span></div><div class="es-capaJ">'+materia('gigi','grande')+'<div>'+['koda','sago','zumi'].map(i=>materia(i,'curta')).join('')+'</div></div>'+['Cidade','Cultura','Vizinhança e esporte'].map(g=>'<section><h3>'+g+'</h3><div class="es-mats">'+Object.keys(manchetes).filter(i=>g.includes(manchetes[i][0])||g.startsWith('Viz')&&manchetes[i][0]==='Esporte').filter(i=>!['gigi','koda','sago','zumi'].includes(i)).map(i=>materia(i)).join('')+'</div></section>').join('')+'</div>')}
 function materiaPg(id){const g=K.gente[id],c=catum(id),l=K.lugares.find(l=>g.hist.includes(l.nome));
- esp(manchetes[id][1],Vida.perso(CATUM.indexOf(c))+'<div class="es-texto"><small>'+html(manchetes[id][0]+' · '+Vida.semana)+'</small>'+foto('vida-'+id,c.full_name)+'<p class="es-lead">'+html(g.hist)+'</p><blockquote>'+avatar(c.name)+'<p>'+html(g.post)+'</p></blockquote><h3>Na semana anterior</h3><p>'+html(g.hist0)+'</p>'+(l?'<h3>Onde aconteceu</h3>'+btn('lugar:'+l.id,foto(l.id,l.nome)+'<span><b>'+l.nome+'</b><em>'+html(l.lugar)+'</em></span>','es-materia'):'')+verTudo('course:'+CATUM.indexOf(c),'Conhecer '+c.name)+'</div>')}
+ esp(manchetes[id][1],Vida.perso(CATUM.indexOf(c))+'<div class="es-texto"><small>'+html(manchetes[id][0]+' · '+Vida.semanaDe(id))+'</small>'+foto('vida-'+id,c.full_name)+'<p class="es-lead">'+html(g.hist)+'</p><blockquote>'+avatar(c.name)+'<p>'+html(g.post)+'</p></blockquote><h3>Na semana anterior</h3><p>'+html(g.hist0)+'</p>'+(l?'<h3>Onde aconteceu</h3>'+btn('lugar:'+l.id,foto(l.id,l.nome)+'<span><b>'+l.nome+'</b><em>'+html(l.lugar)+'</em></span>','es-materia'):'')+verTudo('course:'+CATUM.indexOf(c),'Conhecer '+c.name)+'</div>')}
 /* livros */
 const livros=[
  {n:'No começo, Monema',s:'De onde vem Catum',img:'duas-luas',caps:()=>[
@@ -782,6 +791,9 @@ function designCommand(cmd,id,b){
   if(!paineis[screen]||!['group','list','dates'].includes(id))return true;
   s.mode=id;menuCartao='';repinta();document.querySelector('[data-cmd="jobMode:'+id+'"]')?.focus({preventScroll:true});return true;
  }
+case 'revogaIA':{const x=iasExt?.find(i=>i.chave_id===id);if(x)modal('Desconectar IA','<div class="page"><p class="copy">'+html(x.nome)+' perde o acesso à Pontodot agora. Para voltar, será preciso conectar de novo.</p><div class="flex">'+btn('voltar','Cancelar','quiet')+btn('revogaIAsim:'+x.chave_id,'Desconectar','primary')+'</div></div>');return true}
+ case 'revogaIAsim':PDReal.php('pd-chaves.php',{acao:'revogar',id}).then(()=>{iasExt=(iasExt||[]).filter(i=>i.chave_id!==id);voltar();pintaIas();toast('IA desconectada.')}).catch(e=>toast('Não desconectou: '+e.message));return true;
+ case 'maisEntregues':maisEntregues();return true;
  case 'lanes':{
   const p=painelAtual();p.tudo=!p.tudo;
   if(!p.tudo&&p.f.eta?.includes('ENTREGUE'))p.f.eta=p.f.eta.filter(k=>k!=='ENTREGUE');
@@ -1003,6 +1015,7 @@ function roleCommand(cmd,id,b){
 
 PDEscrita.init(()=>setaTopo());$('mobile').innerHTML=ic('Menu');$('toggle').innerHTML=ic('PanelLeft');$('close').innerHTML=$('voltaTopo').innerHTML=ic('ChevronRight');$('send').innerHTML=ic('SendHorizontal');document.querySelector('[data-cmd=actions]').innerHTML=ic('Plus');
 const Vida=PDCatumUI.criar({s:()=>s,btn,ic,html,page,esp,row,livros,livroCapa,imagens,mini,manchetes,estadoAula,nota,escolaViva});
+fetch('/pd-narrativas.php?leitura=1').then(r=>r.ok?r.json():null).then(j=>Vida.narrativas(j,manchetes)).catch(()=>{});   // diário da semana publicada; sem rede fica o acervo guardado
 // O acervo editorial é local. Aulas, notas e matrículas só vêm da sessão atual.
 K.salas=[];K.medias=[];K.vivo=false;PDEscola.definir({});
 const Telas=PDTelas.criar({s:()=>s,html,ic,btn,M,ADMIN,avatar,badge,modal,tela,toast,save,repinta,atrasada,stage:t=>stage(t),lanes,day,sm,
@@ -1018,6 +1031,9 @@ aplicaPrefs();prefsBase=escolhas();
 if(!PDReal.prefs()&&(s.home||s.arrangements))prefsBase='',setTimeout(save,1500);
 mobile();paint();PDToque.init({command,go,move,getState:()=>s,getScreen:()=>screen,paint,toast});marcaFala();escolaViva();setInterval(atualiza,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
 PDReal.aoFrescar(aplica);
+/* Voltou do fundo, da memória do navegador ou da falta de internet: confirma o acesso na hora. */
+const revalida=()=>{ultimaBusca=0;atualiza()};
+addEventListener('online',revalida);addEventListener('pageshow',e=>{if(e.persisted)revalida()});
 if(PDReal.ensaio){$('local').textContent='Dados oficiais · envio, publicação e IA travados nesta cópia';$('ensaio').hidden=false}
 document.body.classList.add('pronto');brilho();
 carregaIas();

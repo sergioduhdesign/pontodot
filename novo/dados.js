@@ -20,7 +20,7 @@ const PDReal=(()=>{
  /* trava usada pelas telas da PD que abrem aqui dentro */
  const LEITURAS=/\/rpc\/(next_task_id|sd_ia_consumo|pd_saude|sd_ia_config_ler|qr_resumo|pd_lixeira_lista|pd_ias_participantes|pd_fila_carga|pd_escola_alunos|pd_elegiveis|pd_coringa_clientes|my_perms|fin_meu_acesso|get_[a-z_]+)(\?|$)/;
  /* O trabalho do dia grava de verdade. O que mandaria algo para fora ou acionaria IA fica travado nesta cópia. */
- const LIVRES=/\/rest\/v1\/(tasks|comments|task_sessions|approval_items|approval_comments|approval_sets)(\?|$)/,RPCS=/\/rpc\/(set_internal_review|update_approval_item|review_approval_item|register_approval_version)(\?|$)/;
+ const LIVRES=/\/rest\/v1\/(tasks|comments|task_sessions|approval_items|approval_comments|approval_sets)(\?|$)/,RPCS=/\/rpc\/(set_internal_review|update_approval_item|review_approval_item(_v)?|register_approval_version)(\?|$)/;
  const TRAVA='Aqui no sd isso fica travado: envio, publicação e IA só na Pontodot atual.';
  function libera(u,m,corpo){
   if(m==='GET'||m==='HEAD'||m==='OPTIONS')return true;
@@ -73,12 +73,15 @@ const PDReal=(()=>{
   aprov={};for(const v of va)if(v.set_status!=='cancelado'&&(!aprov[v.task_id]||String(v.ultima_revisao||'')>String(aprov[v.task_id].ultima_revisao||'')))aprov[v.task_id]=v;
   internos={};const vistos={};for(const x of b.si){if(!x.task_id||vistos[x.task_id]||x.status==='cancelado')continue;vistos[x.task_id]=x;if(x.interno)internos[x.task_id]=x.id;const v=va.find(v=>v.set_id===x.id);aprov[x.task_id]=v||{set_id:x.id,total:0,pendentes:0,aprovados:0,ajustes:0}}
   sessoes=Object.fromEntries(b.ss.map(x=>[x.task_id,x.id]));
-  return [...b.ab,...b.en].map(monta);
+  const tem=new Set([...b.ab,...b.en].map(r=>r.id));
+  return [...b.ab,...b.en,...antigas.filter(r=>!tem.has(r.id))].map(monta);
  }
- let retrato='';
+ let retrato='',antigas=[],lidas=0;
+ /* Entregues além das recentes, 60 por vez, só quando a pessoa pede. */
+ D.maisEntregues=async()=>{const r=await sb.from('tasks').select(CAMPOS).eq('status','ENTREGUE').order('updated_at',{ascending:false}).order('id').range(lidas,lidas+59);if(r.error)throw r.error;const l=r.data||[];lidas+=l.length;const ja=new Set(antigas.map(x=>x.id)),novas=l.filter(x=>!ja.has(x.id));antigas.push(...novas);return {linhas:novas.map(monta),fim:l.length<60}};
  const guardar=b=>{const t=JSON.stringify(b),mudou=t!==retrato;retrato=t;return mudou};
  D.esquece=()=>{retrato=''};
- D.limpaGuardado=()=>{retrato='';try{for(const k of Object.keys(localStorage))if(k===GUARDA||k.startsWith('pd.novo.caixas.'))localStorage.removeItem(k)}catch{}};
+ D.limpaGuardado=()=>{retrato='';antigas=[];lidas=0;try{for(const k of Object.keys(localStorage))if(k===GUARDA||k.startsWith('pd.novo.caixas.'))localStorage.removeItem(k)}catch{}};
  D.carregar=async soSeMudou=>{const b=await buscar(ses.user.id);if(!b.me||b.me.active===false||b.me.id!==eu.id||b.me.role!==eu.role||
    JSON.stringify([b.me.studio_areas,b.me.funcoes,b.perms,b.me.client_id])!==JSON.stringify([eu.studio_areas,eu.funcoes,eu.perms,eu.client_id])){
     D.limpaGuardado();document.body.replaceChildren();location.reload();return null}const mudou=guardar(b);return soSeMudou&&!mudou?null:montar(b)};
@@ -127,7 +130,7 @@ const PDReal=(()=>{
  /* sair em outro aparelho encerra a sessão deste: aí não adianta insistir, é entrar de novo */
  D.php=async(arq,corpo)=>{const chama=async()=>{const {data:{session}}=await sb.auth.getSession();return fetch('/'+arq,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.access_token},body:JSON.stringify(corpo)})};let r=await chama();
   if(r.status===401){const f=await sb.auth.refreshSession();if(f.error&&f.error.status>=400&&f.error.status<500){D.limpaGuardado();try{localStorage.removeItem('sb-ibkflplbraltewsjjsqm-auth-token')}catch{}location.replace('/index.html?login=1');throw new Error('Sua sessão terminou. Entre de novo.')}if(!f.error)r=await chama()}
-  const j=await r.json().catch(()=>({error:'sem resposta'}));if(!r.ok||j.error)throw new Error(j.error||'erro '+r.status);return j};
+  const j=await r.json().catch(()=>({error:'sem resposta'}));if(!r.ok||j.error)throw Object.assign(new Error(j.error||'erro '+r.status),{status:r.status});return j};
  const CURSO={LP_ESTRUTURA:'nami',LP_REVISAO_ESTRUTURA:'kiro',ARTE_POST:'arte-social',ARTE_STORY:'arte-social',ARTE_CAPA_CARROSSEL:'arte-social',ESTRATEGIA_SOCIAL:'social'};
  const cursoDe=k=>CURSO[k]||(/^CURSO_/.test(k)?k.slice(6).toLowerCase():'');
  D.escola=async()=>{

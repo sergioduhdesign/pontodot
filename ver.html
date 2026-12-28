@@ -316,7 +316,7 @@ details.ap-cap[open] summary::before{content:"▾"}
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/js/supabase.js"></script>
 <script src="/js/ui.js"></script>
-<script src="/js/aprovacao-comum.js?v=817"></script>
+<script src="/js/aprovacao-comum.js?v=945"></script>
 <script src="/js/campanha-painel.js?v=551"></script>
 <script>
 // ==================================================================
@@ -472,8 +472,8 @@ function render(){
     btT.textContent = kindF === 'all' ? `✓ Aprovar tudo (${faltaB})` : `✓ Aprovar ${kl(kindF).toLowerCase()} (${faltaB})`;
     if (bp && true) bp.style.marginLeft = btT.style.display === 'none' ? 'auto' : '';
     btT.onclick = () => AP.aprovarTudo(base, async (id, decision, comment) => {
-      const { error } = await sb.rpc('review_by_token', { p_token: TOKEN, p_item_id: id, p_decision: decision,
-        p_comment: comment || null, p_guest: guest });
+      const { error } = await AP.decidirPresa(sb, 'review_by_token', { p_token: TOKEN, p_item_id: id, p_decision: decision,
+        p_comment: comment || null, p_guest: guest }, items.find(x => x.id === id));
       if (error) throw error;
     }, async r => {
       showToast(`${r.aprovadas} aprovada(s)` + (r.corrigir ? `, ${r.corrigir} pra corrigir` : '') + (r.falhas ? ` · ${r.falhas} falharam` : '') + '.',
@@ -744,12 +744,13 @@ async function decide(id, decision){
 
   // O comentário viaja junto da decisão — inclusive numa aprovação.
   // Aprovar com observação é normal: "pode ir, só troca o horário".
-  const { error } = await sb.rpc('review_by_token', {
+  const { error, mudou } = await AP.decidirPresa(sb, 'review_by_token', {
     p_token: TOKEN, p_item_id: id, p_decision: decision,
     p_comment: comment || null, p_guest: guest
-  });
+  }, items.find(x => x.id === id));
 
   card.querySelectorAll('.ap-btn').forEach(b => b.disabled = false);
+  if (mudou) { const g = [ta && ta.value, tt && tt.value]; await load(); ['ta_', 'tt_'].forEach((p, n) => { const e = document.getElementById(p + id); if (e && g[n]) e.value = g[n]; }); showToast(error.message, 'warn'); return; }
   if (error) { showToast('Erro: ' + error.message, 'error'); return; }
 
   showToast(decision === 'aprovado' ? 'Peça aprovada.' : 'Ajuste registrado.', 'success');

@@ -104,3 +104,13 @@ body.comZ #pdTalk,body:has(#side.mobileOpen) #pdTalk,body.escrevendo #pdTalk,bod
  #pane .es-p .es-vira>*{min-width:0;overflow-wrap:anywhere;padding-inline:3px}
  #pane .es-foto .es-vira{align-items:start}
 }
+
+.maisEnt{text-align:center;margin:18px 0 8px}
+.iaLinha{display:flex;align-items:center;gap:8px}
+.iaLinha .iaExt{flex:1;min-width:0}
+.iaLinha>[data-cmd^=revogaIA]{flex:none}
+#view .page a:not([class]),#pane a:not([class]),#view .page a:not([class]):visited,#pane a:not([class]):visited{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#view .page a:not([class]):is(:hover,:active),#pane a:not([class]):is(:hover,:active){text-decoration-thickness:2px}
+#view .page a:focus-visible,#pane a:focus-visible{outline:3px solid #9075f6;outline-offset:2px}
+.zMsg .zFeito{display:block;margin:2px 0 4px;font-size:.72rem;opacity:.75}
+#pane button.es-materia:enabled:hover,#view button.es-materia:enabled:hover{color:inherit}
