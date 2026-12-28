@@ -52,14 +52,21 @@ for site, pasta in PASTAS.items():
         if atual is None:
             print('falhou a leitura ', rotulo); falhas += 1; continue
         limpo = lambda s: s.replace('\r\n', '\n').rstrip('\n')
-        if 'medir/pd-medir.js' in atual and arq != 'index.html':
-            print('ja estava        ', rotulo); continue
-        if limpo(atual) == limpo(novo):
-            print('ja estava        ', rotulo); continue
-        if limpo(atual) != limpo(antes(novo)):
-            x, y = limpo(atual), limpo(antes(novo))   # só páginas públicas: mostra onde difere
-            i = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
-            print('MUDOU NO AR, pulei', rotulo, len(x), len(y), 'posicao', i, 'no ar', ascii(x[i:i + 40]), 'base', ascii(y[i:i + 40])); falhas += 1; continue
+        if arq == 'index.html' and site in ('pontodot.com.br', 'pontodot.dev'):
+            # só troca as frases do aviso no próprio arquivo que está no ar (a cópia do repositório difere em quebras de linha)
+            novo = atual
+            for velho, atualizado in TEXTOS:
+                if atualizado not in novo:
+                    novo = novo.replace(velho, atualizado)
+            if novo == atual:
+                print('ja estava        ', rotulo); continue
+        else:
+            if 'medir/pd-medir.js' in atual and arq != 'index.html':
+                print('ja estava        ', rotulo); continue
+            if limpo(atual) == limpo(novo):
+                print('ja estava        ', rotulo); continue
+            if limpo(atual) != limpo(antes(novo)):
+                print('MUDOU NO AR, pulei', rotulo); falhas += 1; continue
         with tempfile.NamedTemporaryFile('wb', delete=False) as f:
             f.write(novo.encode('utf-8'))
         r = curl('https://%s/execute/Fileman/upload_files' % H, '-F', 'dir=' + d, '-F', 'overwrite=1',
