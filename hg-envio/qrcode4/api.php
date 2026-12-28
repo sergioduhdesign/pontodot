@@ -7,6 +7,9 @@
 // Tudo passa por aqui com a chave de serviço; o navegador nunca fala direto com o banco nem com o Stripe.
 $cfg = __DIR__ . '/../sd-private/sd-config.php';
 if (is_file($cfg)) require_once $cfg;
+// A chave do Stripe pode vir do sd-config ou, sem mexer em código, de sd-private/qr4-stripe.txt (só a chave colada).
+$chaveArq = __DIR__ . '/../sd-private/qr4-stripe.txt';
+if (!defined('QR4_STRIPE_SECRET') && is_file($chaveArq) && preg_match('/\b((?:sk|rk)_(?:live|test)_[A-Za-z0-9]+)/', (string)file_get_contents($chaveArq), $mc)) define('QR4_STRIPE_SECRET', $mc[1]);
 header('Content-Type: application/json; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
 const QR4_ORIGENS = ['https://qrcode4.fun', 'https://www.qrcode4.fun'];
 const QR4_SITE = 'https://qrcode4.fun';

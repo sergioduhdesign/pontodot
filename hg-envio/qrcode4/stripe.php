@@ -3,6 +3,9 @@
 // Cada evento é gravado em qr4_pagamentos: o mesmo evento nunca muda o plano duas vezes.
 $cfg = __DIR__ . '/../sd-private/sd-config.php';
 if (is_file($cfg)) require_once $cfg;
+// A chave do Stripe pode vir do sd-config ou, sem mexer em código, de sd-private/qr4-stripe.txt (só a chave colada).
+$chaveArq = __DIR__ . '/../sd-private/qr4-stripe.txt';
+if (!defined('QR4_STRIPE_SECRET') && is_file($chaveArq) && preg_match('/\b((?:sk|rk)_(?:live|test)_[A-Za-z0-9]+)/', (string)file_get_contents($chaveArq), $mc)) define('QR4_STRIPE_SECRET', $mc[1]);
 header('Content-Type: application/json; charset=utf-8'); header('X-Robots-Tag: noindex');
 function fim($c, $m = '') { http_response_code($c); echo json_encode(['ok' => $c < 300, 'm' => $m]); exit; }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fim(405);
