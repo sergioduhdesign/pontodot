@@ -57,7 +57,9 @@ for site, pasta in PASTAS.items():
         if limpo(atual) == limpo(novo):
             print('ja estava        ', rotulo); continue
         if limpo(atual) != limpo(antes(novo)):
-            print('MUDOU NO AR, pulei', rotulo, len(atual), len(antes(novo))); falhas += 1; continue
+            x, y = limpo(atual), limpo(antes(novo))   # só páginas públicas: mostra onde difere
+            i = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
+            print('MUDOU NO AR, pulei', rotulo, len(x), len(y), 'posicao', i, 'no ar', ascii(x[i:i + 40]), 'base', ascii(y[i:i + 40])); falhas += 1; continue
         with tempfile.NamedTemporaryFile('wb', delete=False) as f:
             f.write(novo.encode('utf-8'))
         r = curl('https://%s/execute/Fileman/upload_files' % H, '-F', 'dir=' + d, '-F', 'overwrite=1',
